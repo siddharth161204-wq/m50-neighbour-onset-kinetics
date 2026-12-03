@@ -1,5 +1,35 @@
 # Onset kinetics on a resolved neighbour cell: where a whole-cell threshold and a local one disagree
 
+## Start here
+
+This repository is the archive of the manuscript "Thermal runaway propagation between two lithium-ion cells: resolved and lumped neighbour models against sixteen tests" (S. Satte, 2026). The rest of this README is the study's record in the order the work was done. This section is for a reader who wants to read the paper and run the model.
+
+**Read.** The manuscript is [`manuscript/rebuild/main_jes.pdf`](manuscript/rebuild/main_jes.pdf) (35 pages) and its supplementary material is [`manuscript/rebuild/supplement.pdf`](manuscript/rebuild/supplement.pdf) (50 pages). Section 2 of the manuscript describes the model, and its Table 2 gives every parameter with its source.
+
+**Where the model is.**
+
+- `src/bcrnn.py`: the decomposition kinetics, the posterior-mean B-CRNN model of Koenig, Zhao and Deng (2025), with its parameters in `inputs/kinetics/`.
+- `external/m50-two-cell-pilot/`, fetched by `get_published_study.sh`: the mesh, the conduction and capacity matrices and the boundary paths of the earlier two-cell study (doi:10.5281/zenodo.23253738), on which every run here is built.
+- `src/v12_model.py`: two LG M50 cells in direct contact, joined by welded tabs, with the neighbour solved as a resolved field and as a single temperature.
+- `src/stage7_model.py`, `src/stage8_model.py`, `src/stage9_model.py` and `src/stage15_model.py`: the same loops with, in turn, an energy released inside the neighbour, heat delivered to the neighbour's surface as a pulse, the same heat delivered at constant power, and a stop when the resolved neighbour's mean temperature reaches the whole-cell criterion.
+- `src/stage15_run.py` and `src/stage16_run.py`: the three-dimensional runs behind the manuscript's Table 3.
+- `inputs/fransson2024/`: the sixteen measured two-cell tests of Fransson et al. (2024). `inputs/databank/`: the calorimetry of the Battery Failure Databank.
+- `results/`: the record of every run and every scorecard. `predictions*.md`: the predictions, each committed before its runs. `DECISIONS.md`: every modelling choice, numbered.
+
+**Run.** Checked in a clean environment on Linux with Python 3.13; `requirements_windows.txt` pins the versions of the Windows machine that made the registered runs.
+
+```
+git clone https://github.com/siddharth161204-wq/m50-neighbour-onset-kinetics
+cd m50-neighbour-onset-kinetics
+sh get_published_study.sh
+python3 -m pip install -r requirements.txt
+python3 src/test_stage16.py
+python3 manuscript/numbers_check.py --rebuild
+python3 src/stage16_recheck.py
+```
+
+The three checks take seconds. The first runs the rules of step 16 on synthetic records and ends with `8 passed`. The second sets the numbers of the manuscript and its supplement against the archived results and reports `0 failures`. The third recomputes every bracket and verdict of step 16 from the run records, by code separate from the code that made them, and prints `brackets agree: True verdicts agree: True`.
+
 A pre-registered study. A published two-cell study (Satte 2026, doi:10.5281/zenodo.23253738) solved the neighbour of a failing LG M50 cell twice with identical inputs, as a single temperature (lumped) and as a resolved three-dimensional field, and compared both with fixed onset temperatures. This study replaces the fixed temperatures with decomposition kinetics: the posterior-mean B-CRNN kinetics of Koenig, Zhao and Deng (Chemical Engineering Journal 507 (2025) 160402), integrated along the archived temperature histories of the resolved hottest node, the resolved mean and the lumped node (Stage 1, passive), and then added as a heat source to both models (Stage 2, reactive, one-way). Stage 3 repeats Stage 1 over 200 draws of the kinetics' posterior and 30 draws of the roll's published thermal properties, to see which uncertainty sets each onset. Stage 4 (version 1.1.0) varies each of the posterior's three submodels alone over the same draws, to see which one carries the spread of the lead and what tightening it would buy. Stage 5 (version 1.2.0) puts the cans in contact, joins them by welded tabs and sets both neighbours against the measured two-cell propagation tests of Fransson et al. (Journal of Power Sources 617 (2024) 234916). Through Stage 7, conduction and radiation only between the cells: venting, ejecta and flame are excluded. Stages 1 to 4 use one geometry, the published two-cell case, and concern onset in a neighbour, not propagation; Stage 5 asks whether the neighbour propagates. Stage 6, in the same version, applies the paper's 150 C criterion to the Stage 5 runs and gives the trigger the durations and peaks the tests measured, to see why the model does not propagate where the tests did. Stage 7 (version 1.3.0) scores the model test by test: each of the sixteen tests gets its own trigger, seven candidate ignition conditions are read from the runs with a fresh and an aged SEI and scored against the measured outcomes, and the internal short is run as an event, the neighbour's stored electrical energy released when its separator melts. Stage 8 (version 1.4.0) asks the inverse question, test by test: what fraction of the trigger's ejected energy, delivered to the neighbour, the model would need to reproduce each outcome, with the electrical path of the parallel tests as a bracket and the gas layer between the roll and the can of Hoelle, Zimmermann and Hinrichsen. Stage 9 (version 1.5.0) reads a delivered fraction from each test's own measurement, the time to propagation where it propagated and the neighbour's measured maximum where it did not, and asks whether those fractions separate the two groups and which reading of the delays they favour: an induction near the threshold after a short delivery, or a long delivery at low power. Stage 10 (version 1.6.0) sets the one published history of a neighbour before propagation (M50_PT_Exp4's, read from the paper's supplementary figure) against those readings, brackets the thermocouple's angle, which the paper does not give, asks whether anything the model yields predicts the outcomes better than one probability for every test, and surveys the other datasets that could carry the test. Stage 11 (version 1.7.0) gives the central numbers the bands a manuscript needs: the thresholds, the far face's overshoot with no delivery and the clock's reproduced times, under four kinetic and four thermal draws chosen by rank before its predictions, and the manuscript itself (`manuscript/`). Stage 12 (version 1.8.0) holds the trigger's energies to what calorimetry measured for this cell, its body energy capped at the Battery Failure Databank's largest and its ejected energy fixed at the Databank's median, and the manuscript is prepared for submission to a journal (`manuscript/submission/`).
 
 Siddharth Satte, Independent researcher, Pune, India.
