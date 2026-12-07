@@ -1301,7 +1301,7 @@ def _laptop_loop(alg2_lives, phase_done=None, stop_before=None, n=24):
     import stage17_laptop as LP
     names = ("launch", "monitor", "start_alg2", "alg2_alive", "make_zip", "next_phase", "alg2_due")
     saved = {k: getattr(LP, k) for k in names}
-    saved_stop = RUN.STOP
+    saved_stop, saved_mem = RUN.STOP, LP.L5.mem_gb
     tmp = tempfile.mkdtemp(prefix="s17loop_")
     order = ["B2L", "A", "C", "D"]
     st = {"done": [], "ended": False, "live": False, "left": 0, "starts": 0, "launches": [], "waits": 0}
@@ -1339,11 +1339,12 @@ def _laptop_loop(alg2_lives, phase_done=None, stop_before=None, n=24):
             lambda: None), next_phase
         LP.alg2_alive = lambda a: st["live"]
         LP.alg2_due = lambda: "B2L" in st["done"] and not st["ended"]
+        LP.L5.mem_gb = lambda: (128.0, 120.0)            # memory to spare: the counts are the cores' alone
         out = LP.run_phases(n)
     finally:
         for k, v in saved.items():
             setattr(LP, k, v)
-        RUN.STOP = saved_stop
+        RUN.STOP, LP.L5.mem_gb = saved_stop, saved_mem
     return st, out
 
 
@@ -1370,6 +1371,35 @@ def test_laptop_run_loop():
     st, out = _laptop_loop([(1, True)], stop_before="C")
     assert [x[0] for x in st["launches"]] == ["B2L", "A"] and not out["complete"], st
     ok("the laptop's loop: Algorithm 2 beside the phases, each started at most twice")
+
+
+def test_laptop_workers_by_memory():
+    """A phase's workers (D203 (8)): N, one fewer while Algorithm 2 runs, and no more than the free memory allows,
+    measured as the phase starts, at the phase's own allowance: 0.3 GB a worker for Part B's population and Part C
+    item 3, 0.4 GB for Part A, STAGE17_GB_PER_WORKER for Part C's three-dimensional runs; 2 GB left free; at least
+    one. Catches: the three-dimensional runs given a small allowance, Algorithm 2's core not left free, the memory
+    not consulted, the 2 GB not left free."""
+    import stage17_laptop as LP
+    saved, saved_env = LP.L5.mem_gb, os.environ.get("STAGE17_GB_PER_WORKER")
+    try:
+        os.environ["STAGE17_GB_PER_WORKER"] = "0.8"
+        LP.L5.mem_gb = lambda: (31.6, 19.2)
+        got = [LP.workers_for(p, 24, a) for p, a in (("B2L", False), ("A", True), ("C", True), ("C", False),
+                                                      ("D", False))]
+        assert got == [24, 23, 21, 21, 24], got
+        LP.L5.mem_gb = lambda: (31.6, 6.6)
+        got = [LP.workers_for(p, 24, False) for p in ("B2L", "A", "C", "D")]
+        assert got == [15, 11, 5, 15], got
+        LP.L5.mem_gb = lambda: (31.6, 2.4)
+        got = [LP.workers_for(p, 24, True) for p in ("A", "C")]
+        assert got == [1, 1], got
+    finally:
+        LP.L5.mem_gb = saved
+        if saved_env is None:
+            os.environ.pop("STAGE17_GB_PER_WORKER", None)
+        else:
+            os.environ["STAGE17_GB_PER_WORKER"] = saved_env
+    ok("the laptop's workers: each phase as many as its memory allows, one core left to Algorithm 2")
 
 
 def test_laptop_one_window():

@@ -14,9 +14,10 @@ and beside them, from the end of B2L until it ends, Algorithm 2 in one process (
 population and nothing else and makes its 165 searches one after another. While it runs a phase has N - 1 workers,
 otherwise N. A phase, or Algorithm 2, still not complete after two starts is not started a third time: the window says
 so and stops.
-N is STAGE17_WORKERS (24 in the .cmd, the author's instruction of 7 December 2026, D203 (2)), fewer if the memory is
-short (STAGE17_GB_PER_WORKER each), at below-normal priority, detached and out of efficiency mode, as for Stages 9 to
-11. Searches already recorded are skipped, so running the .cmd again goes on where the runs stopped; records copied
+N is STAGE17_WORKERS (24 in the .cmd, the author's instruction of 7 December 2026, D203 (2)). A phase starts fewer
+if the memory free as it starts is short (D203 (8)): 0.3 GB a worker for Part B's population and Part C item 3, 0.4 GB
+for Part A, STAGE17_GB_PER_WORKER (0.8 in the .cmd) for Part C's three-dimensional runs, with 2 GB left free. Workers
+run at below-normal priority, detached and out of efficiency mode, as for Stages 9 to 11. Searches already recorded are skipped, so running the .cmd again goes on where the runs stopped; records copied
 here from another machine are read the same way. While this window is open it keeps the computer awake, shows the
 progress and starts each phase in turn; at the end, and whenever it stops, it zips this computer's records into
 ..\\results_stage17_laptop.zip.
@@ -118,6 +119,17 @@ def alg2_ended():
 def alg2_due():
     """Algorithm 2 needs the population of B2L and nothing else, and is due until it has ended (D203 (3))."""
     return b2l_complete() and not alg2_ended()
+
+
+GB_PER_WORKER = {"B2L": 0.3, "A": 0.4, "D": 0.3}     # lumped, cross-section and sampling workers; C: the .cmd's
+
+
+def workers_for(phase, want, alg2_running):
+    """A phase's workers (D203 (8)): want, one fewer while Algorithm 2 runs, and no more than the memory free now allows
+    at the phase's own allowance, 2 GB left free; at least one."""
+    per = GB_PER_WORKER.get(phase, float(os.environ.get("STAGE17_GB_PER_WORKER", 1.0)))
+    _tot, avail = L5.mem_gb()
+    return max(1, min(want - (1 if alg2_running else 0), int((avail - 2.0) / per)))
 
 
 def next_phase():
@@ -296,7 +308,7 @@ def run_phases(n, alg2=None):
             notes.append(note)
             print(L5.utc(), note, flush=True)
             break
-        monitor(launch(phase, max(1, n - (1 if alg2 is not None else 0)), alg2), alg2=alg2)
+        monitor(launch(phase, workers_for(phase, n, alg2 is not None), alg2), alg2=alg2)
         make_zip()
     while not os.path.exists(RUN.STOP):                  # after the last phase, Algorithm 2 to its end
         alg2, alg2_starts = alg2_turn(alg2, alg2_starts)
@@ -348,11 +360,10 @@ def main():
     if not check():
         print("The laptop check did not pass (results/stage17_laptop_check.json); no run is started. Tell Claude.")
         return 1
-    want = int(os.environ.get("STAGE17_WORKERS", 12))
+    n = int(os.environ.get("STAGE17_WORKERS", 12))
     per = float(os.environ.get("STAGE17_GB_PER_WORKER", 1.0))
-    tot, avail = L5.mem_gb()
-    n = max(1, min(want, int((avail - 2.0) / per)))
-    print("%d workers (%d asked for; %.2f GB allowed each, %.1f GB free)." % (n, want, per, avail), flush=True)
+    print("%d workers asked for; each phase starts as many as the memory free as it starts allows (%.2f GB each for "
+          "the three-dimensional runs, 0.3 to 0.4 GB for the others, 2 GB left free)." % (n, per), flush=True)
     out = run_phases(n, alg2)
     make_zip()
     if out["complete"]:
