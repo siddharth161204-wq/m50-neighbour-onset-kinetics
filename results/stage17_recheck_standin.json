@@ -1,0 +1,487 @@
+{
+ "all_agree": true,
+ "disagreements": [],
+ "verdicts": {
+  "P1": "holds",
+  "P2": "holds",
+  "P3": "holds",
+  "P4": "holds",
+  "P5": "holds",
+  "P6": "holds",
+  "P7": "not scored",
+  "P8": "holds",
+  "P9": "holds",
+  "P10": "holds",
+  "P11": "holds",
+  "P12": "holds"
+ },
+ "part_a_searches": 5000,
+ "part_a_conflicts": [],
+ "part_a_replay_differences": [],
+ "design_differences": [],
+ "numbers_compared": 76,
+ "what": "V3 on stand-in thresholds (no model run): the analysis and the separate check, set against each other; the numbers are stand-ins, not results",
+ "odd_searches": {
+  "zero": "E2 at pool position 257 in PT-Exp4",
+  "failed": "EX at pool position 11 in ST-Exp3",
+  "above": "EX at AK row 3 in ST-Exp3"
+ },
+ "rows": [
+  {
+   "number": "P9 PT E2 fraction",
+   "recheck": 0.0008,
+   "analysis": 0.0008,
+   "agree": true
+  },
+  {
+   "number": "P9 PT EX fraction",
+   "recheck": 0.0,
+   "analysis": 0.0,
+   "agree": true
+  },
+  {
+   "number": "PT first_order share of E2, K",
+   "recheck": -0.00015410773706393623,
+   "analysis": -0.00015410773706393623,
+   "agree": true
+  },
+  {
+   "number": "PT first_order share of E2, R",
+   "recheck": 0.06631107334479122,
+   "analysis": 0.06631107334479122,
+   "agree": true
+  },
+  {
+   "number": "PT first_order share of E2, C",
+   "recheck": 0.9400071550182029,
+   "analysis": 0.9400071550182029,
+   "agree": true
+  },
+  {
+   "number": "PT total share of E2, K",
+   "recheck": 7.383569627918299e-05,
+   "analysis": 7.383569627918299e-05,
+   "agree": true
+  },
+  {
+   "number": "PT total share of E2, R",
+   "recheck": 0.04018959211814692,
+   "analysis": 0.04018959211814692,
+   "agree": true
+  },
+  {
+   "number": "PT total share of E2, C",
+   "recheck": 0.9033999771377976,
+   "analysis": 0.9033999771377976,
+   "agree": true
+  },
+  {
+   "number": "PT first_order share of EX, K",
+   "recheck": 0.0077078415515758605,
+   "analysis": 0.0077078415515758605,
+   "agree": true
+  },
+  {
+   "number": "PT first_order share of EX, R",
+   "recheck": 0.33132777011402,
+   "analysis": 0.33132777011402,
+   "agree": true
+  },
+  {
+   "number": "PT first_order share of EX, C",
+   "recheck": 0.620630318889782,
+   "analysis": 0.620630318889782,
+   "agree": true
+  },
+  {
+   "number": "PT total share of EX, K",
+   "recheck": 0.002654391535572993,
+   "analysis": 0.002654391535572993,
+   "agree": true
+  },
+  {
+   "number": "PT total share of EX, R",
+   "recheck": 0.30084002898336326,
+   "analysis": 0.30084002898336326,
+   "agree": true
+  },
+  {
+   "number": "PT total share of EX, C",
+   "recheck": 0.5973415293953295,
+   "analysis": 0.5973415293953295,
+   "agree": true
+  },
+  {
+   "number": "PT first_order share of ratio, K",
+   "recheck": -0.0006915526175023761,
+   "analysis": -0.0006915526175023761,
+   "agree": true
+  },
+  {
+   "number": "PT first_order share of ratio, R",
+   "recheck": 0.0534941996591285,
+   "analysis": 0.0534941996591285,
+   "agree": true
+  },
+  {
+   "number": "PT first_order share of ratio, C",
+   "recheck": 0.9083509962037175,
+   "analysis": 0.9083509962037175,
+   "agree": true
+  },
+  {
+   "number": "PT total share of ratio, K",
+   "recheck": 0.00012404462223558792,
+   "analysis": 0.00012404462223558792,
+   "agree": true
+  },
+  {
+   "number": "PT total share of ratio, R",
+   "recheck": 0.03401144325529276,
+   "analysis": 0.03401144325529276,
+   "agree": true
+  },
+  {
+   "number": "PT total share of ratio, C",
+   "recheck": 0.9368808172872392,
+   "analysis": 0.9368808172872392,
+   "agree": true
+  },
+  {
+   "number": "P3 PT rho",
+   "recheck": 0.8986439924579721,
+   "analysis": 0.898643992457972,
+   "agree": true
+  },
+  {
+   "number": "P4 PT fraction",
+   "recheck": 0.884,
+   "analysis": 0.884,
+   "agree": true
+  },
+  {
+   "number": "P5 PT 1 - q05/nominal",
+   "recheck": 0.1710914454277287,
+   "analysis": 0.1710914454277287,
+   "agree": true
+  },
+  {
+   "number": "P11 PT weighted vs unweighted median",
+   "recheck": -0.09169054441260749,
+   "analysis": -0.09169054441260749,
+   "agree": true
+  },
+  {
+   "number": "P6 PT population positions",
+   "recheck": true,
+   "analysis": true,
+   "agree": true
+  },
+  {
+   "number": "P6 PT pool 5 % quantile",
+   "recheck": 5854.166666666666,
+   "analysis": 5854.166666666666,
+   "agree": true
+  },
+  {
+   "number": "P6 PT random way's 500 estimates, largest relative difference",
+   "recheck": 2.7132692975889087e-10,
+   "analysis": 0.0,
+   "agree": true
+  },
+  {
+   "number": "P6 PT gain",
+   "recheck": 0.9257315323241407,
+   "analysis": 0.9257315330354092,
+   "agree": true
+  },
+  {
+   "number": "P9 ST E2 fraction",
+   "recheck": 0.0,
+   "analysis": 0.0,
+   "agree": true
+  },
+  {
+   "number": "P9 ST EX fraction",
+   "recheck": 0.0016,
+   "analysis": 0.0016,
+   "agree": true
+  },
+  {
+   "number": "ST first_order share of E2, K",
+   "recheck": 0.02272564009594655,
+   "analysis": 0.02272564009594655,
+   "agree": true
+  },
+  {
+   "number": "ST first_order share of E2, R",
+   "recheck": 1.0281373127339912,
+   "analysis": 1.0281373127339912,
+   "agree": true
+  },
+  {
+   "number": "ST first_order share of E2, C",
+   "recheck": 0.0,
+   "analysis": 0.0,
+   "agree": true
+  },
+  {
+   "number": "ST total share of E2, K",
+   "recheck": 0.006258518055464492,
+   "analysis": 0.006258518055464492,
+   "agree": true
+  },
+  {
+   "number": "ST total share of E2, R",
+   "recheck": 1.0031392564420725,
+   "analysis": 1.0031392564420725,
+   "agree": true
+  },
+  {
+   "number": "ST total share of E2, C",
+   "recheck": 0.0,
+   "analysis": 0.0,
+   "agree": true
+  },
+  {
+   "number": "ST first_order share of EX, K",
+   "recheck": 0.009330502014206831,
+   "analysis": 0.009330502014206831,
+   "agree": true
+  },
+  {
+   "number": "ST first_order share of EX, R",
+   "recheck": 1.061055704731969,
+   "analysis": 1.061055704731969,
+   "agree": true
+  },
+  {
+   "number": "ST first_order share of EX, C",
+   "recheck": 0.0,
+   "analysis": 0.0,
+   "agree": true
+  },
+  {
+   "number": "ST total share of EX, K",
+   "recheck": 0.002927990785298421,
+   "analysis": 0.002927990785298421,
+   "agree": true
+  },
+  {
+   "number": "ST total share of EX, R",
+   "recheck": 1.0412556321475641,
+   "analysis": 1.0412556321475641,
+   "agree": true
+  },
+  {
+   "number": "ST total share of EX, C",
+   "recheck": 0.0,
+   "analysis": 0.0,
+   "agree": true
+  },
+  {
+   "number": "ST first_order share of ratio, K",
+   "recheck": 0.004928799644672583,
+   "analysis": 0.004928799644672583,
+   "agree": true
+  },
+  {
+   "number": "ST first_order share of ratio, R",
+   "recheck": 1.070366250317504,
+   "analysis": 1.070366250317504,
+   "agree": true
+  },
+  {
+   "number": "ST first_order share of ratio, C",
+   "recheck": 0.0,
+   "analysis": 0.0,
+   "agree": true
+  },
+  {
+   "number": "ST total share of ratio, K",
+   "recheck": 0.0047947460176254045,
+   "analysis": 0.0047947460176254045,
+   "agree": true
+  },
+  {
+   "number": "ST total share of ratio, R",
+   "recheck": 1.0935899873705597,
+   "analysis": 1.0935899873705597,
+   "agree": true
+  },
+  {
+   "number": "ST total share of ratio, C",
+   "recheck": 0.0,
+   "analysis": 0.0,
+   "agree": true
+  },
+  {
+   "number": "P3 ST rho",
+   "recheck": 0.6514003872090106,
+   "analysis": 0.6514003872090106,
+   "agree": true
+  },
+  {
+   "number": "P4 ST fraction",
+   "recheck": 0.0,
+   "analysis": 0.0,
+   "agree": true
+  },
+  {
+   "number": "P5 ST 1 - q05/nominal",
+   "recheck": 0.15805471124620063,
+   "analysis": 0.15805471124620063,
+   "agree": true
+  },
+  {
+   "number": "P11 ST weighted vs unweighted median",
+   "recheck": -0.006557377049180328,
+   "analysis": -0.006557377049180328,
+   "agree": true
+  },
+  {
+   "number": "P6 ST population positions",
+   "recheck": true,
+   "analysis": true,
+   "agree": true
+  },
+  {
+   "number": "P6 ST pool 5 % quantile",
+   "recheck": 8656.25,
+   "analysis": 8656.25,
+   "agree": true
+  },
+  {
+   "number": "P6 ST random way's 500 estimates, largest relative difference",
+   "recheck": 2.647150095271751e-10,
+   "analysis": 0.0,
+   "agree": true
+  },
+  {
+   "number": "P6 ST gain",
+   "recheck": 1.0878268718132307,
+   "analysis": 1.0878268711738612,
+   "agree": true
+  },
+  {
+   "number": "P8 random median |d|",
+   "recheck": 0.016997167138810276,
+   "analysis": 0.016997167138810276,
+   "agree": true
+  },
+  {
+   "number": "P8 random fraction |d| <= 0.10",
+   "recheck": 1.0,
+   "analysis": 1.0,
+   "agree": true
+  },
+  {
+   "number": "P12 residual sd on EX",
+   "recheck": 32.98828478300907,
+   "analysis": 32.98828478300907,
+   "agree": true
+  },
+  {
+   "number": "P12 residual sd on E2",
+   "recheck": 417.8386281842921,
+   "analysis": 417.8386281842921,
+   "agree": true
+  },
+  {
+   "number": "P12 ratio",
+   "recheck": 0.07894982071513801,
+   "analysis": 0.07894982071513801,
+   "agree": true
+  },
+  {
+   "number": "P8 lowest median |d|",
+   "recheck": 0.03436426116838476,
+   "analysis": 0.03436426116838476,
+   "agree": true
+  },
+  {
+   "number": "P8 lowest set",
+   "recheck": true,
+   "analysis": true,
+   "agree": true
+  },
+  {
+   "number": "P8 random set",
+   "recheck": true,
+   "analysis": true,
+   "agree": true
+  },
+  {
+   "number": "P1 verdict",
+   "recheck": "holds",
+   "analysis": "holds",
+   "agree": true
+  },
+  {
+   "number": "P2 verdict",
+   "recheck": "holds",
+   "analysis": "holds",
+   "agree": true
+  },
+  {
+   "number": "P3 verdict",
+   "recheck": "holds",
+   "analysis": "holds",
+   "agree": true
+  },
+  {
+   "number": "P4 verdict",
+   "recheck": "holds",
+   "analysis": "holds",
+   "agree": true
+  },
+  {
+   "number": "P5 verdict",
+   "recheck": "holds",
+   "analysis": "holds",
+   "agree": true
+  },
+  {
+   "number": "P6 verdict",
+   "recheck": "holds",
+   "analysis": "holds",
+   "agree": true
+  },
+  {
+   "number": "P7 verdict",
+   "recheck": "not scored",
+   "analysis": "not scored",
+   "agree": true
+  },
+  {
+   "number": "P8 verdict",
+   "recheck": "holds",
+   "analysis": "holds",
+   "agree": true
+  },
+  {
+   "number": "P9 verdict",
+   "recheck": "holds",
+   "analysis": "holds",
+   "agree": true
+  },
+  {
+   "number": "P10 verdict",
+   "recheck": "holds",
+   "analysis": "holds",
+   "agree": true
+  },
+  {
+   "number": "P11 verdict",
+   "recheck": "holds",
+   "analysis": "holds",
+   "agree": true
+  },
+  {
+   "number": "P12 verdict",
+   "recheck": "holds",
+   "analysis": "holds",
+   "agree": true
+  }
+ ]
+}

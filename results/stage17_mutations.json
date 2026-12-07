@@ -1,9 +1,9 @@
 {
  "what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_mutations": 160,
- "n_made": 160,
- "n_caught": 160,
+ "n_mutations": 265,
+ "n_made": 265,
+ "n_caught": 265,
  "mutations": [
   {
    "defect": "kernel estimate with the weights not normalised",
@@ -619,7 +619,7 @@
    "test": "test_search_ends_zero_above_and_failed",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_g1erlmtj/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_g1erlmtj/src/stage17_models.py\""
+   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_x9kg3mx_/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_x9kg3mx_/src/stage17_models.py\""
   },
   {
    "defect": "the specific heat applied to the cell's 65 g rather than the roll's 56 g",
@@ -881,6 +881,552 @@
    "failure": "AssertionError: lowest_ex chose before every EX of A and B was recorded"
   },
   {
+   "defect": "a draw in both of Part C's sets searched twice",
+   "test": "test_run_part_c_union_once_each",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([1, 3, 0, 3], [0, 3], 1)"
+  },
+  {
+   "defect": "the set that brought a draw not named",
+   "test": "test_run_part_c_union_once_each",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {1: 'C', 0: 'C', 3: 'C'}"
+  },
+  {
+   "defect": "Part A's worker not stopped by the stop file",
+   "test": "test_runs_stop_at_the_stop_file",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ['lumped', 'section', 'lumped', 'section', 'lumped', 'section', 'lumped', 'section', 'lumped', 'section', 'lumped', 'section', 'lumped', 'section', 'lumped', 'section', 'lumped', 'section', 'lumped', 'section', 'lumped', 'section', 'lumped', 'section', 'lumped', 'section', 'lumped', "
+  },
+  {
+   "defect": "Part B's population not stopped by the stop file",
+   "test": "test_runs_stop_at_the_stop_file",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "Part C not stopped by the stop file",
+   "test": "test_runs_stop_at_the_stop_file",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "Algorithm 2 not paused by the stop file",
+   "test": "test_runs_stop_at_the_stop_file",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('completed', 13)"
+  },
+  {
+   "defect": "a paused Algorithm 2 recorded as completed",
+   "test": "test_runs_stop_at_the_stop_file",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('completed', 0)"
+  },
+  {
+   "defect": "the crossing times' tolerance not applied",
+   "test": "test_laptop_check_compare",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the peaks' tolerance not applied",
+   "test": "test_laptop_check_compare",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the outcomes not compared",
+   "test": "test_laptop_check_compare",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the bracket not compared",
+   "test": "test_laptop_check_compare",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "Part A started before Part B's population is complete",
+   "test": "test_laptop_phases_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "Part C item 3 started before Part C is complete",
+   "test": "test_laptop_phases_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a paused Algorithm 2 taken as ended",
+   "test": "test_laptop_phases_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "Algorithm 2 due before its population is complete",
+   "test": "test_laptop_phases_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "Algorithm 2 started again after it has ended",
+   "test": "test_laptop_phases_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "Part A taken as complete at half its searches",
+   "test": "test_laptop_phases_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "RuntimeError: EX of B 0 in M50_PT_Exp4 is not recorded yet"
+  },
+  {
+   "defect": "Part C item 3 taken as complete with a repetition missing",
+   "test": "test_laptop_phases_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "Part C item 3 waiting for repetitions of plans that are not computable",
+   "test": "test_laptop_phases_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a phase given N workers while Algorithm 2 runs beside it",
+   "test": "test_laptop_run_loop",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'done': ['B2L', 'A', 'C', 'D'], 'ended': True, 'live': False, 'left': 0, 'starts': 1, 'launches': [('B2L', 24, False), ('A', 24, True), ('C', 24, True), ('D', 24, False)], 'waits': 4}"
+  },
+  {
+   "defect": "Algorithm 2 started again while it runs",
+   "test": "test_laptop_run_loop",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: Algorithm 2 started while it runs"
+  },
+  {
+   "defect": "Algorithm 2 started a third time",
+   "test": "test_laptop_run_loop",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'done': ['B2L', 'A', 'C', 'D'], 'ended': True, 'live': False, 'left': 0, 'starts': 3, 'launches': [('B2L', 24, False), ('A', 23, True), ('C', 23, True), ('D', 23, True)], 'waits': 4}, {'complete': True, 'phase_starts': {'B2L': 1, 'A': 1, 'C': 1, 'D': 1}, 'alg2_starts': 3, 'notes': "
+  },
+  {
+   "defect": "the loop ending before Algorithm 2 has ended",
+   "test": "test_laptop_run_loop",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'done': ['B2L', 'A', 'C', 'D'], 'ended': False, 'live': True, 'left': 6, 'starts': 1, 'launches': [('B2L', 24, False), ('A', 23, True), ('C', 23, True), ('D', 23, True)], 'waits': 4}"
+  },
+  {
+   "defect": "a phase started a third time",
+   "test": "test_laptop_run_loop",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'done': ['B2L', 'A'], 'ended': True, 'live': False, 'left': 0, 'starts': 1, 'launches': [('B2L', 24, False), ('A', 23, True), ('C', 24, False), ('C', 24, False), ('C', 24, False)], 'waits': 5}"
+  },
+  {
+   "defect": "a phase started after the stop file appears",
+   "test": "test_laptop_run_loop",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'done': ['B2L', 'A', 'C'], 'ended': True, 'live': False, 'left': 0, 'starts': 1, 'launches': [('B2L', 24, False), ('A', 23, True), ('C', 24, False)], 'waits': 3}"
+  },
+  {
+   "defect": "a second window of the launcher starting the phases again",
+   "test": "test_laptop_one_window",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ['check']"
+  },
+  {
+   "defect": "a window that has ended taken as still running",
+   "test": "test_laptop_one_window",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: []"
+  },
+  {
+   "defect": "an import of a module beyond the standard library and numpy",
+   "test": "test_recheck_imports_nothing_of_the_stage",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'sys', 'os', 'glob', 'numpy', 'math', 'argparse', 'json', 'scipy'}"
+  },
+  {
+   "defect": "ties not averaged",
+   "test": "test_recheck_values_ranks_and_spearman",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "an above search ranked as a value",
+   "test": "test_recheck_values_ranks_and_spearman",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a draw with a failed search kept in the correlation",
+   "test": "test_recheck_values_ranks_and_spearman",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: -0.08827348295047495"
+  },
+  {
+   "defect": "the correlation of the values, not of their ranks",
+   "test": "test_recheck_values_ranks_and_spearman",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: nan"
+  },
+  {
+   "defect": "the k-th smallest with k = floor(p M)",
+   "test": "test_recheck_order_statistics",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the weighted quantile interpolating",
+   "test": "test_recheck_order_statistics",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the interval's lower end one too low",
+   "test": "test_recheck_order_statistics",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the interval's upper end one too high",
+   "test": "test_recheck_order_statistics",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the first-order share's outputs not centred",
+   "test": "test_recheck_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the variance with divisor 2n",
+   "test": "test_recheck_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the total share halved twice",
+   "test": "test_recheck_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a row with an infinite output kept",
+   "test": "test_recheck_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the weighted spread without the reliability correction",
+   "test": "test_recheck_kernel_estimate_and_tail",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (320.7905017212163, 322.0701841277858)"
+  },
+  {
+   "defect": "the quartiles of the unweighted values",
+   "test": "test_recheck_kernel_estimate_and_tail",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (108.47160329527463, 109.74126064560403)"
+  },
+  {
+   "defect": "the tail counting its threshold value",
+   "test": "test_recheck_kernel_estimate_and_tail",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (np.float64(-0.48286121308638275), -0.5256518641212254)"
+  },
+  {
+   "defect": "the estimate not renormalised",
+   "test": "test_recheck_kernel_estimate_and_tail",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.001, 4556.905865616639, 4557.391039330398)"
+  },
+  {
+   "defect": "a tail fit that is not the likelihood's maximum",
+   "test": "test_recheck_kernel_estimate_and_tail",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.1, -0.5256518641212254)"
+  },
+  {
+   "defect": "an above E3 left out instead of infinite",
+   "test": "test_recheck_d_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a draw whose EX did not end in a value kept",
+   "test": "test_recheck_d_values",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: float() argument must be a string or a real number, not 'NoneType'"
+  },
+  {
+   "defect": "a zero EX's two cases swapped",
+   "test": "test_recheck_d_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "P1's end on the wrong side",
+   "test": "test_recheck_verdict_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "P3's end on the wrong side",
+   "test": "test_recheck_verdict_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "P12's end on the wrong side",
+   "test": "test_recheck_verdict_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a largest share not strictly largest",
+   "test": "test_recheck_verdict_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a missing statistic scored",
+   "test": "test_recheck_verdict_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: 'NoneType' object is not iterable"
+  },
+  {
+   "defect": "the two models swapped",
+   "test": "test_analysis_loads_part_a_in_the_design_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('A', 0)"
+  },
+  {
+   "defect": "B's draws before A's in the pool",
+   "test": "test_analysis_loads_part_a_in_the_design_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "B's thresholds before A's in the pool",
+   "test": "test_analysis_loads_part_a_in_the_design_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a sample with a search missing taken as complete",
+   "test": "test_analysis_loads_part_a_in_the_design_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'A': True, 'B': False, 'AK': True, 'AR': True, 'AC': True}"
+  },
+  {
+   "defect": "an above left out of M",
+   "test": "test_analysis_pool_statistics_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a failed search kept in the pool's statistics",
+   "test": "test_analysis_pool_statistics_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the quantile's k off by one",
+   "test": "test_analysis_pool_statistics_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'0.01': {'k': 1, 'value_J': 1500.0}, '0.05': {'k': 1, 'value_J': 1500.0}, '0.5': {'k': 4, 'value_J': 4100.0}}"
+  },
+  {
+   "defect": "the contact's weights not applied",
+   "test": "test_analysis_pool_statistics_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the median's relative difference taken against the weighted median",
+   "test": "test_analysis_pool_statistics_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the samples given to the estimator in another order",
+   "test": "test_analysis_shares_wiring",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the ratio formed the wrong way up",
+   "test": "test_analysis_shares_wiring",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the shares' intervals on another stream",
+   "test": "test_analysis_shares_wiring",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "an above E3 left out rather than infinite",
+   "test": "test_analysis_part_c_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'searches': 10, 'failed': 1, 'EX_not_a_value': 0, 'above': 0, 'used': 8, 'median_abs_d': 0.04500000000000004, 'fraction_abs_d_le_0.10': 0.875, 'fraction_E3_above_EX': 0.75, 'd': [0.020000000000000018, -0.040000000000000036, 0.08000000000000007, 0.19999999999999996, 0.020000000000000"
+  },
+  {
+   "defect": "a failed E3 kept",
+   "test": "test_analysis_part_c_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'searches': 10, 'failed': 0, 'EX_not_a_value': 0, 'above': 1, 'used': 10, 'median_abs_d': nan, 'fraction_abs_d_le_0.10': 0.7, 'fraction_E3_above_EX': 0.7, 'd': [0.020000000000000018, -0.040000000000000036, inf, 0.08000000000000007, 0.19999999999999996, nan, 0.020000000000000018, 0.0"
+  },
+  {
+   "defect": "the lowest set's statistics over the random set",
+   "test": "test_analysis_part_c_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'searches': 10, 'failed': 1, 'EX_not_a_value': 0, 'above': 1, 'used': 9, 'median_abs_d': 0.050000000000000044, 'fraction_abs_d_le_0.10': 0.7777777777777778, 'fraction_E3_above_EX': 0.7777777777777778, 'd': [0.020000000000000018, -0.040000000000000036, inf, 0.08000000000000007, 0.199"
+  },
+  {
+   "defect": "a fit given a draw whose search did not end in a value",
+   "test": "test_analysis_part_c_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "numpy.linalg.LinAlgError: SVD did not converge in Linear Least Squares"
+  },
+  {
+   "defect": "the residuals' standard deviation with divisor n",
+   "test": "test_analysis_part_c_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('EX', {'searches': 10, 'failed': 1, 'EX_not_a_value': 0, 'above': 1, 'used': 9, 'median_abs_d': 0.050000000000000044, 'fraction_abs_d_le_0.10': 0.7777777777777778, 'fraction_E3_above_EX': 0.7777777777777778, 'd': [0.020000000000000018, -0.040000000000000036, inf, 0.08000000000000007"
+  },
+  {
+   "defect": "P1's strict end made inclusive",
+   "test": "test_scorecard_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "P3's inclusive end made strict",
+   "test": "test_scorecard_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "P5's lower end made strict",
+   "test": "test_scorecard_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.05"
+  },
+  {
+   "defect": "P4's tests scored against each other's ranges",
+   "test": "test_scorecard_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'P1': 'holds', 'P2': 'holds', 'P3': 'holds', 'P4': 'fails', 'P5': 'holds', 'P6': 'holds', 'P7': 'holds', 'P8': 'holds', 'P9': 'holds', 'P10': 'holds', 'P11': 'holds', 'P12': 'holds'}"
+  },
+  {
+   "defect": "a prediction whose part was not run scored as failing",
+   "test": "test_scorecard_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'P1': 'holds', 'P2': 'holds', 'P3': 'holds', 'P4': 'holds', 'P5': 'holds', 'P6': 'holds', 'P7': 'fails', 'P8': 'fails', 'P9': 'holds', 'P10': 'holds', 'P11': 'holds', 'P12': 'fails'}"
+  },
+  {
+   "defect": "P12's strict end made inclusive",
+   "test": "test_scorecard_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "P11's end made strict",
+   "test": "test_scorecard_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "P9's end made strict",
+   "test": "test_scorecard_rules_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
    "defect": "the smallest size taken where a larger one fits",
    "test": "test_a0_size_rule",
    "made": true,
@@ -1121,6 +1667,195 @@
   {
    "defect": "the weighted quantile as an interpolation",
    "test": "test_parta_order_statistics_with_aboves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the initial values not paid from the budget",
+   "test": "test_partc_costs_budget_arithmetic",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E2': 50000, 'EX': 0, 'E3': 32, 'N': [32], 'r': [5], 'computable': True}"
+  },
+  {
+   "defect": "the cross-section plan's half not halved",
+   "test": "test_partc_costs_budget_arithmetic",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E2': 0, 'EX': 600, 'E3': 22, 'N': [600, 7], 'r': [None, 1], 'computable': False}"
+  },
+  {
+   "defect": "the lumped thresholds not paid",
+   "test": "test_partc_costs_budget_arithmetic",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E2': 50000, 'EX': 0, 'E3': 45, 'N': [30], 'r': [5], 'computable': True}"
+  },
+  {
+   "defect": "r rounded up, not round(N/6)",
+   "test": "test_partc_costs_budget_arithmetic",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 2], 'computable': False}"
+  },
+  {
+   "defect": "the least r 2, so a plan with no lower-tail fit computed",
+   "test": "test_partc_costs_budget_arithmetic",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E2': 50000, 'EX': 0, 'E3': 30, 'N': [15], 'r': [2], 'computable': True}"
+  },
+  {
+   "defect": "the cross-section plan computed below the least r",
+   "test": "test_partc_costs_budget_arithmetic",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': True}"
+  },
+  {
+   "defect": "the two noises drawn in the other order",
+   "test": "test_partc_costs_truth_and_plans",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the target's k off by one",
+   "test": "test_partc_costs_truth_and_plans",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the chain's weights not multiplied",
+   "test": "test_partc_costs_truth_and_plans",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the chain's second density weighted by the first weights (D200 (7) as first written)",
+   "test": "test_partc_costs_truth_and_plans",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the cross-section plan's E3 read at the wrong draws",
+   "test": "test_partc_costs_truth_and_plans",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the cross-section plan's density of all draws' EX, which it has not",
+   "test": "test_partc_costs_truth_and_plans",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the relation held at its end value above the fit",
+   "test": "test_partc_costs_relation_beyond_the_fit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [-2.   1.   2.5  3. ]"
+  },
+  {
+   "defect": "the slope of the wrong end below the fit",
+   "test": "test_partc_costs_relation_beyond_the_fit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [-0.5  1.   2.5  4. ]"
+  },
+  {
+   "defect": "a coarse table",
+   "test": "test_partc_costs_tabulated_density",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.00060115168908538"
+  },
+  {
+   "defect": "the table not reaching beyond the values",
+   "test": "test_partc_costs_tabulated_density",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.47972406792087463"
+  },
+  {
+   "defect": "the table's bandwidth wrong",
+   "test": "test_partc_costs_tabulated_density",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.0994333742647139"
+  },
+  {
+   "defect": "the tail fitted with another r",
+   "test": "test_partc_costs_estimate_and_rmse",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the error not a root mean square",
+   "test": "test_partc_costs_estimate_and_rmse",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a repetition with no estimate entering the error",
+   "test": "test_partc_costs_estimate_and_rmse",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a plan not computable at a budget computed",
+   "test": "test_partc_costs_estimate_and_rmse",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': False, 'n_used': 0, 'n_not_finite': 2, 'not_converged': 2, 'wall_s': 0.9824895858764648}"
+  },
+  {
+   "defect": "the composed weights not multiplied",
+   "test": "test_partc_costs_chain_composition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'mean_F': [0.16758864175149224, 0.3696935856015297], 'se_F': [0.0075159471279861, 0.0084191538504801]}"
+  },
+  {
+   "defect": "the two second densities swapped",
+   "test": "test_partc_costs_chain_composition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'mean_F': [0.021441388949481444, 0.5268689759243128], 'se_F': [0.002320761534346648, 0.015309969200025642]}"
+  },
+  {
+   "defect": "E2 paid for the population alone",
+   "test": "test_partc_costs_budget_arithmetic",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E2': 46000, 'EX': 0, 'E3': 32, 'N': [17], 'r': [3], 'computable': True}"
+  },
+  {
+   "defect": "item 1's repetitions dropped from its record",
+   "test": "test_analysis_part_b1_keeps_every_repetition",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'random|50'"
+  },
+  {
+   "defect": "a repetition's quantiles kept as its distribution",
+   "test": "test_analysis_part_b1_keeps_every_repetition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('random', 0)"
+  },
+  {
+   "defect": "the population's positions not carried",
+   "test": "test_analysis_part_b1_keeps_every_repetition",
    "made": true,
    "caught": true,
    "failure": "AssertionError"

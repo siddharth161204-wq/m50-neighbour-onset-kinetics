@@ -27,6 +27,7 @@ except ModuleNotFoundError as _e:     # the tests of the models report it one by
 import v12_model as V12                 # noqa: E402
 import stage17_run as RUN               # noqa: E402
 import tempfile                         # noqa: E402
+import time                             # noqa: E402
 import stage13_inputs as IN13           # noqa: E402
 import stage15_inputs as IN15           # noqa: E402
 import stage3_draws as S3D              # noqa: E402
@@ -1094,6 +1095,311 @@ def test_run_records_resume_and_lowest_ex():
     ok("the runs' records, the restart and Part C's lowest draws")
 
 
+def test_run_part_c_union_once_each():
+    """Part C's two sets run as one list (part C, D201): the random choice first, then the draws of the lowest EX not
+    already in it, so that a draw in both is searched once; each record names the set that brought it; a second
+    start searches nothing again. Catches: a draw in both sets searched twice, a draw of the lowest set left out, the
+    set named wrongly, a search made again on a restart."""
+    saved = (RUN.RUNS, dict(RUN.N_PART_A), MD.threshold, MD.part_c_random, RUN.N_C50)
+    tmp = tempfile.mkdtemp(prefix="s17runc_")
+    calls = []
+
+    def fake(model, test, draw, log=None, label=None):
+        calls.append((model, MD.draw_key(draw)))
+        return _fake_threshold(model, test, draw, log, label)
+    try:
+        RUN.RUNS = tmp
+        RUN.N_PART_A[RUN.PT] = 3
+        RUN.N_PART_A[RUN.ST] = 2
+        RUN.N_C50 = 2
+        MD.threshold = fake
+        RUN.work_a(1, 1)
+        low = RUN.lowest_ex(2)
+        other = [j for j in range(6) if j not in low][0]
+        MD.part_c_random = lambda n, *a, **k: [other, low[1]]
+        u = RUN.units("C")
+        assert u == [other, low[1], low[0]], (u, low, other)
+        calls.clear()
+        RUN.work_c("C", 1, 2)
+        RUN.work_c("C", 2, 2)
+        recs = RUN.read_lines(os.path.join(tmp, "partc", "thr_w*.jsonl"))
+        assert sorted(r["pool"] for r in recs) == sorted(u) and len(calls) == 3, (recs, calls)
+        by = {r["pool"]: r["chosen_by"] for r in recs}
+        assert by == {other: "C150", low[1]: "C150", low[0]: "C50"}, by
+        assert all(m == "resolved" for m, _ in calls)
+        RUN.work_c("C", 1, 1)
+        assert len(calls) == 3
+    finally:
+        RUN.RUNS, MD.threshold, MD.part_c_random, RUN.N_C50 = saved[0], saved[2], saved[3], saved[4]
+        RUN.N_PART_A.clear(); RUN.N_PART_A.update(saved[1])
+    ok("Part C's two sets as one list, each draw searched once")
+
+
+def test_runs_stop_at_the_stop_file():
+    """A worker stops before its next search once results/stage17_STOP exists, in Part A, Part B's population, Part C
+    and Algorithm 2 alike, and goes on from where it stopped once the file is gone (the laptop's stop, D201); a
+    paused Algorithm 2 is recorded as paused. Catches: the file read only when a worker starts, a search started
+    after the file appears, a paused Algorithm 2 recorded as completed or as stopped by a failed search."""
+    import stage17_partb as PB
+    saved = (RUN.RUNS, dict(RUN.N_PART_A), RUN.N0, RUN.STOP, MD.threshold, MD.part_c_random, PB.RES)
+    tmp = tempfile.mkdtemp(prefix="s17stop_")
+    calls = []
+
+    def fake(model, test, draw, log=None, label=None):
+        calls.append(model)
+        if len(calls) == 1:
+            open(RUN.STOP, "w").close()                   # the file appears while the first search runs
+        return _fake_threshold(model, test, draw, log, label)
+    try:
+        RUN.RUNS = tmp
+        PB.RES = tmp
+        RUN.STOP = os.path.join(tmp, "stage17_STOP")
+        RUN.N_PART_A[RUN.PT] = 3
+        RUN.N_PART_A[RUN.ST] = 2
+        RUN.N0 = 40
+        MD.threshold = fake
+        MD.part_c_random = lambda n, *a, **k: [0, 1]
+        RUN.work_a(1, 1)
+        assert len(calls) == 1 and len(RUN.read_lines(os.path.join(tmp, "parta", "thr_w*.jsonl"))) == 1, calls
+        RUN.work_b2l(1, 1)
+        RUN.work_c("C150", 1, 1)
+        assert len(calls) == 1 and not RUN.read_lines(os.path.join(tmp, "partb", "lumped_w*.jsonl"))
+        assert not RUN.read_lines(os.path.join(tmp, "partc", "thr_w*.jsonl"))
+        os.remove(RUN.STOP)
+        RUN.work_a(1, 1)
+        RUN.work_b2l(1, 1)
+        RUN.work_c("C150", 1, 1)
+        assert len(RUN.read_lines(os.path.join(tmp, "parta", "thr_w*.jsonl"))) == 2 * 5 * (3 + 2)
+        assert len(RUN.read_lines(os.path.join(tmp, "partb", "lumped_w*.jsonl"))) == 40
+        assert len(RUN.read_lines(os.path.join(tmp, "partc", "thr_w*.jsonl"))) == 2
+        n_before = len(calls)
+        open(RUN.STOP, "w").close()
+        res = PB.run_alg2(N=10, r=2, n0=3)
+        assert res["status"] == "paused" and len(calls) == n_before, (res["status"], len(calls) - n_before)
+        os.remove(RUN.STOP)
+        res = PB.run_alg2(N=10, r=2, n0=3)
+        assert res["status"] == "completed" and len(calls) == n_before + 13, (res["status"], len(calls) - n_before)
+    finally:
+        RUN.RUNS, RUN.N0, RUN.STOP, MD.threshold, MD.part_c_random, PB.RES = (saved[0], saved[2], saved[3],
+                                                                               saved[4], saved[5], saved[6])
+        RUN.N_PART_A.clear(); RUN.N_PART_A.update(saved[1])
+    ok("a stop file stops every worker before its next search")
+
+
+def test_laptop_check_compare():
+    """The laptop check (D201) passes a search that repeats Part A0's record within 0.01 s and 0.01 K and fails one
+    that differs in an energy, an outcome or the bracket, or by more than either tolerance. Catches: a tolerance not
+    applied, outcomes or energies not compared, the bracket not compared."""
+    import stage17_laptop as LP
+    ref = {"status": "bracket", "lo_J": 10.0, "hi_J": 12.0,
+           "runs": [{"E_J": 8.0, "event": False, "t_s": None, "peak_C": 200.0},
+                    {"E_J": 12.0, "event": True, "t_s": 100.0, "peak_C": 256.0},
+                    {"E_J": 10.0, "event": False, "t_s": None, "peak_C": 250.0}]}
+
+    def res(**kw):
+        r = json.loads(json.dumps(ref))
+        k, field, v = kw.get("run", (None, None, None))
+        if k is not None:
+            r["runs"][k][field] = v
+        r.update(kw.get("top", {}))
+        return r
+    assert LP.compare(res(), ref)["passed"]
+    c = LP.compare(res(run=(1, "t_s", 100.006), top={}), ref)
+    assert c["passed"] and close(c["t_C8_largest_difference_s"], 0.006, 1e-9)
+    c = LP.compare(res(run=(2, "peak_C", 250.009)), ref)
+    assert c["passed"] and close(c["peak_largest_difference_K"], 0.009, 1e-9)
+    assert not LP.compare(res(run=(1, "t_s", 100.02)), ref)["passed"]
+    assert not LP.compare(res(run=(0, "peak_C", 200.02)), ref)["passed"]
+    assert not LP.compare(res(run=(2, "E_J", 10.5)), ref)["passed"]
+    assert not LP.compare(res(run=(0, "event", True)), ref)["passed"]
+    assert not LP.compare(res(top={"hi_J": 11.0}), ref)["passed"]
+    assert not LP.compare(res(top={"status": "failed"}), ref)["passed"]
+    ok("the laptop check's comparison with Part A0's records")
+
+
+def test_laptop_phases_in_order():
+    """The laptop's phases (D203 (3)): Part B's population first, then Part A, then Part C, then Part C item 3, each
+    once the one before is complete; Algorithm 2 due from its population's completion until it has ended, a paused
+    one due again; each phase's workers split K of N. Catches: a phase started before the one it needs is complete,
+    Algorithm 2 due before its population exists or after it has ended, Part C item 3 taken as complete with a
+    repetition missing, a phase's workers not split."""
+    import stage17_laptop as LP
+    import stage17_partb as PB
+    import stage17_partc_costs as PC
+    saved = (RUN.RUNS, dict(RUN.N_PART_A), RUN.N0, RUN.N_C50, MD.threshold, MD.part_c_random, PB.RES, LP.ALG2_OUT,
+             PC.REL, PC.RUNS, PC.N_REPS, PC.BUDGETS_H)
+    tmp = tempfile.mkdtemp(prefix="s17lap_")
+    costs = {"E2": 1.0, "EX": 300.0, "E3": 4000.0}
+    try:
+        RUN.RUNS = tmp
+        PB.RES = tmp
+        LP.ALG2_OUT = os.path.join(tmp, "stage17_partb_alg2.json")
+        PC.REL = os.path.join(tmp, "stage17_partc_costs_relations.json")
+        PC.RUNS = os.path.join(tmp, "partc_costs")
+        PC.N_REPS = 2
+        PC.BUDGETS_H = (50, 100)
+        RUN.N_PART_A[RUN.PT] = 3
+        RUN.N_PART_A[RUN.ST] = 2
+        RUN.N0 = 40
+        RUN.N_C50 = 2
+        MD.threshold = _fake_threshold
+        MD.part_c_random = lambda n, *a, **k: [0, 1]
+        assert LP.next_phase() == "B2L" and not LP.alg2_due()
+        assert [a[3] + a[5] + a[7] for _, a in LP.commands("B2L", 3)] == ["B2L13", "B2L23", "B2L33"]
+        RUN.work_b2l(1, 2)
+        assert LP.next_phase() == "B2L" and not LP.alg2_due()
+        RUN.work_b2l(2, 2)
+        assert LP.next_phase() == "A" and LP.alg2_due()
+        cmd = LP.commands("A", 11)
+        assert [nm for nm, _ in cmd] == ["w%02d" % k for k in range(1, 12)], cmd
+        assert all(a[:4] == ["stage17_run.py", "work", "--part", "A"] and a[4:] == ["--worker", str(k), "--of", "11"]
+                   for k, (_, a) in enumerate(cmd, 1)), cmd
+        RUN.work_a(1, 2)
+        assert LP.next_phase() == "A"
+        RUN.work_a(2, 2)
+        assert LP.next_phase() == "C"
+        assert [a[3] + a[5] + a[7] for _, a in LP.commands("C", 4)] == ["C14", "C24", "C34", "C44"]
+        RUN.work_c("C", 1, 1)
+        assert LP.next_phase() == "D"
+        assert LP.commands("D", 2) == [("w01", ["stage17_partc_costs.py", "work", "--worker", "1", "--of", "2"]),
+                                       ("w02", ["stage17_partc_costs.py", "work", "--worker", "2", "--of", "2"])]
+        json.dump({"costs_s": costs}, open(PC.REL, "w"))
+        X, _J, _cnt = PB.alg2_population()
+        units = [u for u in PC._units() if PC.counts(u[0], costs, X.size, n_e2=RUN.N0)[u[1]]["computable"]]
+        assert units and len(units) < len(PC._units()), units       # some plans are not computable here
+        os.makedirs(PC.RUNS)
+        with open(os.path.join(PC.RUNS, "w1.jsonl"), "w") as fh:
+            for b, plan, k in units[:-1]:
+                fh.write(json.dumps({"budget_h": b, "plan": plan, "k": k}) + "\n")
+        assert LP.next_phase() == "D"
+        with open(os.path.join(PC.RUNS, "w2.jsonl"), "w") as fh:
+            b, plan, k = units[-1]
+            fh.write(json.dumps({"budget_h": b, "plan": plan, "k": k}) + "\n")
+        assert LP.next_phase() is None
+        assert LP.alg2_due()
+        json.dump({"status": "paused"}, open(LP.ALG2_OUT, "w"))
+        assert LP.alg2_due()
+        json.dump({"status": "stopped"}, open(LP.ALG2_OUT, "w"))
+        assert not LP.alg2_due()
+        json.dump({"status": "completed"}, open(LP.ALG2_OUT, "w"))
+        assert not LP.alg2_due()
+        os.remove(os.path.join(tmp, "partc", "thr_w1.jsonl"))
+        assert LP.next_phase() == "C"
+    finally:
+        (RUN.RUNS, RUN.N0, RUN.N_C50, MD.threshold, MD.part_c_random, PB.RES, LP.ALG2_OUT, PC.REL, PC.RUNS,
+         PC.N_REPS, PC.BUDGETS_H) = (saved[0], saved[2], saved[3], saved[4], saved[5], saved[6], saved[7], saved[8],
+                                     saved[9], saved[10], saved[11])
+        RUN.N_PART_A.clear(); RUN.N_PART_A.update(saved[1])
+    ok("the laptop's phases in order, each with the processes it needs")
+
+
+def _laptop_loop(alg2_lives, phase_done=None, stop_before=None, n=24):
+    """Runs the laptop's loop (`stage17_laptop.run_phases`) with every process stood in for: a phase is complete after
+    its launch unless phase_done says otherwise; Algorithm 2's k-th start runs for alg2_lives[k][0] of the loop's
+    waits and then has ended if alg2_lives[k][1] (else it stopped without ending); the stop file appears before the
+    phase stop_before. Returns the launches (phase, workers, Algorithm 2 running) and the loop's own record."""
+    import stage17_laptop as LP
+    names = ("launch", "monitor", "start_alg2", "alg2_alive", "make_zip", "next_phase", "alg2_due")
+    saved = {k: getattr(LP, k) for k in names}
+    saved_stop = RUN.STOP
+    tmp = tempfile.mkdtemp(prefix="s17loop_")
+    order = ["B2L", "A", "C", "D"]
+    st = {"done": [], "ended": False, "live": False, "left": 0, "starts": 0, "launches": [], "waits": 0}
+    phase_done = phase_done or {}
+
+    def launch(phase, m, alg2=None):
+        st["launches"].append((phase, m, st["live"]))
+        if phase_done.get(phase, True):
+            st["done"].append(phase)
+        return [7]
+
+    def start_alg2():
+        assert not st["live"], "Algorithm 2 started while it runs"
+        assert "B2L" in st["done"], "Algorithm 2 started before its population"
+        st["live"], st["left"] = True, alg2_lives[st["starts"]][0]
+        st["starts"] += 1
+        return {"pid": 99, "started_utc": "2026-12-07T16:30:00Z"}
+
+    def monitor(pids, limits=None, alg2=None):
+        st["waits"] += 1
+        if st["live"]:
+            st["left"] -= 1
+            if st["left"] <= 0:
+                st["live"] = False
+                st["ended"] = alg2_lives[st["starts"] - 1][1]
+
+    def next_phase():
+        p = next((q for q in order if q not in st["done"]), None)
+        if p is not None and p == stop_before:
+            open(RUN.STOP, "w").close()
+        return p
+    try:
+        RUN.STOP = os.path.join(tmp, "stage17_STOP")
+        LP.launch, LP.monitor, LP.start_alg2, LP.make_zip, LP.next_phase = launch, monitor, start_alg2, (
+            lambda: None), next_phase
+        LP.alg2_alive = lambda a: st["live"]
+        LP.alg2_due = lambda: "B2L" in st["done"] and not st["ended"]
+        out = LP.run_phases(n)
+    finally:
+        for k, v in saved.items():
+            setattr(LP, k, v)
+        RUN.STOP = saved_stop
+    return st, out
+
+
+def test_laptop_run_loop():
+    """The laptop's loop (D203 (3)): Part B's population with N workers, then each phase with N - 1 beside Algorithm
+    2, which starts once its population is complete, is never started while it runs, is started again once if it
+    stops without ending and not a third time, and is waited for after the last phase; a phase not complete after
+    two starts is not started a third time; the stop file ends the loop before the next phase. Catches: Algorithm 2
+    started twice at once or a third time, a phase given N workers while Algorithm 2 runs, the loop ending before
+    Algorithm 2 has ended, a phase started a third time, a phase started after the stop file appears."""
+    st, out = _laptop_loop([(2, True)])
+    assert st["launches"] == [("B2L", 24, False), ("A", 23, True), ("C", 23, True), ("D", 24, False)], st
+    assert out["complete"] and out["alg2_starts"] == 1 and st["ended"], out
+    st, out = _laptop_loop([(9, True)])
+    assert [x[1] for x in st["launches"]] == [24, 23, 23, 23] and st["ended"] and st["waits"] == 9 + 1, st
+    assert out["complete"], out
+    st, out = _laptop_loop([(1, False), (5, True)])
+    assert out["alg2_starts"] == 2 and st["ended"] and out["complete"], (st, out)
+    assert st["launches"] == [("B2L", 24, False), ("A", 23, True), ("C", 23, True), ("D", 23, True)], st
+    st, out = _laptop_loop([(1, False), (1, False), (1, True)])
+    assert out["alg2_starts"] == 2 and not st["ended"] and not out["complete"] and out["notes"], (st, out)
+    st, out = _laptop_loop([(1, True)], phase_done={"C": False})
+    assert [x[0] for x in st["launches"]] == ["B2L", "A", "C", "C"] and not out["complete"] and out["notes"], st
+    st, out = _laptop_loop([(1, True)], stop_before="C")
+    assert [x[0] for x in st["launches"]] == ["B2L", "A"] and not out["complete"], st
+    ok("the laptop's loop: Algorithm 2 beside the phases, each started at most twice")
+
+
+def test_laptop_one_window():
+    """A second window of the launcher, while the first one's process lives, only shows the progress and starts
+    nothing; once that process has ended a new window goes on. Catches: two windows each starting the next phase
+    and Algorithm 2, so that every search is made twice."""
+    import subprocess
+    import stage17_laptop as LP
+    saved = (LP.LOCK, LP.check, LP.NEEDS)
+    tmp = tempfile.mkdtemp(prefix="s17win_")
+    calls = []
+    try:
+        LP.LOCK = os.path.join(tmp, "stage17_laptop_workers.json")
+        LP.NEEDS = []
+        LP.check = lambda: calls.append("check") or False
+        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        json.dump({"phase": "A", "started_utc": now, "workers": 0, "pids": [],
+                   "launcher": {"pid": os.getppid(), "started_utc": now}}, open(LP.LOCK, "w"))
+        assert LP.main() == 0 and calls == [], calls
+        p = subprocess.Popen([sys.executable, "-c", "pass"])
+        p.wait()
+        json.dump({"phase": "A", "started_utc": now, "workers": 0, "pids": [],
+                   "launcher": {"pid": p.pid, "started_utc": now}}, open(LP.LOCK, "w"))
+        assert LP.main() == 1 and calls == ["check"], calls
+        assert json.load(open(LP.LOCK))["launcher"]["pid"] == os.getpid()
+    finally:
+        LP.LOCK, LP.check, LP.NEEDS = saved
+    ok("one window of the launcher at a time")
+
+
 def test_a0_size_rule():
     """A0.6's rule for a size: the largest of the offered sizes whose cost, the size times the cost of one unit, is
     within the limit, and none where none is. Worked by hand: at 5 (1.18 + 327.8) s per draw, 1,000 draws cost
@@ -1392,6 +1698,578 @@ def test_parta_order_statistics_with_aboves():
     w = np.r_[np.full(250, 1.0), np.full(250, 3.0)]
     assert PA.weighted_quantile(v, w, 0.5) == 334.0           # 250 + 3 k >= 500: k = 84
     ok("Part A's rank correlation, its fraction above, and the weighted quantile")
+
+
+# ------------------------------------------------------------------------------------------------ the analysis of the runs
+def test_analysis_loads_part_a_in_the_design_order():
+    """Part A's records read back as arrays in the design's order (`stage17_analysis.load_part_a`): sample by sample,
+    draw i of a sample at position i, E2 from the lumped search and EX from the cross-section's, the pool A then B
+    as `stage17_models.pool_draw` orders it, a sample complete only when both of every draw's searches are recorded.
+    Catches: the two models swapped, the samples mixed, B before A in the pool, a sample with a search missing taken
+    as complete."""
+    import stage17_analysis as AN
+    saved = (RUN.RUNS, dict(RUN.N_PART_A), MD.threshold)
+    tmp = tempfile.mkdtemp(prefix="s17an_")
+    try:
+        RUN.RUNS = tmp
+        RUN.N_PART_A[RUN.PT] = 3
+        RUN.N_PART_A[RUN.ST] = 2
+        MD.threshold = _fake_threshold
+        RUN.work_a(1, 2)
+        part = AN.load_part_a(RUN.PT)
+        flags = {s: part["samples"][s]["complete"] for s in RUN.SAMPLES}
+        assert flags == {"A": True, "B": False, "AK": False, "AR": False, "AC": False}, flags
+        RUN.work_a(2, 2)
+        part = AN.load_part_a(RUN.PT)
+        D = MD.design(3)
+        assert part["n"] == 3 and all(part["samples"][s]["complete"] for s in RUN.SAMPLES)
+        for s in RUN.SAMPLES:
+            S = part["samples"][s]
+            for i in range(3):
+                assert S["E2"][i] == 1000.0 + D[s][i]["h_c"] and S["EX"][i] == 9000.0 - 2.0 * D[s][i]["h_c"], (s, i)
+                assert S["E2_status"][i] == "bracket" and S["draws"][i] == D[s][i]
+        P = AN.pool(part)
+        assert [d["h_c"] for d in P["draws"]] == [MD.pool_draw(D, j)["h_c"] for j in range(6)]
+        assert np.array_equal(P["EX"], np.array([9000.0 - 2.0 * MD.pool_draw(D, j)["h_c"] for j in range(6)]))
+        assert AN.load_part_a(RUN.ST)["n"] == 2
+    finally:
+        RUN.RUNS, MD.threshold = saved[0], saved[2]
+        RUN.N_PART_A.clear(); RUN.N_PART_A.update(saved[1])
+    ok("Part A's records read back in the design's order")
+
+
+def test_analysis_pool_statistics_by_hand():
+    """The pool's statistics (predictions, How each statistic is computed), worked by hand on eight draws. EX: 1,500,
+    1,800, 900, an above, 4,100, 2,000, 4,500 and 7,000 J; E2: 1,000, 2,000, a zero, 3,000, 4,000, a failed search,
+    5,000 and 6,000 J; contact weights 1 except 9 for the last draw. Quantiles of EX, k = ceil(p M) with M = 8 and the
+    above last: the 1 % and 5 % are the smallest, 900 J, the median the 4th, 2,000 J; with EX at nominal 2,000 J the
+    5 % quantile lies 0.55 below it. Weighted by the contact, the median is the smallest value whose share reaches
+    half: 7,000 J (shares 1/16 to 6/16, then 15/16), 2.5 above the unweighted. The distribution function of EX at
+    1,000 and 2,000 J: 1/8 and 4/8, weighted 1/16 and 4/16; of E2 (the failed search out, the zero at 0 J): 2/7 and
+    3/7. EX above E2 in 5 of the 7 draws where neither failed. Catches: the above left out of M, the failed draw kept,
+    the quantile's k off by one, the weights not applied, the median's relative difference against the wrong value."""
+    import stage17_analysis as AN
+    EX = np.array([1500.0, 1800.0, 900.0, np.nan, 4100.0, 2000.0, 4500.0, 7000.0])
+    sx = ["bracket", "bracket", "bracket", "above", "bracket", "bracket", "bracket", "bracket"]
+    E2 = np.array([1000.0, 2000.0, 0.0, 3000.0, 4000.0, np.nan, 5000.0, 6000.0])
+    s2 = ["bracket", "bracket", "zero", "bracket", "bracket", "failed", "bracket", "bracket"]
+    hc = np.array([1.0] * 7 + [9.0])
+    st = AN.pool_statistics(E2, s2, EX, sx, hc, 2000.0, grid=np.array([1000.0, 2000.0]), n_boot=50)
+    q = st["quantiles"]["EX"]
+    assert [q[k]["value_J"] for k in ("0.01", "0.05", "0.5")] == [900.0, 900.0, 2000.0], q
+    assert [q[k]["k"] for k in ("0.01", "0.05", "0.5")] == [1, 1, 4] and st["M"]["EX"] == 8 and st["M"]["E2"] == 7
+    assert close(st["q05_below_nominal_EX"], 0.55, 1e-12)
+    assert st["quantiles_weighted"]["EX"]["0.5"]["value_J"] == 7000.0
+    assert close(st["median_weighted_vs_unweighted_EX"], 2.5, 1e-12)
+    assert np.allclose(st["F"]["EX"]["F"], [1 / 8, 4 / 8]) and np.allclose(st["F"]["E2"]["F"], [2 / 7, 3 / 7])
+    assert np.allclose(st["F_weighted"]["EX"], [1 / 16, 4 / 16]), st["F_weighted"]["EX"]
+    assert close(st["fraction_EX_above_E2"]["fraction"], 5 / 7, 1e-15) and st["fraction_EX_above_E2"]["draws"] == 7
+    assert st["failed"] == {"E2": 1, "EX": 0}
+    rho, m = __import__("stage17_parta").spearman(E2, s2, EX, sx)
+    assert st["spearman"] == {"rho": rho, "draws": m}
+    nb = AN.not_bracketing(["bracket", "zero", "above", "failed", "bracket", "bracket", "bracket", "bracket"])
+    assert nb == {"searches": 8, "zero": 1, "above": 1, "failed": 1, "fraction": 3 / 8}, nb
+    ok("the pool's statistics, worked by hand")
+
+
+def test_analysis_shares_wiring():
+    """Part A's shares (predictions): E2, EX and EX/E2 from the five samples, the samples A with K, then R, then C
+    taken from B in that order, intervals from the stream [20261207, 7]. On the design's draws with E2 a function of
+    the contact alone and EX one of the specific heat alone, C owns E2 and R owns EX. Catches: the samples given to
+    the estimator in another order, the ratio formed the wrong way up, the seed of the intervals not the registered
+    one."""
+    import stage17_analysis as AN
+    D = MD.design(250)
+    samples = {}
+    for s in RUN.SAMPLES:
+        h = np.array([d["h_c"] for d in D[s]])
+        c = np.array([d["c_roll"] for d in D[s]])
+        samples[s] = {"E2": 1000.0 + h, "E2_status": ["bracket"] * 250, "EX": 5.0 * c, "EX_status": ["bracket"] * 250,
+                      "complete": True}
+    sh = AN.part_a_shares(samples, n_boot=20)
+    K, R, C = 0, 1, 2
+    assert sh["E2"]["first_order"][C] > 0.85 and max(sh["E2"]["first_order"][K], sh["E2"]["first_order"][R]) < 0.15
+    assert sh["EX"]["first_order"][R] > 0.85 and max(sh["EX"]["first_order"][K], sh["EX"]["first_order"][C]) < 0.15
+    y = {s: (samples[s]["EX"] / samples[s]["E2"]) for s in RUN.SAMPLES}
+    ref = SH.shares_from_outputs(y["A"], y["B"], [y["AK"], y["AR"], y["AC"]], n_boot=20, seed=[20261207, 7])
+    assert sh["ratio"]["first_order"] == ref["first_order"] and sh["ratio"]["total"] == ref["total"]
+    assert sh["ratio"]["first_order_interval"] == ref["first_order_interval"]
+    assert sh["ratio"]["total_interval"] == ref["total_interval"]
+    ok("Part A's shares wired to the five samples in order")
+
+
+def test_analysis_part_b1_keeps_every_repetition():
+    """Part B item 1's record keeps every repetition's estimates (its quantiles and its distribution function at the
+    pool's quantiles) by way and size, and the pool positions of the population, so that the independent check (V3)
+    can recompute every error from them. Catches: the repetitions dropped, a repetition of another way or size kept
+    under a key, the positions not carried."""
+    import stage17_analysis as AN
+    import stage17_partb as PB
+    g = np.random.default_rng(9)
+    X = g.uniform(2000.0, 9000.0, 300)
+    Y = 0.8 * X + 3000.0 + g.normal(0.0, 100.0, 300)
+    keep = list(range(0, 600, 2))
+    saved = AN.b1_population
+    AN.b1_population = lambda test: {"X": X, "Y": Y, "positions": keep, "left_out": 300}
+    try:
+        out = AN.part_b1(AN.PT, n_reps=3, sizes=(50,))
+    finally:
+        AN.b1_population = saved
+    assert out["positions"] == keep and out["left_out"] == 300
+    S = PB.setup(X, Y)
+    for way in PB.WAYS:
+        reps = out["reps"]["%s|50" % way]
+        assert len(reps) == 3
+        for k in range(3):
+            r = PB.one(way, S, 50, k)
+            assert reps[k]["q"] == [float(v) for v in r["q"]] and reps[k]["F"] == [float(v) for v in r["F"]], (way, k)
+    ok("Part B item 1's record keeps every repetition")
+
+
+def test_analysis_part_c_by_hand():
+    """Part C's statistics (predictions), worked by hand on fourteen pool positions: the random set 0 to 9 and the
+    lowest set 10, 11 and 0. d = E3/EX - 1; an above E3 enters with d infinite; a failed E3 is left out and counted.
+    In the random set d is 0.02, -0.04, infinite, 0.08, 0.20, none (failed), 0.02, 0.05, 0 and 0.05, so the median of
+    |d| over nine is 0.05 and 7 of 9 lie within 0.10; in the lowest set d is 0.10, 0.12 and 0.02 (median 0.10), and
+    E3 lies above EX in all three. The fits of E3 on EX and on E2 leave out every draw with an above or a failed
+    search among the three and use the other eight of the random set, the residuals' standard deviation with
+    divisor n - 1. Catches: an above E3 left out rather than infinite, the failed draw kept, the lowest set's median
+    over the random set, a fit given a draw whose search did not end in a value, the standard deviation with divisor
+    n."""
+    import stage17_analysis as AN
+    EX = np.array([1000.0, 2000.0, 3000.0, 4000.0, 5000.0, 6000.0, 7000.0, 8000.0, 9000.0, 10000.0, 500.0, 600.0,
+                   11000.0, 12000.0])
+    E3 = np.array([1020.0, 1920.0, np.nan, 4320.0, 6000.0, np.nan, 7140.0, 8400.0, 9000.0, 10500.0, 550.0, 672.0,
+                   np.nan, np.nan])
+    s3 = ["bracket", "bracket", "above", "bracket", "bracket", "failed"] + ["bracket"] * 6 + [None, None]
+    E2 = np.array([800.0, 1500.0, 2500.0, 3500.0, 3900.0, 4000.0, 5200.0, 6100.0, 7000.0, 8300.0, 400.0, 450.0,
+                   9000.0, 9500.0])
+    sx = ["bracket"] * 14
+    s2 = ["bracket"] * 14
+    c = AN.part_c_statistics(E3, s3, EX, sx, E2, s2, list(range(10)), [10, 11, 0])
+    r = c["random"]
+    assert r["searches"] == 10 and r["failed"] == 1 and r["above"] == 1 and r["used"] == 9, r
+    assert close(r["median_abs_d"], 0.05, 1e-12) and close(r["fraction_abs_d_le_0.10"], 7 / 9, 1e-15), r
+    lo = c["lowest"]
+    assert close(lo["median_abs_d"], 0.10, 1e-12) and close(lo["fraction_E3_above_EX"], 1.0, 0), lo
+    keep = [0, 1, 3, 4, 6, 7, 8, 9]
+    for key, X in (("EX", EX), ("E2", E2)):
+        f = MF.fit_plr(X[keep], E3[keep])
+        res = E3[keep] - MF.plr_eval(f, X[keep])
+        assert close(r["residual_sd_on_" + key], float(np.std(res, ddof=1)), 1e-9), (key, r)
+    assert r["fit_draws"] == 8 and r["residual_sd_on_E2"] > 0
+    assert close(r["sd_ratio_EX_over_E2"], r["residual_sd_on_EX"] / r["residual_sd_on_E2"], 1e-15)
+    import stage17_parta as PA
+    assert r["spearman_E3_EX"]["rho"] == PA.spearman(E3[:10], s3[:10], EX[:10], sx[:10])[0]
+    assert r["spearman_E3_E2"]["rho"] == PA.spearman(E3[:10], s3[:10], E2[:10], s2[:10])[0]
+    ok("Part C's statistics, worked by hand")
+
+
+def _score_stats(**over):
+    """A stand-in for the statistics the scorecard reads, every prediction holding; `over` changes one entry."""
+    sh = lambda K, R, C: {"first_order": [K, R, C], "total": [K + 0.01, R + 0.01, C + 0.01]}
+    A = {RUN.PT: {"shares": {"E2": sh(0.02, 0.1, 0.85), "EX": sh(0.03, 0.2, 0.75), "ratio": sh(0.0, 0.3, 0.6)},
+                  "pool": {"spearman": {"rho": 0.85}, "fraction_EX_above_E2": {"fraction": 0.92},
+                           "q05_below_nominal_EX": 0.15, "median_weighted_vs_unweighted_EX": -0.10},
+                  "not_bracketing": {"lumped": {"fraction": 0.004}, "section": {"fraction": 0.0}}},
+         RUN.ST: {"shares": {"E2": sh(0.07, 0.85, 0.05), "EX": sh(0.03, 0.85, 0.05), "ratio": sh(0.1, 0.6, 0.1)},
+                  "pool": {"spearman": {"rho": 0.65}, "fraction_EX_above_E2": {"fraction": 0.01},
+                           "q05_below_nominal_EX": 0.15, "median_weighted_vs_unweighted_EX": -0.005},
+                  "not_bracketing": {"lumped": {"fraction": 0.0}, "section": {"fraction": 0.0}}}}
+    stats = {"A": A, "B1": {RUN.PT: {"gain_q_optimal_150_0.05": 1.1}, RUN.ST: {"gain_q_optimal_150_0.05": 1.3}},
+             "B2": {"status": "completed", "scored": [{"inside": True}, {"inside": True}, {"inside": True}]},
+             "C": {"random": {"median_abs_d": 0.02, "fraction_abs_d_le_0.10": 0.95, "sd_ratio_EX_over_E2": 0.2},
+                   "lowest": {"median_abs_d": 0.05}}}
+    for path, v in over.items():
+        keys = path.split("__")
+        d = stats
+        for k in keys[:-1]:
+            d = d[{"PT": RUN.PT, "ST": RUN.ST}.get(k, k)]
+        d[{"PT": RUN.PT, "ST": RUN.ST}.get(keys[-1], keys[-1])] = v
+    return stats
+
+
+def test_scorecard_rules_at_their_ends():
+    """Each prediction's registered rule (predictions_stage17.md), tried at and just beyond its ends: P1 below 0.15
+    (strictly); P2 eight comparisons; P3 at least 0.70, and between 0.40 and 0.90; P4 at least 80 % and at most 5 %;
+    P5 between 0.05 and 0.30; P6 between 0.8 and 2.0; P7 all three inside; P8 at most 0.05 with at least 90 %, and
+    at most 0.10; P9 at most 0.02; P10 the largest share of the ratio C's and R's; P11 at least 5 % below, and within
+    2 %; P12 below 0.5. A part that was not run leaves its predictions not scored. Catches: a strict end made
+    inclusive or an inclusive one strict, a test's statistic scored against the other test's range, a missing part
+    scored as failing."""
+    import stage17_analysis as AN
+
+    def v(**over):
+        return {r["id"]: r["verdict"] for r in AN.score(_score_stats(**over))}
+    base = v()
+    assert all(x == "holds" for x in base.values()) and sorted(base) == sorted("P%d" % k for k in range(1, 13)), base
+    sh = lambda K, R, C: {"first_order": [K, R, C], "total": [K + 0.01, R + 0.01, C + 0.01]}
+    assert v(A__PT__shares__EX=sh(0.15, 0.1, 0.75))["P1"] == "fails"
+    assert v(A__PT__shares__EX=sh(0.1499, 0.1, 0.75))["P1"] == "holds"
+    assert v(A__ST__shares__E2=sh(0.07, 0.30, 0.50))["P2"] == "fails"
+    assert v(A__PT__shares__EX={"first_order": [0.03, 0.2, 0.75], "total": [0.04, 0.8, 0.76]})["P2"] == "fails"
+    assert v(A__PT__pool__spearman={"rho": 0.70})["P3"] == "holds"
+    assert v(A__PT__pool__spearman={"rho": 0.6999})["P3"] == "fails"
+    assert v(A__ST__pool__spearman={"rho": 0.90})["P3"] == "holds" and v(A__ST__pool__spearman={"rho": 0.91})["P3"] == "fails"
+    assert v(A__ST__pool__spearman={"rho": 0.40})["P3"] == "holds" and v(A__ST__pool__spearman={"rho": 0.39})["P3"] == "fails"
+    assert v(A__PT__pool__fraction_EX_above_E2={"fraction": 0.80})["P4"] == "holds"
+    assert v(A__PT__pool__fraction_EX_above_E2={"fraction": 0.79})["P4"] == "fails"
+    assert v(A__ST__pool__fraction_EX_above_E2={"fraction": 0.05})["P4"] == "holds"
+    assert v(A__ST__pool__fraction_EX_above_E2={"fraction": 0.052})["P4"] == "fails"
+    for x, want in ((0.05, "holds"), (0.30, "holds"), (0.049, "fails"), (0.301, "fails")):
+        assert v(A__ST__pool__q05_below_nominal_EX=x)["P5"] == want, x
+    for x, want in ((0.8, "holds"), (2.0, "holds"), (0.79, "fails"), (2.01, "fails")):
+        assert v(B1__PT={"gain_q_optimal_150_0.05": x})["P6"] == want, x
+    assert v(B2={"status": "completed", "scored": [{"inside": True}, {"inside": False}, {"inside": True}]})["P7"] == "fails"
+    assert v(C__random__median_abs_d=0.05)["P8"] == "holds" and v(C__random__median_abs_d=0.051)["P8"] == "fails"
+    assert v(**{"C__random__fraction_abs_d_le_0.10": 0.90})["P8"] == "holds"
+    assert v(**{"C__random__fraction_abs_d_le_0.10": 0.89})["P8"] == "fails"
+    assert v(C__lowest__median_abs_d=0.10)["P8"] == "holds" and v(C__lowest__median_abs_d=0.11)["P8"] == "fails"
+    assert v(A__ST__not_bracketing__section={"fraction": 0.02})["P9"] == "holds"
+    assert v(A__ST__not_bracketing__section={"fraction": 0.021})["P9"] == "fails"
+    assert v(A__PT__shares__ratio=sh(0.0, 0.6, 0.3))["P10"] == "fails"
+    assert v(A__PT__pool__median_weighted_vs_unweighted_EX=-0.05)["P11"] == "holds"
+    assert v(A__PT__pool__median_weighted_vs_unweighted_EX=-0.049)["P11"] == "fails"
+    assert v(A__ST__pool__median_weighted_vs_unweighted_EX=0.02)["P11"] == "holds"
+    assert v(A__ST__pool__median_weighted_vs_unweighted_EX=-0.021)["P11"] == "fails"
+    assert v(C__random__sd_ratio_EX_over_E2=0.4999)["P12"] == "holds"
+    assert v(C__random__sd_ratio_EX_over_E2=0.5)["P12"] == "fails"
+    gone = v(C=None, B2=None)
+    assert all(gone[k] == "not scored" for k in ("P7", "P8", "P12")) and gone["P1"] == "holds", gone
+    ok("the scorecard's rules at their ends")
+
+
+# ------------------------------------------------------------------------------------------------ Part C item 3
+def test_partc_costs_budget_arithmetic():
+    """Part C item 3's budgets (D200 (7), D202): at costs of 1 s, 300 s and 4,000 s for E2, EX and E3, 50,000 draws
+    and 50 core-hours (180,000 s): brute force 45 E3; the lumped plan 50,000 s of E2 and 32 E3, N = 17 after the 15
+    initial values, r = 3; the cross-section plan 300 EX at random and 22 E3, N = 7, r = 1, below the least r of 3, so
+    not computable; the chain 216 EX (N = 201, r = 34) and 16 E3, N = 1, not computable. At 48 and 49 core-hours the
+    lumped plan has N = 15 (r = round(2.5) = 2, not computable) and N = 16 (r = 3, computable); at 200 the chain has
+    N = 1,101 and 68; E2 is paid for every new draw, those left out of the population included. Catches: the initial
+    values not paid from the budget, the halves not halved, the lumped thresholds not paid, r not round(N/6), the
+    least r not 3, a plan below it computed, E2 paid for the population alone."""
+    import stage17_partc_costs as PC
+    c = {"E2": 1.0, "EX": 300.0, "E3": 4000.0}
+    n = PC.counts(50, c, 50000)
+    assert n["brute"] == {"E2": 0, "EX": 0, "E3": 45, "N": [45], "r": [None], "computable": True}, n["brute"]
+    assert n["lumped"] == {"E2": 50000, "EX": 0, "E3": 32, "N": [17], "r": [3], "computable": True}, n["lumped"]
+    assert n["section"] == {"E2": 0, "EX": 300, "E3": 22, "N": [300, 7], "r": [None, 1], "computable": False}, \
+        n["section"]
+    assert n["chain"] == {"E2": 50000, "EX": 216, "E3": 16, "N": [201, 1], "r": [34, 0], "computable": False}, \
+        n["chain"]
+    lo, hi = PC.counts(48, c, 50000)["lumped"], PC.counts(49, c, 50000)["lumped"]
+    assert (lo["N"], lo["r"], lo["computable"]) == ([15], [2], False), lo
+    assert (hi["N"], hi["r"], hi["computable"]) == ([16], [3], True), hi
+    n = PC.counts(200, c, 50000)
+    assert n["chain"]["computable"] and n["chain"]["N"] == [1101, 68] and n["chain"]["r"] == [184, 11], n["chain"]
+    paid = PC.counts(49, c, 46000, n_e2=50000)       # every new draw's E2 is paid for, a draw left out of the
+    assert paid["lumped"]["E3"] == 31 and paid["lumped"]["E2"] == 50000, paid["lumped"]     # population included
+    assert PC.counts(49, c, 46000)["lumped"]["E3"] == 32
+    assert n["section"]["N"] == [1200, 75] and n["section"]["computable"], n["section"]
+    ok("Part C item 3's budgets")
+
+
+def _pc_standin(m=3000, seed=7):
+    g = np.random.default_rng(seed)
+    X = np.sort(g.uniform(2000.0, 9000.0, m))
+    rel = {"m_X": {"knots": np.array([2000.0, 9000.0]), "values": np.array([6000.0, 9000.0])}, "s_X": 150.0,
+           "m_3": {"knots": np.array([5000.0, 10000.0]), "values": np.array([5100.0, 10300.0])}, "s_3": 80.0}
+    return X, rel
+
+
+def test_partc_costs_truth_and_plans():
+    """Part C item 3's truth and plans (D200 (7), D202) on a stand-in: EX* = m_X(E2) + e_X and E3* = m_3(EX*) + e_3,
+    with the two noises drawn in that order from the stream [20261207, 8, budget, repetition, plan]; the target the
+    truth's k-th smallest E3*, k = ceil(0.05 M); brute force the k-th smallest of a random choice; the cross-section
+    plan's population EX at a random choice, its density their unweighted kernel estimate; the chain's E3 values
+    weighted by the product of their two weights, the second application's density of EX the unweighted kernel
+    estimate of the EX at the first application's chosen draws (D202 (1)). Catches: the noises drawn in another order
+    or from another stream, the target's k off by one, the chain's weights not multiplied, the second application's
+    density weighted by the first weights, the cross-section plan's E3 read at the wrong draws."""
+    import stage17_partc_costs as PC
+    X, rel = _pc_standin()
+    rng = np.random.default_rng([20261207, 8, 50, 3, 1])
+    t = PC.truth(X, rel, rng)
+    ref = np.random.default_rng([20261207, 8, 50, 3, 1])
+    ex = np.interp(X, [2000.0, 9000.0], [6000.0, 9000.0]) + ref.normal(0.0, 150.0, X.size)
+    e3 = np.interp(ex, [5000.0, 10000.0], [5100.0, 10300.0]) + ref.normal(0.0, 80.0, X.size)
+    assert np.array_equal(t["EX"], ex) and np.array_equal(t["E3"], e3)
+    k = math.ceil(0.05 * X.size)
+    assert t["target"] == float(np.sort(e3)[k - 1]) and k == 150
+    est, det = PC.plan_brute(t, 60, np.random.default_rng(1))
+    sel = np.random.default_rng(1).choice(X.size, 60, replace=False)
+    assert est == float(np.sort(e3[sel])[math.ceil(0.05 * 60) - 1]) and np.array_equal(det["sel"], sel)
+    fX = PC.tabulated_kde(X)
+    est, det = PC.plan_chain(X, fX, t, [60, 20], [10, 3], np.random.default_rng(2), n0=5)
+    w = det["w1"][det["idx2"]] * det["w2"]
+    assert np.allclose(det["w"], w, rtol=0, atol=0) and np.array_equal(det["y"], t["E3"][det["idx1"][det["idx2"]]])
+    y1 = det["y1"]
+    assert np.array_equal(y1, t["EX"][det["idx1"]])
+    v = np.linspace(y1.min(), y1.max(), 7)
+    assert np.allclose(det["f2"](v), MF.kde_pdf(v, y1, np.ones(y1.size), PB_bandwidth(y1)), rtol=1e-12, atol=0)
+    assert np.isfinite(est) and det["y"].size == 20 and det["w1"].size == 60
+    est, det = PC.plan_section(t, 200, 20, 3, np.random.default_rng(4), n0=5)
+    sel = np.random.default_rng(4).choice(X.size, 200, replace=False)
+    assert np.array_equal(det["sel"], sel) and np.array_equal(det["y"], t["E3"][sel[det["idx"]]])
+    v = np.linspace(t["EX"][sel].min(), t["EX"][sel].max(), 5)
+    assert np.allclose(det["f"](v), MF.kde_pdf(v, t["EX"][sel], np.ones(200), PB_bandwidth(t["EX"][sel])),
+                       rtol=1e-12, atol=0)
+    est2, det2 = PC.plan_lumped(X, fX, t, 20, 3, np.random.default_rng(5), n0=5)
+    assert np.array_equal(det2["y"], t["E3"][det2["idx"]]) and det2["y"].size == 20 and np.isfinite(est2)
+    ok("Part C item 3's truth and plans")
+
+
+def test_partc_costs_relation_beyond_the_fit():
+    """The truth's relations (D202 (3)) are the fitted pieces carried beyond the fitted range by the end slopes, as R's
+    predict carries a segmented fit (and `stage17_mf.plr_extended`), not held at the end values. Catches: the end
+    values held (numpy's interp), the slopes of the wrong ends."""
+    import stage17_partc_costs as PC
+    f = {"knots": np.array([0.0, 1.0, 3.0]), "values": np.array([0.0, 2.0, 3.0])}
+    got = PC.relation(f, np.array([-1.0, 0.5, 2.0, 5.0]))
+    assert np.allclose(got, [-2.0, 1.0, 2.5, 4.0], rtol=0, atol=1e-12), got
+    ok("the truth's relations beyond the fitted range")
+
+
+def test_partc_costs_tabulated_density():
+    """The density of E2 over 50,000 draws is tabulated once (D202 (5)): on a stand-in of 3,000 values its largest
+    difference from the exact kernel estimate (`stage17_mf.kde_pdf`, bandwidth `stage17_partb.bandwidth`) is below
+    1e-4 of the density's largest value, and it is zero well outside the values. Catches: a coarse grid, the wrong
+    bandwidth, the table not reaching the ends."""
+    import stage17_partc_costs as PC
+    X, _ = _pc_standin()
+    f = PC.tabulated_kde(X)
+    v = np.linspace(X.min() - 300.0, X.max() + 300.0, 2001)
+    exact = MF.kde_pdf(v, X, np.ones(X.size), PB_bandwidth(X))
+    err = float(np.max(np.abs(f(v) - exact)) / exact.max())
+    assert err < 1e-4, err
+    assert float(f(np.array([X.min() - 1e5]))[0]) == 0.0
+    ok("the tabulated density of E2")
+
+
+def test_partc_costs_estimate_and_rmse():
+    """A plan's estimate (D200 (7)): the 5 % quantile of the estimate with the lower tail fitted on its r values
+    (`stage17_mf.Modified`, as Part B) for the three sampled plans; the error the root mean square of estimate minus
+    target over the repetitions, a repetition whose estimate is not finite counted and left out (D202 (6)); a plan
+    not computable at a budget has no error and says so. Catches: the tail fitted with another r, the error not a
+    root mean square, a failed repetition entering it, a not-computable plan computed."""
+    import stage17_partc_costs as PC
+    g = np.random.default_rng(3)
+    y = g.normal(5000.0, 300.0, 60)
+    w = g.uniform(0.5, 1.5, 60)
+    h = PB_bandwidth(y, w)
+    est = MF.Modified(y, w, h, 10, None)
+    ref = float(MF.quantile_of(est.cdf, 0.05, float(y.min()), float(y.max())))
+    assert PC.estimate(y, w, 10) == ref
+    assert PC.estimate(y, w, 9) != ref
+    s = PC.summarise([1.0, -3.0, float("nan"), 2.0], [0.0, 0.0, 0.0, 1.0])
+    assert s["n_used"] == 3 and s["n_not_finite"] == 1
+    assert math.isclose(s["rmse_J"], math.sqrt((1.0 + 9.0 + 1.0) / 3.0), rel_tol=1e-12)
+    assert math.isclose(s["bias_J"], (1.0 - 3.0 + 1.0) / 3.0, rel_tol=1e-12)
+    c = {"E2": 1.0, "EX": 300.0, "E3": 4000.0}
+    X, rel = _pc_standin(m=2000)
+    out = PC.run(X, rel, c, budgets=(50,), n_reps=2, plans=("brute", "section"))
+    assert set(out["rows"]["50|section"]) == {"E2", "EX", "E3", "N", "r", "computable"}, out["rows"]["50|section"]
+    assert out["rows"]["50|section"]["computable"] is False
+    assert out["rows"]["50|brute"]["n_used"] == 2 and out["rows"]["50|brute"]["rmse_J"] >= 0.0
+    ok("a plan's estimate and its error")
+
+
+def test_partc_costs_chain_composition():
+    """D202 (1)'s evidence: two importance samplings composed by the product of their weights estimate the
+    population's distribution only when the second one's density is the unweighted kernel estimate of what it samples
+    from. On a stand-in population (Algorithm 1 with a uniform proposal at both steps, 60 repetitions), the composed
+    estimate of the distribution function at the population's 5 % quantile averages within 3 standard errors of
+    0.05 with the unweighted density, and below 0.035 with the first application's weighted estimate (D200 (7) as first
+    written). Catches: the second density weighted, the weights not multiplied."""
+    import stage17_partc_costs as PC
+    out = PC.chain_composition_check(n_reps=60, M=8000, N1=300, N2=60)
+    u, wt = out["unweighted"], out["weighted"]
+    assert abs(u["mean_F"][0] - 0.05) < 3.0 * u["se_F"][0], u
+    assert wt["mean_F"][0] < 0.035, wt
+    ok("the chain's two weights composed")
+
+
+# ------------------------------------------------------------------------------------------------ V3, the independent recheck
+def test_recheck_imports_nothing_of_the_stage():
+    """V3 is code separate from the code that made the numbers (the brief): `src/stage17_recheck.py` imports only the
+    standard library and numpy, no module of this stage or of the archive, and not scipy, whose special functions the
+    analysis uses. Catches: an import of any other module, at the top or inside a function."""
+    import ast
+    tree = ast.parse(open(os.path.join(HERE, "stage17_recheck.py")).read())
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            names.add((node.module or "").split(".")[0])
+    assert names <= {"argparse", "glob", "json", "math", "os", "sys", "numpy"}, names
+    ok("V3 imports nothing of the stage")
+
+
+def test_recheck_values_ranks_and_spearman():
+    """V3's reading of a search and its rank correlation (predictions): a bracket its midpoint, a zero 0 J, an above
+    infinite, a failed one left out; ranks with ties averaged and every above larger than every finite value, tied with
+    the others; Spearman's coefficient the correlation of the ranks over the draws where neither search failed. Worked
+    by hand: x = (1, 2, 2, inf, inf, failed), y = (5, 3, 4, 9, 8, 1) gives ranks (1, 2.5, 2.5, 4.5, 4.5) and
+    (3, 1, 2, 5, 4) over five draws, and rho = 6 / sqrt(9 * 10). Catches: ties not averaged, an above ranked as a
+    value, a failed draw kept, the correlation of the values."""
+    import stage17_recheck as RC
+    assert RC.value("bracket", 4500.0) == 4500.0 and RC.value("zero", None) == 0.0
+    assert RC.value("above", None) == math.inf and RC.value("failed", None) is None
+    assert list(RC.avg_ranks([1.0, 2.0, 2.0, math.inf, math.inf])) == [1.0, 2.5, 2.5, 4.5, 4.5]
+    rho, n = RC.spearman([1.0, 2.0, 2.0, math.inf, math.inf, None], [5.0, 3.0, 4.0, 9.0, 8.0, 1.0])
+    assert n == 5 and abs(rho - 6.0 / math.sqrt(9.0 * 10.0)) < 1e-12, rho
+    ok("V3's values, ranks and Spearman's coefficient")
+
+
+def test_recheck_order_statistics():
+    """V3's quantiles (predictions): the k-th smallest of the M values that enter, k = ceil(p M); weighted, the
+    smallest value whose cumulative share of the weight reaches p, which with equal weights is the same; the 95 %
+    interval of a p-quantile the l-th and u-th smallest by the binomial rule, which for M = 500 gives the registered
+    (1, 11), (16, 36) and (228, 273). Catches: k = floor, the weighted rule interpolating, the binomial ends off by
+    one."""
+    import stage17_recheck as RC
+    v = [3.0, 1.0, None, 2.0, math.inf]
+    assert RC.kth_smallest(v, 0.5) == 2.0 and RC.kth_smallest(v, 0.75) == 3.0 and RC.kth_smallest(v, 0.76) == math.inf
+    assert RC.kth_smallest(list(range(1, 501)), 0.05) == 25
+    assert RC.wquantile_step([1.0, 2.0, 3.0, math.inf], [1.0, 1.0, 1.0, 5.0], 0.5) == math.inf
+    assert RC.wquantile_step([1.0, 2.0, 3.0, math.inf], [1.0, 1.0, 1.0, 5.0], 0.375) == 3.0
+    vv = list(np.random.default_rng(4).normal(size=500))
+    assert RC.wquantile_step(vv, [1.0] * 500, 0.5) == RC.kth_smallest(vv, 0.5)
+    assert [RC.binom_interval(500, p) for p in (0.01, 0.05, 0.5)] == [(1, 11), (16, 36), (228, 273)]
+    ok("V3's order statistics")
+
+
+def test_recheck_shares_by_hand():
+    """V3's shares (D198, D199 (1)): first order the mean of (f(B) - f0)(f(A_B) - f(A)) over the variance, f0 the mean
+    of every output of the five samples; total the mean of (f(A) - f(A_B))^2 over twice the variance; the variance over
+    the 2n outputs of A and B with divisor 2n - 1; a row not finite in any sample left out of all five. Worked by hand
+    on three rows and a fourth left out (an infinite AR output). Catches: the outputs not centred, the variance with
+    divisor 2n, the total halved twice, a row with an infinite output kept."""
+    import stage17_recheck as RC
+    out = {"A": [1.0, 2.0, 4.0, 1.0], "B": [2.0, 2.0, 3.0, 1.0], "AK": [1.0, 3.0, 4.0, 1.0],
+           "AR": [2.0, 2.0, 3.0, math.inf], "AC": [1.0, 2.0, 5.0, 1.0]}
+    sh = RC.shares(out)
+    a, b = np.array([1.0, 2.0, 4.0]), np.array([2.0, 2.0, 3.0])
+    ak, ar, ac = np.array([1.0, 3.0, 4.0]), np.array([2.0, 2.0, 3.0]), np.array([1.0, 2.0, 5.0])
+    f0 = (a.sum() + b.sum() + ak.sum() + ar.sum() + ac.sum()) / 15.0
+    both = np.r_[a, b]
+    V = float(((both - both.mean()) ** 2).sum() / 5.0)
+    for g, ab in enumerate((ak, ar, ac)):
+        assert abs(sh["first_order"][g] - float(np.mean((b - f0) * (ab - a))) / V) < 1e-12
+        assert abs(sh["total"][g] - float(np.mean((a - ab) ** 2)) / (2.0 * V)) < 1e-12
+    assert sh["rows_used"] == 3 and sh["rows_left_out"] == 1
+    ok("V3's shares worked by hand")
+
+
+def test_recheck_kernel_estimate_and_tail():
+    """V3's estimates of a distribution (predictions; D200 (2)): Silverman's bandwidth from weighted values (weighted
+    standard deviation with the reliability correction, weighted quartiles at the positions (S_i - w_i)/(1 - w_i),
+    Kish's effective size), the Gaussian kernel estimate and its quantile, and eq. (4.1) with the lower tail alone: a
+    generalized Pareto tail fitted by weighted maximum likelihood to the values strictly below the r-th smallest, the
+    kernel estimate above it, renormalised. Written apart from `stage17_mf` and `stage17_partb`; on a weighted sample
+    the two agree on the bandwidth, the kernel estimate's quantiles and the tail's quantiles, and on the bandwidth of a
+    second sample, weighted towards its low values, whose quartiles set it. Catches: the reliability
+    correction left out, the quartiles of the unweighted values, the tail's shares counting the threshold itself, no
+    renormalisation, a tail fit that is not the maximum."""
+    import stage17_recheck as RC
+    import stage17_partb as PB
+    g = np.random.default_rng(12)
+    y = np.r_[g.normal(7000.0, 600.0, 120), g.normal(5200.0, 300.0, 30)]
+    w = g.uniform(0.3, 2.0, y.size)
+    h = RC.bandwidth(y, w)
+    assert abs(h - PB.bandwidth(y, w)) <= 1e-9 * h, (h, PB.bandwidth(y, w))
+    assert abs(RC.bandwidth(y) - PB.bandwidth(y)) <= 1e-9 * h
+    g2 = np.random.default_rng(13)                  # a far low cluster: here the quartiles, not s, set the bandwidth
+    y2 = np.r_[g2.normal(7000.0, 300.0, 140), g2.normal(3000.0, 200.0, 10)]
+    w2 = 0.2 + 1.0 / (1.0 + np.exp((y2 - 7000.0) / 300.0))
+    h2 = RC.bandwidth(y2, w2)
+    assert abs(h2 - PB.bandwidth(y2, w2)) <= 1e-9 * h2, (h2, PB.bandwidth(y2, w2))
+    for p in (0.01, 0.05, 0.5):
+        q = RC.kde_quantile(y, w, h, p)
+        ref = MF.quantile_of(lambda v: MF.kde_cdf(v, y, w, h), p, float(y.min()), float(y.max()))
+        assert abs(q - ref) <= 1e-6 * abs(ref), (p, q, ref)
+    est = MF.Modified(y, w, PB.bandwidth(y, w), 25, None)
+    tail = RC.LowerTail(y, w, 25)
+    assert abs(tail.xi - est.xiL) < 1e-4 and abs(tail.sigma - est.sL) < 1e-4 * est.sL, (tail.xi, est.xiL)
+    for p in (0.001, 0.01, 0.05, 0.5):
+        ref = MF.quantile_of(est.cdf, p, float(y.min()), float(y.max()))
+        assert abs(tail.quantile(p) - ref) <= 1e-5 * abs(ref), (p, tail.quantile(p), ref)
+    ok("V3's kernel estimate and lower tail, written apart, agree with the analysis's")
+
+
+def test_recheck_d_values():
+    """V3's d = E3/EX - 1 (predictions; D202 (4)): an above E3 infinite; a failed E3 left out; a draw whose EX did not
+    end in a value left out; a zero EX infinite where E3 is positive and 0 where E3 is zero. Catches: each rule
+    swapped for its neighbour."""
+    import stage17_recheck as RC
+    assert RC.d_value("bracket", 7100.0, "bracket", 7000.0) == 7100.0 / 7000.0 - 1.0
+    assert RC.d_value("above", None, "bracket", 7000.0) == math.inf
+    assert RC.d_value("failed", None, "bracket", 7000.0) is None
+    assert RC.d_value("bracket", 7100.0, "above", None) is None and RC.d_value("bracket", 7100.0, "failed", None) is None
+    assert RC.d_value("bracket", 7100.0, "zero", None) == math.inf and RC.d_value("zero", None, "zero", None) == 0.0
+    ok("V3's d")
+
+
+def _rc_stats(**over):
+    S = {"shares": {t: {"E2": {"first_order": [0.02, 0.1 if t == "PT" else 0.8, 0.8 if t == "PT" else 0.1],
+                              "total": [0.03, 0.12 if t == "PT" else 0.85, 0.85 if t == "PT" else 0.12]},
+                       "EX": {"first_order": [0.03, 0.15 if t == "PT" else 0.8, 0.75 if t == "PT" else 0.1],
+                              "total": [0.04, 0.2 if t == "PT" else 0.85, 0.8 if t == "PT" else 0.15]},
+                       "ratio": {"first_order": [0.01, 0.2 if t == "PT" else 0.7, 0.7 if t == "PT" else 0.2],
+                                 "total": [0.02, 0.25 if t == "PT" else 0.75, 0.75 if t == "PT" else 0.25]}}
+                    for t in ("PT", "ST")},
+         "spearman": {"PT": 0.85, "ST": 0.65}, "fraction_EX_above_E2": {"PT": 0.92, "ST": 0.01},
+         "q05_below_nominal_EX": {"PT": 0.15, "ST": 0.15}, "gain_optimal_150_q05": {"PT": 1.1, "ST": 1.3},
+         "B2_inside": [True, True, True], "C_random_median_abs_d": 0.02, "C_random_fraction_abs_d_le_0.10": 0.95,
+         "C_lowest_median_abs_d": 0.05, "not_bracketing": {t: {"E2": 0.0, "EX": 0.0} for t in ("PT", "ST")},
+         "median_weighted_vs_unweighted_EX": {"PT": -0.10, "ST": -0.005}, "sd_ratio_EX_over_E2": 0.2}
+    for k, v in over.items():
+        keys = k.split("__")
+        d = S
+        for kk in keys[:-1]:
+            d = d[kk]
+        d[keys[-1]] = v
+    return S
+
+
+def test_recheck_verdict_rules_at_their_ends():
+    """V3's verdicts, the registered rules restated apart from the scorecard's code, each at its end. Catches: any
+    rule's end on the wrong side, a largest share not strictly largest, a missing statistic scored."""
+    import stage17_recheck as RC
+    v = lambda **o: RC.verdicts(_rc_stats(**o))
+    base = v()
+    assert all(base[k] == "holds" for k in ["P%d" % i for i in range(1, 13)]), base
+    assert v(shares__ST__EX__first_order=[0.1499, 0.8, 0.05])["P1"] == "holds"
+    assert v(shares__ST__EX__first_order=[0.15, 0.8, 0.05])["P1"] == "fails"
+    assert v(shares__PT__E2__total=[0.03, 0.85, 0.85])["P2"] == "fails"
+    assert v(shares__ST__EX__total=[0.9, 0.85, 0.15])["P2"] == "fails"
+    assert v(spearman__PT=0.70)["P3"] == "holds" and v(spearman__PT=0.6999)["P3"] == "fails"
+    assert v(spearman__ST=0.40)["P3"] == "holds" and v(spearman__ST=0.9001)["P3"] == "fails"
+    assert v(fraction_EX_above_E2__PT=0.80)["P4"] == "holds" and v(fraction_EX_above_E2__PT=0.798)["P4"] == "fails"
+    assert v(fraction_EX_above_E2__ST=0.05)["P4"] == "holds" and v(fraction_EX_above_E2__ST=0.052)["P4"] == "fails"
+    assert v(q05_below_nominal_EX__PT=0.05)["P5"] == "holds" and v(q05_below_nominal_EX__ST=0.3001)["P5"] == "fails"
+    assert v(gain_optimal_150_q05__PT=0.8)["P6"] == "holds" and v(gain_optimal_150_q05__ST=2.0001)["P6"] == "fails"
+    assert v(B2_inside=[True, False, True])["P7"] == "fails" and v(B2_inside=None)["P7"] == "not scored"
+    assert v(C_random_median_abs_d=0.05)["P8"] == "holds" and v(C_random_median_abs_d=0.0501)["P8"] == "fails"
+    assert v(**{"C_random_fraction_abs_d_le_0.10": 0.899})["P8"] == "fails"
+    assert v(C_lowest_median_abs_d=0.10)["P8"] == "holds" and v(C_lowest_median_abs_d=0.1001)["P8"] == "fails"
+    assert v(not_bracketing__ST__EX=0.02)["P9"] == "holds" and v(not_bracketing__ST__EX=0.0208)["P9"] == "fails"
+    assert v(shares__PT__ratio__first_order=[0.01, 0.7, 0.7])["P10"] == "fails"
+    assert v(median_weighted_vs_unweighted_EX__PT=-0.05)["P11"] == "holds"
+    assert v(median_weighted_vs_unweighted_EX__PT=-0.0499)["P11"] == "fails"
+    assert v(median_weighted_vs_unweighted_EX__ST=0.02)["P11"] == "holds"
+    assert v(median_weighted_vs_unweighted_EX__ST=-0.0201)["P11"] == "fails"
+    assert v(sd_ratio_EX_over_E2=0.4999)["P12"] == "holds" and v(sd_ratio_EX_over_E2=0.5)["P12"] == "fails"
+    gone = v(C_random_median_abs_d=None, sd_ratio_EX_over_E2=None, gain_optimal_150_q05=None)
+    assert gone["P8"] == gone["P12"] == gone["P6"] == "not scored" and gone["P1"] == "holds", gone
+    ok("V3's verdict rules at their ends")
+
+
+def PB_bandwidth(v, w=None):
+    import stage17_partb as PB
+    return PB.bandwidth(v, w)
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

@@ -1,0 +1,36 @@
+{
+ "what": "Stage 17's laptop check (D201): PT-Exp4's lumped and cross-section thresholds at the nominal draw against Part A0's records",
+ "machine": {
+  "host": "vm",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "python": "3.13.18"
+ },
+ "started_utc": "2026-12-07T10:56:04Z",
+ "tolerances": {
+  "t_C8_s": 0.01,
+  "peak_K": 0.01
+ },
+ "cases": {
+  "E2": {
+   "same_status_bracket_energies_outcomes": true,
+   "t_C8_largest_difference_s": 0.0,
+   "peak_largest_difference_K": 0.0,
+   "passed": true,
+   "E_J": 4680.555555555555,
+   "n_runs": 9,
+   "wall_s": 1.491307258605957
+  },
+  "EX": {
+   "same_status_bracket_energies_outcomes": true,
+   "t_C8_largest_difference_s": 0.0,
+   "peak_largest_difference_K": 0.0,
+   "passed": true,
+   "E_J": 7062.5,
+   "n_runs": 8,
+   "wall_s": 441.5474326610565
+  }
+ },
+ "passed": true,
+ "finished_utc": "2026-12-07T11:03:27Z"
+}

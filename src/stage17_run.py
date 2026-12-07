@@ -15,13 +15,16 @@ ends, so that a worker stopped part way through a search resumes from its last r
   C150  Part C: E3 (the resolved neighbour) in PT-Exp4 for the 150 draws taken at random from A and B.
   C50   Part C: E3 in PT-Exp4 for the 50 draws of A and B with the smallest EX, once Part A's A and B are complete
         in PT-Exp4; draws already among the 150 are not run again.
+  C     C150 and C50 as one list (D201): the random 150, then the lowest 50 not among them, so that workers sharing
+        it never search one draw twice; each record names the set that brought its draw.
 
 A worker K of W takes the units of its part whose position in the part's order is K - 1 modulo W. Logs print a unit's
-status and number of runs, never its threshold.
+status and number of runs, never its threshold. A worker stops before its next search once the file
+results/stage17_STOP exists (D201), and goes on from there when started again.
 
 Usage:
   python3 src/stage17_run.py list                                   # each part's units, counted
-  python3 src/stage17_run.py work --part A --worker K --of W        # also B2L, C150, C50
+  python3 src/stage17_run.py work --part A --worker K --of W        # also B2L, C150, C50, C
   python3 src/stage17_run.py alg2
   python3 src/stage17_run.py status                                 # progress and statuses, no threshold values
 """
@@ -47,8 +50,10 @@ RUNS = os.path.join(RES, "stage17_runs")
 PT, ST = MD.TESTS
 N_PART_A = {PT: 250, ST: 250}             # A0.6 (D199 (5)): PT-Exp4 by the brief's rule, ST-Exp3 by the brief
 N0 = 50000                                 # A0.6 (D199 (5)): Part B item 2's population, by the brief's rule
+N_C50 = 50                                 # Part C's draws of A and B with the smallest EX in PT-Exp4 (the brief)
 SAMPLES = ("A", "B", "AK", "AR", "AC")
-PARTS = ("A", "B2L", "C150", "C50")
+PARTS = ("A", "B2L", "C150", "C50", "C")
+STOP = os.path.join(RES, "stage17_STOP")      # its existence stops every worker before its next search (D201)
 
 
 def _now():
@@ -70,8 +75,17 @@ def units(part):
     if part == "C150":
         return MD.part_c_random(N_PART_A[PT])
     if part == "C50":
-        return lowest_ex(50)
+        return lowest_ex(N_C50)
+    if part == "C":
+        first = units("C150")
+        seen = set(first)
+        return first + [j for j in units("C50") if j not in seen]
     raise ValueError(part)
+
+
+def stopped():
+    """Whether the stop file exists; read before every search."""
+    return os.path.exists(STOP)
 
 
 def mine(seq, worker, of):
@@ -135,6 +149,9 @@ def work_a(worker, of):
         for model in ("lumped", "section"):
             if (model, test, s, i) in done:
                 continue
+            if stopped():
+                print(_now(), "w%d" % worker, "stops: the stop file exists", flush=True)
+                return
             res = MD.threshold(model, test, draw, log=log, label="partA_%s_%d" % (s, i))
             rec = dict(_compact(res), sample=s, i=i, worker=worker, finished_utc=_now())
             _append(path, rec)
@@ -153,6 +170,9 @@ def work_b2l(worker, of):
     for j in mine(units("B2L"), worker, of):
         if j in done:
             continue
+        if stopped():
+            print(_now(), "w%d" % worker, "stops: the stop file exists", flush=True)
+            break
         res = MD.threshold("lumped", PT, draws[j], log=None, label="partB2_%d" % j)
         rec = {"j": j, "status": res["status"], "lo_J": res["lo_J"], "hi_J": res["hi_J"], "E_J": res["E_J"],
                "n_runs": res["n_runs"], "wall_s": res["wall_s_this_call"], "draw_key": res["draw_key"],
@@ -174,14 +194,19 @@ def work_c(part, worker, of):
     done = thresholds("c")
     D = MD.design(N_PART_A[PT])
     path = os.path.join(d, "thr_w%d.jsonl" % worker)
+    random150 = set(units("C150")) if part == "C" else None
     for j in mine(units(part), worker, of):
         if ("resolved", PT, j) in done:
             continue
+        if stopped():
+            print(_now(), "w%d" % worker, "stops: the stop file exists", flush=True)
+            return
         res = MD.threshold("resolved", PT, MD.pool_draw(D, j), log=log, label="partC_%d" % j)
-        rec = dict(_compact(res), pool=j, chosen_by=part, worker=worker, finished_utc=_now())
+        by = part if part != "C" else ("C150" if j in random150 else "C50")
+        rec = dict(_compact(res), pool=j, chosen_by=by, worker=worker, finished_utc=_now())
         _append(path, rec)
         done[("resolved", PT, j)] = rec
-        print(_now(), "w%d" % worker, part, j, rec["status"], rec["n_runs"], "runs", "%.0f s" % rec["wall_s_this_call"],
+        print(_now(), "w%d" % worker, by, j, rec["status"], rec["n_runs"], "runs", "%.0f s" % rec["wall_s_this_call"],
               flush=True)
 
 

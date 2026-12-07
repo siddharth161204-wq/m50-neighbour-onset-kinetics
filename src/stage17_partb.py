@@ -177,6 +177,11 @@ class _Stop(Exception):
         self.j, self.rec = j, rec
 
 
+class _Paused(Exception):
+    """The stop file exists (`stage17_run.STOP`, D201): no further search is started; started again, the algorithm
+    replays from its records."""
+
+
 def alg2_population():
     """The population of item 2: the recorded E2 of the N0 new draws in PT-Exp4 (`stage17_run` B2L), a zero as 0 J,
     an above or failed search left out and counted. Returns (X, J, counts), J[i] the new draw of X[i]. Refuses while
@@ -202,7 +207,8 @@ def run_alg2(N=ALG2["N"], r=ALG2["r"], n0=ALG2["n0"]):
     [SEED, 4], f_X the kernel estimate of the population's E2 with `bandwidth`; each EX it asks for is read from the
     records (results/stage17_runs/partb/alg2_thr.jsonl) or searched and recorded. Started again it replays the
     algorithm from the records. A chosen draw whose EX search ends above or failed stops the item, recorded as not
-    completed (D200 (3); predictions). Writes results/stage17_partb_alg2.json."""
+    completed (D200 (3); predictions); the stop file pauses it before its next search, recorded as paused (D201).
+    Writes results/stage17_partb_alg2.json."""
     X, J, counts = alg2_population()
     draws = MD.new_draws(RUN.N0)
     path = os.path.join(RUN.RUNS, "partb", "alg2_thr.jsonl")
@@ -213,6 +219,8 @@ def run_alg2(N=ALG2["N"], r=ALG2["r"], n0=ALG2["n0"]):
     def y_of(i):
         j = int(J[i])
         if j not in done:
+            if RUN.stopped():
+                raise _Paused()
             res = MD.threshold("section", RUN.PT, draws[j], log=log, label="partB2_alg2_%d" % j)
             rec = dict(RUN._compact(res), j=j, finished_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
             RUN._append(path, rec)
@@ -235,6 +243,8 @@ def run_alg2(N=ALG2["N"], r=ALG2["r"], n0=ALG2["n0"]):
             X, N, r, r, n0, lambda v: MF.kde_pdf(v, X, ones, hX, chunk=64), y_of, np.random.default_rng([SEED, 4]))
     except _Stop as e:
         out.update(status="stopped", stopped_at={"j": e.j, "status": e.rec["status"]}, ex_searched=len(done))
+    except _Paused:
+        out.update(status="paused", ex_searched=len(done))
     else:
         out.update(status="completed", sample_j=[int(J[i]) for i in idx], labels=[str(v) for v in lab],
                    x=[float(v) for v in x], y=[float(v) for v in y], w=[float(v) for v in w],
