@@ -1,0 +1,168 @@
+{
+ "what": "Stage 17 Part A0.2, after the gate's first attempt: estimates computed from the authors' own saved samples of the case m3 with homoscedastic noise, compared point by point with their saved estimates of the same replications.",
+ "authors_file": {
+  "repository": "github.com/mjkim1001/MFsampling",
+  "commit": "4bcb3c9db3207fa6caa7ae43f97c1b19ab70ae45",
+  "path": "figures/mexp-homoN6_homo_noise6.rds",
+  "sha256": "910f34ebf1604c2996b7d68e5205e8d16762a0564406fdf8adfdbe99689b5308",
+  "bytes": 2453147
+ },
+ "replications": 100,
+ "grid_points": 600,
+ "floors": {
+  "kernel_and_middle_share_of_peak": 0.001,
+  "tails_absolute": 1e-12
+ },
+ "E1_kernel_relative_difference": {
+  "random": {
+   "n": 20612,
+   "median": 0.00013585786331532442,
+   "p95": 0.0014877605994413024,
+   "max": 0.009578753091842923
+  },
+  "uniform": {
+   "n": 24006,
+   "median": 0.0008946320100457316,
+   "p95": 0.005059678163041361,
+   "max": 0.03247409223514103
+  },
+  "optimal": {
+   "n": 23856,
+   "median": 0.0009409906249694786,
+   "p95": 0.0060437204387564095,
+   "max": 0.0679394926228636
+  }
+ },
+ "E1_saved_modified_middle_vs_saved_optimal": {
+  "n": 19119,
+  "median": 0.0,
+  "p95": 0.0,
+  "max": 0.0
+ },
+ "E2_modified_relative_difference": {
+  "published level, maximum likelihood fit": {
+   "left_tail": {
+    "n": 4671,
+    "median": 0.6798231010856518,
+    "p95": 0.9583999037232598,
+    "max": 1.0
+   },
+   "right_tail": {
+    "n": 24012,
+    "median": 0.48201581232906565,
+    "p95": 0.899739913568949,
+    "max": 1.0
+   },
+   "middle": {
+    "n": 19125,
+    "median": 0.0008374346937097892,
+    "p95": 0.003417203236487686,
+    "max": 0.02225534850473839
+   },
+   "replications_with_both_tails_within_1e-6": 0,
+   "replications_with_both_tails_within_1e-3": 0,
+   "per_replication_max_tail_difference": {
+    "n": 100,
+    "median": 0.9936572047666377,
+    "p95": 1.0,
+    "max": 1.0
+   }
+  },
+  "old level, maximum likelihood fit": {
+   "left_tail": {
+    "n": 4669,
+    "median": 0.11008024540394601,
+    "p95": 0.928947201790927,
+    "max": 1.0
+   },
+   "right_tail": {
+    "n": 24012,
+    "median": 0.07165976607223037,
+    "p95": 0.8066355812007482,
+    "max": 1.0
+   },
+   "middle": {
+    "n": 19125,
+    "median": 0.0008374346937097892,
+    "p95": 0.003417203236487686,
+    "max": 0.02225534850473839
+   },
+   "replications_with_both_tails_within_1e-6": 0,
+   "replications_with_both_tails_within_1e-3": 0,
+   "per_replication_max_tail_difference": {
+    "n": 100,
+    "median": 0.9926185075605857,
+    "p95": 1.0,
+    "max": 1.0
+   }
+  },
+  "published level, authors' BFGS fit": {
+   "left_tail": {
+    "n": 4671,
+    "median": 0.6321828285893527,
+    "p95": 0.8269303309089409,
+    "max": 0.8818126043319189
+   },
+   "right_tail": {
+    "n": 24012,
+    "median": 0.4761201044749575,
+    "p95": 0.6405652695794217,
+    "max": 1.0
+   },
+   "middle": {
+    "n": 19125,
+    "median": 0.0008374346937097892,
+    "p95": 0.003417203236487686,
+    "max": 0.02225534850473839
+   },
+   "replications_with_both_tails_within_1e-6": 0,
+   "replications_with_both_tails_within_1e-3": 0,
+   "per_replication_max_tail_difference": {
+    "n": 100,
+    "median": 0.6516856444921066,
+    "p95": 0.8334025216760492,
+    "max": 1.0
+   }
+  },
+  "old level, authors' BFGS fit (both mirrored)": {
+   "left_tail": {
+    "n": 4669,
+    "median": 3.9278670567195736e-16,
+    "p95": 1.982866703689875e-15,
+    "max": 1.774294987897471e-10
+   },
+   "right_tail": {
+    "n": 24012,
+    "median": 4.0969434195993993e-13,
+    "p95": 9.338004714844147e-06,
+    "max": 1.0
+   },
+   "middle": {
+    "n": 19125,
+    "median": 0.0008374346937097892,
+    "p95": 0.003417203236487686,
+    "max": 0.02225534850473839
+   },
+   "replications_with_both_tails_within_1e-6": 80,
+   "replications_with_both_tails_within_1e-3": 94,
+   "per_replication_max_tail_difference": {
+    "n": 100,
+    "median": 4.300032370557556e-13,
+    "p95": 0.0016418436590016447,
+    "max": 1.0
+   }
+  }
+ },
+ "both_mirrored_fits": {
+  "mean_xi_left": -0.2586916773360641,
+  "mean_xi_right": -0.022405577816041133,
+  "converged_left": 100,
+  "converged_right": 100
+ },
+ "machine": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1"
+ },
+ "wall_s": 21.4
+}

@@ -28,8 +28,21 @@ Acceptance, fixed in this file before the comparison was first run (and in note/
      90th percentile 0.14; the margins allow for the heavier tails of density estimates.)
   The gate passes when T passes and M and V pass for all four methods.
 
-Run: python3 -I src/stage17_gate.py --rds external/MFsampling/figures/mexp-homoN6_homo_noise6.rds
-Writes results/stage17_gate.json and results/stage17_gate_curves.csv.
+Attempts (results/stage17_gate_attempts.json). The rules above, the seeds, the true density and the three kernel
+estimates are the same in every attempt.
+  1  (rules pushed at ad1a8b2, run on 7 December 2026) "modified" as Stage 17 computes it: the tail level of eq. (4.3)
+     as the authors' published code counts it and the fit by weighted maximum likelihood. Failed for "modified" alone.
+  2  Post hoc, a change of the reproduction's design made after attempt 1 and after the cause was found on the
+     authors' own samples (src/stage17_gate_paired.py): "modified" as the authors' saved run computed it, with the tail
+     level of their Fbar_generator before their commit 866a476 (stage17_authors_run.old_tail_levels, with the tail
+     probabilities of stage17_mf.m3_replication) and their fit by R's optim, BFGS, evaluated with R's arithmetic
+     (stage17_authors_run.fgpd_weight_authors), on the weights in the R code's units (eq. 3.8 times c_0 = 100/150).
+     Neither is what Stage 17 uses. By the brief's rule of two strikes this is the last attempt.
+
+Run: python3 -I src/stage17_gate.py --attempt N --rds external/MFsampling/figures/mexp-homoN6_homo_noise6.rds
+Writes results/stage17_gate_attempt<N>.json and results/stage17_gate_curves_attempt<N>.csv, and never overwrites an
+attempt's files: with --repeat an attempt is computed again into ..._repeat files and its curves compared, byte for
+byte, with the attempt's own.
 """
 import argparse
 import hashlib
@@ -45,6 +58,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import stage17_mf as MF                  # noqa: E402
+import stage17_authors_run as AR         # noqa: E402
 
 ACCEPT = {"T_rel": 1.22e-4, "T_floor": 1e-10, "min_rep": 50, "M_median": 1.0, "M_p95": 3.0,
           "V_median": 0.15, "V_p90": 0.35}
@@ -84,7 +98,21 @@ def authors(rds_path):
     return grid, f_true, est, sup, thr
 
 
-def python_replications(case, grid):
+def modified_estimate(case, Y, w, x, attempt):
+    """The estimate with generalized Pareto tails from the optimal sample (Y, w, x in the R code's order), as attempt 1
+    or attempt 2 computes it (see the module's docstring)."""
+    if attempt == 1:
+        return MF.Modified(Y, w, case.h, case.r, case.r, tail_rule="authors", renormalise=False)
+    c0 = (case.N - 2 * case.r) / case.N
+    ys = np.sort(Y)
+    yL, yR = ys[case.r - 1], ys[Y.size - case.r]
+    P_L, P_R = case.r / case.N0, (case.r - 1) / case.N0          # as stage17_mf.m3_replication
+    levels = AR.old_tail_levels(x, Y, case.f_X, case.r, P_L, P_R, yL, yR)
+    return MF.Modified(Y, w * c0, case.h, case.r, case.r, tail_rule="authors", renormalise=False,
+                       fitter=AR.fgpd_weight_authors, levels=levels)
+
+
+def python_replications(case, grid, attempt):
     est = {m: np.full((N_REP, grid.size), np.nan) for m in METHODS}
     sup = {m: np.zeros((N_REP, grid.size), dtype=bool) for m in METHODS}
     thr = {m: np.full((N_REP, 4), np.nan) for m in METHODS}
@@ -97,8 +125,8 @@ def python_replications(case, grid):
             sup[m][i] = (grid >= Y.min()) & (grid <= Y.max())
             ys = np.sort(Y)
             thr[m][i] = [ys[case.r - 1], ys[Y.size - case.r], ys[0], ys[-1]]
-        Y, w, _ = out["optimal"]
-        M = MF.Modified(Y, w, case.h, case.r, case.r, tail_rule="authors", renormalise=False)
+        Y, w, x = out["optimal"]
+        M = modified_estimate(case, Y, w, x, attempt)
         est["modified"][i] = M.pdf(grid)
         sup["modified"][i] = sup["optimal"][i]
         thr["modified"][i] = [M.yL, M.yR, Y.min(), Y.max()]
@@ -127,7 +155,15 @@ def compare(e_py, s_py, e_R, s_R):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rds", required=True)
+    ap.add_argument("--attempt", type=int, choices=(1, 2), required=True)
+    ap.add_argument("--repeat", action="store_true")
     args = ap.parse_args()
+    tag = "attempt%d%s" % (args.attempt, "_repeat" if args.repeat else "")
+    out_json = os.path.join(ROOT, "results", "stage17_gate_%s.json" % tag)
+    out_csv = os.path.join(ROOT, "results", "stage17_gate_curves_%s.csv" % tag)
+    own_csv = os.path.join(ROOT, "results", "stage17_gate_curves_attempt%d.csv" % args.attempt)
+    if not args.repeat and (os.path.exists(out_json) or os.path.exists(out_csv)):
+        sys.exit("attempt %d has its files already; an attempt's files are never overwritten (use --repeat)" % args.attempt)
     t0 = time.time()
     case = MF.M3Homoscedastic()
     grid, f_file, est_R, sup_R, thr_R = authors(args.rds)
@@ -136,7 +172,7 @@ def main():
     relT = np.abs(f_py[sel] - f_file[sel]) / f_py[sel]
     T = {"max_rel": float(relT.max()), "n_points": int(sel.sum()), "pass": bool(relT.max() <= ACCEPT["T_rel"])}
 
-    est_py, sup_py, thr_py, gpd = python_replications(case, grid)
+    est_py, sup_py, thr_py, gpd = python_replications(case, grid, args.attempt)
     verdicts, curves = {}, []
     for m in METHODS:
         rows = compare(est_py[m], sup_py[m], est_R[m], sup_R[m])
@@ -172,18 +208,28 @@ def main():
         "acceptance": ACCEPT, "T": T, "methods": verdicts,
         "gpd_fits_py": {"mean_xi_left": float(np.nanmean(gpd[:, 0])), "mean_xi_right": float(np.nanmean(gpd[:, 2])),
                         "converged_left": int(gpd[:, 4].sum()), "converged_right": int(gpd[:, 5].sum())},
+        "attempt": args.attempt, "repeat": bool(args.repeat),
+        "modified_as": ("Stage 17's estimate: the tail level of eq. (4.3) as the authors' published code counts it, the "
+                        "fit by weighted maximum likelihood" if args.attempt == 1 else
+                        "the authors' saved run (post hoc): the tail level of their Fbar_generator before their commit "
+                        "866a476, their fit by R's optim (BFGS) with R's arithmetic, on the weights in the R code's units"),
         "gate_passed": bool(passed),
         "machine": {"python": platform.python_version(), "numpy": np.__version__,
                     "scipy": __import__("scipy").__version__},
         "wall_s": round(time.time() - t0, 1),
     }
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-    json.dump(out, open(os.path.join(ROOT, "results", "stage17_gate.json"), "w"), indent=1)
-    with open(os.path.join(ROOT, "results", "stage17_gate_curves.csv"), "w") as f:
+    with open(out_json, "w") as f:
+        json.dump(out, f, indent=1)
+    with open(out_csv, "w") as f:
         f.write("method,y,f_true,n_py,n_authors,mean_py,mean_authors,var_py,var_authors,z,D_log10var,"
                 "log10_scaled_var_py,log10_scaled_var_authors\n")
         for r in curves:
             f.write(",".join([r[0]] + ["%.10g" % v for v in r[1:]]) + "\n")
+    if args.repeat and os.path.exists(own_csv):
+        same = open(out_csv, "rb").read() == open(own_csv, "rb").read()
+        print("repeat of attempt %d: curves %s the attempt's own, byte for byte" %
+              (args.attempt, "identical to" if same else "DIFFERENT from"))
     print(json.dumps({"T": T, **{m: {"M": v["M"], "V": v["V"]} for m, v in verdicts.items()},
                       "gate_passed": passed, "wall_s": out["wall_s"]}, indent=1))
 

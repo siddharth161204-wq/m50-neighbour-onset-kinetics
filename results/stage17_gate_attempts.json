@@ -79,6 +79,51 @@
     }
    },
    "reading_of_why_post_hoc": "Read after the attempt. The true density and the three kernel estimates passed, so the sampler, the weights of eq. (3.8) and the kernel estimate (3.6) reproduce the authors' runs; the estimate with generalized Pareto tails failed, in its tails. The authors' code history and their saved samples then showed two differences between the computation behind their saved file and the code they published: their saved tails are scaled by their Fbar_generator as it stood before their commit 866a476 of 21 December 2023 (the file was committed on 15 February 2024), which weights the middle values as if they came from the uniform proposal where eq. (4.3) and the published code take the weighted share beyond the threshold; and their generalized Pareto fits, by R's optim with method BFGS started at xi = 0.1, appear to end short of the maximum of the weighted likelihood that src/stage17_mf.py finds. src/stage17_gate_paired.py tests both on the authors' own samples before any second attempt, with its expectations written in its docstring before it was first run."
+  },
+  {
+   "attempt": 2,
+   "registered": "this entry and src/stage17_gate.py's docstring, committed and pushed before the attempt was run",
+   "post_hoc": true,
+   "what_changed": "A change of the reproduction's design, made after attempt 1 failed and after the cause was found: for \"modified\" alone, the gate now computes the estimate as the authors' saved run computed it, which is not what the paper prints nor what Stage 17 uses. The tail level is their Fbar_generator before their commit 866a476 (stage17_authors_run.old_tail_levels, with the tail probabilities of stage17_mf.m3_replication, P_L = r/N0 and P_R = (r - 1)/N0), the fit is R's optim with method BFGS evaluated with R's arithmetic (stage17_authors_run.fgpd_weight_authors), and the weights are those of eq. (3.8) times c_0 = (N - 2r)/N = 100/150, the R code's units. Nothing else changes: the acceptance rules, the seeds, the grid, the true density and the three kernel estimates are attempt 1's, and attempt 1's files are kept. The refactored script reproduces attempt 1's curves byte for byte (python3 -I src/stage17_gate.py --attempt 1 --repeat).",
+   "why": "Attempt 1 compared Stage 17's estimate with a saved curve that was computed by different code. What the gate is for is to show that this implementation of the paper's estimator is right, and the only record fine enough to show it is the authors' saved results; so the comparison is made against the computation that made them, and Stage 17 goes on using the published rule (eq. 4.3) and the maximum of the likelihood, as note/stage17_method.md states.",
+   "two_strikes": "By the brief's rule this is the last attempt: if it fails, the stage stops and the failure is reported verbatim with the reading of why."
   }
- ]
+ ],
+ "between_the_attempts": {
+  "what": "What was found after attempt 1 and before attempt 2, on the authors' own saved samples, with the expectations of each script written in its docstring before it was first run.",
+  "paired_check": {
+   "script": "src/stage17_gate_paired.py",
+   "outputs": {
+    "results/stage17_gate_paired_run1.json (numpy's sums in the authors' objective)": "74372f8270c0d308e52b9ab4d5f4ae103cc167e9999bf0a6963eb382fd7a31a8",
+    "results/stage17_gate_paired.json (R's sums, log and var)": "049b851aaab607e9c5fe897001c30a29701b191209b240f414112641707e064d"
+   },
+   "kernel_estimates_vs_saved_relative_difference_median": {
+    "random": 0.00013585786331532442,
+    "uniform": 0.0008946320100457316,
+    "optimal": 0.0009409906249694786
+   },
+   "saved_modified_equals_saved_optimal_between_the_thresholds": true,
+   "modified_as_stage17_computes_it_vs_saved": {
+    "left_tail_median_rel": 0.6798231010856518,
+    "right_tail_median_rel": 0.48201581232906565
+   },
+   "modified_with_both_differences_mirrored_vs_saved": {
+    "left_tail_max_rel": 1.774294987897471e-10,
+    "right_tail_median_rel": 4.0969434195993993e-13,
+    "replications_with_both_tails_within_1e-6": 80,
+    "replications_with_both_tails_within_1e-3": 94
+   },
+   "reading": "The sampler, the weights of eq. (3.8) and the kernel estimate (3.6) reproduce the authors' runs to the size of their binned evaluation of the kernel estimate (ks::kde). Their saved tails are reproduced only with both differences mirrored, and then in 80 of the 100 replications to within 1e-6 and in 94 to within 1e-3; the rest end elsewhere on the flat ridge of the weighted generalized Pareto likelihood, where the point an optimiser stops at turns on the last digits of the objective (the figures above are with R's own sums, log and var; with numpy's the counts are 31 and 70)."
+  },
+  "ridge_check": {
+   "script": "src/stage17_ridge_check.py",
+   "output": {
+    "results/stage17_ridge_check.json": "cf71f8976dc2e72c6901ca862b652111f1c276c570973c86fcc29cf150822c44"
+   },
+   "right_tail_maximum_likelihood_lower_in": "100 of 100 fits",
+   "left_tail_maximum_likelihood_lower_in": "99 of 100 fits",
+   "reading": "Where the authors' optimiser stops is not the maximum of the weighted likelihood it is minimising: the maximum likelihood point is lower in every one of the 100 right-tail fits and in 99 of the 100 left-tail fits, by a median of 7e-6 (right), which is 3e4 times the optimiser's own stopping step, with xi larger by a median of 0.044 (right) where it stops. So the difference between the two fits is the optimiser, not the objective.",
+   "found_in_the_one_left_tail_fit_that_differs": "In replication 90's left tail the weighted likelihood is unbounded: src/stage17_mf.gpd_fit_weighted returns xi = -1.11 with the generalized Pareto end point at the largest exceedance, where the density diverges and the objective is infinite (for xi <= -1 the weighted likelihood has no maximum). The gate does not use that fit in attempt 2, but Stage 17's own tails do, so the estimator is repaired and the repair registered before any Stage 17 tail fit is used, as the brief requires."
+  }
+ }
 }
