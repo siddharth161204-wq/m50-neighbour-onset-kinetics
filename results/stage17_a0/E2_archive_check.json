@@ -1,0 +1,86 @@
+{
+ "what": "The lumped twin at the nominal draw at the energies of the archived runs at the two ends of each archived lumped bracket, against those runs",
+ "tests": {
+  "M50_PT_Exp4": {
+   "archived_bracket_J": [
+    4656.912547868585,
+    4850.950570696443
+   ],
+   "archived_midpoint_J": 4753.931559282513,
+   "archived_bracket_as_tabled_J": [
+    4656.9,
+    4851.0
+   ],
+   "runs": [
+    {
+     "record": "stage9_runs/s9_tri21_fresh_both_M50_PT_Exp4_f0.037500000.json",
+     "f": 0.0375,
+     "E_J": 4656.912547868585,
+     "archived_t_s": null,
+     "archived_peak_C": 247.9232294275107,
+     "t_s": null,
+     "peak_C": 247.9232294275107,
+     "event": false,
+     "same": true
+    },
+    {
+     "record": "stage12_runs/s12_B2_mean_central_hcentral_lum_M50_PT_Exp4_f0.039062500.json",
+     "f": 0.0390625,
+     "E_J": 4850.950570696443,
+     "archived_t_s": 241.94077829312184,
+     "archived_peak_C": 255.7220897762504,
+     "t_s": 241.94077829312184,
+     "peak_C": 255.7220897762504,
+     "event": true,
+     "same": true
+    }
+   ],
+   "ends_as_archived": true,
+   "all_same": true
+  },
+  "M50_ST_Exp3": {
+   "archived_bracket_J": [
+    11949.991686246281,
+    12111.478060384745
+   ],
+   "archived_midpoint_J": 12030.734873315512,
+   "archived_bracket_as_tabled_J": [
+    11950.0,
+    12111.5
+   ],
+   "runs": [
+    {
+     "record": "stage9_runs/s9_tri21_fresh_lum_M50_ST_Exp3_f0.231250000.json",
+     "f": 0.23125,
+     "E_J": 11949.991686246281,
+     "archived_t_s": null,
+     "archived_peak_C": 228.62360718453408,
+     "t_s": null,
+     "peak_C": 228.62360718453408,
+     "event": false,
+     "same": true
+    },
+    {
+     "record": "stage9_runs/s9_tri21_fresh_lum_M50_ST_Exp3_f0.234375000.json",
+     "f": 0.234375,
+     "E_J": 12111.478060384745,
+     "archived_t_s": 95.11518678264407,
+     "archived_peak_C": 255.72434141826614,
+     "t_s": 95.11518678264407,
+     "peak_C": 255.72434141826614,
+     "event": true,
+     "same": true
+    }
+   ],
+   "ends_as_archived": true,
+   "all_same": true
+  }
+ },
+ "finished_utc": "2026-12-07T10:04:23Z",
+ "machine": {
+  "host": "vm",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "python": "3.13.18"
+ }
+}

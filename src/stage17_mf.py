@@ -694,7 +694,10 @@ class Modified:
 
     renormalise: the paper allows a further normalisation, the pieces not integrating to one; True divides every piece
     by the total mass c_L + (kernel mass between y_L and y_R) + c_R, so that the distribution function reaches 1.
-    The R code does not renormalise; the reproduction of the paper's case compares densities with renormalise=False."""
+    The R code does not renormalise; the reproduction of the paper's case compares densities with renormalise=False.
+
+    rr_R = None fits the lower tail alone (Part B's way with the lower tail fitted, D200 (2)): no generalized Pareto
+    fit above, the kernel estimate kept above y_L, and the total c_L + (kernel mass above y_L)."""
 
     def __init__(self, Y, w, h, rr_L, rr_R, tail_rule="authors", renormalise=True, fitter=None, levels=None):
         """fitter(v, w, u) -> (xi, sigma, n_exceed, converged) replaces the weighted maximum likelihood fit and levels
@@ -707,7 +710,9 @@ class Modified:
         self.rule = tail_rule
         ys = np.sort(self.Y)
         n = ys.size
-        self.yL, self.yR = float(ys[rr_L - 1]), float(ys[n - rr_R])
+        self.upper = rr_R is not None          # rr_R = None: the lower tail alone, the kernel estimate above y_L
+        self.yL = float(ys[rr_L - 1])
+        self.yR = float(ys[n - rr_R]) if self.upper else math.inf
         wn = normalised(self.w) / n
         if tail_rule == "authors":
             self.cL = float(wn[self.Y < self.yL].sum())
@@ -717,7 +722,11 @@ class Modified:
             self.cR = float(wn[self.Y >= self.yR].sum())
         if levels is not None:
             self.cL, self.cR = float(levels[0]), float(levels[1])
-        self.xiR, self.sR, self.nR, self.okR = fitter(self.Y, self.w, self.yR)
+        if self.upper:
+            self.xiR, self.sR, self.nR, self.okR = fitter(self.Y, self.w, self.yR)
+        else:
+            self.cR = 0.0
+            self.xiR = self.sR = self.nR = self.okR = None
         self.xiL, self.sL, self.nL, self.okL = fitter(-self.Y, self.w, -self.yL)
         kL, kR = kde_cdf([self.yL, self.yR], self.Y, self.w, self.h)
         self.k_mid = float(kR - kL)
@@ -726,6 +735,8 @@ class Modified:
 
     def _sides(self, y):
         lo = y <= self.yL
+        if not self.upper:
+            return lo, np.zeros(y.shape, dtype=bool)
         hi = (y > self.yR) if self.rule == "authors" else (y >= self.yR)
         return lo, hi & ~lo
 
@@ -747,7 +758,8 @@ class Modified:
         out[lo] = self.cL * gpd_sf(self.yL - y[lo], self.xiL, self.sL)
         if mid.any():
             out[mid] = self.cL + kde_cdf(y[mid], self.Y, self.w, self.h) - self.kL
-        out[hi] = self.cL + self.k_mid + self.cR * (1.0 - gpd_sf(y[hi] - self.yR, self.xiR, self.sR))
+        if hi.any():
+            out[hi] = self.cL + self.k_mid + self.cR * (1.0 - gpd_sf(y[hi] - self.yR, self.xiR, self.sR))
         return out / self.total
 
 

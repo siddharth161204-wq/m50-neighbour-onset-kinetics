@@ -1,9 +1,9 @@
 {
  "what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_mutations": 75,
- "n_made": 75,
- "n_caught": 75,
+ "n_mutations": 160,
+ "n_made": 160,
+ "n_caught": 160,
  "mutations": [
   {
    "defect": "kernel estimate with the weights not normalised",
@@ -444,14 +444,14 @@
    "test": "test_shares_on_an_additive_function",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: [-0.6859097686118603, -0.30755859988085293]"
+   "failure": "AssertionError: [-0.695020076092496, -0.30577100732308893]"
   },
   {
    "defect": "variance taken as the sum of the two samples' variances",
    "test": "test_shares_on_an_additive_function",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: [0.34956667605077546, 0.15205602209131924]"
+   "failure": "AssertionError: [0.34501152040887595, 0.15294981874332295]"
   },
   {
    "defect": "first-order share from a product of outputs without the squared mean subtracted",
@@ -472,28 +472,28 @@
    "test": "test_shares_on_a_pure_interaction",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: [0.0015860359364717807, 0.003081691265970568]"
+   "failure": "AssertionError: [0.0015830779522876411, 0.003085068460958984]"
   },
   {
    "defect": "total share taken as one minus the other groups' first-order shares",
    "test": "test_shares_on_ishigami",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ([0.5567670197730723, 0.685977574518317, 0.2399879802781678], [0.5575888552099592, 0.4424111447900409, 0.24368366406214773])"
+   "failure": "AssertionError: ([0.5588268905312095, 0.6854710063227203, 0.24239739178820163], [0.5575888552099592, 0.4424111447900409, 0.24368366406214773])"
   },
   {
    "defect": "groups taken in the wrong order",
    "test": "test_shares_on_ishigami",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ([-0.001378307006610793, 0.44461128723353843, 0.31540073248829376], [0.31390519114781146, 0.4424111447900409, 0.0])"
+   "failure": "AssertionError: ([-0.0009502525328640612, 0.44212336200165453, 0.3154792462101438], [0.31390519114781146, 0.4424111447900409, 0.0])"
   },
   {
    "defect": "group taken as its first column alone",
    "test": "test_shares_of_a_group",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: [0.3464547633741273, 0.032453093386926]"
+   "failure": "AssertionError: [0.3463731710531929, 0.037602771210126285]"
   },
   {
    "defect": "group's columns taken from the first sample rather than the second",
@@ -503,32 +503,627 @@
    "failure": "AssertionError: [0.0, 0.0]"
   },
   {
+   "defect": "the first-order estimator applied to outputs that are not centred",
+   "test": "test_first_order_share_unmoved_by_a_constant",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([0.892161448352239, 0.050913818883614785], [-21347.920243811208, 2601.448736710092])"
+  },
+  {
    "defect": "resample breaking the pairing between the five samples",
    "test": "test_shares_intervals_and_draws_kept",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('first_order', 0, -0.06274968764558148, 0.6940581565078043, 0.06783218039018372)"
+   "failure": "AssertionError: ('first_order', 0, -0.02234607303235256, 0.6862184283052207, 0.024642122114152325)"
   },
   {
    "defect": "resample drawn without replacement",
    "test": "test_shares_intervals_and_draws_kept",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: (8192, 0, 2.220446049250313e-16, 0.13328)"
+   "failure": "AssertionError: (8192, 0, 2.220446049250313e-16, 0.043512)"
   },
   {
    "defect": "count of draws left out not added to the record",
    "test": "test_shares_intervals_and_draws_kept",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'first_order': [0.6461819715221104, 0.4004298987936628], 'total': [0.7974348399659331, 0.265285796581042], 'variance': 1.1965766193893912, 'draws_used': 63, 'draws_left_out': 0, 'n_boot': 20, 'estimators': {'first_order': 'Saltelli et al. (2010), mean f(B) (f(A_B) - f(A)) / V', 'tot"
+   "failure": "AssertionError: {'first_order': [0.8650645586956885, 0.3018963675632477], 'total': [0.7974348399659331, 0.265285796581042], 'variance': 1.1965766193893912, 'draws_used': 63, 'draws_left_out': 0, 'n_boot': 20, 'estimators': {'first_order': 'Saltelli et al. (2010) on the centred outputs, mean (f(B) - "
   },
   {
    "defect": "row with a non-finite value kept rather than left out",
    "test": "test_shares_intervals_and_draws_kept",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'first_order': [nan, nan], 'total': [nan, nan], 'variance': nan, 'draws_used': 64, 'draws_left_out': 0, 'n_boot': 20, 'estimators': {'first_order': 'Saltelli et al. (2010), mean f(B) (f(A_B) - f(A)) / V', 'total': 'Jansen (1999), mean (f(A) - f(A_B))^2 / (2 V)', 'variance': 'over th"
+   "failure": "AssertionError: {'first_order': [nan, nan], 'total': [nan, nan], 'variance': nan, 'draws_used': 64, 'draws_left_out': 0, 'n_boot': 20, 'estimators': {'first_order': 'Saltelli et al. (2010) on the centred outputs, mean (f(B) - f0) (f(A_B) - f(A)) / V, f0 the mean of every output used', 'total': 'Jans"
+  },
+  {
+   "defect": "the upper tail fitted where the lower alone is asked for",
+   "test": "test_modified_lower_tail_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [2.5089944356323914, 2.5226949434372874]"
+  },
+  {
+   "defect": "the kernel's mass above y_L cut short at the largest value in the total",
+   "test": "test_modified_lower_tail_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1.00002023184705, 0.006, 0.005635140362952926)"
+  },
+  {
+   "defect": "a jump at y_L in the estimate with the lower tail alone",
+   "test": "test_modified_lower_tail_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the search started at another energy",
+   "test": "test_search_replays_the_archived_a2_searches",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', [7999.0])"
+  },
+  {
+   "defect": "another factor",
+   "test": "test_search_replays_the_archived_a2_searches",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', [8000.0, 5000.0])"
+  },
+  {
+   "defect": "another width",
+   "test": "test_search_replays_the_archived_a2_searches",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', [8000.0, 5333.333333333333, 6666.666666666666, 7333.333333333333, 7000.0, 7166.666666666666, 7083.333333333333])"
+  },
+  {
+   "defect": "the geometric rather than the arithmetic midpoint",
+   "test": "test_search_replays_the_archived_a2_searches",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', [8000.0, 5333.333333333333, 6531.972647421808])"
+  },
+  {
+   "defect": "the bracket's upper end updated the wrong way",
+   "test": "test_search_replays_the_archived_a2_searches",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', [8000.0, 5333.333333333333, 6666.666666666666, 7333.333333333333, 7333.333333333333, 7333.333333333333, 7333.333333333333, 7333.333333333333, 7333.333333333333, 7333.333333333333, 7333.333333333333, 7333.333333333333, 7333.333333333333, 7333.333333333333, 7333.3333333"
+  },
+  {
+   "defect": "the search's state rounded where only the run's energy is",
+   "test": "test_search_replays_the_archived_a2_searches",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', [8000.0, 5333.333333333333, 6667.0])"
+  },
+  {
+   "defect": "the run with no delivery not deciding a zero threshold",
+   "test": "test_search_ends_zero_above_and_failed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'bracket', 'lo_J': 0.0, 'hi_J': 1.0692574571438842, 'E_J': 0.5346287285719421, 'runs': [{'E_J': 8000.0, 'event': True, 't_s': 1.0, 'peak_C': 300.0, 'wall_s': None, 'from_record': False}, {'E_J': 5333.333333333333, 'event': True, 't_s': 1.0, 'peak_C': 300.0, 'wall_s': None,"
+  },
+  {
+   "defect": "a search with no upper end reported as a bracket",
+   "test": "test_search_ends_zero_above_and_failed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'bracket', 'lo_J': 691980.46875, 'hi_J': None, 'E_J': None, 'runs': [{'E_J': 8000.0, 'event': False, 't_s': None, 'peak_C': 100.0, 'wall_s': None, 'from_record': False}, {'E_J': 12000.0, 'event': False, 't_s': None, 'peak_C': 100.0, 'wall_s': None, 'from_record': False}, {"
+  },
+  {
+   "defect": "a failed run reported as no event",
+   "test": "test_search_ends_zero_above_and_failed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_g1erlmtj/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_g1erlmtj/src/stage17_models.py\""
+  },
+  {
+   "defect": "the specific heat applied to the cell's 65 g rather than the roll's 56 g",
+   "test": "test_draw_properties_nominal_and_drawn",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'k_r': 1.0, 'k_z': 25.5, 'C_cell': 63.0, 'rho_cp': 2386618.793433102, 'h_c': 500.0}"
+  },
+  {
+   "defect": "the can's heat capacity left out",
+   "test": "test_draw_properties_nominal_and_drawn",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'k_r': 1.0, 'k_z': 25.5, 'C_cell': 50.4, 'rho_cp': 1872577.8225398182, 'h_c': 500.0}"
+  },
+  {
+   "defect": "the roll's ranges not enforced",
+   "test": "test_draw_properties_nominal_and_drawn",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: accepted {'k_r': 0.99}"
+  },
+  {
+   "defect": "the contact's range not enforced",
+   "test": "test_draw_properties_nominal_and_drawn",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: accepted {'h_c': 199.0}"
+  },
+  {
+   "defect": "a nominal value not exactly the archive's",
+   "test": "test_draw_properties_nominal_and_drawn",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'k_r': 1.3000001, 'k_z': 25.0, 'C_cell': 61.75, 'rho_cp': 2335622.665368292, 'h_c': 2000.0}"
+  },
+  {
+   "defect": "the conductivities applied to each other's direction",
+   "test": "test_section_built_at_a_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: g_r"
+  },
+  {
+   "defect": "the central case's contact kept",
+   "test": "test_section_built_at_a_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the section's constants left patched",
+   "test": "test_section_built_at_a_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the history with the wrong tab",
+   "test": "test_history_and_kinetics_of_a_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: M50_PT_Exp4"
+  },
+  {
+   "defect": "the history with another pulse length",
+   "test": "test_history_and_kinetics_of_a_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: M50_PT_Exp4"
+  },
+  {
+   "defect": "the history with another body energy",
+   "test": "test_history_and_kinetics_of_a_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: M50_PT_Exp4"
+  },
+  {
+   "defect": "the kinetic columns taken in the wrong order",
+   "test": "test_history_and_kinetics_of_a_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: lnA"
+  },
+  {
+   "defect": "the lumped twin's heat capacity not the archive's",
+   "test": "test_lumped_twin_reproduces_two_archived_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('s15_B1_PT_Exp4_s+1', np.float64(106.88259823742337), 106.50997257379136)"
+  },
+  {
+   "defect": "the lumped twin's link not the archive's",
+   "test": "test_lumped_twin_reproduces_two_archived_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('s15_B1_PT_Exp4_s+1', np.float64(105.78604026062095), 106.50997257379136)"
+  },
+  {
+   "defect": "one tab left out of the lumped twin",
+   "test": "test_lumped_twin_reproduces_two_archived_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('s15_B1_PT_Exp4_s+1', np.float64(112.63274564553458), 106.50997257379136)"
+  },
+  {
+   "defect": "the lumped twin's view factor not the archive's",
+   "test": "test_lumped_twin_reproduces_two_archived_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('s15_B1_PT_Exp4_s+1', np.float64(124.88049782598203), 106.50997257379136)"
+  },
+  {
+   "defect": "the pulse not the archive's",
+   "test": "test_lumped_twin_reproduces_two_archived_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('s15_B1_PT_Exp4_s+1', np.float64(106.31006128764388), 106.50997257379136)"
+  },
+  {
+   "defect": "the lumped twin's event at another level",
+   "test": "test_lumped_twin_reproduces_two_archived_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: s15_B1_PT_Exp4_s+1"
+  },
+  {
+   "defect": "a group replaced in the wrong sample",
+   "test": "test_draws_design",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0"
+  },
+  {
+   "defect": "the contact drawn uniform in itself",
+   "test": "test_draws_design",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (np.float64(0.7090978757375125), np.float64(0.23762847716406943))"
+  },
+  {
+   "defect": "a roll's range not respected",
+   "test": "test_draws_design",
+   "made": true,
+   "caught": true,
+   "failure": "ValueError: k_z = 25.859554375453065 outside (24.9, 25.8)"
+  },
+  {
+   "defect": "a design that changes with n",
+   "test": "test_draws_design",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the new draws' roll and contact from Part A's stream",
+   "test": "test_new_draws_and_part_c_choice",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the new draws' kinetics from Part A's seed",
+   "test": "test_new_draws_and_part_c_choice",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0"
+  },
+  {
+   "defect": "the new draws' kinetic seed not the recorded one",
+   "test": "test_new_draws_and_part_c_choice",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "Part C's choice with repeats",
+   "test": "test_new_draws_and_part_c_choice",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (150, 129)"
+  },
+  {
+   "defect": "Part C's choice changing when made again",
+   "test": "test_new_draws_and_part_c_choice",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (150, 150)"
+  },
+  {
+   "defect": "AK, AR and AC not each completed in turn",
+   "test": "test_run_units_order_and_partition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "A and B not taken together draw by draw",
+   "test": "test_run_units_order_and_partition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [('M50_PT_Exp4', 'A', 0), ('M50_PT_Exp4', 'A', 1), ('M50_PT_Exp4', 'A', 2), ('M50_PT_Exp4', 'A', 3)]"
+  },
+  {
+   "defect": "ST-Exp3 before PT-Exp4",
+   "test": "test_run_units_order_and_partition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [('M50_ST_Exp3', 'A', 0), ('M50_ST_Exp3', 'B', 0), ('M50_ST_Exp3', 'A', 1), ('M50_ST_Exp3', 'B', 1)]"
+  },
+  {
+   "defect": "workers' shares that overlap",
+   "test": "test_run_units_order_and_partition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 3"
+  },
+  {
+   "defect": "a worker number outside 1 to W accepted",
+   "test": "test_run_units_order_and_partition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, 4)"
+  },
+  {
+   "defect": "a threshold searched and recorded again on a restart",
+   "test": "test_run_records_resume_and_lowest_ex",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a unit left out",
+   "test": "test_run_records_resume_and_lowest_ex",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 46"
+  },
+  {
+   "defect": "Part C's lowest taken from the lumped threshold",
+   "test": "test_run_records_resume_and_lowest_ex",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([1, 4], [(6672.553766672912, 0), (7569.398110000413, 3), (7893.462101612728, 5), (8121.52327012613, 2), (8275.475553691615, 4), (8558.731791918586, 1)])"
+  },
+  {
+   "defect": "a failed search taken as a value",
+   "test": "test_run_records_resume_and_lowest_ex",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: '<' not supported between instances of 'float' and 'NoneType'"
+  },
+  {
+   "defect": "Part C's lowest chosen before every EX of A and B is recorded",
+   "test": "test_run_records_resume_and_lowest_ex",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: lowest_ex chose before every EX of A and B was recorded"
+  },
+  {
+   "defect": "the smallest size taken where a larger one fits",
+   "test": "test_a0_size_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'options': [50000, 20000, 5000], 'per_unit_s': 1.18, 'core_hours': [16.38888888888889, 6.555555555555555, 1.6388888888888888], 'limit_core_hours': 20.0, 'chosen': 5000}"
+  },
+  {
+   "defect": "a size taken whose cost is over the limit",
+   "test": "test_a0_size_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'options': [1000, 500, 250], 'per_unit_s': 1644.9, 'core_hours': [456.9166666666667, 228.45833333333334, 114.22916666666667], 'limit_core_hours': 200.0, 'chosen': 500}"
+  },
+  {
+   "defect": "the cost counted in core-minutes",
+   "test": "test_a0_size_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'options': [1000, 500, 250], 'per_unit_s': 1644.9, 'core_hours': [27415.0, 13707.5, 6853.75], 'limit_core_hours': 200.0, 'chosen': None}"
+  },
+  {
+   "defect": "n where Kish's size belongs",
+   "test": "test_partb_bandwidth_and_weighted_quantiles",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the interquartile range without its 1.34",
+   "test": "test_partb_bandwidth_and_weighted_quantiles",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the population standard deviation",
+   "test": "test_partb_bandwidth_and_weighted_quantiles",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 1.6310582966968856"
+  },
+  {
+   "defect": "quantile positions that are not the linear rule's",
+   "test": "test_partb_bandwidth_and_weighted_quantiles",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.1"
+  },
+  {
+   "defect": "the pool's quantile at floor(p M)",
+   "test": "test_partb_pool_quantiles_intervals_and_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the interval's lower end one order statistic off",
+   "test": "test_partb_pool_quantiles_intervals_and_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "r not round(N/6)",
+   "test": "test_partb_pool_quantiles_intervals_and_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the repetitions' streams not the registered ones",
+   "test": "test_partb_item1_one_repetition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the random way drawing with repeats",
+   "test": "test_partb_item1_one_repetition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the tail fit made on a sample of its own",
+   "test": "test_partb_item1_one_repetition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the ends not taken whole",
+   "test": "test_partb_item1_one_repetition",
+   "made": true,
+   "caught": true,
+   "failure": "OverflowError: high - low range exceeds valid bounds"
+  },
+  {
+   "defect": "the uniform way given the optimal proposal",
+   "test": "test_partb_item1_one_repetition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: uniform"
+  },
+  {
+   "defect": "both tails fitted where the lower alone is registered",
+   "test": "test_partb_item1_one_repetition",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the error taken against another value than the pool's own quantile",
+   "test": "test_partb_item1_errors_and_gains",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('random', 0.01, {'rmse_q': 238.5247814783611, 'bias_q': -230.83180411031276, 'sd_q': 69.38539318404234, 'rmse_F': 0.013793710367634486, 'bias_F': 0.012895579701574317, 'sd_F': 0.005653373018712703}, 208.11416578121634, 0.013793710367634486)"
+  },
+  {
+   "defect": "a mean absolute error where the root mean square belongs",
+   "test": "test_partb_item1_errors_and_gains",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('random', 0.01, {'rmse_q': 199.25048659497293, 'bias_q': -199.25048659497293, 'sd_q': 69.38539318404234, 'rmse_F': 0.013793710367634486, 'bias_F': 0.012895579701574317, 'sd_F': 0.005653373018712703}, 208.11416578121634, 0.013793710367634486)"
+  },
+  {
+   "defect": "the gain inverted",
+   "test": "test_partb_item1_errors_and_gains",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('uniform', 0.01)"
+  },
+  {
+   "defect": "a failed E2 entered as a value",
+   "test": "test_partb_item2_driver_records_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: float() argument must be a string or a real number, not 'NoneType'"
+  },
+  {
+   "defect": "the item started before the population is complete",
+   "test": "test_partb_item2_driver_records_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 7"
+  },
+  {
+   "defect": "a search made again on a restart",
+   "test": "test_partb_item2_driver_records_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a failed EX entered as a value",
+   "test": "test_partb_item2_driver_records_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: float() argument must be a string or a real number, not 'NoneType'"
+  },
+  {
+   "defect": "the algorithm's stream not the registered one",
+   "test": "test_partb_item2_driver_records_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the interval's ends taken from the estimate's sample rather than the pool",
+   "test": "test_partb_item2_score",
+   "made": true,
+   "caught": true,
+   "failure": "IndexError: index 227 is out of bounds for axis 0 with size 150"
+  },
+  {
+   "defect": "an end equal to the estimate counted outside",
+   "test": "test_partb_item2_score",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "the kernel estimate scored where the lower tail fit is registered",
+   "test": "test_partb_item2_score",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'p': 0.01, 'estimate_J': 5613.751581910865, 'order_statistics': [1, 11], 'interval_J': [5613.550170013041, 5974.695323875223], 'inside': True}"
+  },
+  {
+   "defect": "an above left out of the denominator",
+   "test": "test_parta_distribution_and_bounds",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (array([0.25, 0.5 , 1.  ]), array([0.16666667, 0.33333333, 0.66666667]))"
+  },
+  {
+   "defect": "a failed search counted",
+   "test": "test_parta_distribution_and_bounds",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (array([0.16666667, 0.33333333, 0.66666667]), array([0.16666667, 0.33333333, 0.66666667]))"
+  },
+  {
+   "defect": "a zero entered as missing",
+   "test": "test_parta_distribution_and_bounds",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (array([0. , 0.2, 0.6]), array([0.        , 0.16666667, 0.5       ]))"
+  },
+  {
+   "defect": "the bounds swapped",
+   "test": "test_parta_distribution_and_bounds",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (array([0.2, 0.4, 0.8]), array([0.33333333, 0.5       , 0.83333333]))"
+  },
+  {
+   "defect": "an above entered as missing",
+   "test": "test_parta_order_statistics_with_aboves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.8999999999999998, np.float64(0.7714285714285715), 5)"
+  },
+  {
+   "defect": "a draw with a failed search kept",
+   "test": "test_parta_order_statistics_with_aboves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (nan, np.float64(0.7714285714285715), 7)"
+  },
+  {
+   "defect": "EX above E2 counted with >=",
+   "test": "test_parta_order_statistics_with_aboves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.8333333333333334, 6)"
+  },
+  {
+   "defect": "the weighted quantile as an interpolation",
+   "test": "test_parta_order_statistics_with_aboves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
   }
  ]
 }

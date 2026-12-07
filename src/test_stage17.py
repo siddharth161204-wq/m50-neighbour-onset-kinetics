@@ -17,6 +17,20 @@ sys.path.insert(0, HERE)
 import stage17_mf as MF                  # noqa: E402
 import stage17_authors_run as AR         # noqa: E402
 import stage17_shares as SH             # noqa: E402
+import json                              # noqa: E402
+RES_DIR = os.path.join(os.path.dirname(HERE), "results")
+try:
+    import stage17_models as MD          # noqa: E402
+except ModuleNotFoundError as _e:     # the tests of the models report it one by one
+    MD = None
+    _MD_ERROR = _e
+import v12_model as V12                 # noqa: E402
+import stage17_run as RUN               # noqa: E402
+import tempfile                         # noqa: E402
+import stage13_inputs as IN13           # noqa: E402
+import stage15_inputs as IN15           # noqa: E402
+import stage3_draws as S3D              # noqa: E402
+LP15 = V12.LP
 
 PASSED = []
 
@@ -446,6 +460,37 @@ def test_modified_distribution():
     ok("estimate with generalized Pareto tails, eq. (4.1)")
 
 
+def test_modified_lower_tail_only():
+    """Part B's way with the lower tail fitted (D200 (2)): rr_R = None fits a generalized Pareto tail below y_L alone
+    and keeps the kernel estimate above it, renormalised. On 4,000 standard normal values with rr_L = 25: no fit is
+    made above (a fitter that counts its calls is called once, on the negated values); the level of the lower tail is
+    the two-tailed estimate's, 24/4000; above y_L the density is the kernel estimate's divided by the total
+    c_L + (1 - K(y_L)); the distribution function is continuous at y_L and reaches 1 (to 1e-12) at 60; below y_L it
+    equals the two-tailed estimate's times the ratio of their totals. Catches: the upper tail fitted anyway, the
+    kernel's mass above y_L cut short in the total, a jump at y_L."""
+    Y = np.random.default_rng(7).normal(0.0, 1.0, 4000)
+    w = np.ones(Y.size)
+    calls = []
+
+    def fitter(v, ww, u):
+        calls.append(float(u))
+        return MF.gpd_fit_weighted(v, ww, u)
+    L = MF.Modified(Y, w, 0.15, 25, None, fitter=fitter)
+    T = MF.Modified(Y, w, 0.15, 25, 25)
+    assert len(calls) == 1 and calls[0] == -L.yL, calls
+    assert L.cR == 0.0 and close(L.cL, 0.006, 1e-15), (L.cL, L.cR)
+    assert L.xiL == T.xiL and L.sL == T.sL
+    kL = float(MF.kde_cdf([L.yL], Y, w, 0.15)[0])
+    assert close(L.total, L.cL + (1.0 - kL), 1e-12), (L.total, L.cL, kL)
+    up = np.linspace(L.yL + 0.01, 5.0, 50)
+    assert np.allclose(L.pdf(up), MF.kde_pdf(up, Y, w, 0.15) / L.total, rtol=1e-12, atol=0)
+    assert abs(L.cdf([L.yL + 1e-9])[0] - L.cdf([L.yL - 1e-9])[0]) < 1e-8
+    assert abs(L.cdf([60.0])[0] - 1.0) < 1e-12
+    lo = np.linspace(-6.0, L.yL, 40)
+    assert np.allclose(L.cdf(lo) * L.total, T.cdf(lo) * T.total, rtol=1e-12, atol=1e-15)
+    ok("estimate with the lower tail fitted alone")
+
+
 def test_quantile_of_normal():
     """The 5 % quantile of the standard normal is -1.6448536269514722; starting from the bracket (0, 1), which does
     not hold it, the search must widen to the left. Catches: a bracket widened in one direction only."""
@@ -589,14 +634,15 @@ def test_old_tail_levels_hand_case():
 # ------------------------------------------------------------------------------------------------ variance shares
 # The sample size and the tolerance of each test below were measured rather than guessed, because a first attempt at
 # 8,192 draws per sample set tolerances of about one standard deviation of the estimator and so passed or failed by
-# the seed. src/stage17_shares_spread.py measures the spread of every estimate over repetitions at fixed seeds and
-# records it in results/stage17_shares_spread.json: at the first size over 200 repetitions (60 for the Ishigami
-# function, which ran at 65,536), and at the size used here, 262,144, over 40. Every tolerance is at least four
-# standard deviations and above the worst deviation in those 40. On the two additive functions the first-order
-# estimator spreads 2.9 to 15.2 times as widely as the total estimator, because it multiplies by an output that
-# carries the variance of every input while the total estimator differences that variance away; on the two functions
-# with interactions the two spread within a factor of 2.3 of each other. The first-order tolerances are therefore the
-# looser ones. The measured standard deviations at 262,144 draws per sample are quoted in each docstring.
+# the seed. src/stage17_shares_spread.py measures the spread of every estimate over repetitions at fixed seeds: at the
+# first size over 200 repetitions (60 for the Ishigami function, which ran at 65,536), and at the size used here,
+# 262,144, over 40. Every tolerance is at least four standard deviations and above the worst deviation in those 40.
+# The tolerances were set on the first record (results/stage17_shares_spread.json), made before the first-order
+# estimator centred the outputs (D199 (1)); its first-order spreads, 2.9 to 15.2 times the total estimator's on the
+# two additive functions, were what led to the centring. The record of the centred estimator, which these tests hold,
+# is results/stage17_shares_spread_centred.json: its first-order spreads at 262,144 draws per sample are 0.8 to 5.0
+# times the total's, so the first-order tolerances, unchanged, are now the wider margins. The measured standard
+# deviations of the centred estimator at that size are quoted in each docstring.
 SHARE_DRAWS = 262144
 
 
@@ -604,9 +650,9 @@ def test_shares_on_an_additive_function():
     """A function whose shares are known exactly: f = 3 x1 + 2 x2 with x1, x2 independent and uniform on (0, 1). The
     variances are 9/12 and 4/12, so the first-order shares are 9/13 = 0.6923076923076923 and 4/13 =
     0.3076923076923077, the total shares are the same because there is no interaction, and both sets sum to 1. At
-    262,144 draws per sample the measured standard deviation of one run is 0.0058 and 0.0038 for the first-order
+    262,144 draws per sample the measured standard deviation of one run is 0.0022 and 0.0011 for the first-order
     estimates and 0.0020 and 0.0007 for the total, so the tolerances are 0.03 and 0.01, and 0.03 and 0.01 on the two
-    sums, whose measured spreads are 0.0065 and 0.0018. Catches: a factor of two left out of the total share, Jansen's
+    sums, whose measured spreads are 0.0021 and 0.0018. Catches: a factor of two left out of the total share, Jansen's
     difference taken against the second sample rather than the first, Saltelli's multiplier taken from the first sample
     rather than the second, the variance taken as the sum of the two samples' variances, and a first-order share taken
     from a product of outputs without the squared mean subtracted. It does not catch the two estimators swapped,
@@ -642,8 +688,8 @@ def test_shares_on_ishigami():
     V13 = 8 b^2 pi^8/225 and V = V1 + V2 + V13, giving first-order shares 0.3139, 0.4424 and 0 and total shares
     0.5576, 0.4424 and 0.2437. The third input matters only through its interaction with the first, which is the case
     that separates the two estimators. At 262,144 draws per sample the measured standard deviation of one run is at
-    most 0.0028 for the first-order estimates and 0.0027 for the total, so the tolerances are 0.02 and 0.015, which
-    are seven and five standard deviations. Catches: the total share taken as one minus the other groups' first-order
+    most 0.0021 for the first-order estimates and 0.0027 for the total, so the tolerances are 0.02 and 0.015, which
+    are nine and five standard deviations. Catches: the total share taken as one minus the other groups' first-order
     shares, which on this function is 0.24 out on the second input, and the groups taken in the wrong order, which
     needs three shares that differ from each other to show up at all."""
     rng = np.random.default_rng(19)
@@ -672,7 +718,7 @@ def test_shares_of_a_group():
     chosen so that the defect this test exists for is far outside the tolerance: a group taken as its first column
     alone would put the group's share at 9/26 = 0.346, which is 0.615 away from the right answer, where the same
     defect on a group of two equal columns beside a dominant third input moves the answer by only a few hundredths.
-    At 262,144 draws per sample the measured standard deviation of one run is 0.0068 and 0.0016 for the first-order
+    At 262,144 draws per sample the measured standard deviation of one run is 0.0031 and 0.0005 for the first-order
     estimates and 0.0023 and 0.0001 for the total, so the tolerances are 0.03 and 0.01. Catches: a group taken as its
     first column alone, and a group's columns taken from the first sample rather than the second, which leaves the
     group's sample equal to the first sample and both of its shares at 0."""
@@ -685,10 +731,27 @@ def test_shares_of_a_group():
     ok("variance shares of a group of inputs")
 
 
+def test_first_order_share_unmoved_by_a_constant():
+    """The output's mean does not enter a share, and a threshold's mean lies about seven of its standard deviations
+    from zero. Adding 1e6 to the grouped function of the test above must leave every share as it was, to 1e-6, at
+    4,096 draws per sample: Saltelli et al.'s estimator is applied to the outputs less their mean (D199 (1)), which
+    removes a constant exactly, and Jansen's differences the outputs. Catches: the first-order estimator applied to
+    outputs that are not centred, whose expectation is the same but whose summand then carries 1e6 times
+    f(A_B) - f(A), so that one run lands hundreds of thousands away from the share."""
+    rng = np.random.default_rng(22)
+    A, B = rng.random((4096, 3)), rng.random((4096, 3))
+    f = lambda M: 3.0 * M[:, 0] + 4.0 * M[:, 1] + M[:, 2]
+    a = SH.shares(f, A, B, groups=[[0, 1], [2]])
+    b = SH.shares(lambda M: f(M) + 1.0e6, A, B, groups=[[0, 1], [2]])
+    assert np.allclose(a["first_order"], b["first_order"], rtol=0, atol=1e-6), (a["first_order"], b["first_order"])
+    assert np.allclose(a["total"], b["total"], rtol=0, atol=1e-6), (a["total"], b["total"])
+    ok("the first-order share is unmoved by a constant added to the output")
+
+
 def test_shares_intervals_and_draws_kept():
     """The bootstrap intervals and the record of what was used. On the additive function of the first test with 8,192
     draws per sample and 200 resamples: each interval must contain its own estimate, the interval of the first share
-    must not contain the second share's value (the two are 0.69 and 0.31 and the interval is about 0.13 wide at this
+    must not contain the second share's value (the two are 0.69 and 0.31 and the interval is about 0.04 wide at this
     size), the intervals must be narrower with four times as many draws, and the record must say how many draws
     entered and how many were left out. All three properties held in 200 of 200 trials at different seeds, which is
     why this test runs at a smaller size than the four above. A draw left out of one sample is left out of all five,
@@ -696,10 +759,10 @@ def test_shares_intervals_and_draws_kept():
 
     The interval's width is held to the spread of the estimator measured without any resampling, which is what a
     resampled interval is for: over 200 repetitions at different seeds the standard deviation of the first-order
-    estimate is 0.034 and 0.022 at 8,192 draws per sample and 0.016 and 0.011 at 32,768, so a 95 per cent interval
-    should be about 3.92 of those, and each width here must be within a factor of 1.5 of that. Over thirty other seeds
-    the widths came out between 0.79 and 1.19 of the expected width at the two sizes (the record is
-    results/stage17_shares_spread.json). Resampling without replacement leaves a width of
+    estimate is 0.0111 and 0.0076 at 8,192 draws per sample and 0.0061 and 0.0038 at 32,768, so a 95 per cent
+    interval should be about 3.92 of those, and each width here must be within a factor of 1.5 of that. Over thirty
+    other seeds the widths came out between 0.77 and 1.19 of the expected width at the two sizes (the record is
+    results/stage17_shares_spread_centred.json). Resampling without replacement leaves a width of
     floating-point noise, which fails this and which the narrowing test alone did not catch, because the noise
     happened to be ordered the right way.
 
@@ -718,7 +781,7 @@ def test_shares_intervals_and_draws_kept():
     r4 = SH.shares(f, rng.random((32768, 2)), rng.random((32768, 2)), groups=[[0], [1]], n_boot=200, seed=5)
     w = lambda d, i: d["first_order_interval"][i][1] - d["first_order_interval"][i][0]
     assert w(r4, 0) < w(r, 0) and w(r4, 1) < w(r, 1), (w(r, 0), w(r4, 0))
-    SD = {8192: (0.034, 0.022), 32768: (0.016, 0.011)}      # measured over 200 repetitions, see the docstring
+    SD = {8192: (0.0111, 0.0076), 32768: (0.0061, 0.0038)}   # measured over 200 repetitions, see the docstring
     for d, n in ((r, 8192), (r4, 32768)):
         for i in range(2):
             want = 3.92 * SD[n][i]
@@ -728,6 +791,607 @@ def test_shares_intervals_and_draws_kept():
     r5 = SH.shares(f, A, B, groups=[[0], [1]], n_boot=20, seed=5)
     assert r5["draws_used"] == 63 and r5["draws_left_out"] == 1, r5
     ok("the shares' intervals and the record of the draws used")
+
+
+# ------------------------------------------------------------------------------------------------ the three models at one draw
+# src/stage17_models.py runs the archive's three models, unchanged, at one draw of the uncertain inputs, and finds each
+# threshold by A2's rule (D174 (3)). These tests hold it to the archive without running a whole search: the rule is
+# replayed against the archive's own recorded searches, the inputs a draw changes are compared with what the archive's
+# code builds at its central values, and the lumped twin is held to two archived runs to the last digit.
+def _a2_archived(test):
+    d = json.load(open(os.path.join(RES_DIR, "stage15_cross_section.json")))
+    return next(r for r in d["A2"] if r["test"] == test and r["shape"] == "tri")
+
+
+def test_search_replays_the_archived_a2_searches():
+    """A2's rule (D174 (3)): from 8,000 J, multiply or divide by 1.5 until a run with the event lies above one without,
+    then halve until the bracket is no wider than 1 % of its midpoint, which is the threshold. Fed the outcomes the
+    archive recorded for its two searches of the cross-section's E*(C8) at the central draw (M50_PT_Exp4 and
+    M50_ST_Exp3), the rule must ask for the same eight energies in the same order and end with the same bracket and
+    midpoint, 7062.5 and 10281.25 J. Catches: a different start, factor or width, the geometric rather than the
+    arithmetic midpoint, the bracket's ends updated the wrong way, the search state rounded where only the run's
+    energy is."""
+    for test, mid in (("M50_PT_Exp4", 7062.5), ("M50_ST_Exp3", 10281.25)):
+        rec = _a2_archived(test)
+        outcome = {round(E, 6): bool(c8) for E, c8, _t, _p in rec["runs"]}
+        asked = []
+
+        def run_at(E):
+            asked.append(E)
+            return {"event": outcome[round(E, 6)], "t_s": None, "peak_C": None}
+
+        r = MD.search(run_at)
+        assert [round(e, 6) for e in asked] == [round(E, 6) for E, *_ in rec["runs"]], (test, asked)
+        assert r["status"] == "bracket" and r["lo_J"] == rec["lo_J"] and r["hi_J"] == rec["hi_J"], (test, r)
+        assert r["E_J"] == mid == rec["E_star_J"] and r["n_runs"] == 8, (test, r)
+    ok("A2's search rule replays the archive's two searches")
+
+
+def test_search_ends_zero_above_and_failed():
+    """The rule's other ends, as A2's code has them. An event at every energy: the energy is divided by 1.5 until it is
+    below 1 J (23 runs from 8,000 J), then a run with no delivery is made, and with the event there too the threshold is
+    0 ("zero"). No event up to 1e6 J: the energy is multiplied by 1.5 until it passes 1e6 J (12 runs) and there is no
+    bracket ("above"). A run that raises ends the search as "failed" with the energy and the error recorded, and the
+    runs before it kept. Catches: a zero threshold missed or the delivery-free run left out, a search with no upper
+    end reported as a value, a failure dropped silently."""
+    seen = []
+    r = MD.search(lambda E: (seen.append(E), {"event": True, "t_s": 1.0, "peak_C": 300.0})[1])
+    assert r["status"] == "zero" and r["E_J"] == 0.0 and r["lo_J"] == 0.0 and r["hi_J"] == 0.0, r
+    # the last run with a delivery is at 8,000/1.5^22 = 1.07 J; the next division, 0.71 J, is below 1 J and is
+    # replaced by the run with no delivery
+    assert r["n_runs"] == 24 and seen[-1] == 0.0 and 1.0 <= seen[-2] < 1.5, (r["n_runs"], seen[-3:])
+    r = MD.search(lambda E: {"event": False, "t_s": None, "peak_C": 100.0})
+    assert r["status"] == "above" and r["E_J"] is None and r["hi_J"] is None and r["n_runs"] == 12, r
+
+    def boom(E):
+        if E > 9000.0:
+            raise FloatingPointError("integration broke")
+        return {"event": False, "t_s": None, "peak_C": 100.0}
+
+    r = MD.search(boom)
+    assert r["status"] == "failed" and r["n_runs"] == 1 and "integration broke" in r["error"], r
+    assert r["failed_at_J"] == 12000.0 and r["E_J"] is None, r
+    ok("A2's rule at a zero threshold, with no upper end, and at a failed run")
+
+
+def test_draw_properties_nominal_and_drawn():
+    """A draw's roll and contact (D27 (a) to (c), D36, D111 (2)). The nominal draw must give the archive's central
+    values exactly: 1.3 and 25 W/(m K), the cell's 61.75 J/K, the section's 2.336e6 J/(m3 K) and 2,000 W/(m2 K). A
+    drawn specific heat c sets the cell's heat capacity to the can's 4.5 J/K plus 0.056 kg times c, and the section's
+    volumetric heat capacity to 0.056 kg times c over the cell's volume. Values outside D27's ranges or D36's contact
+    range are refused. Catches: the specific heat applied to the whole 65 g rather than the 56 g roll, the can's heat
+    capacity left out or drawn, a range not enforced, the nominal not exactly the archive's."""
+    p = MD.properties(MD.NOMINAL)
+    assert (p["k_r"], p["k_z"], p["C_cell"], p["rho_cp"], p["h_c"]) == (LP15.K_RADIAL, LP15.K_AXIAL, LP15.C_CELL,
+                                                                          IN13.RHO_CP, 2000.0), p
+    assert (p["k_r"], p["k_z"], p["C_cell"], p["h_c"]) == (1.3, 25.0, 61.75, 2000.0), p
+    d = {"kin": "mean", "k_r": 1.0, "k_z": 25.5, "c_roll": 900.0, "h_c": 500.0}
+    p = MD.properties(d)
+    assert close(p["C_cell"] / (4.5 + 0.056 * 900.0), 1.0, 1e-14), p
+    assert close(p["rho_cp"] / (0.056 * 900.0 / IN13.V_CELL), 1.0, 1e-14), p
+    assert (p["k_r"], p["k_z"], p["h_c"]) == (1.0, 25.5, 500.0), p
+    for bad in ({"k_r": 0.99}, {"k_r": 1.39}, {"k_z": 24.8}, {"k_z": 25.9}, {"c_roll": 841.0}, {"c_roll": 1111.0},
+                {"h_c": 199.0}, {"h_c": 3701.0}):
+        try:
+            MD.properties(dict(d, **bad))
+        except ValueError:
+            continue
+        raise AssertionError("accepted %r" % bad)
+    ok("a draw's roll and contact")
+
+
+def test_section_built_at_a_draw():
+    """The cross-section at a draw: at the nominal draw every array the run uses must equal, exactly, those of the
+    archive's own `ReactiveSection(2000.0)`; at a drawn roll and contact the conductances across and along the layers
+    must scale with the drawn conductivities, the roll's heat capacity with the drawn volumetric heat capacity, the
+    reacting mass must not change, and the contact must be the archive's section at that conductance. The module's
+    constants must be back at their values after the build, and after a build that fails. Catches: a conductivity
+    applied to the wrong direction, the contact of the central case kept, the constants left patched. The reacting
+    mass is checked as well: the archive's section reads the patched heat capacity for the roll's capacity alone."""
+    import stage15_section as S15X
+    ref = S15X.ReactiveSection(2000.0)
+    sec = MD.section(MD.NOMINAL)
+    for a in ("g_r", "g_t", "g_rc", "g_cc", "cap_roll", "cap_can", "m_roll", "C_all", "g_contact", "q_share",
+              "h_conv", "w_rad", "g_rad"):
+        assert np.array_equal(getattr(sec, a), getattr(ref, a)), a
+    d = {"kin": "mean", "k_r": 1.0, "k_z": 25.5, "c_roll": 900.0, "h_c": 500.0}
+    s2 = MD.section(d)
+    p = MD.properties(d)
+    assert np.allclose(s2.g_r, ref.g_r * 1.0 / 1.3, rtol=1e-14, atol=0) and np.allclose(s2.g_rc, ref.g_rc / 1.3, rtol=1e-14, atol=0)
+    assert np.allclose(s2.g_t, ref.g_t * 25.5 / 25.0, rtol=1e-14, atol=0)
+    assert np.allclose(s2.cap_roll, ref.cap_roll * p["rho_cp"] / IN13.RHO_CP, rtol=1e-14, atol=0)
+    assert np.allclose(s2.m_roll, ref.m_roll, rtol=1e-14, atol=0) and np.array_equal(s2.cap_can, ref.cap_can)
+    assert np.array_equal(s2.g_contact, S15X.ReactiveSection(500.0).g_contact)
+    assert (IN13.K_R, IN13.K_Z, IN13.RHO_CP) == (LP15.K_RADIAL, LP15.K_AXIAL, (LP15.C_CELL - IN13.C_CAN) / IN13.V_CELL)
+    try:
+        MD.section(dict(d, h_c=0.0), check=False)
+    except ZeroDivisionError:
+        pass
+    assert (IN13.K_R, IN13.K_Z, IN13.RHO_CP) == (LP15.K_RADIAL, LP15.K_AXIAL, (LP15.C_CELL - IN13.C_CAN) / IN13.V_CELL)
+    ok("the cross-section built at a draw")
+
+
+def test_history_and_kinetics_of_a_draw():
+    """The trigger's history at the central contact must be the archive's exactly (the fitted trigger, the central tab,
+    the archive's pulse length and body energy), and a kinetic draw given by its three columns must be Stage 3's draw
+    with those columns: draw 188, columns 71, 52 and 3 of the anode-electrolyte, separator and cathode files (D111
+    (1)). Catches: the wrong tab, pulse length or body energy in the history, the three columns taken in the wrong
+    order."""
+    import v12_run as RUNX
+    for test in MD.TESTS:
+        t = IN15.tests()[test]
+        ref = V12.stage5_t1(t["connection"], V12.H_CONTACT["central"], V12.G_TAB["central"], IN15.TAU_TRIGGER,
+                            float(t["E_b_J"]), IN15.T_AMB)
+        mine = MD.history(test, 2000.0)
+        assert np.array_equal(mine[1], ref[1]) and mine[2] == ref[2] and mine[3] == ref[3], test
+    k_ref = RUNX.Context().kinetics(188)[0]
+    k = MD.kinetics((71, 52, 3))
+    for a in ("lnA", "Ea", "b", "dH", "order", "stoich"):
+        assert np.array_equal(np.asarray(getattr(k, a)), np.asarray(getattr(k_ref, a))), a
+    k_wrong = MD.kinetics((52, 71, 3))
+    assert not np.array_equal(np.asarray(k_wrong.lnA), np.asarray(k_ref.lnA))
+    ok("the trigger's history and a kinetic draw")
+
+
+def test_lumped_twin_reproduces_two_archived_runs():
+    """The lumped twin at the nominal draw, with M50_PT_Exp4's pulse at the energies of Stage 15's two B1 runs, must
+    cross 255.68 C at the times those runs recorded for it, 106.50997257379136 s and 127.54330846833646 s, to the last
+    digit; and with M50_ST_Exp3's pulse at its B1 runs' energies it must not cross, as recorded. Catches: the heat
+    capacity, the link, the tabs, the view factor, the pulse or the level differing from the archive's in any way that
+    moves a crossing."""
+    import glob as _g
+    recs = {}
+    for p_ in _g.glob(os.path.join(RES_DIR, "stage15_runs", "s15_B1_*_s[+-]1.json")):
+        r_ = json.load(open(p_))
+        recs[r_["id"]] = r_
+    for rid in ("s15_B1_PT_Exp4_s+1", "s15_B1_PT_Exp4_s-1", "s15_B1_ST_Exp3_s+1", "s15_B1_ST_Exp3_s-1"):
+        rec = recs[rid]
+        E = rec["deliveries"][0]["E_J"]
+        out = MD.run_lumped(rec["test"], MD.NOMINAL, E)
+        assert out["event"] == (rec["lumped"]["t_prop_s"] is not None), rid
+        assert out["t_s"] == rec["lumped"]["t_prop_s"], (rid, out["t_s"], rec["lumped"]["t_prop_s"])
+    ok("the lumped twin reproduces Stage 15's runs to the last digit")
+
+
+def test_draws_design():
+    """The draws of Part A (brief; D22, D27, D36). Generated for 1,000 draws per sample so that any smaller size is a
+    prefix: the kinetic draws are Stage 3's generator (`stage3_draws.draw_indices`) with this stage's recorded seed,
+    2,000 joint draws, the first 1,000 to A and the next 1,000 to B; the roll's three properties uniform in D27's
+    ranges and the contact uniform in its logarithm over D36's range, from a second generator with the same seed;
+    the three further samples are A with one group taken from B. The design must be the same when generated again,
+    and a prefix of the design for 1,000 must be the design for 250. Catches: a group replaced in the wrong sample,
+    the contact drawn uniform in itself, a range not respected, a design that changes with n."""
+    D = MD.design(250)
+    D2 = MD.design(250)
+    Dmax = MD.design(1000)
+    ae, sep, cat = S3D.draw_indices(2000, MD.SEED)
+    assert len(D["A"]) == len(D["B"]) == 250
+    for i in (0, 1, 249):
+        a, b = D["A"][i], D["B"][i]
+        assert a["kin"] == (int(ae[i]), int(sep[i]), int(cat[i])) and b["kin"] == (int(ae[1000 + i]), int(sep[1000 + i]), int(cat[1000 + i]))
+        assert D["AK"][i] == dict(a, kin=b["kin"]), i
+        assert D["AR"][i] == dict(a, k_r=b["k_r"], k_z=b["k_z"], c_roll=b["c_roll"]), i
+        assert D["AC"][i] == dict(a, h_c=b["h_c"]), i
+        assert Dmax["A"][i] == a and Dmax["B"][i] == b and D2["A"][i] == a and D2["AC"][i] == D["AC"][i]
+    for s in ("A", "B", "AK", "AR", "AC"):
+        for d in D[s]:
+            MD.properties(d)                              # raises outside the ranges
+    hc = np.array([d["h_c"] for d in Dmax["A"] + Dmax["B"]])
+    z = (np.log(hc) - math.log(200.0)) / (math.log(3700.0) - math.log(200.0))
+    assert 0.45 < np.mean(z) < 0.55 and 0.27 < np.std(z) < 0.31, (np.mean(z), np.std(z))   # uniform: 0.5, 0.289
+    assert np.mean(hc < 860.2) > 0.45, np.mean(hc < 860.2)                                 # the median of a log-uniform
+    ok("the design of Part A's five samples")
+
+
+def test_new_draws_and_part_c_choice():
+    """Part B item 2's new draws and Part C's random 150 (brief; D199). The new draws are a population of their own:
+    the kinetic draws by Stage 3's generator with a seed of their own, recorded (MD.SEED_NEW, this stage's seed plus
+    one), and the roll and the contact from a third stream of this stage's seed, mapped to the inputs exactly as
+    Part A's are. Part C's 150 are pool positions 0 to 2n - 1 (A's draws, then B's) chosen without replacement by a
+    fourth stream. Catches: the new draws taken from Part A's streams (then the first new draw is A's first draw),
+    the kinetic seed not the recorded one, the contact drawn uniform in itself, a choice with repeats, a choice that
+    changes when made again."""
+    D = MD.design(250)
+    N = MD.new_draws(2000)
+    assert MD.SEED_NEW == MD.SEED + 1 == 20261208
+    ae, sep, cat = S3D.draw_indices(2000, MD.SEED_NEW)
+    U = np.random.default_rng([MD.SEED, 2]).random((2000, 4))
+    for i in (0, 1, 1999):
+        d = N[i]
+        assert d["kin"] == (int(ae[i]), int(sep[i]), int(cat[i])), i
+        assert close(d["k_r"], 0.998 + (1.38 - 0.998) * U[i, 0], 1e-15) and close(d["c_roll"], 842.0 + 268.0 * U[i, 2], 1e-12)
+        assert close(math.log(d["h_c"]), math.log(200.0) + (math.log(3700.0) - math.log(200.0)) * U[i, 3], 1e-12)
+    assert N[0] != D["A"][0] and N[0]["kin"] != D["A"][0]["kin"]
+    for d in N:
+        MD.properties(d)
+    hc = np.array([d["h_c"] for d in N])
+    assert np.mean(hc < 860.2) > 0.45 and np.mean(hc < 860.2) < 0.55, np.mean(hc < 860.2)
+    c = MD.part_c_random(250)
+    c2 = MD.part_c_random(250)
+    assert len(c) == 150 and len(set(c)) == 150 and c == c2 and min(c) >= 0 and max(c) < 500, (len(c), len(set(c)))
+    assert list(c) == [int(x) for x in np.random.default_rng([MD.SEED, 3]).choice(500, 150, replace=False)]
+    assert MD.pool_draw(D, 0) == D["A"][0] and MD.pool_draw(D, 250) == D["B"][0] and MD.pool_draw(D, 499) == D["B"][249]
+    ok("Part B's new draws and Part C's random choice")
+
+
+# ------------------------------------------------------------------------------------------------ the runs' bookkeeping
+def test_run_units_order_and_partition():
+    """The order of Part A's units is the brief's order of completion (A and B together, draw by draw, then AK, AR
+    and AC), PT-Exp4 before ST-Exp3, and the workers split every part's units between them without overlap.
+    Catches: AK, AR or AC taken before A and B are complete, A and B not interleaved, ST-Exp3 before PT-Exp4, a
+    worker's share that overlaps another's or leaves a unit out, a worker number outside 1 to W accepted."""
+    u = RUN.units("A")
+    n = RUN.N_PART_A[RUN.PT]
+    assert len(u) == 5 * (RUN.N_PART_A[RUN.PT] + RUN.N_PART_A[RUN.ST])
+    assert u[:4] == [(RUN.PT, "A", 0), (RUN.PT, "B", 0), (RUN.PT, "A", 1), (RUN.PT, "B", 1)], u[:4]
+    assert u[2 * n] == (RUN.PT, "AK", 0) and u[3 * n] == (RUN.PT, "AR", 0) and u[4 * n] == (RUN.PT, "AC", 0)
+    assert u[5 * n] == (RUN.ST, "A", 0) and u[-1] == (RUN.ST, "AC", RUN.N_PART_A[RUN.ST] - 1)
+    for W in (1, 3, 4, 12):
+        parts = [RUN.mine(u, k, W) for k in range(1, W + 1)]
+        flat = [x for p in parts for x in p]
+        assert sorted(flat) == sorted(u) and len(flat) == len(set(flat)) == len(u), W
+        assert parts[0][0] == u[0] and (W == 1 or parts[1][0] == u[1])
+    for bad in ((0, 4), (5, 4)):
+        try:
+            RUN.mine(u, *bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(bad)
+    assert RUN.units("C150") == MD.part_c_random(n) and len(RUN.units("B2L")) == RUN.N0
+    ok("the order and the split of the runs' units")
+
+
+def _fake_threshold(model, test, draw, log=None, label=None):
+    """A stand-in for a search: a bracket whose midpoint is a fixed function of the draw, so that the bookkeeping can
+    be checked without a model run."""
+    E = 1000.0 + draw["h_c"] if model == "lumped" else 9000.0 - 2.0 * draw["h_c"]     # the two order draws oppositely
+    return {"status": "bracket", "lo_J": E - 1.0, "hi_J": E + 1.0, "E_J": E, "n_runs": 2, "model": model,
+            "test": test, "draw_key": MD.draw_key(draw), "draw": draw, "label": label, "wall_s_this_call": 0.0,
+            "wall_s_of_runs": 0.0, "runs": [{"E_J": E - 1.0, "event": False, "t_s": None, "peak_C": 1.0,
+                                              "wall_s": 0.0, "from_record": False},
+                                             {"E_J": E + 1.0, "event": True, "t_s": 1.0, "peak_C": 2.0,
+                                              "wall_s": 0.0, "from_record": False}]}
+
+
+def test_run_records_resume_and_lowest_ex():
+    """Part A's records on a reduced design with a stand-in search: one line per threshold, two models for every draw
+    of the five samples in both tests; a second start makes no search again; and Part C's lowest EX are the draws of
+    A and B whose recorded EX is smallest, a draw whose search ended without a bracket or a zero left out, and a
+    draw not yet recorded refusing the choice. Catches: a threshold recorded twice on a restart, a unit left out, the
+    lowest taken from the wrong model, a failed search taken as a value, the choice made before every draw of A and
+    B is recorded."""
+    saved = (RUN.RUNS, dict(RUN.N_PART_A), MD.threshold)
+    tmp = tempfile.mkdtemp(prefix="s17run_")
+    try:
+        RUN.RUNS = tmp
+        RUN.N_PART_A[RUN.PT] = 3
+        RUN.N_PART_A[RUN.ST] = 2
+        MD.threshold = _fake_threshold
+        RUN.work_a(1, 2)
+        try:
+            RUN.lowest_ex(2)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("lowest_ex chose before every EX of A and B was recorded")
+        RUN.work_a(2, 2)
+        recs = RUN.read_lines(os.path.join(tmp, "parta", "thr_w*.jsonl"))
+        assert len(recs) == 2 * 5 * (3 + 2), len(recs)
+        RUN.work_a(1, 2); RUN.work_a(2, 2)
+        assert len(RUN.read_lines(os.path.join(tmp, "parta", "thr_w*.jsonl"))) == 2 * 5 * (3 + 2)
+        D = MD.design(3)
+        ex = sorted((9000.0 - 2.0 * MD.pool_draw(D, j)["h_c"], j) for j in range(6))
+        assert RUN.lowest_ex(2) == [ex[0][1], ex[1][1]], (RUN.lowest_ex(2), ex)
+        j0 = ex[0][1]
+        s0, i0 = ("A", j0) if j0 < 3 else ("B", j0 - 3)
+        bad = dict(RUN.thresholds("a")[("section", RUN.PT, s0, i0)], status="failed", E_J=None)
+        RUN._append(os.path.join(tmp, "parta", "thr_w9.jsonl"), bad)
+        assert RUN.lowest_ex(2) == [ex[1][1], ex[2][1]], RUN.lowest_ex(2)
+    finally:
+        RUN.RUNS, MD.threshold = saved[0], saved[2]
+        RUN.N_PART_A.clear(); RUN.N_PART_A.update(saved[1])
+    ok("the runs' records, the restart and Part C's lowest draws")
+
+
+def test_a0_size_rule():
+    """A0.6's rule for a size: the largest of the offered sizes whose cost, the size times the cost of one unit, is
+    within the limit, and none where none is. Worked by hand: at 5 (1.18 + 327.8) s per draw, 1,000 draws cost
+    1,000 x 1,644.9 / 3,600 = 456.9 core-hours, 500 cost 228.5 and 250 cost 114.2, so the limit of 200 takes 250; at
+    1.18 s per draw 50,000 cost 16.39 core-hours, within 20; at 2 s, 50,000 cost 27.8 and 20,000 cost 11.1, so 20,000.
+    Catches: the smallest size taken where a larger one fits, a size taken whose cost is over the limit, the cost
+    counted in core-seconds or core-minutes."""
+    import stage17_a0 as A0
+    r = A0.size_rule(5 * (1.18 + 327.8), (1000, 500, 250), 200.0)
+    assert r["chosen"] == 250, r
+    assert np.allclose(r["core_hours"], [456.9167, 228.4583, 114.2292], atol=1e-4), r
+    r = A0.size_rule(1.18, (50000, 20000, 5000), 20.0)
+    assert r["chosen"] == 50000 and abs(r["core_hours"][0] - 16.3889) < 1e-4, r
+    r = A0.size_rule(2.0, (50000, 20000, 5000), 20.0)
+    assert r["chosen"] == 20000, r
+    r = A0.size_rule(14.4, (50000, 20000, 5000), 20.0)          # 5,000 cost exactly 20
+    assert r["chosen"] == 5000, r
+    r = A0.size_rule(15.0, (50000, 20000, 5000), 20.0)
+    assert r["chosen"] is None, r
+    ok("A0.6's rule for a size")
+
+
+# ------------------------------------------------------------------------------------------------ Part B's helpers
+def test_partb_bandwidth_and_weighted_quantiles():
+    """Part B's bandwidth (D200 (2)): Silverman's rule as R's bw.nrd0, 0.9 min(s, IQR/1.34) n^(-1/5). On 1, ..., 10 the
+    sample standard deviation is 3.0276503540974917 and the interquartile range (R's default quantile, numpy's linear)
+    4.5, so the bandwidth is 0.9 x 3.0276503540974917 x 10^(-1/5) = 1.7192862; equal weights of any size give the same.
+    With weights, the standard deviation is the weighted one with the reliability correction (sum w_i (x_i - m)^2 /
+    (1 - sum w_i^2), w normalised), the quartiles the weighted quantiles below, and n Kish's effective size
+    (sum w)^2 / sum w^2: weights 2 on 1 to 5 and 1 on 6 to 10 give 9. The weighted quantile interpolates the sorted
+    values at positions (S_i - w_i) / (1 - w_i), S_i the cumulative normalised weight, which with equal weights are
+    (i - 1)/(n - 1), numpy's linear rule. A run of equal values (IQR 0) falls back to the standard deviation as R does.
+    Catches: n where Kish's size belongs, the IQR without its 1.34, the population standard deviation, quantile
+    positions that are not the linear rule's."""
+    import stage17_partb as PB
+    x = np.arange(1.0, 11.0)
+    assert close(PB.bandwidth(x), 0.9 * 3.0276503540974917 * 10 ** -0.2, 1e-15), PB.bandwidth(x)
+    assert close(PB.bandwidth(x, np.full(10, 3.7)), PB.bandwidth(x), 1e-14)
+    rng = np.random.default_rng(31)
+    v = rng.normal(size=37)
+    for p in (0.0, 0.1, 0.25, 0.5, 0.75, 0.93, 1.0):
+        assert close(PB.wquantile(v, np.ones(37), p), float(np.quantile(v, p)), 1e-14), p
+    w = np.r_[np.full(5, 2.0), np.ones(5)]
+    wn = w / w.sum()
+    m = float(np.sum(wn * x))
+    s = math.sqrt(float(np.sum(wn * (x - m) ** 2)) / (1.0 - float(np.sum(wn ** 2))))
+    q1, q3 = PB.wquantile(x, w, 0.25), PB.wquantile(x, w, 0.75)
+    assert close(PB.bandwidth(x, w), 0.9 * min(s, (q3 - q1) / 1.34) * 9.0 ** -0.2, 1e-14)
+    pos = (np.cumsum(wn) - wn) / (1.0 - wn)
+    assert close(q1, float(np.interp(0.25, pos, x)), 1e-15) and np.all(np.diff(pos) > 0)
+    tied = np.r_[np.full(8, 5.0), 1.0, 9.0]
+    assert close(PB.bandwidth(tied), 0.9 * float(np.std(tied, ddof=1)) * 10 ** -0.2, 1e-14)
+    far = np.r_[np.arange(9.0), 100.0]                  # an outlier: the IQR/1.34 term (3.358) is the smaller
+    iqr = float(np.quantile(far, 0.75) - np.quantile(far, 0.25))
+    assert close(PB.bandwidth(far), 0.9 * iqr / 1.34 * 10 ** -0.2, 1e-14), (PB.bandwidth(far), iqr)
+    ok("Part B's bandwidth and weighted quantiles")
+
+
+def test_partb_pool_quantiles_intervals_and_ends():
+    """The pool's own values (D200 (2) and (3)): its p-quantile is its k-th smallest value, k = ceil(p M) (with M = 500:
+    the 5th, 25th and 250th; with M = 498: the 5th, 25th and 249th); its distribution-free 95 % interval for the
+    p-quantile is (X_(l), X_(u)), l the largest with P(K <= l - 1) <= 0.025 and u the smallest with P(K <= u - 1) >=
+    0.975, K binomial with M and p: with M = 500 the 1st and 11th, the 16th and 36th, and the 228th and 273rd. The
+    number taken whole at each end is round(N/6): 8, 17, 25 and 33 at N = 50, 100, 150 and 200. Catches: k = floor
+    rather than ceil, the interval's ends one order statistic off, r not the paper's 25 at 150."""
+    import stage17_partb as PB
+    v = np.arange(500.0)[::-1] * 3.0
+    assert [PB.pool_quantile(v, p) for p in (0.01, 0.05, 0.5)] == [12.0, 72.0, 747.0]
+    assert [PB.pool_quantile(np.arange(498.0), p) for p in (0.01, 0.05, 0.5)] == [4.0, 24.0, 248.0]
+    assert [PB.pool_interval(500, p) for p in (0.01, 0.05, 0.5)] == [(1, 11), (16, 36), (228, 273)]
+    assert [PB.r_of(N) for N in PB.SIZES] == [8, 17, 25, 33] and PB.SIZES == (50, 100, 150, 200)
+    ok("the pool's quantiles and intervals, and the ends taken whole")
+
+
+def _stand_in_pool(M=300, seed=41):
+    """A stand-in pool for Part B's bookkeeping: X and Y rising together with noise, no tie."""
+    g = np.random.default_rng(seed)
+    X = np.sort(g.uniform(2000.0, 10000.0, M))
+    Y = 4000.0 + 0.4 * X + g.normal(0.0, 300.0, M)
+    return X, Y
+
+
+def test_partb_item1_one_repetition():
+    """One repetition of each of Part B item 1's four ways (D200 (2)) on a stand-in pool of 300: the random way's N
+    indices are those of numpy's choice without replacement from the stream [20261207, 5, N, k, 0], with equal
+    weights; the uniform and optimal ways hold the r smallest and r largest X whole and N distinct draws; the tail
+    way is made on the optimal way's sample of the same repetition (the same indices and weights) and differs from it
+    by the estimate alone; a repetition made again is the same; and each estimate's quantiles are those of its own
+    distribution function; the tail way's estimate is eq. (4.1) with the lower tail alone and the others' the kernel
+    estimate, each with `bandwidth` of its weighted sample. Catches: the repetitions' streams not the registered ones,
+    the random way drawing with repeats, the tail fit made on a sample of its own, the ends not taken whole, the
+    uniform way given the optimal proposal, both tails fitted where the lower alone is registered."""
+    import stage17_partb as PB
+    X, Y = _stand_in_pool()
+    S = PB.setup(X, Y)
+    N, k = 50, 3
+    r = PB.r_of(N)
+    out = {w: PB.one(w, S, N, k) for w in PB.WAYS}
+    exp = np.random.default_rng([20261207, 5, N, k, 0]).choice(X.size, N, replace=False)
+    assert np.array_equal(out["random"]["idx"], exp) and np.all(out["random"]["w"] == 1.0)
+    order = np.argsort(X, kind="mergesort")
+    for w in ("uniform", "optimal", "tail"):
+        idx = out[w]["idx"]
+        assert idx.size == N and np.unique(idx).size == N, w
+        assert set(order[:r]) <= set(idx) and set(order[-r:]) <= set(idx), w
+    assert np.array_equal(out["tail"]["idx"], out["optimal"]["idx"]) and np.array_equal(out["tail"]["w"], out["optimal"]["w"])
+    assert not np.array_equal(out["uniform"]["idx"], out["optimal"]["idx"])
+    assert out["tail"]["q"] != out["optimal"]["q"]
+    fit = MF.fit_plr(X, Y)
+    for w, w_i, prop in (("uniform", 1, lambda a, b: MF.Uniform(a, b)),
+                         ("optimal", 2, lambda a, b: MF.plr_proposal(fit, S["f_X"], a, b))):
+        e = MF.algorithm1(X, N, r, r, prop, np.random.default_rng([20261207, 5, N, k, w_i]), S["f_X"])
+        assert np.array_equal(out[w]["idx"], e[0]) and np.array_equal(out[w]["w"], e[3]), w
+    Ys, wt = Y[out["tail"]["idx"]], out["tail"]["w"]
+    g = np.linspace(Ys.min() - 500.0, Ys.max() + 500.0, 41)
+    ref = MF.Modified(Ys, wt, PB.bandwidth(Ys, wt), r, None)
+    assert np.allclose(out["tail"]["cdf"](g), ref.cdf(g), rtol=0, atol=1e-14)
+    assert np.allclose(out["optimal"]["cdf"](g), MF.kde_cdf(g, Ys, wt, PB.bandwidth(Ys, wt)), rtol=0, atol=1e-14)
+    again = PB.one("optimal", S, N, k)
+    assert np.array_equal(again["idx"], out["optimal"]["idx"]) and again["q"] == out["optimal"]["q"]
+    for w in PB.WAYS:
+        F_at_q = out[w]["cdf"](np.array(out[w]["q"]))
+        assert np.allclose(F_at_q, PB.P_LEVELS, atol=1e-8), (w, F_at_q)
+    ok("one repetition of Part B item 1's four ways")
+
+
+def test_partb_item1_errors_and_gains():
+    """Part B item 1's scoring (D200 (2)): over the repetitions, the root mean square error of each estimate's
+    p-quantile against the pool's own (its k-th smallest Y) and of its distribution function at that value against p,
+    and the gain of a way over random choice, the random way's error divided by the way's. Checked against the
+    repetitions themselves, computed again here from `one`, on the stand-in pool with 4 repetitions at N = 50.
+    Catches: the error taken against the sample's quantile rather than the pool's, a mean error where the root mean
+    square belongs, the gain inverted."""
+    import stage17_partb as PB
+    X, Y = _stand_in_pool()
+    S = PB.setup(X, Y)
+    t = PB.item1(X, Y, n_reps=4, sizes=(50,))
+    for w in PB.WAYS:
+        reps = [PB.one(w, S, 50, k) for k in range(4)]
+        for j, p in enumerate(PB.P_LEVELS):
+            qp = PB.pool_quantile(Y, p)
+            e_q = math.sqrt(np.mean([(r["q"][j] - qp) ** 2 for r in reps]))
+            e_F = math.sqrt(np.mean([(r["F"][j] - p) ** 2 for r in reps]))
+            row = t["rows"][(w, 50, p)]
+            assert close(row["rmse_q"], e_q, 1e-12) and close(row["rmse_F"], e_F, 1e-12), (w, p, row, e_q, e_F)
+            if w != "random":
+                ref = t["rows"][("random", 50, p)]
+                assert close(row["gain_q"], ref["rmse_q"] / row["rmse_q"], 1e-12), (w, p)
+    ok("Part B item 1's errors and gains")
+
+
+def test_partb_item2_driver_records_and_resumes():
+    """Part B item 2's driver (D200 (3)) on a reduced population with stand-in searches: the population is the new
+    draws' recorded E2, a zero entering as 0 J and an above or failed search left out and counted, and the driver
+    refuses to start while any new draw's E2 is missing; it runs the paper's Algorithm 2 from the stream
+    [20261207, 4], one EX search per chosen draw, each recorded; started again it replays the algorithm from the
+    records and searches nothing again; and a chosen draw whose EX search fails stops the item, recorded as not
+    completed. Catches: a failed E2 entered as a value, the start before the population is complete, a search made
+    again on a restart, a failed EX entered as a value, the algorithm's stream not the registered one."""
+    import stage17_partb as PB
+    saved = (RUN.RUNS, RUN.N0, MD.threshold, PB.RES)
+    tmp = tempfile.mkdtemp(prefix="s17alg2_")
+    calls = []
+
+    def fake_ex(model, test, draw, log=None, label=None):
+        calls.append(MD.draw_key(draw))
+        r = _fake_threshold(model, test, draw, log, label)
+        if draw["h_c"] > 3650.0 and fake_ex.fail:
+            r = dict(r, status="failed", E_J=None, hi_J=None, error="stand-in")
+        return r
+    fake_ex.fail = False
+    try:
+        RUN.RUNS = tmp
+        RUN.N0 = 400
+        PB.RES = tmp
+        MD.threshold = fake_ex
+        d = os.path.join(tmp, "partb")
+        os.makedirs(d)
+        draws = MD.new_draws(400)
+        for j in range(400):
+            if j == 7:
+                continue
+            st, E = ("bracket", 1000.0 + 3.0 * j + draws[j]["h_c"])
+            if j == 3:
+                st, E = "zero", 0.0
+            if j in (11, 12):
+                st, E = ("above", None) if j == 11 else ("failed", None)
+            RUN._append(os.path.join(d, "lumped_w1.jsonl"), {"j": j, "status": st, "E_J": E})
+        try:
+            PB.run_alg2(N=30, r=5, n0=5)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("started with a new draw's E2 missing")
+        RUN._append(os.path.join(d, "lumped_w2.jsonl"), {"j": 7, "status": "bracket", "E_J": 1500.0})
+        X, J, counts = PB.alg2_population()
+        assert X.size == 398 and counts == {"bracket": 397, "zero": 1, "above": 1, "failed": 1}, counts
+        assert 3 in J and 11 not in J and 12 not in J and X[list(J).index(3)] == 0.0
+        res = PB.run_alg2(N=30, r=5, n0=5)
+        assert res["status"] == "completed" and len(calls) == 35 and len(res["sample_j"]) == 30, (res["status"], len(calls))
+        ref = MF.algorithm2_pool(X, 30, 5, 5, 5, lambda x: MF.kde_pdf(x, X, np.ones(X.size), PB.bandwidth(X)),
+                                 lambda i: _fake_threshold("section", RUN.PT, draws[J[i]])["E_J"],
+                                 np.random.default_rng([20261207, 4]))
+        assert [J[i] for i in ref[0]] == res["sample_j"] and np.allclose(ref[4], res["w"], rtol=1e-12, atol=0)
+        n_before = len(calls)
+        again = PB.run_alg2(N=30, r=5, n0=5)
+        assert len(calls) == n_before and again["sample_j"] == res["sample_j"]
+        fake_ex.fail = True
+        for f in os.listdir(d):
+            if f.startswith("alg2"):
+                os.remove(os.path.join(d, f))
+        res = PB.run_alg2(N=30, r=5, n0=5)
+        if res["status"] == "stopped":
+            assert res["stopped_at"]["status"] == "failed" and draws[res["stopped_at"]["j"]]["h_c"] > 3650.0
+        else:
+            assert all(draws[j]["h_c"] <= 3650.0 for j in res["sample_j"] + res["init_j"])
+    finally:
+        RUN.RUNS, RUN.N0, MD.threshold, PB.RES = saved
+    ok("Part B item 2's driver: its population, records and restart")
+
+
+def test_partb_item2_score():
+    """Part B item 2's scoring (D200 (3); P7): the estimate is eq. (4.1) with the lower tail alone (r = 25) on the
+    algorithm's weighted values, the kernel estimate beside it; each of its 1 %, 5 % and 50 % quantiles is inside when
+    it lies between the pool's l-th and u-th smallest EX (ends included), (l, u) the distribution-free 95 % interval
+    for that quantile of M values; the 0.1 % quantile is reported and scored against nothing. Catches: the interval's
+    ends taken from the estimate's sample rather than the pool, an end equal to the estimate counted outside, the
+    kernel estimate scored where the lower tail fit is registered."""
+    import stage17_partb as PB
+    g = np.random.default_rng(43)
+    pool = np.sort(g.normal(7000.0, 500.0, 500))
+    y = g.normal(7000.0, 500.0, 150)
+    w = g.uniform(0.5, 1.5, 150)
+    sc = PB.score_alg2(y, w, pool)
+    est = MF.Modified(y, w, PB.bandwidth(y, w), 25, None)
+    for j, p in enumerate((0.01, 0.05, 0.5)):
+        l, u = PB.pool_interval(500, p)
+        row = sc["scored"][j]
+        q = MF.quantile_of(est.cdf, p, y.min(), y.max())
+        assert close(row["estimate_J"], q, 1e-9) and row["interval_J"] == [pool[l - 1], pool[u - 1]], row
+        assert row["inside"] == (pool[l - 1] <= q <= pool[u - 1])
+    assert close(sc["q001_J"], MF.quantile_of(est.cdf, 0.001, y.min(), y.max()), 1e-9)
+    kq = MF.quantile_of(lambda v: MF.kde_cdf(v, y, w, PB.bandwidth(y, w)), 0.05, y.min(), y.max())
+    assert close(sc["kernel_only"][1], kq, 1e-9)
+    l, u = PB.pool_interval(500, 0.05)
+    edge = PB.score_alg2(y, w, pool, _override_q=[None, pool[u - 1], None])
+    assert edge["scored"][1]["inside"] is True
+    ok("Part B item 2's score against the pool's intervals")
+
+
+# ------------------------------------------------------------------------------------------------ Part A's statistics
+def test_parta_distribution_and_bounds():
+    """The probability of runaway against delivered heat (predictions, How each statistic is computed): the fraction
+    of the draws that enter whose threshold is at most E, a zero entering at 0 J, an above in the denominator only, a
+    failed search left out, with the two bounds that count every failed draw as running away at 0 J and as never.
+    Worked by hand on six draws (1,000 and 3,000 J, a zero, an above, a failed search, 2,000 J): at 1,500 J, 2 of 5
+    (the zero and 1,000 J), bounds 2/6 and 3/6; at 0 J, 1 of 5; at 1e9 J, 4 of 5. The band resamples the draws with
+    replacement and is the 2.5 and 97.5 percentiles. Catches: an above left out of the denominator, a failed search
+    counted, a zero entered as missing, the bounds swapped."""
+    import stage17_parta as PA
+    v = np.array([1000.0, 3000.0, 0.0, np.nan, np.nan, 2000.0])
+    st = ["bracket", "bracket", "zero", "above", "failed", "bracket"]
+    F, lo, hi = PA.distribution(v, st, np.array([0.0, 1500.0, 1e9]))
+    assert np.allclose(F, [1 / 5, 2 / 5, 4 / 5]) and np.allclose(lo, [1 / 6, 2 / 6, 4 / 6]), (F, lo)
+    assert np.allclose(hi, [2 / 6, 3 / 6, 5 / 6]), hi
+    g = np.array([500.0, 2500.0])
+    b = PA.band(v, st, g, n_boot=400, seed=[1, 2])
+    rng = np.random.default_rng([1, 2])
+    Fs = []
+    for _ in range(400):
+        i = rng.integers(0, 6, 6)
+        Fs.append(PA.distribution(v[i], [st[k] for k in i], g)[0])
+    assert np.allclose(b[0], np.nanpercentile(Fs, 2.5, axis=0)) and np.allclose(b[1], np.nanpercentile(Fs, 97.5, axis=0))
+    ok("Part A's distribution function, its bounds and its band")
+
+
+def test_parta_order_statistics_with_aboves():
+    """Spearman's rank correlation and the fraction with EX above E2 (predictions): an above ranks above every finite
+    value, aboves tied with each other; a failed search leaves its draw out of both; a zero enters as 0 J. The
+    weighted quantile of the contact's sensitivity is the smallest value whose weighted share of the draws reaches p,
+    which with equal weights is the pool's k-th smallest, k = ceil(p M). Catches: an above entered as missing, a draw
+    with a failed search kept, EX > E2 counted with >=, the weighted median as an interpolation."""
+    import stage17_parta as PA
+    E2 = np.array([1.0, 2.0, 3.0, 4.0, np.nan, 6.0, 0.0])
+    s2 = ["bracket"] * 4 + ["failed", "bracket", "zero"]
+    EX = np.array([2.0, 1.0, np.nan, 5.0, 1.0, 6.0, 0.5])
+    sx = ["bracket", "bracket", "above", "bracket", "bracket", "bracket", "bracket"]
+    rho, m = PA.spearman(E2, s2, EX, sx)
+    from scipy import stats as _st
+    ref = _st.spearmanr([1, 2, 3, 4, 6, 0], [2, 1, np.inf, 5, 6, 0.5])[0]
+    assert m == 6 and close(rho, ref, 1e-12), (rho, ref, m)
+    frac, m = PA.fraction_above(EX, sx, E2, s2)
+    assert m == 6 and close(frac, 4 / 6, 1e-15), (frac, m)     # draws 1, 3 (above), 4 and 7 (0.5 > 0); not 6 = 6
+    v = np.arange(1.0, 501.0)
+    assert PA.weighted_quantile(v, np.ones(500), 0.5) == 250.0 and PA.weighted_quantile(v, np.ones(500), 0.05) == 25.0
+    w = np.r_[np.full(250, 1.0), np.full(250, 3.0)]
+    assert PA.weighted_quantile(v, w, 0.5) == 334.0           # 250 + 3 k >= 500: k = 84
+    ok("Part A's rank correlation, its fraction above, and the weighted quantile")
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

@@ -1,0 +1,108 @@
+{
+ "status": "bracket",
+ "lo_J": 12000.0,
+ "hi_J": 12093.75,
+ "E_J": 12046.875,
+ "runs": [
+  {
+   "E_J": 8000.0,
+   "event": false,
+   "t_s": null,
+   "peak_C": 162.62173762129993,
+   "wall_s": 0.21127557754516602,
+   "from_record": false
+  },
+  {
+   "E_J": 12000.0,
+   "event": false,
+   "t_s": null,
+   "peak_C": 235.62004526385084,
+   "wall_s": 0.2117626667022705,
+   "from_record": false
+  },
+  {
+   "E_J": 18000.0,
+   "event": true,
+   "t_s": 14.363522320201822,
+   "peak_C": 255.9935247313117,
+   "wall_s": 0.014152765274047852,
+   "from_record": false
+  },
+  {
+   "E_J": 15000.0,
+   "event": true,
+   "t_s": 17.382113226645643,
+   "peak_C": 255.988366257042,
+   "wall_s": 0.014178276062011719,
+   "from_record": false
+  },
+  {
+   "E_J": 13500.0,
+   "event": true,
+   "t_s": 21.706533522373032,
+   "peak_C": 256.3463263878966,
+   "wall_s": 0.010549306869506836,
+   "from_record": false
+  },
+  {
+   "E_J": 12750.0,
+   "event": true,
+   "t_s": 33.498744006137855,
+   "peak_C": 255.68638550003766,
+   "wall_s": 0.021569013595581055,
+   "from_record": false
+  },
+  {
+   "E_J": 12375.0,
+   "event": true,
+   "t_s": 51.75577329334106,
+   "peak_C": 255.7793738059387,
+   "wall_s": 0.014931440353393555,
+   "from_record": false
+  },
+  {
+   "E_J": 12187.5,
+   "event": true,
+   "t_s": 73.74041793636327,
+   "peak_C": 255.74919005955314,
+   "wall_s": 0.020641326904296875,
+   "from_record": false
+  },
+  {
+   "E_J": 12093.75,
+   "event": true,
+   "t_s": 106.17363473287752,
+   "peak_C": 255.68960435189558,
+   "wall_s": 0.023436784744262695,
+   "from_record": false
+  }
+ ],
+ "n_runs": 9,
+ "model": "lumped",
+ "test": "M50_ST_Exp3",
+ "draw_key": "6a524071a45c7190",
+ "draw": {
+  "kin": "mean",
+  "k_r": null,
+  "k_z": null,
+  "c_roll": null,
+  "h_c": 2000.0
+ },
+ "label": "a0_nominal",
+ "wall_s_this_call": 1.7904675006866455,
+ "wall_s_of_runs": 0.5424971580505371,
+ "task": "E2_M50_ST_Exp3",
+ "archived_bracket_J": [
+  11950.0,
+  12111.5
+ ],
+ "inside_archived_bracket": true,
+ "task_wall_s": 1.790656566619873,
+ "finished_utc": "2026-12-07T09:22:06Z",
+ "machine": {
+  "host": "vm",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "python": "3.13.18"
+ }
+}

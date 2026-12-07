@@ -14,8 +14,21 @@ and the tests' sizes and tolerances are set from what it records. It measures:
                 the standard deviation of the first-order estimate at those two sizes over 200 repetitions; and the
                 width of the resampled 95 per cent interval at 30 further seeds, as a ratio to 3.92 of that deviation.
 
-Every seed is fixed and recorded. Run: python3 src/stage17_shares_spread.py (writes results/stage17_shares_spread.json,
-and refuses to overwrite it unless --force is given).
+Every seed is fixed and recorded. Run: python3 src/stage17_shares_spread.py (writes
+results/stage17_shares_spread_centred.json, and refuses to overwrite it unless --force is given).
+
+The first record, results/stage17_shares_spread.json, was made by this script at commit 1bfc43b with the first-order
+estimator applied to outputs that were not centred; it is kept as written. Its first-order spreads, 2.9 to 15.2 times
+the total estimator's on the additive functions, were the sign that led to the centring (D199 (1)). This version
+measures the centred estimator, which the tests now hold, and adds two measurements:
+
+  offset        the additive function plus a constant, so that the output's mean lies 2.4 (no constant), 7 and 16
+                of its standard deviations from zero, the range the thresholds of Stage 17 are expected to span,
+                at 250 and 8,192 draws per sample over 400 repetitions: the spread of the first-order estimate
+                with the centring and, computed here only for this comparison, without it, as committed at 1bfc43b;
+  part A size   at 250 draws per sample, Part A's size: the spread of every estimate on the additive and the grouped
+                function over 400 repetitions, and how often the 95 per cent interval from 2,000 resamples holds the
+                known share, over 200 trials.
 """
 import json
 import os
@@ -28,7 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import stage17_shares as SH  # noqa: E402
 
-OUT = os.path.join(os.path.dirname(HERE), "results", "stage17_shares_spread.json")
+OUT = os.path.join(os.path.dirname(HERE), "results", "stage17_shares_spread_centred.json")
 TEST_DRAWS = 262144
 
 A_, B_ = 7.0, 0.1
@@ -87,7 +100,8 @@ def main():
     rec = {"what": "The spread of the Stage 17 variance-share estimates on functions with known shares, measured over "
                    "repetitions at fixed seeds; the sizes and tolerances of the five shares tests in "
                    "src/test_stage17.py are set from it.",
-           "estimators": {"first_order": "Saltelli et al. (2010)", "total": "Jansen (1999)"},
+           "estimators": {"first_order": "Saltelli et al. (2010) on the outputs less their mean (D199 (1))",
+                          "total": "Jansen (1999)"},
            "functions": {k: v["fn"] for k, v in DESIGNS.items()}}
 
     # convergence of the first version's grouped function
@@ -151,6 +165,51 @@ def main():
                                "width_over_3.92_sd_min": (W.min(axis=0) / (3.92 * sd)).tolist(),
                                "width_over_3.92_sd_max": (W.max(axis=0) / (3.92 * sd)).tolist()}
     rec["intervals"] = iv
+
+    # the offset: the spread of the first-order estimate against the output's mean, with and without the centring
+    D = DESIGNS["additive"]
+    sd_f = float(np.sqrt(13.0 / 12.0))
+    off = {"function": "3 x1 + 2 x2 + k, uniform on (0, 1); its mean is 2.5 + k and its standard deviation sqrt(13/12)",
+           "uncentred": "mean f(B) (f(A_B) - f(A)) / V, the estimator as committed at 1bfc43b, computed here only for "
+                        "this comparison", "repetitions": 400, "cases": []}
+    for ratio in (2.5 / sd_f, 7.0, 16.0):
+        k = ratio * sd_f - 2.5
+        for n in (250, 8192):
+            Fc, Fu = [], []
+            for s_ in range(400):
+                rng = np.random.default_rng(15000 + s_)
+                A, B = draw(rng, D, n), draw(rng, D, n)
+                yA, yB = D["f"](A) + k, D["f"](B) + k
+                yAB = [D["f"](SH.replace_group(A, B, g)) + k for g in D["groups"]]
+                Fc.append(SH.shares_from_outputs(yA, yB, yAB)["first_order"])
+                V = float(np.var(np.concatenate([yA, yB]), ddof=1))
+                Fu.append([float(np.mean(yB * (y - yA)) / V) for y in yAB])
+            Fc, Fu = np.array(Fc), np.array(Fu)
+            off["cases"].append({"mean_over_sd": float(ratio), "k": float(k), "draws_per_sample": n,
+                                 "seeds": [15000, 15399], "truth": D["first"],
+                                 "centred_mean": Fc.mean(axis=0).tolist(), "centred_sd": Fc.std(ddof=1, axis=0).tolist(),
+                                 "uncentred_mean": Fu.mean(axis=0).tolist(),
+                                 "uncentred_sd": Fu.std(ddof=1, axis=0).tolist(),
+                                 "sd_ratio_uncentred_over_centred": (Fu.std(ddof=1, axis=0)
+                                                                     / Fc.std(ddof=1, axis=0)).tolist()})
+    rec["offset"] = off
+
+    # Part A's size: the spread and the coverage of the resampled intervals at 250 draws per sample
+    pa = {"draws_per_sample": 250, "n_boot": 2000, "boot_seed": 5}
+    for k in ("additive", "group"):
+        D = DESIGNS[k]
+        F, T = repeat(D, 250, 400, 16000)
+        pa[k] = summary(D, F, T, 400, 16000, 250)
+        cover = {"first_order": [0] * len(D["groups"]), "total": [0] * len(D["groups"])}
+        for s_ in range(200):
+            rng = np.random.default_rng(17000 + s_)
+            r = SH.shares(D["f"], draw(rng, D, 250), draw(rng, D, 250), groups=D["groups"], n_boot=2000, seed=5)
+            for key in ("first_order", "total"):
+                for i in range(len(D["groups"])):
+                    lo, hi = r[key + "_interval"][i]
+                    cover[key][i] += int(lo <= D["first" if key == "first_order" else "total"][i] <= hi)
+        pa[k]["interval_holds_the_share"] = {"trials": 200, "seeds": [17000, 17199], "counts": cover}
+    rec["part_a_size"] = pa
     rec["seconds"] = round(time.time() - t0, 1)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(rec, open(OUT, "w"), indent=1)

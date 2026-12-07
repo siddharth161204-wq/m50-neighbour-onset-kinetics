@@ -1,0 +1,500 @@
+{
+ "what": "The cost of one threshold of each model at the nominal draw of each test on this machine, with the number of runs each search took, and the checks of A0.5 against the archive.",
+ "rule": "A2's (D174 (3)): from 8,000 J, factors of 1.5, then halving to 1 % of the midpoint",
+ "workers_at_once": 4,
+ "warm_up": {
+  "warm_up_w2": {
+   "worker": 2,
+   "warm_up_s": {
+    "lumped": 1.2583670616149902,
+    "section": 0.7731168270111084
+   },
+   "finished_utc": "2026-12-07T09:22:02Z",
+   "machine": {
+    "host": "vm",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "python": "3.13.18"
+   }
+  },
+  "warm_up_w4": {
+   "worker": 4,
+   "warm_up_s": {
+    "lumped": 1.8251941204071045,
+    "section": 0.5026247501373291
+   },
+   "finished_utc": "2026-12-07T09:22:03Z",
+   "machine": {
+    "host": "vm",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "python": "3.13.18"
+   }
+  },
+  "warm_up_w3": {
+   "worker": 3,
+   "warm_up_s": {
+    "lumped": 2.130385637283325,
+    "section": 0.7597815990447998
+   },
+   "finished_utc": "2026-12-07T09:22:03Z",
+   "machine": {
+    "host": "vm",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "python": "3.13.18"
+   }
+  },
+  "warm_up_w1": {
+   "worker": 1,
+   "warm_up_s": {
+    "lumped": 1.5773777961730957,
+    "section": 0.38791537284851074
+   },
+   "finished_utc": "2026-12-07T09:22:02Z",
+   "machine": {
+    "host": "vm",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "python": "3.13.18"
+   }
+  }
+ },
+ "costs": {
+  "E2_M50_PT_Exp4": {
+   "status": "bracket",
+   "threshold_J": 4680.555555555555,
+   "bracket_J": [
+    4666.666666666666,
+    4694.444444444443
+   ],
+   "n_runs": 9,
+   "run_wall_s": [
+    0.03620004653930664,
+    0.05158853530883789,
+    0.21817564964294434,
+    0.20954298973083496,
+    0.06208920478820801,
+    0.21784639358520508,
+    0.06836128234863281,
+    0.07472014427185059,
+    0.08348846435546875
+   ],
+   "search_wall_s": 1.022012710571289,
+   "search_core_hours": 0.00028389241960313587,
+   "runs_with_the_event": 6,
+   "added_at_a_draw_s": {
+    "history_at_the_nominal_contact_s": 0.12238407135009766,
+    "one_kinetic_draw_s": 0.0001811981201171875
+   },
+   "threshold_s_at_a_draw": 1.144577980041504
+  },
+  "EX_M50_PT_Exp4": {
+   "status": "bracket",
+   "threshold_J": 7062.5,
+   "bracket_J": [
+    7041.666666666666,
+    7083.333333333333
+   ],
+   "n_runs": 8,
+   "run_wall_s": [
+    33.56728553771973,
+    35.434349060058594,
+    44.27794051170349,
+    34.69476079940796,
+    47.11052870750427,
+    38.35847496986389,
+    40.48510003089905,
+    53.85340237617493
+   ],
+   "search_wall_s": 327.7818419933319,
+   "search_core_hours": 0.09105051166481441,
+   "runs_with_the_event": 4,
+   "added_at_a_draw_s": {
+    "history_at_the_nominal_contact_s": 0.12238407135009766,
+    "one_kinetic_draw_s": 0.0001811981201171875,
+    "section_build_s": 0.06705927848815918
+   },
+   "threshold_s_at_a_draw": 327.9714665412903
+  },
+  "E3_M50_PT_Exp4": {
+   "status": "bracket",
+   "threshold_J": 7104.166666666666,
+   "bracket_J": [
+    7083.333333333333,
+    7125.0
+   ],
+   "n_runs": 8,
+   "run_wall_s": [
+    401.692102432251,
+    500.679247379303,
+    606.8051388263702,
+    435.8748061656952,
+    648.4185755252838,
+    452.0361635684967,
+    636.9288952350616,
+    389.42737460136414
+   ],
+   "search_wall_s": 4071.8623037338257,
+   "search_core_hours": 1.1310728621482848,
+   "runs_with_the_event": 4,
+   "added_at_a_draw_s": {
+    "history_at_the_nominal_contact_s": 0.12238407135009766,
+    "one_kinetic_draw_s": 0.0001811981201171875
+   },
+   "threshold_s_at_a_draw": 4071.984869003296
+  },
+  "one_resolved_run_M50_PT_Exp4": {
+   "wall_s": 404.24131512641907,
+   "includes_the_model_build": true
+  },
+  "E2_M50_ST_Exp3": {
+   "status": "bracket",
+   "threshold_J": 12046.875,
+   "bracket_J": [
+    12000.0,
+    12093.75
+   ],
+   "n_runs": 9,
+   "run_wall_s": [
+    0.21127557754516602,
+    0.2117626667022705,
+    0.014152765274047852,
+    0.014178276062011719,
+    0.010549306869506836,
+    0.021569013595581055,
+    0.014931440353393555,
+    0.020641326904296875,
+    0.023436784744262695
+   ],
+   "search_wall_s": 0.5424971580505371,
+   "search_core_hours": 0.00015069365501403807,
+   "runs_with_the_event": 7,
+   "added_at_a_draw_s": {
+    "history_at_the_nominal_contact_s": 0.1014244556427002,
+    "one_kinetic_draw_s": 0.0001811981201171875
+   },
+   "threshold_s_at_a_draw": 0.6441028118133545
+  },
+  "EX_M50_ST_Exp3": {
+   "status": "bracket",
+   "threshold_J": 10281.25,
+   "bracket_J": [
+    10250.0,
+    10312.5
+   ],
+   "n_runs": 8,
+   "run_wall_s": [
+    44.9802987575531,
+    27.625704288482666,
+    60.17345428466797,
+    39.922141790390015,
+    40.350223779678345,
+    55.591169595718384,
+    38.25660276412964,
+    40.72553586959839
+   ],
+   "search_wall_s": 347.6251311302185,
+   "search_core_hours": 0.0965625364250607,
+   "runs_with_the_event": 5,
+   "added_at_a_draw_s": {
+    "history_at_the_nominal_contact_s": 0.1014244556427002,
+    "one_kinetic_draw_s": 0.0001811981201171875,
+    "section_build_s": 0.06705927848815918
+   },
+   "threshold_s_at_a_draw": 347.7937960624695
+  },
+  "E3_M50_ST_Exp3": {
+   "status": "bracket",
+   "threshold_J": 10531.25,
+   "bracket_J": [
+    10500.0,
+    10562.5
+   ],
+   "n_runs": 8,
+   "run_wall_s": [
+    617.3251099586487,
+    481.2495150566101,
+    732.3951139450073,
+    538.4040014743805,
+    768.0599763393402,
+    503.92906641960144,
+    463.26063656806946,
+    537.5170946121216
+   ],
+   "search_wall_s": 4642.140514373779,
+   "search_core_hours": 1.2894834762149388,
+   "runs_with_the_event": 5,
+   "added_at_a_draw_s": {
+    "history_at_the_nominal_contact_s": 0.1014244556427002,
+    "one_kinetic_draw_s": 0.0001811981201171875
+   },
+   "threshold_s_at_a_draw": 4642.242120027542
+  },
+  "one_resolved_run_M50_ST_Exp3": {
+   "wall_s": 493.9873893260956,
+   "includes_the_model_build": true
+  }
+ },
+ "checks": {
+  "E2_M50_PT_Exp4": {
+   "archived_bracket_J": [
+    4656.9,
+    4851.0
+   ],
+   "inside_archived_bracket": true
+  },
+  "EX_M50_PT_Exp4": {
+   "same_energies": true,
+   "same_outcomes": true,
+   "same_threshold": true,
+   "t_C8_differences_s": [
+    0.0,
+    null,
+    null,
+    0.0,
+    null,
+    0.0,
+    0.0,
+    null
+   ],
+   "peak_differences_K": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "archived_E_star_J": 7062.5
+  },
+  "E3_M50_PT_Exp4": {
+   "archived_bracket_J": [
+    6709.374975,
+    7415.624946
+   ],
+   "inside_archived_bracket": true
+  },
+  "B1_M50_PT_Exp4": {
+   "E_J": 7415.624945999163,
+   "archived_id": "s15_B1_PT_Exp4_s+1",
+   "archived_t_C8_s": 181.9231329963694,
+   "same_t_C8": 1.0,
+   "t_C8_difference_s": 0.0,
+   "archived_wall_s": 330.0390064716339,
+   "t_C8_s": 181.9231329963694
+  },
+  "E2_M50_ST_Exp3": {
+   "archived_bracket_J": [
+    11950.0,
+    12111.5
+   ],
+   "inside_archived_bracket": true
+  },
+  "EX_M50_ST_Exp3": {
+   "same_energies": true,
+   "same_outcomes": true,
+   "same_threshold": true,
+   "t_C8_differences_s": [
+    null,
+    0.0,
+    null,
+    0.0,
+    0.0,
+    null,
+    0.0,
+    0.0
+   ],
+   "peak_differences_K": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "archived_E_star_J": 10281.25
+  },
+  "E3_M50_ST_Exp3": {
+   "archived_bracket_J": [
+    9767.187498,
+    10795.312487
+   ],
+   "inside_archived_bracket": true
+  },
+  "B1_M50_ST_Exp3": {
+   "E_J": 10795.312487192185,
+   "archived_id": "s15_B1_ST_Exp3_s+1",
+   "archived_t_C8_s": 61.5221931363963,
+   "same_t_C8": 1.0,
+   "t_C8_difference_s": 0.0,
+   "archived_wall_s": 403.6294958591461,
+   "t_C8_s": 61.5221931363963
+  },
+  "E2_archive_M50_PT_Exp4": {
+   "archived_bracket_J": [
+    4656.912547868585,
+    4850.950570696443
+   ],
+   "archived_midpoint_J": 4753.931559282513,
+   "archived_bracket_as_tabled_J": [
+    4656.9,
+    4851.0
+   ],
+   "runs": [
+    {
+     "record": "stage9_runs/s9_tri21_fresh_both_M50_PT_Exp4_f0.037500000.json",
+     "f": 0.0375,
+     "E_J": 4656.912547868585,
+     "archived_t_s": null,
+     "archived_peak_C": 247.9232294275107,
+     "t_s": null,
+     "peak_C": 247.9232294275107,
+     "event": false,
+     "same": true
+    },
+    {
+     "record": "stage12_runs/s12_B2_mean_central_hcentral_lum_M50_PT_Exp4_f0.039062500.json",
+     "f": 0.0390625,
+     "E_J": 4850.950570696443,
+     "archived_t_s": 241.94077829312184,
+     "archived_peak_C": 255.7220897762504,
+     "t_s": 241.94077829312184,
+     "peak_C": 255.7220897762504,
+     "event": true,
+     "same": true
+    }
+   ],
+   "ends_as_archived": true,
+   "all_same": true,
+   "threshold_J": 4680.555555555555,
+   "threshold_inside_archived_bracket": true,
+   "threshold_over_archived_midpoint": 0.9845651956045339
+  },
+  "E2_archive_M50_ST_Exp3": {
+   "archived_bracket_J": [
+    11949.991686246281,
+    12111.478060384745
+   ],
+   "archived_midpoint_J": 12030.734873315512,
+   "archived_bracket_as_tabled_J": [
+    11950.0,
+    12111.5
+   ],
+   "runs": [
+    {
+     "record": "stage9_runs/s9_tri21_fresh_lum_M50_ST_Exp3_f0.231250000.json",
+     "f": 0.23125,
+     "E_J": 11949.991686246281,
+     "archived_t_s": null,
+     "archived_peak_C": 228.62360718453408,
+     "t_s": null,
+     "peak_C": 228.62360718453408,
+     "event": false,
+     "same": true
+    },
+    {
+     "record": "stage9_runs/s9_tri21_fresh_lum_M50_ST_Exp3_f0.234375000.json",
+     "f": 0.234375,
+     "E_J": 12111.478060384745,
+     "archived_t_s": 95.11518678264407,
+     "archived_peak_C": 255.72434141826614,
+     "t_s": 95.11518678264407,
+     "peak_C": 255.72434141826614,
+     "event": true,
+     "same": true
+    }
+   ],
+   "ends_as_archived": true,
+   "all_same": true,
+   "threshold_J": 12046.875,
+   "threshold_inside_archived_bracket": true,
+   "threshold_over_archived_midpoint": 1.0013415744636087
+  }
+ },
+ "overheads": {
+  "history_s": {
+   "M50_PT_Exp4": {
+    "200.0": 0.07125258445739746,
+    "860.2325267042629": 0.06768989562988281,
+    "2000.0": 0.12238407135009766,
+    "3700.0": 0.06796741485595703
+   },
+   "M50_ST_Exp3": {
+    "200.0": 0.08134102821350098,
+    "860.2325267042629": 0.10270261764526367,
+    "2000.0": 0.1014244556427002,
+    "3700.0": 0.10673403739929199
+   }
+  },
+  "contacts": [
+   200.0,
+   860.2325267042629,
+   2000.0,
+   3700.0
+  ],
+  "load_particles_s": 0.0068399906158447266,
+  "one_kinetic_draw_s": 0.0001811981201171875,
+  "kinetic_draw": [
+   35,
+   72,
+   469
+  ],
+  "section_build_s": 0.06705927848815918,
+  "resolved_build_s": 1.1043260097503662,
+  "finished_utc": "2026-12-07T09:45:02Z",
+  "machine": {
+   "host": "vm",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "python": "3.13.18"
+  }
+ },
+ "added_note": "A threshold at a new draw computes the trigger's history at its contact and its kinetic draw before its first run, and the cross-section is built once per draw; these are added to the runs' walls (D199 (4)). The resolved model's build is inside its first run's wall; where a resolved search's first run also computed the history, it is counted twice, by at most 0.12 s.",
+ "rules": {
+  "n": {
+   "options": [
+    1000,
+    500,
+    250
+   ],
+   "per_unit_s": 1645.580222606659,
+   "core_hours": [
+    457.1056173907386,
+    228.5528086953693,
+    114.27640434768465
+   ],
+   "limit_core_hours": 200.0,
+   "chosen": 250,
+   "what": "Part A in the primary test: E2 and EX at every draw of five samples of n, within 200 core-hours by the nominal draw's costs; the secondary test takes 250 by the brief"
+  },
+  "N0": {
+   "options": [
+    50000,
+    20000,
+    5000
+   ],
+   "per_unit_s": 1.144577980041504,
+   "core_hours": [
+    15.896916389465332,
+    6.358766555786133,
+    1.5896916389465332
+   ],
+   "limit_core_hours": 20.0,
+   "chosen": 50000,
+   "what": "Part B item 2: the lumped threshold at N0 new draws in the primary test, within 20 core-hours by the nominal draw's cost"
+  }
+ },
+ "machine": [
+  {
+   "cores": 4,
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "host": "vm",
+   "python": "3.13.18"
+  }
+ ]
+}

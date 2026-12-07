@@ -1,0 +1,173 @@
+{
+ "status": "bracket",
+ "lo_J": 10250.0,
+ "hi_J": 10312.5,
+ "E_J": 10281.25,
+ "runs": [
+  {
+   "E_J": 8000.0,
+   "event": false,
+   "t_s": null,
+   "peak_C": 171.47365914142858,
+   "wall_s": 44.9802987575531,
+   "from_record": false
+  },
+  {
+   "E_J": 12000.0,
+   "event": true,
+   "t_s": 18.71084483683342,
+   "peak_C": 255.73910247033427,
+   "wall_s": 27.625704288482666,
+   "from_record": false
+  },
+  {
+   "E_J": 10000.0,
+   "event": false,
+   "t_s": null,
+   "peak_C": 219.05303843515998,
+   "wall_s": 60.17345428466797,
+   "from_record": false
+  },
+  {
+   "E_J": 11000.0,
+   "event": true,
+   "t_s": 31.953392747890387,
+   "peak_C": 255.75518837964046,
+   "wall_s": 39.922141790390015,
+   "from_record": false
+  },
+  {
+   "E_J": 10500.0,
+   "event": true,
+   "t_s": 69.43340951410681,
+   "peak_C": 255.70777793505067,
+   "wall_s": 40.350223779678345,
+   "from_record": false
+  },
+  {
+   "E_J": 10250.0,
+   "event": false,
+   "t_s": null,
+   "peak_C": 239.41108607166973,
+   "wall_s": 55.591169595718384,
+   "from_record": false
+  },
+  {
+   "E_J": 10375.0,
+   "event": true,
+   "t_s": 87.92479931412272,
+   "peak_C": 255.7839539386324,
+   "wall_s": 38.25660276412964,
+   "from_record": false
+  },
+  {
+   "E_J": 10312.5,
+   "event": true,
+   "t_s": 113.98700264788138,
+   "peak_C": 255.68869067696426,
+   "wall_s": 40.72553586959839,
+   "from_record": false
+  }
+ ],
+ "n_runs": 8,
+ "model": "section",
+ "test": "M50_ST_Exp3",
+ "draw_key": "6a524071a45c7190",
+ "draw": {
+  "kin": "mean",
+  "k_r": null,
+  "k_z": null,
+  "c_roll": null,
+  "h_c": 2000.0
+ },
+ "label": "a0_nominal",
+ "wall_s_this_call": 347.6828775405884,
+ "wall_s_of_runs": 347.6251311302185,
+ "task": "EX_M50_ST_Exp3",
+ "archived": {
+  "lo_J": 10250.0,
+  "hi_J": 10312.5,
+  "E_star_J": 10281.25,
+  "runs": [
+   [
+    8000.0,
+    false,
+    null,
+    171.47365914142858
+   ],
+   [
+    12000.0,
+    true,
+    18.71084483683342,
+    255.73910247033427
+   ],
+   [
+    10000.0,
+    false,
+    null,
+    219.05303843515998
+   ],
+   [
+    11000.0,
+    true,
+    31.953392747890387,
+    255.75518837964046
+   ],
+   [
+    10500.0,
+    true,
+    69.43340951410681,
+    255.70777793505067
+   ],
+   [
+    10250.0,
+    false,
+    null,
+    239.41108607166973
+   ],
+   [
+    10375.0,
+    true,
+    87.92479931412272,
+    255.7839539386324
+   ],
+   [
+    10312.5,
+    true,
+    113.98700264788138,
+    255.68869067696426
+   ]
+  ]
+ },
+ "same_energies": true,
+ "same_outcomes": true,
+ "t_C8_differences_s": [
+  null,
+  0.0,
+  null,
+  0.0,
+  0.0,
+  null,
+  0.0,
+  0.0
+ ],
+ "peak_differences_K": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "same_threshold": true,
+ "task_wall_s": 347.68561244010925,
+ "finished_utc": "2026-12-07T09:33:21Z",
+ "machine": {
+  "host": "vm",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "python": "3.13.18"
+ }
+}
