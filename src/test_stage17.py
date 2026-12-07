@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import stage17_mf as MF                  # noqa: E402
 import stage17_authors_run as AR         # noqa: E402
+import stage17_shares as SH             # noqa: E402
 
 PASSED = []
 
@@ -583,6 +584,150 @@ def test_old_tail_levels_hand_case():
     FL, FR = AR.old_tail_levels(x, Y, lambda t: 0.01 * np.asarray(t) ** 2, 2, 0.01, 0.02, 1.5, 5.0)
     assert close(FR, 0.2428, 1e-15) and close(FL, 0.42404, 1e-15), (FL, FR)
     ok("the authors' old tail level matches a hand case")
+
+
+# ------------------------------------------------------------------------------------------------ variance shares
+# The sample size and the tolerance of each test below were measured rather than guessed, because a first attempt at
+# 8,192 draws per sample set tolerances of about one standard deviation of the estimator and so passed or failed by
+# the seed. src/stage17_shares_spread.py measures the spread of every estimate over repetitions at fixed seeds and
+# records it in results/stage17_shares_spread.json: at the first size over 200 repetitions (60 for the Ishigami
+# function, which ran at 65,536), and at the size used here, 262,144, over 40. Every tolerance is at least four
+# standard deviations and above the worst deviation in those 40. On the two additive functions the first-order
+# estimator spreads 2.9 to 15.2 times as widely as the total estimator, because it multiplies by an output that
+# carries the variance of every input while the total estimator differences that variance away; on the two functions
+# with interactions the two spread within a factor of 2.3 of each other. The first-order tolerances are therefore the
+# looser ones. The measured standard deviations at 262,144 draws per sample are quoted in each docstring.
+SHARE_DRAWS = 262144
+
+
+def test_shares_on_an_additive_function():
+    """A function whose shares are known exactly: f = 3 x1 + 2 x2 with x1, x2 independent and uniform on (0, 1). The
+    variances are 9/12 and 4/12, so the first-order shares are 9/13 = 0.6923076923076923 and 4/13 =
+    0.3076923076923077, the total shares are the same because there is no interaction, and both sets sum to 1. At
+    262,144 draws per sample the measured standard deviation of one run is 0.0058 and 0.0038 for the first-order
+    estimates and 0.0020 and 0.0007 for the total, so the tolerances are 0.03 and 0.01, and 0.03 and 0.01 on the two
+    sums, whose measured spreads are 0.0065 and 0.0018. Catches: a factor of two left out of the total share, Jansen's
+    difference taken against the second sample rather than the first, Saltelli's multiplier taken from the first sample
+    rather than the second, the variance taken as the sum of the two samples' variances, and a first-order share taken
+    from a product of outputs without the squared mean subtracted. It does not catch the two estimators swapped,
+    because on a function with no interaction the two agree, which is what the next test is for."""
+    rng = np.random.default_rng(17)
+    A, B = rng.random((SHARE_DRAWS, 2)), rng.random((SHARE_DRAWS, 2))
+    f = lambda M: 3.0 * M[:, 0] + 2.0 * M[:, 1]
+    r = SH.shares(f, A, B, groups=[[0], [1]])
+    assert np.allclose(r["first_order"], [9 / 13, 4 / 13], atol=0.03), r["first_order"]
+    assert np.allclose(r["total"], [9 / 13, 4 / 13], atol=0.01), r["total"]
+    assert abs(sum(r["first_order"]) - 1.0) < 0.03 and abs(sum(r["total"]) - 1.0) < 0.01, r
+    ok("variance shares of an additive function")
+
+
+def test_shares_on_a_pure_interaction():
+    """f = x1 x2 with x1, x2 independent and uniform on (-1, 1): each first-order share is 0 and each total share is 1,
+    because the whole variance is the interaction. At 262,144 draws per sample the measured standard deviation of one
+    run is 0.0034 for the first-order estimates and 0.0028 for the total, so the tolerance is 0.02 on both, which is
+    six standard deviations. Catches: the two estimators swapped, and the total share taken equal to the first-order
+    share. Both are invisible on a function with no interaction and show up here as a 1 where a 0 belongs, or a 0
+    where a 1 belongs."""
+    rng = np.random.default_rng(18)
+    A, B = rng.uniform(-1, 1, (SHARE_DRAWS, 2)), rng.uniform(-1, 1, (SHARE_DRAWS, 2))
+    r = SH.shares(lambda M: M[:, 0] * M[:, 1], A, B, groups=[[0], [1]])
+    assert np.allclose(r["first_order"], [0.0, 0.0], atol=0.02), r["first_order"]
+    assert np.allclose(r["total"], [1.0, 1.0], atol=0.02), r["total"]
+    ok("variance shares of a pure interaction")
+
+
+def test_shares_on_ishigami():
+    """The Ishigami function, sin(x1) + a sin(x2)^2 + b x3^4 sin(x1) with a = 7 and b = 0.1 and the three inputs
+    uniform on (-pi, pi), whose shares are known in closed form: V1 = (1 + b pi^4/5)^2/2, V2 = a^2/8, V3 = 0,
+    V13 = 8 b^2 pi^8/225 and V = V1 + V2 + V13, giving first-order shares 0.3139, 0.4424 and 0 and total shares
+    0.5576, 0.4424 and 0.2437. The third input matters only through its interaction with the first, which is the case
+    that separates the two estimators. At 262,144 draws per sample the measured standard deviation of one run is at
+    most 0.0028 for the first-order estimates and 0.0027 for the total, so the tolerances are 0.02 and 0.015, which
+    are seven and five standard deviations. Catches: the total share taken as one minus the other groups' first-order
+    shares, which on this function is 0.24 out on the second input, and the groups taken in the wrong order, which
+    needs three shares that differ from each other to show up at all."""
+    rng = np.random.default_rng(19)
+    A = rng.uniform(-np.pi, np.pi, (SHARE_DRAWS, 3))
+    B = rng.uniform(-np.pi, np.pi, (SHARE_DRAWS, 3))
+    a, b = 7.0, 0.1
+    f = lambda M: np.sin(M[:, 0]) + a * np.sin(M[:, 1]) ** 2 + b * M[:, 2] ** 4 * np.sin(M[:, 0])
+    V1 = 0.5 * (1.0 + b * np.pi ** 4 / 5.0) ** 2
+    V2 = a ** 2 / 8.0
+    V13 = 8.0 * b ** 2 * np.pi ** 8 / 225.0
+    V = V1 + V2 + V13
+    S = [V1 / V, V2 / V, 0.0]
+    ST = [(V1 + V13) / V, V2 / V, V13 / V]
+    assert np.allclose(S, [0.31390519114781146, 0.44241114479318045, 0.0], atol=5e-9), S
+    assert np.allclose(ST, [0.5575888552068195, 0.44241114479318045, 0.243683664059008], atol=5e-9), ST
+    r = SH.shares(f, A, B, groups=[[0], [1], [2]])
+    assert np.allclose(r["first_order"], S, atol=0.02), (r["first_order"], S)
+    assert np.allclose(r["total"], ST, atol=0.015), (r["total"], ST)
+    ok("variance shares of the Ishigami function")
+
+
+def test_shares_of_a_group():
+    """Grouped inputs: f = 3 x1 + 4 x2 + x3 with three independent uniforms on (0, 1), the first two taken as one
+    group. The group's variance is 25/12 and the third input's is 1/12, so the group's share is 25/26 =
+    0.9615384615384616 and the third's 1/26 = 0.038461538461538464, first-order and total alike. The coefficients are
+    chosen so that the defect this test exists for is far outside the tolerance: a group taken as its first column
+    alone would put the group's share at 9/26 = 0.346, which is 0.615 away from the right answer, where the same
+    defect on a group of two equal columns beside a dominant third input moves the answer by only a few hundredths.
+    At 262,144 draws per sample the measured standard deviation of one run is 0.0068 and 0.0016 for the first-order
+    estimates and 0.0023 and 0.0001 for the total, so the tolerances are 0.03 and 0.01. Catches: a group taken as its
+    first column alone, and a group's columns taken from the first sample rather than the second, which leaves the
+    group's sample equal to the first sample and both of its shares at 0."""
+    rng = np.random.default_rng(20)
+    A, B = rng.random((SHARE_DRAWS, 3)), rng.random((SHARE_DRAWS, 3))
+    f = lambda M: 3.0 * M[:, 0] + 4.0 * M[:, 1] + M[:, 2]
+    r = SH.shares(f, A, B, groups=[[0, 1], [2]])
+    assert np.allclose(r["first_order"], [25 / 26, 1 / 26], atol=0.03), r["first_order"]
+    assert np.allclose(r["total"], [25 / 26, 1 / 26], atol=0.01), r["total"]
+    ok("variance shares of a group of inputs")
+
+
+def test_shares_intervals_and_draws_kept():
+    """The bootstrap intervals and the record of what was used. On the additive function of the first test with 8,192
+    draws per sample and 200 resamples: each interval must contain its own estimate, the interval of the first share
+    must not contain the second share's value (the two are 0.69 and 0.31 and the interval is about 0.13 wide at this
+    size), the intervals must be narrower with four times as many draws, and the record must say how many draws
+    entered and how many were left out. All three properties held in 200 of 200 trials at different seeds, which is
+    why this test runs at a smaller size than the four above. A draw left out of one sample is left out of all five,
+    and the count is reported.
+
+    The interval's width is held to the spread of the estimator measured without any resampling, which is what a
+    resampled interval is for: over 200 repetitions at different seeds the standard deviation of the first-order
+    estimate is 0.034 and 0.022 at 8,192 draws per sample and 0.016 and 0.011 at 32,768, so a 95 per cent interval
+    should be about 3.92 of those, and each width here must be within a factor of 1.5 of that. Over thirty other seeds
+    the widths came out between 0.79 and 1.19 of the expected width at the two sizes (the record is
+    results/stage17_shares_spread.json). Resampling without replacement leaves a width of
+    floating-point noise, which fails this and which the narrowing test alone did not catch, because the noise
+    happened to be ordered the right way.
+
+    Catches: a resample that breaks the pairing between the five samples, a resample drawn without replacement, the
+    count of draws left out not added to the record, and a row with a non-finite value kept rather than left out."""
+    rng = np.random.default_rng(21)
+    f = lambda M: 3.0 * M[:, 0] + 2.0 * M[:, 1]
+    r = SH.shares(f, rng.random((8192, 2)), rng.random((8192, 2)), groups=[[0], [1]], n_boot=200, seed=5)
+    assert r["draws_used"] == 8192 and r["draws_left_out"] == 0, r
+    for k in ("first_order", "total"):
+        for i in range(2):
+            lo, hi = r[k + "_interval"][i]
+            assert lo <= r[k][i] <= hi, (k, i, lo, r[k][i], hi)
+    lo, hi = r["first_order_interval"][0]
+    assert not (lo <= r["first_order"][1] <= hi), (lo, hi, r["first_order"][1])
+    r4 = SH.shares(f, rng.random((32768, 2)), rng.random((32768, 2)), groups=[[0], [1]], n_boot=200, seed=5)
+    w = lambda d, i: d["first_order_interval"][i][1] - d["first_order_interval"][i][0]
+    assert w(r4, 0) < w(r, 0) and w(r4, 1) < w(r, 1), (w(r, 0), w(r4, 0))
+    SD = {8192: (0.034, 0.022), 32768: (0.016, 0.011)}      # measured over 200 repetitions, see the docstring
+    for d, n in ((r, 8192), (r4, 32768)):
+        for i in range(2):
+            want = 3.92 * SD[n][i]
+            assert want / 1.5 <= w(d, i) <= want * 1.5, (n, i, w(d, i), want)
+    A = rng.random((64, 2)); B = rng.random((64, 2))
+    A[3, 0] = np.nan
+    r5 = SH.shares(f, A, B, groups=[[0], [1]], n_boot=20, seed=5)
+    assert r5["draws_used"] == 63 and r5["draws_left_out"] == 1, r5
+    ok("the shares' intervals and the record of the draws used")
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

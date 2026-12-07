@@ -1,9 +1,9 @@
 {
  "what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_mutations": 60,
- "n_made": 60,
- "n_caught": 60,
+ "n_mutations": 75,
+ "n_made": 75,
+ "n_caught": 75,
  "mutations": [
   {
    "defect": "kernel estimate with the weights not normalised",
@@ -424,6 +424,111 @@
    "made": true,
    "caught": true,
    "failure": "AssertionError: {'xi': -0.9999999999999598, 'sigma': 9.797999999999835, 'n_exceed': 6, 'converged': True, 'nll': 14.035396441781609, 'at_boundary': False, 'uniform_end_point': 9.798, 'starts_used': 5}"
+  },
+  {
+   "defect": "factor of two left out of the total share",
+   "test": "test_shares_on_an_additive_function",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [1.3888439722715031, 0.6154716605259957]"
+  },
+  {
+   "defect": "Jansen's difference taken against the second sample rather than the first",
+   "test": "test_shares_on_an_additive_function",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.30773583026299783, 0.6944219861357516]"
+  },
+  {
+   "defect": "Saltelli's multiplier taken from the first sample rather than the second",
+   "test": "test_shares_on_an_additive_function",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [-0.6859097686118603, -0.30755859988085293]"
+  },
+  {
+   "defect": "variance taken as the sum of the two samples' variances",
+   "test": "test_shares_on_an_additive_function",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.34956667605077546, 0.15205602209131924]"
+  },
+  {
+   "defect": "first-order share from a product of outputs without the squared mean subtracted",
+   "test": "test_shares_on_an_additive_function",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [6.075509004736612, 6.4538601734676195]"
+  },
+  {
+   "defect": "the two estimators swapped",
+   "test": "test_shares_on_a_pure_interaction",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.9986543857646284, 1.0028692181921088]"
+  },
+  {
+   "defect": "total share taken equal to the first-order share",
+   "test": "test_shares_on_a_pure_interaction",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.0015860359364717807, 0.003081691265970568]"
+  },
+  {
+   "defect": "total share taken as one minus the other groups' first-order shares",
+   "test": "test_shares_on_ishigami",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([0.5567670197730723, 0.685977574518317, 0.2399879802781678], [0.5575888552099592, 0.4424111447900409, 0.24368366406214773])"
+  },
+  {
+   "defect": "groups taken in the wrong order",
+   "test": "test_shares_on_ishigami",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([-0.001378307006610793, 0.44461128723353843, 0.31540073248829376], [0.31390519114781146, 0.4424111447900409, 0.0])"
+  },
+  {
+   "defect": "group taken as its first column alone",
+   "test": "test_shares_of_a_group",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.3464547633741273, 0.032453093386926]"
+  },
+  {
+   "defect": "group's columns taken from the first sample rather than the second",
+   "test": "test_shares_of_a_group",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.0, 0.0]"
+  },
+  {
+   "defect": "resample breaking the pairing between the five samples",
+   "test": "test_shares_intervals_and_draws_kept",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('first_order', 0, -0.06274968764558148, 0.6940581565078043, 0.06783218039018372)"
+  },
+  {
+   "defect": "resample drawn without replacement",
+   "test": "test_shares_intervals_and_draws_kept",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (8192, 0, 2.220446049250313e-16, 0.13328)"
+  },
+  {
+   "defect": "count of draws left out not added to the record",
+   "test": "test_shares_intervals_and_draws_kept",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'first_order': [0.6461819715221104, 0.4004298987936628], 'total': [0.7974348399659331, 0.265285796581042], 'variance': 1.1965766193893912, 'draws_used': 63, 'draws_left_out': 0, 'n_boot': 20, 'estimators': {'first_order': 'Saltelli et al. (2010), mean f(B) (f(A_B) - f(A)) / V', 'tot"
+  },
+  {
+   "defect": "row with a non-finite value kept rather than left out",
+   "test": "test_shares_intervals_and_draws_kept",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'first_order': [nan, nan], 'total': [nan, nan], 'variance': nan, 'draws_used': 64, 'draws_left_out': 0, 'n_boot': 20, 'estimators': {'first_order': 'Saltelli et al. (2010), mean f(B) (f(A_B) - f(A)) / V', 'total': 'Jansen (1999), mean (f(A) - f(A_B))^2 / (2 V)', 'variance': 'over th"
   }
  ]
 }
