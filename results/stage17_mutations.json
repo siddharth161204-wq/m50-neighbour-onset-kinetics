@@ -1,0 +1,268 @@
+{
+ "what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
+ "baseline_all_pass": true,
+ "n_mutations": 37,
+ "n_made": 37,
+ "n_caught": 37,
+ "mutations": [
+  {
+   "defect": "kernel estimate with the weights not normalised",
+   "test": "test_kde_hand_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.9678828980765735"
+  },
+  {
+   "defect": "kernel estimate without the bandwidth in its scale",
+   "test": "test_kde_hand_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.24197072451914337"
+  },
+  {
+   "defect": "distribution function of the kernel estimate without the sqrt(2)",
+   "test": "test_kde_cdf_hand_value_and_derivative",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.2893248017625713"
+  },
+  {
+   "defect": "empirical distribution counting strictly below",
+   "test": "test_weighted_ecdf_steps",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.   0.   0.25 0.25 0.75 0.75 1.  ]"
+  },
+  {
+   "defect": "eq. (3.8) without c_0",
+   "test": "test_weights_38_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.02 0.02 0.4  0.4  0.4  0.4  0.4  0.01 0.01 0.01]"
+  },
+  {
+   "defect": "tail weight P rather than P/c",
+   "test": "test_weights_38_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.004 0.004 0.8   0.8   0.8   0.8   0.8   0.01  0.01  0.01 ]"
+  },
+  {
+   "defect": "left and right tail shares swapped",
+   "test": "test_weights_38_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.01 0.01 0.8  0.8  0.8  0.8  0.8  0.01 0.01 0.01]"
+  },
+  {
+   "defect": "weights differing from the authors' by more than a common factor",
+   "test": "test_weights_equal_the_authors_up_to_c0",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "optimal proposal drawn from the uniform",
+   "test": "test_monotone_optimal_pdf_and_draws",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 2.000674639118883"
+  },
+  {
+   "defect": "tabulated proposal sampled as if constant within a cell",
+   "test": "test_on_grid_linear_density",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.23989"
+  },
+  {
+   "defect": "piecewise constant heights not weighted by widths",
+   "test": "test_piecewise_constant",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "eq. (3.22) without the Jacobian",
+   "test": "test_optimal_linear_is_uniform",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [1. 1. 1. 1. 1.]"
+  },
+  {
+   "defect": "eq. (3.22) counting one branch only",
+   "test": "test_optimal_two_branches",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [1. 1. 1. 1.]"
+  },
+  {
+   "defect": "fit extended flat beyond its ends",
+   "test": "test_plr_eval_and_extension",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [(np.float64(-1.0), np.float64(1.0), np.float64(0.0), np.float64(1.0)), (np.float64(1.0), np.float64(3.0), np.float64(1.0), np.float64(-1.0))]"
+  },
+  {
+   "defect": "monotone shortcut applied to a fit that is not monotone",
+   "test": "test_plr_proposal_monotone_and_not",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.33333333 0.33333333 0.33333333]"
+  },
+  {
+   "defect": "slopes not taken in magnitude",
+   "test": "test_plr_proposal_monotone_and_not",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.33333333 0.33333333]"
+  },
+  {
+   "defect": "AIC without its penalty",
+   "test": "test_fit_plr_kink_and_line",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 5"
+  },
+  {
+   "defect": "Muggeo's update in the wrong direction",
+   "test": "test_fit_plr_kink_and_line",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 2"
+  },
+  {
+   "defect": "breakpoints let out of segmented's limits",
+   "test": "test_segmented_limits_breakpoints",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1, [5.848937488261475], np.float64(5.699999999999999))"
+  },
+  {
+   "defect": "segmented's seed with the zeros kept",
+   "test": "test_segmented_seed_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "pool value picked twice",
+   "test": "test_pool_nearest_without_replacement",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "ties sent to the larger value",
+   "test": "test_pool_nearest_without_replacement",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "tail probability not the pool's fraction",
+   "test": "test_algorithm1_tails_and_weights",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [1. 1. 1. 1. 1. 1. 1. 1. 1. 1.]"
+  },
+  {
+   "defect": "Algorithm 2 keeping the initial values in the estimate",
+   "test": "test_algorithm2_initial_excluded_and_runs_counted",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "Algorithm 2 weight with the wrong proposal density",
+   "test": "test_algorithm2_initial_excluded_and_runs_counted",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "generalized Pareto density exponent -1/xi",
+   "test": "test_gpd_hand_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "likelihood ignoring the weights",
+   "test": "test_gpd_fit_recovers_and_uses_weights",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (-2.993118796439376e-07, 0.3339979214102544, 1.4775939937942941, 0.9800007142012488)"
+  },
+  {
+   "defect": "threshold not subtracted",
+   "test": "test_gpd_fit_recovers_and_uses_weights",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (-0.23193907305287487, 13.369800037909776, 20000, True)"
+  },
+  {
+   "defect": ">= where the authors' rule has >",
+   "test": "test_modified_tail_rule_and_scale",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.00625, 0.006)"
+  },
+  {
+   "defect": "tail shares with the weights not normalised",
+   "test": "test_modified_tail_rule_and_scale",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "kernel piece's offset at y_L wrong",
+   "test": "test_modified_distribution",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "renormalisation missing",
+   "test": "test_modified_distribution",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "bracket widened in one direction only",
+   "test": "test_quantile_of_normal",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 2.9103830456733704e-11"
+  },
+  {
+   "defect": "density of exp(X/2) without its Jacobian",
+   "test": "test_m3_true_density",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 6.902283068019675"
+  },
+  {
+   "defect": "tails drawn rather than taken whole",
+   "test": "test_m3_replication_structure",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "random sample weighted",
+   "test": "test_m3_replication_structure",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "tail probabilities not the R code's",
+   "test": "test_m3_replication_structure",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  }
+ ]
+}

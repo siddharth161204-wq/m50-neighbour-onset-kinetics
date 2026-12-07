@@ -1,0 +1,155 @@
+"""Stage 17, Part A0.2: each test in src/test_stage17.py names the defect it is there to catch; this script makes each
+of those defects, one at a time, in a copy of the code, runs the test that should catch it, and records whether it
+did. A test that still passes with its defect in place would be a test that cannot fail, so the script exits non-zero
+if any mutation survives. The unmutated tests are run first and must pass.
+
+Run: python3 src/stage17_mutations.py            (writes results/stage17_mutations.json)
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(ROOT, "results", "stage17_mutations.json")
+FILES = ["stage17_mf.py", "stage17_shares.py", "test_stage17.py"]
+
+# (module, test that must fail, text in the module, its replacement, the defect)
+MUTATIONS = [
+    ("stage17_mf.py", "test_kde_hand_value", "    wn = normalised(w)\n    out = np.empty(y.size)\n    for a in range(0, y.size, chunk):\n        u = (y[a:a + chunk, None] - Y[None, :]) / h\n",
+     "    wn = np.asarray(w, dtype=float)\n    out = np.empty(y.size)\n    for a in range(0, y.size, chunk):\n        u = (y[a:a + chunk, None] - Y[None, :]) / h\n",
+     "kernel estimate with the weights not normalised"),
+    ("stage17_mf.py", "test_kde_hand_value", "INV_SQRT2PI / (h * Y.size)", "INV_SQRT2PI / (Y.size)",
+     "kernel estimate without the bandwidth in its scale"),
+    ("stage17_mf.py", "test_kde_cdf_hand_value_and_derivative", "/ (h * SQRT2)", "/ (h)",
+     "distribution function of the kernel estimate without the sqrt(2)"),
+    ("stage17_mf.py", "test_weighted_ecdf_steps", 'k = np.searchsorted(Ys, y, side="right")',
+     'k = np.searchsorted(Ys, y, side="left")', "empirical distribution counting strictly below"),
+    ("stage17_mf.py", "test_weights_38_hand", "w[mid] = f_X(xm) / (c_0 * p_X(xm))", "w[mid] = f_X(xm) / p_X(xm)",
+     "eq. (3.8) without c_0"),
+    ("stage17_mf.py", "test_weights_38_hand", 'w[label == "L"] = P_L / c_L', 'w[label == "L"] = P_L',
+     "tail weight P rather than P/c"),
+    ("stage17_mf.py", "test_weights_38_hand", 'w[label == "L"] = P_L / c_L', 'w[label == "L"] = P_R / c_R',
+     "left and right tail shares swapped"),
+    ("stage17_mf.py", "test_weights_equal_the_authors_up_to_c0", "c_0 = (N - r_L - r_R) / N", "c_0 = 1.0",
+     "weights differing from the authors' by more than a common factor"),
+    ("stage17_mf.py", "test_monotone_optimal_pdf_and_draws", "return self.minv(self.mL + u * (self.mR - self.mL))",
+     "return self.xL + u * (self.xR - self.xL)", "optimal proposal drawn from the uniform"),
+    ("stage17_mf.py", "test_on_grid_linear_density",
+     "t = np.where(np.abs(a) > 1e-300,", "t = np.where(np.abs(a) > 1e300,",
+     "tabulated proposal sampled as if constant within a cell"),
+    ("stage17_mf.py", "test_piecewise_constant", "mass = h * np.diff(self.e)", "mass = h.copy()",
+     "piecewise constant heights not weighted by widths"),
+    ("stage17_mf.py", "test_optimal_linear_is_uniform", "out[inside] += f_X(xi) / max(abs(slope[j]), eps)",
+     "out[inside] += f_X(xi)", "eq. (3.22) without the Jacobian"),
+    ("stage17_mf.py", "test_optimal_two_branches", "out[inside] += f_X(xi) / max(abs(slope[j]), eps)",
+     "out[inside] = f_X(xi) / max(abs(slope[j]), eps)", "eq. (3.22) counting one branch only"),
+    ("stage17_mf.py", "test_plr_eval_and_extension", "v2[0] = v[0] + s[0] * (xL - kn[0]); kn2[0] = xL",
+     "v2[0] = v[0]; kn2[0] = xL", "fit extended flat beyond its ends"),
+    ("stage17_mf.py", "test_plr_proposal_monotone_and_not", "    if np.all(slopes >= 0) or np.all(slopes <= 0):\n        return PiecewiseConstant",
+     "    if True:\n        return PiecewiseConstant", "monotone shortcut applied to a fit that is not monotone"),
+    ("stage17_mf.py", "test_plr_proposal_monotone_and_not", "np.maximum(np.abs(slopes), 1e-10)",
+     "np.maximum(slopes, 1e-10)", "slopes not taken in magnitude"),
+    ("stage17_mf.py", "test_fit_plr_kink_and_line", "+ 2.0 * (2 + 2 * k) for k, f in fits.items()",
+     "+ 0.0 * (2 + 2 * k) for k, f in fits.items()", "AIC without its penalty"),
+    ("stage17_mf.py", "test_fit_plr_kink_and_line", "psi_old + SEG_H * gamma / beta", "psi_old - SEG_H * gamma / beta",
+     "Muggeo's update in the wrong direction"),
+    ("stage17_mf.py", "test_segmented_limits_breakpoints", "a = max(0.05, 1.0 / n)", "a = 0.0",
+     "breakpoints let out of segmented's limits"),
+    ("stage17_mf.py", "test_segmented_seed_rule", 'c.isdigit() and c != "0"', "c.isdigit()",
+     "segmented's seed with the zeros kept"),
+    ("stage17_mf.py", "test_pool_nearest_without_replacement", "self.taken[pos] = True", "pass",
+     "pool value picked twice"),
+    ("stage17_mf.py", "test_pool_nearest_without_replacement", "<= (self.xs[b] - x) else b", "< (self.xs[b] - x) else b",
+     "ties sent to the larger value"),
+    ("stage17_mf.py", "test_algorithm1_tails_and_weights", "prop.pdf, r_L / N0, r_R / N0)", "prop.pdf, r_L / N, r_R / N)",
+     "tail probability not the pool's fraction"),
+    ("stage17_mf.py", "test_algorithm2_initial_excluded_and_runs_counted",
+     "    idx = np.array(L + mid + R, dtype=int)\n    lab = np.array([\"L\"] * len(L) + [\"0\"] * len(mid) + [\"R\"] * len(R))\n    x = pool.X0[idx]\n    c_L",
+     "    idx = np.array(L + init + mid + R, dtype=int)\n    lab = np.array([\"L\"] * len(L) + [\"0\"] * len(mid) + [\"R\"] * len(R))\n    x = pool.X0[idx[:len(lab)]]\n    c_L",
+     "Algorithm 2 keeping the initial values in the estimate"),
+    ("stage17_mf.py", "test_algorithm2_initial_excluded_and_runs_counted", "/ prop.pdf(np.array([xi]))[0]))", "/ 1.0))",
+     "Algorithm 2 weight with the wrong proposal density"),
+    ("stage17_mf.py", "test_gpd_hand_values", "np.power(np.maximum(base, 1e-300), -1.0 / xi - 1.0) / sigma",
+     "np.power(np.maximum(base, 1e-300), -1.0 / xi) / sigma", "generalized Pareto density exponent -1/xi"),
+    ("stage17_mf.py", "test_gpd_fit_recovers_and_uses_weights",
+     "return float(math.log(sigma) * w.sum() + (1.0 / xi + 1.0) * (w * np.log(t)).sum())",
+     "return float(math.log(sigma) * w.size + (1.0 / xi + 1.0) * np.log(t).sum())", "likelihood ignoring the weights"),
+    ("stage17_mf.py", "test_gpd_fit_recovers_and_uses_weights", "z = v[sel] - u", "z = v[sel]",
+     "threshold not subtracted"),
+    ("stage17_mf.py", "test_modified_tail_rule_and_scale", "self.cL = float(wn[self.Y < self.yL].sum())",
+     "self.cL = float(wn[self.Y <= self.yL].sum())", ">= where the authors' rule has >"),
+    ("stage17_mf.py", "test_modified_tail_rule_and_scale", "wn = normalised(self.w) / n", "wn = self.w / n",
+     "tail shares with the weights not normalised"),
+    ("stage17_mf.py", "test_modified_distribution", "self.cL + kde_cdf(y[mid], self.Y, self.w, self.h) - self.kL",
+     "self.cL + kde_cdf(y[mid], self.Y, self.w, self.h)", "kernel piece's offset at y_L wrong"),
+    ("stage17_mf.py", "test_modified_distribution", "self.total = self.cL + self.k_mid + self.cR if renormalise else 1.0",
+     "self.total = 1.0", "renormalisation missing"),
+    ("stage17_mf.py", "test_quantile_of_normal", "a -= span; span *= 2", "span *= 2",
+     "bracket widened in one direction only"),
+    ("stage17_mf.py", "test_m3_true_density", "self.f_X(2.0 * np.log(y[pos])) * 2.0 / y[pos]",
+     "self.f_X(2.0 * np.log(y[pos]))", "density of exp(X/2) without its Jacobian"),
+    ("stage17_mf.py", "test_m3_replication_structure", "x = np.concatenate([xl, xm, xr])",
+     "x = np.concatenate([prop.sample(rng, r), xm, prop.sample(rng, r)])", "tails drawn rather than taken whole"),
+    ("stage17_mf.py", "test_m3_replication_structure", "(case.sample_y(rng, xrand), np.ones(N), xrand)",
+     "(case.sample_y(rng, xrand), case.f_X(xrand), xrand)", "random sample weighted"),
+    ("stage17_mf.py", "test_m3_replication_structure", "P_L, P_R = r / case.N0, (r - 1) / case.N0",
+     "P_L, P_R = r / case.N0, r / case.N0", "tail probabilities not the R code's"),
+]
+
+
+def run_test(d, test):
+    code = "import sys; sys.path.insert(0, %r); import test_stage17 as T; T.%s()" % (d, test)
+    p = subprocess.run([sys.executable, "-c", code], cwd=d, capture_output=True, text=True, timeout=900)
+    last = (p.stderr.strip().splitlines() or [""])[-1]
+    return p.returncode, last
+
+
+def main():
+    base = tempfile.mkdtemp(prefix="stage17_mut_base_")
+    for f in FILES:
+        if os.path.exists(os.path.join(HERE, f)):
+            shutil.copy(os.path.join(HERE, f), base)
+    tests = sorted({m[1] for m in MUTATIONS})
+    baseline = {}
+    for t in tests:
+        rc, last = run_test(base, t)
+        baseline[t] = rc
+        if rc != 0:
+            print("BASELINE FAILS", t, last)
+    rows = []
+    for mod, test, old, new, what in MUTATIONS:
+        d = tempfile.mkdtemp(prefix="stage17_mut_")
+        for f in FILES:
+            if os.path.exists(os.path.join(HERE, f)):
+                shutil.copy(os.path.join(HERE, f), d)
+        src = open(os.path.join(d, mod)).read()
+        n_occ = src.count(old)
+        if n_occ != 1:
+            rows.append({"defect": what, "test": test, "made": False, "occurrences": n_occ, "caught": None})
+            print("NOT MADE (%d occurrences): %s" % (n_occ, what))
+            continue
+        open(os.path.join(d, mod), "w").write(src.replace(old, new))
+        rc, last = run_test(d, test)
+        caught = rc != 0
+        rows.append({"defect": what, "test": test, "made": True, "caught": caught, "failure": last[:300]})
+        print("%-8s %-55s %s" % ("caught" if caught else "SURVIVED", what, last[:90]))
+        shutil.rmtree(d, ignore_errors=True)
+    shutil.rmtree(base, ignore_errors=True)
+    out = {"what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
+           "baseline_all_pass": all(v == 0 for v in baseline.values()),
+           "n_mutations": len(rows), "n_made": sum(r["made"] for r in rows),
+           "n_caught": sum(bool(r["caught"]) for r in rows), "mutations": rows}
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump(out, open(OUT, "w"), indent=1)
+    print("%d of %d made, %d caught; baseline passes: %s" % (out["n_made"], out["n_mutations"], out["n_caught"],
+                                                              out["baseline_all_pass"]))
+    ok_all = out["baseline_all_pass"] and out["n_made"] == out["n_mutations"] == out["n_caught"]
+    sys.exit(0 if ok_all else 1)
+
+
+if __name__ == "__main__":
+    main()
