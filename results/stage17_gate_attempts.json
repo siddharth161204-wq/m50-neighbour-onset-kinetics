@@ -86,7 +86,71 @@
    "post_hoc": true,
    "what_changed": "A change of the reproduction's design, made after attempt 1 failed and after the cause was found: for \"modified\" alone, the gate now computes the estimate as the authors' saved run computed it, which is not what the paper prints nor what Stage 17 uses. The tail level is their Fbar_generator before their commit 866a476 (stage17_authors_run.old_tail_levels, with the tail probabilities of stage17_mf.m3_replication, P_L = r/N0 and P_R = (r - 1)/N0), the fit is R's optim with method BFGS evaluated with R's arithmetic (stage17_authors_run.fgpd_weight_authors), and the weights are those of eq. (3.8) times c_0 = (N - 2r)/N = 100/150, the R code's units. Nothing else changes: the acceptance rules, the seeds, the grid, the true density and the three kernel estimates are attempt 1's, and attempt 1's files are kept. The refactored script reproduces attempt 1's curves byte for byte (python3 -I src/stage17_gate.py --attempt 1 --repeat).",
    "why": "Attempt 1 compared Stage 17's estimate with a saved curve that was computed by different code. What the gate is for is to show that this implementation of the paper's estimator is right, and the only record fine enough to show it is the authors' saved results; so the comparison is made against the computation that made them, and Stage 17 goes on using the published rule (eq. 4.3) and the maximum of the likelihood, as note/stage17_method.md states.",
-   "two_strikes": "By the brief's rule this is the last attempt: if it fails, the stage stops and the failure is reported verbatim with the reading of why."
+   "two_strikes": "By the brief's rule this is the last attempt: if it fails, the stage stops and the failure is reported verbatim with the reading of why.",
+   "rules_commit": "c8134e02b683b60293c9cf6707c0f09fa074227a",
+   "rules_pushed_utc": "2026-12-07T07:27:07Z",
+   "script": "src/stage17_gate.py as at c8134e0 (python3 -I src/stage17_gate.py --attempt 2 --rds external/MFsampling/figures/mexp-homoN6_homo_noise6.rds)",
+   "outputs": {
+    "results/stage17_gate_attempt2.json": "1f76dc91d4f06632cd59487b273a2ebeb125a2538d1a99e398766517f94e5886",
+    "results/stage17_gate_curves_attempt2.csv": "c927e2eacd152acbb7002506b67c85e0781d7ec89bd69977a3be91a75fe2dee5"
+   },
+   "verdict": "passed",
+   "T": {
+    "max_rel": 4.238434204826628e-05,
+    "n_points": 600,
+    "pass": true
+   },
+   "methods": {
+    "random": {
+     "M": {
+      "median_abs_z": 0.44314407383538296,
+      "p95_abs_z": 2.260537445728304,
+      "pass": true
+     },
+     "V": {
+      "median_abs_D": 0.06963546850062396,
+      "p90_abs_D": 0.1363503750481744,
+      "pass": true
+     }
+    },
+    "uniform": {
+     "M": {
+      "median_abs_z": 0.8164926313179937,
+      "p95_abs_z": 1.7163653255653923,
+      "pass": true
+     },
+     "V": {
+      "median_abs_D": 0.1031041360641245,
+      "p90_abs_D": 0.24415315950412408,
+      "pass": true
+     }
+    },
+    "optimal": {
+     "M": {
+      "median_abs_z": 0.7051985045819187,
+      "p95_abs_z": 1.786383764237012,
+      "pass": true
+     },
+     "V": {
+      "median_abs_D": 0.09460289716110548,
+      "p90_abs_D": 0.23207017139650754,
+      "pass": true
+     }
+    },
+    "modified": {
+     "M": {
+      "median_abs_z": 0.6500471827803793,
+      "p95_abs_z": 1.8215713123065191,
+      "pass": true
+     },
+     "V": {
+      "median_abs_D": 0.11201061243203014,
+      "p90_abs_D": 0.26684504613910426,
+      "pass": true
+     }
+    }
+   },
+   "wall_s": 9.0
   }
  ],
  "between_the_attempts": {
@@ -125,5 +189,6 @@
    "reading": "Where the authors' optimiser stops is not the maximum of the weighted likelihood it is minimising: the maximum likelihood point is lower in every one of the 100 right-tail fits and in 99 of the 100 left-tail fits, by a median of 7e-6 (right), which is 3e4 times the optimiser's own stopping step, with xi larger by a median of 0.044 (right) where it stops. So the difference between the two fits is the optimiser, not the objective.",
    "found_in_the_one_left_tail_fit_that_differs": "In replication 90's left tail the weighted likelihood is unbounded: src/stage17_mf.gpd_fit_weighted returns xi = -1.11 with the generalized Pareto end point at the largest exceedance, where the density diverges and the objective is infinite (for xi <= -1 the weighted likelihood has no maximum). The gate does not use that fit in attempt 2, but Stage 17's own tails do, so the estimator is repaired and the repair registered before any Stage 17 tail fit is used, as the brief requires."
   }
- }
+ },
+ "verdict": "The gate passed at the second attempt (7 December 2026): the true density within 4.24e-5 relative of the authors' own curve at all 600 grid points (accepted: 1.22e-4), and all four estimates within the registered margins on both statistics, the largest being the median |z| of 0.82 (uniform; accepted 1.0), the 95th percentile of |z| of 2.26 (random; accepted 3.0), the median |D| of 0.14 (random is 0.07, uniform 0.10, optimal 0.09, modified 0.11; accepted 0.15) and the 90th percentile of |D| of 0.27 (modified; accepted 0.35). Attempt 1's comparison for the estimate with generalized Pareto tails was against a saved curve made by other code, as the record above says."
 }
