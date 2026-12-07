@@ -153,6 +153,14 @@ MUTATIONS = [
      "old level without 1 - P_L - P_R"),
     ("stage17_authors_run.py", "test_old_tail_levels_hand_case", "    fx = f_X(x[mid])\n", "    fx = f_X(Y[mid])\n",
      "old level with f_X at the wrong values"),
+    # the repair of the fit's region (D197)
+    ("stage17_mf.py", "test_gpd_fit_stays_where_the_likelihood_has_a_maximum", "    if sigma <= 0 or xi <= XI_MIN:",
+     "    if sigma <= 0:", "the fit's region not restricted to where the likelihood has a maximum"),
+    ("stage17_mf.py", "test_gpd_fit_stays_where_the_likelihood_has_a_maximum", "XI_MIN = -1.0 ", "XI_MIN = -2.0 ",
+     "the restriction on xi at the wrong place"),
+    ("stage17_mf.py", "test_gpd_fit_stays_where_the_likelihood_has_a_maximum",
+     '"at_boundary": bool(xi - XI_MIN <= XI_BOUNDARY_TOL)', '"at_boundary": bool(xi - XI_MIN >= XI_BOUNDARY_TOL)',
+     "the boundary flag the wrong way round"),
 ]
 
 

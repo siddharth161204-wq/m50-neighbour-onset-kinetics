@@ -329,6 +329,37 @@ def test_algorithm2_initial_excluded_and_runs_counted():
 
 
 # ------------------------------------------------------------------------------------------------ GPD
+def test_gpd_fit_stays_where_the_likelihood_has_a_maximum():
+    """Six exceedances of u = 0 with unequal weights, z = (1.927, 3.569, 4.105, 6.105, 8.255, 9.798) and w = (1.289,
+    1.348, 1.418, 0.471, 0.993, 0.631), for which the weighted likelihood has no maximum over all of (sigma, xi): for
+    xi < -1 the factor 1/xi + 1 lies in (0, 1), so (1/xi + 1) sum(w log(1 + xi z/sigma)) runs to minus infinity as the
+    generalized Pareto end point -sigma/xi comes down to the largest exceedance, and the negative log-likelihood with
+    it. The fit must stay in xi > -1, where the maximum exists, return a finite objective, and be no worse there than
+    the best point of a grid over the region. Catches: a fit that leaves xi > -1 (unrepaired it returns xi = -1.468
+    with its end point exactly at 9.798, where its own objective is -infinity in the limit)."""
+    z = np.array([1.927, 3.569, 4.105, 6.105, 8.255, 9.798])
+    w = np.array([1.289, 1.348, 1.418, 0.471, 0.993, 0.631])
+    v = np.concatenate([[0.0], z]); ww = np.concatenate([[1.0], w])
+    xi, sigma, nex, conv = MF.gpd_fit_weighted(v, ww, 0.0)
+    assert nex == 6 and conv, (nex, conv)
+    assert xi > -1.0, xi
+    f = MF.gpd_nll_weighted((sigma, xi), z, w)
+    assert np.isfinite(f), (sigma, xi, f)
+    best = min(MF.gpd_nll_weighted((ss, xx), z, w)
+               for ss in np.linspace(0.05, 60.0, 400) for xx in np.linspace(-0.999, 2.0, 400))
+    assert f <= best + 1e-6, (f, best)
+    # here the maximum sits against the boundary, where the tail is uniform on (0, max z) and the objective is
+    # log(max z) sum(w) = log(9.798) x 6.15 = 14.035395648646563
+    d = MF.gpd_fit_weighted(v, ww, 0.0, detail=True)
+    assert d["at_boundary"] and close(d["sigma"], 9.798, 1e-3) and close(d["nll"], 14.035395648646563, 1e-6), d
+    assert (d["xi"], d["sigma"], d["n_exceed"], d["converged"]) == (xi, sigma, nex, conv)
+    # and a sample from a long tail is nowhere near the boundary
+    zl = np.array([0.4, 0.9, 1.6, 2.1, 3.8, 7.5, 14.0, 31.0])
+    dl = MF.gpd_fit_weighted(np.concatenate([[0.0], zl]), np.ones(zl.size + 1), 0.0, detail=True)
+    assert dl["xi"] > 0 and not dl["at_boundary"], dl
+    ok("the generalized Pareto fit stays where the likelihood has a maximum")
+
+
 def test_gpd_hand_values():
     """Generalized Pareto with xi = 0.5, sigma = 2 at t = 2: 1 + xi t/sigma = 1.5, survival 1.5^-2 = 0.4444, density
     1.5^-3/2 = 0.14815; xi = 0: exp(-1) and exp(-1)/2; xi = -0.5, sigma = 1 ends at 2, so t = 3 has survival and

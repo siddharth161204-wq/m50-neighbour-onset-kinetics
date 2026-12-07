@@ -594,11 +594,20 @@ def algorithm2_pool(X0, N, r_L, r_R, n0, f_X, y_of, rng, max_breaks=5):
 
 
 # ------------------------------------------------------------------------------------------------ the tails: GPD (4.1)-(4.3)
+XI_MIN = -1.0        # the weighted likelihood has a maximum only where xi > XI_MIN (gpd_nll_weighted)
+
+
 def gpd_nll_weighted(params, z, w):
     """The weighted negative log-likelihood of the generalized Pareto exceedances z > 0 with scale sigma and shape xi
-    (the authors' fitgpd.R, lgpd.weight, with phiu = 1, which does not move the maximum)."""
+    (the authors' fitgpd.R, lgpd.weight, with phiu = 1, which does not move the maximum), over the region in which it
+    has a minimum: sigma > 0, every 1 + xi z/sigma > 0, and xi > XI_MIN = -1. The restriction on xi is not a
+    convenience. For xi < -1 the factor 1/xi + 1 lies in (0, 1), so (1/xi + 1) sum(w log(1 + xi z/sigma)) runs to minus
+    infinity as the generalized Pareto end point -sigma/xi comes down to the largest exceedance, where the density
+    diverges; the likelihood is unbounded and there is nothing to maximise. At xi = -1 the distribution is uniform on
+    (0, sigma) and the objective is log(sigma) sum(w), least at sigma = max(z), so the boundary itself is attainable
+    and a fit that sits against it is recorded as such (gpd_fit_weighted's detail, at_boundary)."""
     sigma, xi = params
-    if sigma <= 0:
+    if sigma <= 0 or xi <= XI_MIN:
         return np.inf
     t = 1.0 + xi * z / sigma
     if np.any(t <= 0):
@@ -608,32 +617,49 @@ def gpd_nll_weighted(params, z, w):
     return float(math.log(sigma) * w.sum() + (1.0 / xi + 1.0) * (w * np.log(t)).sum())
 
 
-def gpd_fit_weighted(v, w, u):
+XI_BOUNDARY_TOL = 1e-4      # a fit within this of XI_MIN is recorded as sitting against the boundary
+
+
+def gpd_fit_weighted(v, w, u, detail=False):
     """Section 4: the weighted maximum likelihood fit of the generalized Pareto distribution (eq. 4.2) to the values
-    of v above u, weighted by the importance weights (eq. 3.8). Starting values as the R code's fgpd.weight
-    (sigma = sqrt(6 var)/pi, xi = 0.1); minimised by Nelder-Mead from there, the R code using BFGS. Returns (xi, sigma,
-    number of exceedances, converged)."""
+    of v above u, weighted by the importance weights (eq. 3.8), over the region where the weighted likelihood has a
+    maximum (gpd_nll_weighted: sigma > 0, the end point above the largest exceedance, and xi > XI_MIN = -1). Starting
+    values as the R code's fgpd.weight (sigma = sqrt(6 var)/pi, xi = 0.1), and three more inside the region; minimised
+    by Nelder-Mead from each, the R code using BFGS. Returns (xi, sigma, number of exceedances, converged), or with
+    detail=True a dict that adds the objective, whether the fit sits against the boundary xi = XI_MIN (within
+    XI_BOUNDARY_TOL), and the uniform tail that the boundary stands for."""
     v = np.asarray(v, dtype=float); w = np.asarray(w, dtype=float)
     sel = v > u
     z = v[sel] - u
     ww = w[sel]
     if z.size < 2:
-        return float("nan"), float("nan"), int(z.size), False
+        out = {"xi": float("nan"), "sigma": float("nan"), "n_exceed": int(z.size), "converged": False,
+               "nll": float("nan"), "at_boundary": False, "starts_used": 0}
+        return out if detail else (out["xi"], out["sigma"], out["n_exceed"], out["converged"])
     s0 = math.sqrt(6.0 * np.var(z, ddof=1)) / math.pi
-    x0 = np.array([max(s0, 1e-12), 0.1])
+    zmax = float(z.max())
+    starts = (np.array([max(s0, 1e-12), 0.1]), np.array([max(s0, 1e-12), -0.1]),
+              np.array([max(z.mean(), 1e-12), 0.0]), np.array([zmax * 1.5, -0.5]),
+              np.array([zmax * (1.0 + XI_BOUNDARY_TOL), XI_MIN + 10.0 * XI_BOUNDARY_TOL]))
     best = None
-    for start in (x0, np.array([max(s0, 1e-12), -0.1]), np.array([max(z.mean(), 1e-12), 0.0])):
-        f0 = gpd_nll_weighted(start, z, ww)
-        if not np.isfinite(f0):
+    used = 0
+    for start in starts:
+        if not np.isfinite(gpd_nll_weighted(start, z, ww)):
             continue
+        used += 1
         res = optimize.minimize(lambda p: gpd_nll_weighted(p, z, ww), start, method="Nelder-Mead",
                                 options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 20000})
         if best is None or res.fun < best.fun:
             best = res
     if best is None:
-        return float("nan"), float("nan"), int(z.size), False
-    sigma, xi = best.x
-    return float(xi), float(sigma), int(z.size), bool(best.success)
+        out = {"xi": float("nan"), "sigma": float("nan"), "n_exceed": int(z.size), "converged": False,
+               "nll": float("nan"), "at_boundary": False, "starts_used": used}
+        return out if detail else (out["xi"], out["sigma"], out["n_exceed"], out["converged"])
+    sigma, xi = float(best.x[0]), float(best.x[1])
+    out = {"xi": xi, "sigma": sigma, "n_exceed": int(z.size), "converged": bool(best.success),
+           "nll": float(best.fun), "at_boundary": bool(xi - XI_MIN <= XI_BOUNDARY_TOL),
+           "uniform_end_point": zmax, "starts_used": used}
+    return out if detail else (out["xi"], out["sigma"], out["n_exceed"], out["converged"])
 
 
 def gpd_sf(t, xi, sigma):

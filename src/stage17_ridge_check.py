@@ -14,8 +14,10 @@ Reported: in how many fits the maximum likelihood point is lower, by how much (a
 optimiser's own stopping step, reltol (|f| + reltol) with reltol = sqrt(machine epsilon)), and how far apart the two
 points' xi lie.
 
-Run: python3 -I src/stage17_ridge_check.py --rds external/MFsampling/figures/mexp-homoN6_homo_noise6.rds
-Writes results/stage17_ridge_check.json (statistics only).
+Run: python3 -I src/stage17_ridge_check.py --rds external/MFsampling/figures/mexp-homoN6_homo_noise6.rds [--tag T]
+Writes results/stage17_ridge_check[_T].json (statistics only). It was run twice: before the repair of
+src/stage17_mf.gpd_fit_weighted that it prompted (no tag, the record the repair rests on) and after it
+(--tag after_repair), where the maximum is taken over the region in which the weighted likelihood has one.
 """
 import argparse
 import json
@@ -40,7 +42,11 @@ def q(v):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rds", required=True)
+    ap.add_argument("--tag", default="")
     args = ap.parse_args()
+    out_path = os.path.join(ROOT, "results", "stage17_ridge_check%s.json" % (("_" + args.tag) if args.tag else ""))
+    if os.path.exists(out_path):
+        sys.exit("%s exists; a record of a run is never overwritten (use --tag)" % out_path)
     import rdata
     obj = rdata.read_rds(args.rds)
     d = obj["dataUsed"]
@@ -65,7 +71,8 @@ def main():
                    "their 100 saved optimal samples, for each tail (lower is better).",
            "authors_file": {"repository": "github.com/mjkim1001/MFsampling", "commit": AUTHORS_COMMIT,
                             "path": "figures/mexp-homoN6_homo_noise6.rds", "sha256": sha256(args.rds)},
-           "reltol": AR.R_RELTOL}
+           "reltol": AR.R_RELTOL, "tag": args.tag,
+           "maximum_likelihood_fit": "src/stage17_mf.gpd_fit_weighted"}
     for side, rr in rows.items():
         a = np.array(rr)
         out[side] = {"fits": int(a.shape[0]),
@@ -77,7 +84,7 @@ def main():
                      "sigma_at_stop_over_at_maximum_minus_1": q(a[:, 3]),
                      "authors_converged_flag": int(a[:, 4].sum()), "maximum_likelihood_converged": int(a[:, 5].sum())}
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-    with open(os.path.join(ROOT, "results", "stage17_ridge_check.json"), "w") as f:
+    with open(out_path, "w") as f:
         json.dump(out, f, indent=1)
     print(json.dumps(out, indent=1))
 

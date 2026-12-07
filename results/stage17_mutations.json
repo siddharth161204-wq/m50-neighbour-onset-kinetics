@@ -1,9 +1,9 @@
 {
  "what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_mutations": 57,
- "n_made": 57,
- "n_caught": 57,
+ "n_mutations": 60,
+ "n_made": 60,
+ "n_caught": 60,
  "mutations": [
   {
    "defect": "kernel estimate with the weights not normalised",
@@ -403,6 +403,27 @@
    "made": true,
    "caught": true,
    "failure": "AssertionError: (0.01664, 1.3253199999999998)"
+  },
+  {
+   "defect": "the fit's region not restricted to where the likelihood has a maximum",
+   "test": "test_gpd_fit_stays_where_the_likelihood_has_a_maximum",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: -1.7244417352790968"
+  },
+  {
+   "defect": "the restriction on xi at the wrong place",
+   "test": "test_gpd_fit_stays_where_the_likelihood_has_a_maximum",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: -1.7244417352790968"
+  },
+  {
+   "defect": "the boundary flag the wrong way round",
+   "test": "test_gpd_fit_stays_where_the_likelihood_has_a_maximum",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'xi': -0.9999999999999598, 'sigma': 9.797999999999835, 'n_exceed': 6, 'converged': True, 'nll': 14.035396441781609, 'at_boundary': False, 'uniform_end_point': 9.798, 'starts_used': 5}"
   }
  ]
 }
