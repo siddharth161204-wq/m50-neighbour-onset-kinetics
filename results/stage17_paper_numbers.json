@@ -1,0 +1,127 @@
+{
+ "what": "Stage 17's own numbers, each from the results file named in its entry. Values of the paper and of the authors' code are cited to inputs/mfsampling/SOURCE.md instead.",
+ "sources": {
+  "gate attempts": "results/stage17_gate_attempts.json",
+  "gate attempt 1": "results/stage17_gate_attempt1.json",
+  "gate attempt 2": "results/stage17_gate_attempt2.json",
+  "paired check, numpy's sums": "results/stage17_gate_paired_run1.json",
+  "paired check, R's arithmetic": "results/stage17_gate_paired.json",
+  "the fit's region, before the repair": "results/stage17_ridge_check.json",
+  "the fit's region, after the repair": "results/stage17_ridge_check_regions.json",
+  "tests and deliberate defects": "results/stage17_mutations.json"
+ },
+ "gate": {
+  "acceptance": {
+   "T_rel": 0.000122,
+   "T_floor": 1e-10,
+   "min_rep": 50,
+   "M_median": 1.0,
+   "M_p95": 3.0,
+   "V_median": 0.15,
+   "V_p90": 0.35
+  },
+  "attempt1": {
+   "verdict": "failed",
+   "true_density_max_relative": 4.238434204826628e-05,
+   "grid_points": 600,
+   "methods_passed": [
+    "random",
+    "uniform",
+    "optimal"
+   ],
+   "methods_failed": [
+    "modified"
+   ],
+   "modified_median_abs_z": 1.716574736334377,
+   "modified_p95_abs_z": 12.226164552206855,
+   "modified_median_abs_D": 0.14305593326876354,
+   "modified_p90_abs_D": 0.6756493239548086
+  },
+  "attempt2": {
+   "verdict": "passed",
+   "true_density_max_relative": 4.238434204826628e-05,
+   "grid_points": 600,
+   "replications": 100,
+   "median_abs_z": {
+    "random": 0.44314407383538296,
+    "uniform": 0.8164926313179937,
+    "optimal": 0.7051985045819187,
+    "modified": 0.6500471827803793
+   },
+   "p95_abs_z": {
+    "random": 2.260537445728304,
+    "uniform": 1.7163653255653923,
+    "optimal": 1.786383764237012,
+    "modified": 1.8215713123065191
+   },
+   "median_abs_D": {
+    "random": 0.06963546850062396,
+    "uniform": 0.1031041360641245,
+    "optimal": 0.09460289716110548,
+    "modified": 0.11201061243203014
+   },
+   "p90_abs_D": {
+    "random": 0.1363503750481744,
+    "uniform": 0.24415315950412408,
+    "optimal": 0.23207017139650754,
+    "modified": 0.26684504613910426
+   },
+   "wall_s": 9.0
+  }
+ },
+ "paired_check": {
+  "replications": 100,
+  "grid_points": 600,
+  "kernel_median_relative_difference": {
+   "random": 0.00013585786331532442,
+   "uniform": 0.0008946320100457316,
+   "optimal": 0.0009409906249694786
+  },
+  "kernel_largest_relative_difference": {
+   "random": 0.009578753091842923,
+   "uniform": 0.03247409223514103,
+   "optimal": 0.0679394926228636
+  },
+  "stage17_rule_median_relative_difference": {
+   "left_tail": 0.6798231010856518,
+   "right_tail": 0.48201581232906565
+  },
+  "mirrored_left_tail_largest_relative_difference": 1.774294987897471e-10,
+  "mirrored_right_tail_median_relative_difference": 4.0969434195993993e-13,
+  "mirrored_replications_within_1e-6": 80,
+  "mirrored_replications_within_1e-3": 94,
+  "with_numpy_sums_replications_within_1e-6": 31,
+  "with_numpy_sums_replications_within_1e-3": 70
+ },
+ "tail_fit_region": {
+  "fits": 200,
+  "before_the_repair": {
+   "maximum_likelihood_lower": 199,
+   "ran_past_the_region": 9,
+   "shapes_the_unrestricted_search_returned_outside_it": [
+    -2.168481503143184,
+    -1.9126095244367682,
+    -1.5835211068760917,
+    -1.5317098461335892,
+    -1.2028152647912147,
+    -1.1937601572935241,
+    -1.1713149138446086,
+    -1.1135106411054703,
+    -1.0884151526810164
+   ]
+  },
+  "after_the_repair": {
+   "maximum_likelihood_lower": 199,
+   "against_the_boundary": 10,
+   "right_tail_median_objective_difference": 6.944127505613754e-06,
+   "left_tail_smallest_objective_difference": -0.02823537657543085
+  }
+ },
+ "tests": {
+  "deliberate_defects": 60,
+  "made": 60,
+  "caught": 60,
+  "unmutated_tests_pass": true,
+  "tests_passing": 32
+ }
+}

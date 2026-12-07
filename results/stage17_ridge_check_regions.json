@@ -1,0 +1,93 @@
+{
+ "what": "The authors' objective where their optimiser stops and at the maximum of the weighted likelihood, on their 100 saved optimal samples, for each tail (lower is better).",
+ "authors_file": {
+  "repository": "github.com/mjkim1001/MFsampling",
+  "commit": "4bcb3c9db3207fa6caa7ae43f97c1b19ab70ae45",
+  "path": "figures/mexp-homoN6_homo_noise6.rds",
+  "sha256": "910f34ebf1604c2996b7d68e5205e8d16762a0564406fdf8adfdbe99689b5308"
+ },
+ "reltol": 1.4901161193847656e-08,
+ "tag": "regions",
+ "maximum_likelihood_fit": "src/stage17_mf.gpd_fit_weighted",
+ "left": {
+  "fits": 100,
+  "maximum_likelihood_lower": 99,
+  "maximum_likelihood_lower_by_more_than_one_stopping_step": 80,
+  "objective_at_stop_minus_at_maximum": {
+   "n": 100,
+   "min": -0.02823537657543085,
+   "median": 0.26472265729046285,
+   "max": 10.064405480293345
+  },
+  "same_in_stopping_steps": {
+   "n": 100,
+   "min": -35902.839251132966,
+   "median": 231971.46441049385,
+   "max": 12925647.669878501
+  },
+  "xi_at_stop_minus_at_maximum": {
+   "n": 100,
+   "min": -0.3814393707815273,
+   "median": 0.010710057927512284,
+   "max": 0.8748700434762583
+  },
+  "sigma_at_stop_over_at_maximum_minus_1": {
+   "n": 100,
+   "min": -0.566006293964914,
+   "median": -0.03254224331948963,
+   "max": 4.161994190813635
+  },
+  "authors_converged_flag": 100,
+  "maximum_likelihood_converged": 100,
+  "maximum_likelihood_against_the_boundary": 9,
+  "unrestricted_search_outside_the_region": 8,
+  "unrestricted_search_smallest_shape": -2.168481503143184,
+  "unrestricted_search_shapes_outside_the_region": [
+   -2.168481503143184,
+   -1.9126095244367682,
+   -1.5835211068760917,
+   -1.5317098461335892,
+   -1.2028152647912147,
+   -1.1713149138446086,
+   -1.1135106411054703,
+   -1.0884151526810164
+  ]
+ },
+ "right": {
+  "fits": 100,
+  "maximum_likelihood_lower": 100,
+  "maximum_likelihood_lower_by_more_than_one_stopping_step": 100,
+  "objective_at_stop_minus_at_maximum": {
+   "n": 100,
+   "min": 6.24524507802926e-09,
+   "median": 6.944127505613754e-06,
+   "max": 3.959978819785548e-05
+  },
+  "same_in_stopping_steps": {
+   "n": 100,
+   "min": 19.36285287838864,
+   "median": 30130.340020359617,
+   "max": 192060.90534166302
+  },
+  "xi_at_stop_minus_at_maximum": {
+   "n": 100,
+   "min": -0.09191434373682425,
+   "median": 0.04403189992798529,
+   "max": 0.22741720061556236
+  },
+  "sigma_at_stop_over_at_maximum_minus_1": {
+   "n": 100,
+   "min": -0.2319023342285046,
+   "median": -0.08101950394578927,
+   "max": 0.23988735220266544
+  },
+  "authors_converged_flag": 100,
+  "maximum_likelihood_converged": 100,
+  "maximum_likelihood_against_the_boundary": 1,
+  "unrestricted_search_outside_the_region": 1,
+  "unrestricted_search_smallest_shape": -1.1937601572935241,
+  "unrestricted_search_shapes_outside_the_region": [
+   -1.1937601572935241
+  ]
+ }
+}
