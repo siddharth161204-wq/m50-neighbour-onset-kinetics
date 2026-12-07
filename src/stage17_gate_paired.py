@@ -25,6 +25,13 @@ What was expected, written before this script was first run:
 This is a check of the cause, not an attempt at the gate: it has no pass mark, and its result decides only whether the
 second attempt mirrors the authors' run for "modified" (src/stage17_gate.py --attempt 2).
 
+Runs. The first run (commit fb93459, results/stage17_gate_paired_run1.json) evaluated the authors' objective with
+numpy's sums and log: E1 held, and with both differences mirrored every left tail and about two thirds of the right
+tails matched, while the rest of the right tails ended elsewhere on the likelihood's flat ridge. Repeating single fits
+with R's own arithmetic (a long double accumulator in sum, the C library's log, R's var) repeated the authors' fits in
+every replication tried, so the mirror now evaluates the objective that way (stage17_authors_run.r_sum, r_log,
+r_var, each tested against R), and the second run writes results/stage17_gate_paired.json.
+
 Run: python3 -I src/stage17_gate_paired.py --rds external/MFsampling/figures/mexp-homoN6_homo_noise6.rds
 Writes results/stage17_gate_paired.json: statistics only, since the authors' repository carries no licence and
 nothing of their file is copied.

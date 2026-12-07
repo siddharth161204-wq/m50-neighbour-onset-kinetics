@@ -510,20 +510,34 @@ def test_fgpd_weight_authors_reproduces_R():
     """The authors' fit on 29 values with weights like theirs (five of 9.6e-5), u = 1: 25 values lie strictly above
     u (one equals it), phiu = 25/29; R's optim, BFGS, maxit 10000, from (sqrt(6 var)/pi, 0.1) = (0.74047637319957393,
     0.1) gives sigma 1.7840553672904456, xi -0.29472394811230407, value 0.1941995285445835, 32 and 28 evaluations. The
-    port must give the same start and counts and the parameters to 1e-10 (the sums are taken in a different order).
-    Catches: the variance's divisor, the start of xi, the threshold counted as an exceedance, phiu from the wrong
-    counts."""
+    port, evaluating with R's arithmetic, must give the same doubles. Catches: the variance's divisor, the start of xi,
+    the threshold counted as an exceedance, phiu from the wrong counts."""
     sel = GPD_V > 1.0
     xu, wu = GPD_V[sel], GPD_W[sel]
     p0 = AR.authors_start(xu, 1.0)
     assert close(p0[0], 0.74047637319957393, 1e-15) and p0[1] == 0.1, p0
     par, val, fc, gc, code = AR.r_optim_bfgs(lambda p: AR.authors_nll(p, xu, wu, 1.0, 25 / 29), p0, maxit=10000)
     assert (fc, gc, code) == (32, 28, 0), (fc, gc, code)
-    assert close(val, 0.1941995285445835, 1e-14), val
+    assert val == 0.1941995285445835, val
     xi, sigma, nu, conv = AR.fgpd_weight_authors(GPD_V, GPD_W, 1.0)
     assert nu == 25 and conv
-    assert close(sigma, 1.7840553672904456, 1e-10) and close(xi, -0.29472394811230407, 1e-10), (sigma, xi)
+    assert sigma == 1.7840553672904456 and xi == -0.29472394811230407, (sigma, xi)
     ok("the authors' generalized Pareto fit reproduces R's optim")
+
+
+def test_r_arithmetic_matches_R():
+    """R's sum, var and log as the mirror evaluates them, against R 4.3.3 (sprintf("%.17g")): sum(c(1e16, 1, -1e16,
+    3.5, 0.1, 0.7, 1e-3, 2.25)) = 7.5510000000000002 (its long double accumulator keeps the 1; numpy's sum gives
+    7.051), var(c(1, 2, 4)) = 2.3333333333333335 and var(c(0.1, ..., 1.7)) = 0.22515151515151516 (numpy's var gives
+    2.333333333333333 and 0.22515151515151513), and log at four values where numpy's log differs from the C library's
+    in the last place. Catches: numpy's sum, numpy's var, numpy's log."""
+    assert AR.r_sum(np.array([1e16, 1, -1e16, 3.5, 0.1, 0.7, 1e-3, 2.25])) == 7.5510000000000002
+    assert AR.r_var(np.array([1.0, 2.0, 4.0])) == 2.3333333333333335
+    y12 = np.array([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.3, 1.7])
+    assert AR.r_var(y12) == 0.22515151515151516
+    lg = AR.r_log(np.array([0.818508, 2.234961, 0.957107, 1.747523]))
+    assert list(lg) == [-0.20027210824192565, 0.8042237782488556, -0.043840086046704016, 0.558199356698728], lg
+    ok("R's sum, var and log as the mirror evaluates them")
 
 
 def test_old_tail_levels_hand_case():

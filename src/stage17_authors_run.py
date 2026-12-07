@@ -16,7 +16,10 @@ results/stage17_gate_attempts.json):
    sigma = sqrt(6 var)/pi and xi = 0.1, on the raw importance weights (their tail weights 1e-4), with the constant
    log(n_u/n) sum(w) in the objective. That optimiser stops short of the maximum on the flat ridge of the generalized
    Pareto likelihood (its xi stays nearer the start); src/stage17_mf.py maximises the likelihood. r_optim_bfgs ports
-   R's vmmin and its numerical gradient (R's src/appl/optim.c), so that the authors' fits can be repeated.
+   R's vmmin and its numerical gradient (R's src/appl/optim.c), so that the authors' fits can be repeated. Where the
+   ridge is flat the point at which that optimiser stops turns on the last digits of the objective, so the objective
+   is evaluated with R's own arithmetic (r_sum, r_log, r_var): with numpy's sums instead, about a third of the
+   authors' right-tail fits are not repeated (results/stage17_gate_paired_run1.json).
 """
 import math
 
@@ -142,30 +145,60 @@ def r_optim_bfgs(fn, par, maxit=100, reltol=R_RELTOL, ndeps=1e-3):
     return b, Fmin, funcount, gradcount, (0 if it < maxit else 1)
 
 
+def r_sum(a):
+    """R's sum() of doubles (rsum in R's summary.c): a sequential sum in a long double accumulator, returned as a
+    double. numpy's sum adds in another order and in double, which is enough to move the authors' fits (see
+    fgpd_weight_authors)."""
+    a = np.asarray(a, dtype=float)
+    if a.size == 0:
+        return 0.0
+    return float(np.cumsum(a.astype(np.longdouble))[-1])
+
+
+def r_log(a):
+    """R's log() of a double vector: the C library's log, value by value (Python's math.log calls the same function;
+    numpy's own log differs from it in the last place for about one value in a hundred on this machine). Only called
+    where every value is positive."""
+    return np.array([math.log(float(v)) for v in np.asarray(a, dtype=float)])
+
+
+def r_var(x):
+    """R's var() of a double vector (cov.c, cov_na_1 with its MEAN_): the mean as a long double sum divided by n, with
+    one correcting pass, rounded to double; then the sum of the squared deviations in long double, divided by n - 1
+    and rounded to double."""
+    LD = np.longdouble
+    xl = np.asarray(x, dtype=float).astype(LD)
+    n = xl.size
+    tmp = np.cumsum(xl)[-1] / LD(n)
+    if math.isfinite(float(tmp)):
+        tmp = tmp + np.cumsum(xl - tmp)[-1] / LD(n)
+    dev = xl - LD(float(tmp))
+    return float(np.cumsum(dev * dev)[-1] / LD(n - 1))
+
+
 def authors_nll(p, xu, wu, u, phiu):
     """The authors' nlgpd.weight with finitelik (fitgpd.R): minus the weighted generalized Pareto log-likelihood of the
     exceedances xu of u with weights wu, -log(sigma) sum(w) - (1/xi + 1) sum(log(1 + xi (x - u)/sigma) w)
     + log(phiu) sum(w) (the exponential form where |xi| < 1e-6), or 1e6 where it is infinite (sigma <= 0 or some
-    1 + xi (x - u)/sigma <= 0)."""
+    1 + xi (x - u)/sigma <= 0); with R's sums and log (r_sum, r_log), in the order R evaluates the expression."""
     sigmau, xi = float(p[0]), float(p[1])
-    sw = float(wu.sum())
     with np.errstate(all="ignore"):
         yu = (xu - u) / sigmau
         syu = 1.0 + xi * yu
         bad = (not np.all(np.isfinite(syu))) or np.min(syu) <= 0 or sigmau <= 0
     if bad:
         return 1e6
+    sw = r_sum(wu)
     if abs(xi) < 1e-6:
-        ll = -math.log(sigmau) * sw - float(np.sum(yu * wu)) + math.log(phiu) * sw
+        ll = -math.log(sigmau) * sw - r_sum(yu * wu) + math.log(phiu) * sw
     else:
-        ll = -math.log(sigmau) * sw - (1.0 / xi + 1.0) * float(np.sum(np.log(syu) * wu)) + math.log(phiu) * sw
+        ll = -math.log(sigmau) * sw - (1.0 / xi + 1.0) * r_sum(r_log(syu) * wu) + math.log(phiu) * sw
     return -ll
 
 
 def authors_start(xu, u):
-    """fgpd.weight's starting values: sigma = sqrt(6 var(x - u))/pi (var with divisor n - 1, as R's var) and
-    xi = 0.1."""
-    return np.array([math.sqrt(6.0 * np.var(np.asarray(xu, dtype=float) - u, ddof=1)) / math.pi, 0.1])
+    """fgpd.weight's starting values: sigma = sqrt(6 var(x - u))/pi (R's var, r_var) and xi = 0.1."""
+    return np.array([math.sqrt(6.0 * r_var(np.asarray(xu, dtype=float) - u)) / math.pi, 0.1])
 
 
 def fgpd_weight_authors(v, w, u):

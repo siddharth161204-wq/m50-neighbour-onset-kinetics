@@ -1,9 +1,9 @@
 {
  "what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_mutations": 54,
- "n_made": 54,
- "n_caught": 54,
+ "n_mutations": 57,
+ "n_made": 57,
+ "n_caught": 57,
  "mutations": [
   {
    "defect": "kernel estimate with the weights not normalised",
@@ -333,6 +333,27 @@
    "made": true,
    "caught": true,
    "failure": "AssertionError: [0.72551571 0.1       ]"
+  },
+  {
+   "defect": "numpy's sum for R's",
+   "test": "test_r_arithmetic_matches_R",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "numpy's var for R's",
+   "test": "test_r_arithmetic_matches_R",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "numpy's log for R's",
+   "test": "test_r_arithmetic_matches_R",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [-0.20027211  0.80422378 -0.04384009  0.55819936]"
   },
   {
    "defect": "start of xi not 0.1",
