@@ -1,9 +1,9 @@
 {
  "what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_mutations": 265,
- "n_made": 265,
- "n_caught": 265,
+ "n_mutations": 269,
+ "n_made": 269,
+ "n_caught": 269,
  "mutations": [
   {
    "defect": "kernel estimate with the weights not normalised",
@@ -619,7 +619,7 @@
    "test": "test_search_ends_zero_above_and_failed",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_x9kg3mx_/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_x9kg3mx_/src/stage17_models.py\""
+   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_g472uc6m/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_g472uc6m/src/stage17_models.py\""
   },
   {
    "defect": "the specific heat applied to the cell's 65 g rather than the roll's 56 g",
@@ -1021,6 +1021,34 @@
    "failure": "AssertionError: {'done': ['B2L', 'A', 'C', 'D'], 'ended': True, 'live': False, 'left': 0, 'starts': 1, 'launches': [('B2L', 24, False), ('A', 24, True), ('C', 24, True), ('D', 24, False)], 'waits': 4}"
   },
   {
+   "defect": "the three-dimensional runs given a small allowance",
+   "test": "test_laptop_workers_by_memory",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [24, 23, 23, 24, 24]"
+  },
+  {
+   "defect": "Algorithm 2's core not left free",
+   "test": "test_laptop_workers_by_memory",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [24, 24, 21, 21, 24]"
+  },
+  {
+   "defect": "the memory not consulted",
+   "test": "test_laptop_workers_by_memory",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [24, 23, 23, 24, 24]"
+  },
+  {
+   "defect": "the 2 GB not left free",
+   "test": "test_laptop_workers_by_memory",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [24, 23, 23, 23, 24]"
+  },
+  {
    "defect": "Algorithm 2 started again while it runs",
    "test": "test_laptop_run_loop",
    "made": true,
@@ -1074,7 +1102,7 @@
    "test": "test_recheck_imports_nothing_of_the_stage",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'sys', 'os', 'glob', 'numpy', 'math', 'argparse', 'json', 'scipy'}"
+   "failure": "AssertionError: {'math', 'numpy', 'sys', 'argparse', 'os', 'glob', 'json', 'scipy'}"
   },
   {
    "defect": "ties not averaged",
@@ -1816,7 +1844,7 @@
    "test": "test_partc_costs_estimate_and_rmse",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': False, 'n_used': 0, 'n_not_finite': 2, 'not_converged': 2, 'wall_s': 0.9824895858764648}"
+   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': False, 'n_used': 0, 'n_not_finite': 2, 'not_converged': 2, 'wall_s': 1.3263828754425049}"
   },
   {
    "defect": "the composed weights not multiplied",
