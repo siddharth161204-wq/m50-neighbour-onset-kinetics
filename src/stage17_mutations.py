@@ -15,7 +15,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "results", "stage17_mutations.json")
-FILES = ["stage17_mf.py", "stage17_shares.py", "test_stage17.py"]
+FILES = ["stage17_mf.py", "stage17_authors_run.py", "stage17_shares.py", "test_stage17.py"]
 
 # (module, test that must fail, text in the module, its replacement, the defect)
 MUTATIONS = [
@@ -98,6 +98,52 @@ MUTATIONS = [
      "(case.sample_y(rng, xrand), case.f_X(xrand), xrand)", "random sample weighted"),
     ("stage17_mf.py", "test_m3_replication_structure", "P_L, P_R = r / case.N0, (r - 1) / case.N0",
      "P_L, P_R = r / case.N0, r / case.N0", "tail probabilities not the R code's"),
+    # src/stage17_authors_run.py: the mirror of the authors' run, used only by the gate
+    ("stage17_authors_run.py", "test_r_optim_bfgs_reproduces_R_on_rosenbrock", "stepredn, acctol, reltest = 0.2, 0.0001, 10.0",
+     "stepredn, acctol, reltest = 0.5, 0.0001, 10.0", "BFGS step reduction not R's"),
+    ("stage17_authors_run.py", "test_r_optim_bfgs_reproduces_R_on_rosenbrock", "stepredn, acctol, reltest = 0.2, 0.0001, 10.0",
+     "stepredn, acctol, reltest = 0.2, 0.001, 10.0", "BFGS acceptance constant not R's"),
+    ("stage17_authors_run.py", "test_r_optim_bfgs_reproduces_R_on_rosenbrock",
+     "B[i][j] += (D2 * t[i] * t[j] - X[i] * t[j] - t[i] * X[j]) / D1",
+     "B[i][j] += (D2 * t[i] * t[j] - X[i] * t[j] + t[i] * X[j]) / D1", "BFGS update with a wrong sign"),
+    ("stage17_authors_run.py", "test_r_optim_bfgs_reproduces_R_on_rosenbrock",
+     "g[i] = (v1 - v2) / (2.0 * ndeps)", "g[i] = (v1 - float(fn(p))) / ndeps",
+     "forward rather than central differences"),
+    ("stage17_authors_run.py", "test_r_optim_bfgs_reproduces_R_on_rosenbrock",
+     "def r_optim_bfgs(fn, par, maxit=100, reltol=R_RELTOL, ndeps=1e-3):",
+     "def r_optim_bfgs(fn, par, maxit=100, reltol=R_RELTOL, ndeps=1e-4):", "gradient step not R's 1e-3"),
+    ("stage17_authors_run.py", "test_authors_objective_hand_values",
+     "ll = -math.log(sigmau) * sw - (1.0 / xi + 1.0) * float(np.sum(np.log(syu) * wu)) + math.log(phiu) * sw",
+     "ll = -math.log(sigmau) * sw - (1.0 / xi + 1.0) * float(np.sum(np.log(syu) * wu))",
+     "objective without the log(phiu) term"),
+    ("stage17_authors_run.py", "test_authors_objective_hand_values",
+     "ll = -math.log(sigmau) * sw - (1.0 / xi + 1.0) * float(np.sum(np.log(syu) * wu)) + math.log(phiu) * sw",
+     "ll = -math.log(sigmau) * sw - (1.0 / xi) * float(np.sum(np.log(syu) * wu)) + math.log(phiu) * sw",
+     "objective with the exponent 1/xi"),
+    ("stage17_authors_run.py", "test_authors_objective_hand_values",
+     "ll = -math.log(sigmau) * sw - float(np.sum(yu * wu)) + math.log(phiu) * sw",
+     "ll = -math.log(sigmau) * sw - float(np.sum(yu)) + math.log(phiu) * sw",
+     "exponential form without the weights"),
+    ("stage17_authors_run.py", "test_authors_objective_hand_values", "    if bad:\n        return 1e6\n",
+     "    if bad:\n        return float('inf')\n", "infinite rather than 1e6 at the end point (finitelik off)"),
+    ("stage17_authors_run.py", "test_fgpd_weight_authors_reproduces_R",
+     "np.var(np.asarray(xu, dtype=float) - u, ddof=1)", "np.var(np.asarray(xu, dtype=float) - u, ddof=0)",
+     "start's variance with divisor n"),
+    ("stage17_authors_run.py", "test_fgpd_weight_authors_reproduces_R", "/ math.pi, 0.1])", "/ math.pi, 0.0])",
+     "start of xi not 0.1"),
+    ("stage17_authors_run.py", "test_fgpd_weight_authors_reproduces_R", "    sel = v > u\n    xu = v[sel]",
+     "    sel = v >= u\n    xu = v[sel]", "the threshold counted as an exceedance"),
+    ("stage17_authors_run.py", "test_old_tail_levels_hand_case", "xL, xR = x[r - 1], x[n - r]",
+     "xL, xR = x[r], x[n - r]", "x_L one place off"),
+    ("stage17_authors_run.py", "test_old_tail_levels_hand_case", "np.mean((Y[mid] > yR) * fx)",
+     "np.mean((Y[mid] >= yR) * fx)", "the threshold counted in the old level"),
+    ("stage17_authors_run.py", "test_old_tail_levels_hand_case", "+ P_R * np.mean(Y[n - r:] > yR)",
+     "+ P_L * np.mean(Y[n - r:] > yR)", "P_L and P_R swapped in the old level"),
+    ("stage17_authors_run.py", "test_old_tail_levels_hand_case",
+     "FR = (xR - xL) * np.mean((Y[mid] > yR) * fx) * (1 - P_R - P_L)", "FR = (xR - xL) * np.mean((Y[mid] > yR) * fx)",
+     "old level without 1 - P_L - P_R"),
+    ("stage17_authors_run.py", "test_old_tail_levels_hand_case", "    fx = f_X(x[mid])\n", "    fx = f_X(Y[mid])\n",
+     "old level with f_X at the wrong values"),
 ]
 
 

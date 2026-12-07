@@ -1,9 +1,9 @@
 {
  "what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_mutations": 37,
- "n_made": 37,
- "n_caught": 37,
+ "n_mutations": 54,
+ "n_made": 54,
+ "n_caught": 54,
  "mutations": [
   {
    "defect": "kernel estimate with the weights not normalised",
@@ -263,6 +263,125 @@
    "made": true,
    "caught": true,
    "failure": "AssertionError"
+  },
+  {
+   "defect": "BFGS step reduction not R's",
+   "test": "test_r_optim_bfgs_reproduces_R_on_rosenbrock",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (160, 40, 0)"
+  },
+  {
+   "defect": "BFGS acceptance constant not R's",
+   "test": "test_r_optim_bfgs_reproduces_R_on_rosenbrock",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (26, 10, 0)"
+  },
+  {
+   "defect": "BFGS update with a wrong sign",
+   "test": "test_r_optim_bfgs_reproduces_R_on_rosenbrock",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (575, 100, 1)"
+  },
+  {
+   "defect": "forward rather than central differences",
+   "test": "test_r_optim_bfgs_reproduces_R_on_rosenbrock",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (71, 19, 0)"
+  },
+  {
+   "defect": "gradient step not R's 1e-3",
+   "test": "test_r_optim_bfgs_reproduces_R_on_rosenbrock",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (215, 45, 0)"
+  },
+  {
+   "defect": "objective without the log(phiu) term",
+   "test": "test_authors_objective_hand_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "objective with the exponent 1/xi",
+   "test": "test_authors_objective_hand_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "exponential form without the weights",
+   "test": "test_authors_objective_hand_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "infinite rather than 1e6 at the end point (finitelik off)",
+   "test": "test_authors_objective_hand_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "start's variance with divisor n",
+   "test": "test_fgpd_weight_authors_reproduces_R",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.72551571 0.1       ]"
+  },
+  {
+   "defect": "start of xi not 0.1",
+   "test": "test_fgpd_weight_authors_reproduces_R",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.74047637 0.        ]"
+  },
+  {
+   "defect": "the threshold counted as an exceedance",
+   "test": "test_fgpd_weight_authors_reproduces_R",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "x_L one place off",
+   "test": "test_old_tail_levels_hand_case",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.35419999999999996, 0.20400000000000001)"
+  },
+  {
+   "defect": "the threshold counted in the old level",
+   "test": "test_old_tail_levels_hand_case",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.4240399999999999, 0.3475600000000001)"
+  },
+  {
+   "defect": "P_L and P_R swapped in the old level",
+   "test": "test_old_tail_levels_hand_case",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.4240399999999999, 0.23779999999999998)"
+  },
+  {
+   "defect": "old level without 1 - P_L - P_R",
+   "test": "test_old_tail_levels_hand_case",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.4240399999999999, 0.25)"
+  },
+  {
+   "defect": "old level with f_X at the wrong values",
+   "test": "test_old_tail_levels_hand_case",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.01664, 1.3253199999999998)"
   }
  ]
 }

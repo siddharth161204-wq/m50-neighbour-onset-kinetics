@@ -1,0 +1,170 @@
+{
+ "what": "Stage 17 Part A0.2 gate: the paper's case m3 with homoscedastic noise, reproduced with src/stage17_mf.py and compared with the authors' saved results.",
+ "case": {
+  "X": "N(5, 1)",
+  "Y": "exp(X/2) + 6 eps",
+  "N0": 1000000,
+  "N": 150,
+  "r": 25,
+  "h": 3.0,
+  "replications": 100,
+  "seeds": "numpy default_rng(1), ..., default_rng(100)",
+  "grid": "600 points from -10 to 180"
+ },
+ "authors_file": {
+  "repository": "github.com/mjkim1001/MFsampling",
+  "commit": "4bcb3c9db3207fa6caa7ae43f97c1b19ab70ae45",
+  "path": "figures/mexp-homoN6_homo_noise6.rds",
+  "sha256": "910f34ebf1604c2996b7d68e5205e8d16762a0564406fdf8adfdbe99689b5308",
+  "bytes": 2453147
+ },
+ "acceptance": {
+  "T_rel": 0.000122,
+  "T_floor": 1e-10,
+  "min_rep": 50,
+  "M_median": 1.0,
+  "M_p95": 3.0,
+  "V_median": 0.15,
+  "V_p90": 0.35
+ },
+ "T": {
+  "max_rel": 4.238434204826628e-05,
+  "n_points": 600,
+  "pass": true
+ },
+ "methods": {
+  "random": {
+   "M": {
+    "median_abs_z": 0.44314407383538296,
+    "p95_abs_z": 2.260537445728304,
+    "n_points": 167,
+    "pass": true
+   },
+   "V": {
+    "median_abs_D": 0.06963546850062396,
+    "p90_abs_D": 0.1363503750481744,
+    "n_points": 167,
+    "pass": true
+   },
+   "y_range_compared": [
+    -6.193656093489149,
+    46.46076794657763
+   ],
+   "thresholds_mean_py": {
+    "yL": 4.833336550456361,
+    "yR": 22.167640637500313,
+    "ymin": -7.471248549080909,
+    "ymax": 48.56849949194092
+   },
+   "thresholds_mean_authors": {
+    "yL": 4.869538553581983,
+    "yR": 22.294351495224973,
+    "ymin": -6.930032983350697,
+    "ymax": 49.00370420085529
+   }
+  },
+  "uniform": {
+   "M": {
+    "median_abs_z": 0.8164926313179937,
+    "p95_abs_z": 1.7163653255653923,
+    "n_points": 470,
+    "pass": true
+   },
+   "V": {
+    "median_abs_D": 0.1031041360641245,
+    "p90_abs_D": 0.24415315950412408,
+    "n_points": 470,
+    "pass": true
+   },
+   "y_range_compared": [
+    -10.0,
+    138.76460767946577
+   ],
+   "thresholds_mean_py": {
+    "yL": 0.7162169380683752,
+    "yR": 88.23600408882027,
+    "ymin": -12.213367800828854,
+    "ymax": 143.11075187335607
+   },
+   "thresholds_mean_authors": {
+    "yL": 0.7476751973594469,
+    "yR": 88.85917341980883,
+    "ymin": -11.439338843965725,
+    "ymax": 142.11885142777595
+   }
+  },
+  "optimal": {
+   "M": {
+    "median_abs_z": 0.7051985045819187,
+    "p95_abs_z": 1.786383764237012,
+    "n_points": 470,
+    "pass": true
+   },
+   "V": {
+    "median_abs_D": 0.09460289716110548,
+    "p90_abs_D": 0.23207017139650754,
+    "n_points": 470,
+    "pass": true
+   },
+   "y_range_compared": [
+    -10.0,
+    138.76460767946577
+   ],
+   "thresholds_mean_py": {
+    "yL": 5.845957219397354,
+    "yR": 91.67763271581713,
+    "ymin": -10.777573863708902,
+    "ymax": 142.65002560694379
+   },
+   "thresholds_mean_authors": {
+    "yL": 5.510407960342013,
+    "yR": 91.96092958352332,
+    "ymin": -10.4977330234415,
+    "ymax": 141.71948784758047
+   }
+  },
+  "modified": {
+   "M": {
+    "median_abs_z": 1.716574736334377,
+    "p95_abs_z": 12.226164552206855,
+    "n_points": 470,
+    "pass": false
+   },
+   "V": {
+    "median_abs_D": 0.14305593326876354,
+    "p90_abs_D": 0.6756493239548086,
+    "n_points": 470,
+    "pass": false
+   },
+   "y_range_compared": [
+    -10.0,
+    138.76460767946577
+   ],
+   "thresholds_mean_py": {
+    "yL": 5.845957219397354,
+    "yR": 91.67763271581713,
+    "ymin": -10.777573863708902,
+    "ymax": 142.65002560694379
+   },
+   "thresholds_mean_authors": {
+    "yL": 5.510407960342013,
+    "yR": 91.96092958352332,
+    "ymin": -10.4977330234415,
+    "ymax": 141.71948784758047
+   }
+  }
+ },
+ "gpd_fits_py": {
+  "mean_xi_left": -0.31421950826877676,
+  "mean_xi_right": -0.0033359806319533704,
+  "converged_left": 100,
+  "converged_right": 100
+ },
+ "gate_passed": false,
+ "machine": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1"
+ },
+ "wall_s": 8.8
+}

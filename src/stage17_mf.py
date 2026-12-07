@@ -670,9 +670,13 @@ class Modified:
     by the total mass c_L + (kernel mass between y_L and y_R) + c_R, so that the distribution function reaches 1.
     The R code does not renormalise; the reproduction of the paper's case compares densities with renormalise=False."""
 
-    def __init__(self, Y, w, h, rr_L, rr_R, tail_rule="authors", renormalise=True):
+    def __init__(self, Y, w, h, rr_L, rr_R, tail_rule="authors", renormalise=True, fitter=None, levels=None):
+        """fitter(v, w, u) -> (xi, sigma, n_exceed, converged) replaces the weighted maximum likelihood fit and levels
+        = (c_L, c_R) replaces the tail shares; both exist only so that src/stage17_gate.py can mirror how the authors'
+        saved results were made. Stage 17 uses neither."""
         if tail_rule not in ("authors", "paper"):
             raise ValueError(tail_rule)
+        fitter = gpd_fit_weighted if fitter is None else fitter
         self.Y = np.asarray(Y, dtype=float); self.w = np.asarray(w, dtype=float); self.h = float(h)
         self.rule = tail_rule
         ys = np.sort(self.Y)
@@ -685,8 +689,10 @@ class Modified:
         else:
             self.cL = float(wn[self.Y <= self.yL].sum())
             self.cR = float(wn[self.Y >= self.yR].sum())
-        self.xiR, self.sR, self.nR, self.okR = gpd_fit_weighted(self.Y, self.w, self.yR)
-        self.xiL, self.sL, self.nL, self.okL = gpd_fit_weighted(-self.Y, self.w, -self.yL)
+        if levels is not None:
+            self.cL, self.cR = float(levels[0]), float(levels[1])
+        self.xiR, self.sR, self.nR, self.okR = fitter(self.Y, self.w, self.yR)
+        self.xiL, self.sL, self.nL, self.okL = fitter(-self.Y, self.w, -self.yL)
         kL, kR = kde_cdf([self.yL, self.yR], self.Y, self.w, self.h)
         self.k_mid = float(kR - kL)
         self.kL = float(kL)

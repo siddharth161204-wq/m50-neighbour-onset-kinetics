@@ -15,6 +15,7 @@ from scipy import special
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import stage17_mf as MF                  # noqa: E402
+import stage17_authors_run as AR         # noqa: E402
 
 PASSED = []
 
@@ -458,6 +459,85 @@ def test_m3_replication_structure():
         assert np.allclose(w[-25:] * 100 / 150, 9.6e-5, rtol=1e-12, atol=0)
     assert np.all(out["random"][1] == 1.0) and out["random"][0].size == 150
     ok("one replication of the paper's m3 design")
+
+
+# ------------------------------------------------------------------------------------------------ the authors' run
+# src/stage17_authors_run.py mirrors how the authors' saved results for the case m3 were made where that differs from
+# their published code; Stage 17's estimates do not use it. The reference values below are R 4.3.3's (this machine,
+# Rscript --vanilla), from a script of this stage's own that defines the objectives inline and calls optim; the
+# authors' code was not run.
+GPD_V = np.array([1.12, 1.35, 1.07, 2.41, 1.88, 1.02, 3.65, 1.51, 1.23, 2.07, 1.66, 4.92, 1.31, 1.09, 2.88,
+                  1.44, 1.73, 1.16, 2.25, 1.98, 1.04, 3.12, 1.58, 1.27, 2.63, 0.5, 0.9, 1.0, 0.2])
+GPD_W = np.array([9.6e-5] * 5 + [0.0013, 0.0067, 0.0121, 0.0031, 0.0089, 0.0004, 0.0156, 0.0072, 0.0025, 0.0110,
+                                 0.0048, 0.0093, 0.0017, 0.0139, 0.0061, 0.0036, 0.0081, 0.0105, 0.0029, 0.0054,
+                                 0.002, 0.003, 0.004, 0.005])
+
+
+def test_r_optim_bfgs_reproduces_R_on_rosenbrock():
+    """R's documented example, optim(c(-1.2, 1), fr, NULL, method = "BFGS") on Rosenbrock's function (?optim): R
+    gives par (0.99980443323139745, 0.99960838062348123), value 3.8273827561079511e-08, 118 function and 38 gradient
+    evaluations, convergence 0; and on exp(x1) + exp(-x1) + 10 (x2 - 1)^2 from (5, 5), where one line search turns on
+    the acceptance constant, par (-6.7989210846375986e-10, 1.000000003300094), value 2, 25 and 10 evaluations. The port
+    must give the same doubles and counts. Catches: the step reduction, the acceptance constant, a sign or term of the
+    update, the gradient's step or its central form."""
+    fr = lambda x: 100 * (x[1] - x[0] * x[0]) ** 2 + (1 - x[0]) ** 2
+    par, val, fc, gc, code = AR.r_optim_bfgs(fr, np.array([-1.2, 1.0]))
+    assert (fc, gc, code) == (118, 38, 0), (fc, gc, code)
+    assert close(par[0], 0.99980443323139745, 1e-15) and close(par[1], 0.99960838062348123, 1e-15), par
+    assert close(val, 3.8273827561079511e-08, 1e-22), val
+    fe = lambda x: math.exp(x[0]) + math.exp(-x[0]) + (x[1] - 1) ** 2 * 10
+    par, val, fc, gc, code = AR.r_optim_bfgs(fe, np.array([5.0, 5.0]))
+    assert (fc, gc, code) == (25, 10, 0), (fc, gc, code)
+    assert close(par[0], -6.7989210846375986e-10, 1e-24) and close(par[1], 1.000000003300094, 1e-15), par
+    assert val == 2.0, val
+    ok("R's BFGS port reproduces R on two functions")
+
+
+def test_authors_objective_hand_values():
+    """The authors' weighted generalized Pareto objective (nlgpd.weight with finitelik) at points worked in R: x = (1.5,
+    2, 3), u = 1, w = (0.5, 1, 2), phiu = 0.3; at sigma = 2, xi = 0.25 the value is 9.6118321930656876; at xi = 0 (the
+    exponential form) 9.2649199471005836; at sigma = 1, xi = -1 the point x = 2 sits on the end point, so 1e6.
+    Catches: the log(phiu) term dropped, the exponent 1/xi + 1 written 1/xi, the weights left out of a sum, the
+    penalty missing."""
+    xu, wu = np.array([1.5, 2.0, 3.0]), np.array([0.5, 1.0, 2.0])
+    assert close(AR.authors_nll([2.0, 0.25], xu, wu, 1.0, 0.3), 9.6118321930656876, 1e-13)
+    assert close(AR.authors_nll([2.0, 0.0], xu, wu, 1.0, 0.3), 9.2649199471005836, 1e-13)
+    assert AR.authors_nll([1.0, -1.0], xu, wu, 1.0, 0.3) == 1e6
+    ok("the authors' generalized Pareto objective matches R at three points")
+
+
+def test_fgpd_weight_authors_reproduces_R():
+    """The authors' fit on 29 values with weights like theirs (five of 9.6e-5), u = 1: 25 values lie strictly above
+    u (one equals it), phiu = 25/29; R's optim, BFGS, maxit 10000, from (sqrt(6 var)/pi, 0.1) = (0.74047637319957393,
+    0.1) gives sigma 1.7840553672904456, xi -0.29472394811230407, value 0.1941995285445835, 32 and 28 evaluations. The
+    port must give the same start and counts and the parameters to 1e-10 (the sums are taken in a different order).
+    Catches: the variance's divisor, the start of xi, the threshold counted as an exceedance, phiu from the wrong
+    counts."""
+    sel = GPD_V > 1.0
+    xu, wu = GPD_V[sel], GPD_W[sel]
+    p0 = AR.authors_start(xu, 1.0)
+    assert close(p0[0], 0.74047637319957393, 1e-15) and p0[1] == 0.1, p0
+    par, val, fc, gc, code = AR.r_optim_bfgs(lambda p: AR.authors_nll(p, xu, wu, 1.0, 25 / 29), p0, maxit=10000)
+    assert (fc, gc, code) == (32, 28, 0), (fc, gc, code)
+    assert close(val, 0.1941995285445835, 1e-14), val
+    xi, sigma, nu, conv = AR.fgpd_weight_authors(GPD_V, GPD_W, 1.0)
+    assert nu == 25 and conv
+    assert close(sigma, 1.7840553672904456, 1e-10) and close(xi, -0.29472394811230407, 1e-10), (sigma, xi)
+    ok("the authors' generalized Pareto fit reproduces R's optim")
+
+
+def test_old_tail_levels_hand_case():
+    """The authors' tail level before their commit 866a476 on a sample of nine in their order (two left-tail values,
+    five middle, two right-tail), x = (0, 1, 2, 3, 4, 5, 6, 7, 9), f_X(x) = 0.01 x^2, P_L = 0.01, P_R = 0.02,
+    Y = (10, -3, 7, 5, 8, 1.5, -1, 2, 12), y_L = 1.5, y_R = 5: x_L = 1 and x_R = 7 (the second and the eighth x), so
+    F_R = 6 (0.04 + 0.16)/5 (0.97) + 0.02 (1/2) = 0.2428 and F_L = 6 (0.36/5)(0.97) + 0.01 (1/2) = 0.42404 (values on
+    a threshold do not count). Catches: x_L or x_R one place off, the thresholds counted, P_L and P_R swapped, the
+    factor 1 - P_L - P_R left out, f_X taken at the wrong values."""
+    x = np.array([0, 1, 2, 3, 4, 5, 6, 7, 9], dtype=float)
+    Y = np.array([10, -3, 7, 5, 8, 1.5, -1, 2, 12], dtype=float)
+    FL, FR = AR.old_tail_levels(x, Y, lambda t: 0.01 * np.asarray(t) ** 2, 2, 0.01, 0.02, 1.5, 5.0)
+    assert close(FR, 0.2428, 1e-15) and close(FL, 0.42404, 1e-15), (FL, FR)
+    ok("the authors' old tail level matches a hand case")
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

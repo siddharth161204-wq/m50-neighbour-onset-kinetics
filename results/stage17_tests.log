@@ -1,5 +1,7 @@
 ok Algorithm 1 on a finite pool
 ok Algorithm 2 on a finite pool
+ok the authors' generalized Pareto objective matches R at three points
+ok the authors' generalized Pareto fit reproduces R's optim
 ok piecewise linear regression with AIC (segmented's algorithm)
 ok weighted generalized Pareto fit
 ok generalized Pareto survival and density
@@ -10,6 +12,7 @@ ok true density of the paper's m3 case
 ok estimate with generalized Pareto tails, eq. (4.1)
 ok tail shares of eq. (4.3), authors' and printed rule
 ok the optimal proposal for a known increasing m, eq. (3.18)
+ok the authors' old tail level matches a hand case
 ok tabulated proposal and its exact sampler
 ok optimal proposal for a linear m is uniform, Example 3.1
 ok optimal proposal for a two-branch m, eqs. (3.22) and (3.25)
@@ -18,10 +21,11 @@ ok piecewise linear fit evaluated and extended
 ok estimated optimal proposal from a piecewise linear fit
 ok nearest untaken neighbour in the pool
 ok quantile by bracket and bisection
+ok R's BFGS port reproduces R on two functions
 ok segmented's limits on breakpoints
 ok segmented's seed from the data
 ok uniform proposal
 ok weighted empirical distribution function
 ok weights of eq. (3.8), worked by hand
 ok weights equal the authors' up to the common factor c_0
-26 tests passed
+30 tests passed

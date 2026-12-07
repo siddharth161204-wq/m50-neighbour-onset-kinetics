@@ -1,0 +1,84 @@
+{
+ "what": "Every attempt at Stage 17's gate (Part A0.2: reproduce one of the paper's simulated cases, the case m3 with homoscedastic noise of Section 6.2.2 and Figures 7 and 8), in order. The acceptance rules are those of src/stage17_gate.py, fixed and pushed before the first attempt, and they do not change between attempts. By the brief's rule of two strikes, a second failure stops the stage and is reported as it happened.",
+ "acceptance": {
+  "T_rel": 0.000122,
+  "T_floor": 1e-10,
+  "min_rep": 50,
+  "M_median": 1.0,
+  "M_p95": 3.0,
+  "V_median": 0.15,
+  "V_p90": 0.35
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "rules_commit": "ad1a8b28fead709d33742dbcf4a87d4fadf95812",
+   "rules_pushed_utc": "2026-12-07T06:36:07Z",
+   "outputs_written_utc": "2026-12-07T06:36:23Z",
+   "script": "src/stage17_gate.py as at ad1a8b2 (python3 -I src/stage17_gate.py --rds external/MFsampling/figures/mexp-homoN6_homo_noise6.rds)",
+   "compared": "the four estimates as src/stage17_mf.py computes them for Stage 17 (the estimate with generalized Pareto tails with the tail level of eq. (4.3) as the authors' published code counts it and the fit by weighted maximum likelihood, not renormalised), 100 replications from numpy seeds 1 to 100, against the authors' 100 saved replications",
+   "outputs": {
+    "results/stage17_gate_attempt1.json": "9400e037fd540d08642b219b4cbf2bbdc91b8b190224a6bc37a3d8ac4a65c9b1",
+    "results/stage17_gate_curves_attempt1.csv": "aef15621e3ed2470fdb1e9396d526c9e526e8acc2b064ecc90e04ee4d5e766a8"
+   },
+   "outputs_note": "written as results/stage17_gate.json and results/stage17_gate_curves.csv, left untouched, and renamed before any second attempt; the hashes are of the files as written",
+   "verdict": "failed",
+   "T": {
+    "max_rel": 4.238434204826628e-05,
+    "n_points": 600,
+    "pass": true
+   },
+   "methods": {
+    "random": {
+     "M": {
+      "median_abs_z": 0.44314407383538296,
+      "p95_abs_z": 2.260537445728304,
+      "pass": true
+     },
+     "V": {
+      "median_abs_D": 0.06963546850062396,
+      "p90_abs_D": 0.1363503750481744,
+      "pass": true
+     }
+    },
+    "uniform": {
+     "M": {
+      "median_abs_z": 0.8164926313179937,
+      "p95_abs_z": 1.7163653255653923,
+      "pass": true
+     },
+     "V": {
+      "median_abs_D": 0.1031041360641245,
+      "p90_abs_D": 0.24415315950412408,
+      "pass": true
+     }
+    },
+    "optimal": {
+     "M": {
+      "median_abs_z": 0.7051985045819187,
+      "p95_abs_z": 1.786383764237012,
+      "pass": true
+     },
+     "V": {
+      "median_abs_D": 0.09460289716110548,
+      "p90_abs_D": 0.23207017139650754,
+      "pass": true
+     }
+    },
+    "modified": {
+     "M": {
+      "median_abs_z": 1.716574736334377,
+      "p95_abs_z": 12.226164552206855,
+      "pass": false
+     },
+     "V": {
+      "median_abs_D": 0.14305593326876354,
+      "p90_abs_D": 0.6756493239548086,
+      "pass": false
+     }
+    }
+   },
+   "reading_of_why_post_hoc": "Read after the attempt. The true density and the three kernel estimates passed, so the sampler, the weights of eq. (3.8) and the kernel estimate (3.6) reproduce the authors' runs; the estimate with generalized Pareto tails failed, in its tails. The authors' code history and their saved samples then showed two differences between the computation behind their saved file and the code they published: their saved tails are scaled by their Fbar_generator as it stood before their commit 866a476 of 21 December 2023 (the file was committed on 15 February 2024), which weights the middle values as if they came from the uniform proposal where eq. (4.3) and the published code take the weighted share beyond the threshold; and their generalized Pareto fits, by R's optim with method BFGS started at xi = 0.1, appear to end short of the maximum of the weighted likelihood that src/stage17_mf.py finds. src/stage17_gate_paired.py tests both on the authors' own samples before any second attempt, with its expectations written in its docstring before it was first run."
+  }
+ ]
+}
