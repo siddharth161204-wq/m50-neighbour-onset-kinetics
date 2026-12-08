@@ -55,6 +55,8 @@ N_C50 = 50                                 # Part C's draws of A and B with the 
 SAMPLES = ("A", "B", "AK", "AR", "AC")
 PARTS = ("A", "B2L", "C150", "C50", "C")
 STOP = os.path.join(RES, "stage17_STOP")      # its existence stops every worker before its next search (D201)
+RUN_LIMIT_S = 3 * 3600.0                   # D206: a three-dimensional run of Part C past this much wall time raises,
+                                           # so that its search ends as failed, recorded and counted
 
 
 def _now():
@@ -255,11 +257,38 @@ def claim(d, name):
     return False
 
 
+class RunLimit(RuntimeError):
+    """A three-dimensional run of Part C past RUN_LIMIT_S of wall time (D206)."""
+
+
+def limit_runs(limit_s, clock=time.time):
+    """Makes every three-dimensional run of this process raise RunLimit at its first step after limit_s of wall time
+    since its own first step (model time 0), so that its search ends as failed and is recorded as such (D206). The
+    model's step-level rule is wrapped and what it returns is unchanged; installed again, the limit wraps the model's
+    own rule, not itself. Returns the model's rule."""
+    RX = MD.M15.RX
+    orig = getattr(RX.choose_level, "orig", RX.choose_level)
+    start = [None]
+
+    def choose_level(t, H_max, k_prev):
+        now = clock()
+        if t == 0.0 or start[0] is None:
+            start[0] = now
+        elif now - start[0] > limit_s:
+            raise RunLimit("the three-dimensional run passed its limit of %.0f s of wall time at model time %s s "
+                           "(D206)" % (limit_s, t))
+        return orig(t, H_max, k_prev)
+    choose_level.orig = orig
+    RX.choose_level = choose_level
+    return orig
+
+
 def work_c(part, worker, of):
     """Part C's E3 searches. Each draw is taken, in the part's order, by whichever worker is free (D205): a worker
     claims the first draw neither recorded nor claimed by a running worker, reads the records again, searches the draw
     unless it has been recorded meanwhile, and goes on until no draw is left to it; `of` names only the number of
     workers started."""
+    limit_runs(RUN_LIMIT_S)
     d = os.path.join(RUNS, "partc")
     os.makedirs(d, exist_ok=True)
     log = MD.RunLog(d, worker)

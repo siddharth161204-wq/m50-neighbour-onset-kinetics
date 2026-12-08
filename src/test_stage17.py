@@ -1311,6 +1311,103 @@ def test_run_part_c_recorded_meanwhile():
     ok("a draw recorded meanwhile not searched again")
 
 
+def test_run_part_c_time_limit():
+    """D206: once installed, a three-dimensional run that has taken more than the limit of wall time since its first
+    step raises RunLimit at its next step; each run's clock starts at its own first step (model time 0); below the
+    limit the model's own step level is returned unchanged; installed twice, the limit wraps the model's rule once.
+    Catches: no limit; the limit counted from the process's start, or not started again at a run's first step; a
+    level other than the model's; the limit taken as reached at it rather than past it."""
+    RX = MD.M15.RX
+    before = RX.choose_level                    # the limit of an earlier work_c in this process, if any
+    saved = getattr(before, "orig", before)     # the model's own rule
+    now = [0.0]
+    try:
+        RUN.limit_runs(10.0, clock=lambda: now[0])
+        RUN.limit_runs(10.0, clock=lambda: now[0])
+        assert RX.choose_level.orig is saved
+        for clock, args in ((0.0, (0.0, 3.3, 0)), (5.0, (4.6625, 159.0, 4)), (10.0, (9.4, 43140.0, 10))):
+            now[0] = clock
+            assert RX.choose_level(*args) == saved(*args), (clock, args)
+        now[0] = 10.5
+        try:
+            RX.choose_level(9.41, 50000.0, 16)
+        except RUN.RunLimit as e:
+            assert "D206" in str(e) and "9.41" in str(e), e
+        else:
+            raise AssertionError("a run past its limit was not stopped")
+        now[0] = 11.0
+        assert RX.choose_level(0.0, 3.3, 0) == saved(0.0, 3.3, 0)       # the next run: its own clock
+        now[0] = 20.0
+        assert RX.choose_level(1.0, 3.3, 0) == saved(1.0, 3.3, 0)
+        now[0] = 21.5
+        try:
+            RX.choose_level(2.0, 3.3, 0)
+        except RUN.RunLimit:
+            pass
+        else:
+            raise AssertionError("the second run past its limit was not stopped")
+    finally:
+        RX.choose_level = before
+    ok("a run past the time limit raises, each run on its own clock")
+
+
+def test_run_part_c_limit_ends_search_as_failed():
+    """D206: in Part C a three-dimensional run past the limit ends its search as failed, recorded with the limit
+    named and with the runs made before it, and the draw is not searched again; the other draws go on. Catches: the
+    limit not installed for Part C; a failed search not recorded; a recorded failure searched again."""
+    saved = (RUN.RUNS, dict(RUN.N_PART_A), MD.threshold, MD.part_c_random, RUN.N_C50, RUN.RUN_LIMIT_S,
+             MD.M15.RX.choose_level)
+    tmp = tempfile.mkdtemp(prefix="s17limit_")
+    calls = []
+
+    def fake(model, test, draw, log=None, label=None):
+        if model == "resolved" and label in calls:
+            raise AssertionError("%s searched again" % label)
+        calls.append(label)
+        if model == "resolved" and label == "partC_1":
+            n = [0]
+
+            def run_at(E):                          # the first run ends at once; the next take 2 s each
+                n[0] += 1
+                t = 0.0
+                for _ in range(100):
+                    MD.M15.RX.choose_level(t, 1.0, 0)
+                    if n[0] == 1 and t >= 0.3:
+                        return {"event": False, "t_s": None, "peak_C": 1.0, "wall_s": 0.0}
+                    time.sleep(0.02)
+                    t += 0.1
+                return {"event": True, "t_s": 1.0, "peak_C": 2.0, "wall_s": 2.0}
+            res = MD.search(run_at)
+            res.update(model=model, test=test, draw_key=MD.draw_key(draw), draw=draw, label=label,
+                       wall_s_this_call=0.0, wall_s_of_runs=0.0)
+            return res
+        return _fake_threshold(model, test, draw, log, label)
+    try:
+        RUN.RUNS = tmp
+        RUN.N_PART_A[RUN.PT] = 3
+        RUN.N_PART_A[RUN.ST] = 2
+        RUN.N_C50 = 0
+        RUN.RUN_LIMIT_S = 0.2
+        MD.threshold = _fake_threshold
+        RUN.work_a(1, 1)
+        MD.part_c_random = lambda n, *a, **k: [0, 1, 2]
+        MD.threshold = fake
+        RUN.work_c("C", 1, 1)
+        recs = {r["pool"]: r for r in RUN.read_lines(os.path.join(tmp, "partc", "thr_w*.jsonl"))}
+        assert sorted(recs) == [0, 1, 2], sorted(recs)
+        assert recs[1]["status"] == "failed" and "RunLimit" in recs[1]["error"] and "D206" in recs[1]["error"]
+        assert recs[1]["n_runs"] == 1 and len(recs[1]["runs"]) == 1, recs[1]
+        assert recs[0]["status"] == recs[2]["status"] == "bracket"
+        calls.clear()
+        RUN.work_c("C", 1, 1)
+        assert calls == [], calls
+    finally:
+        (RUN.RUNS, MD.threshold, MD.part_c_random, RUN.N_C50, RUN.RUN_LIMIT_S,
+         MD.M15.RX.choose_level) = (saved[0], saved[2], saved[3], saved[4], saved[5], saved[6])
+        RUN.N_PART_A.clear(); RUN.N_PART_A.update(saved[1])
+    ok("a Part C run past the limit: its search recorded as failed, not searched again")
+
+
 def test_runs_stop_at_the_stop_file():
     """A worker stops before its next search once results/stage17_STOP exists, in Part A, Part B's population, Part C
     and Algorithm 2 alike, and goes on from where it stopped once the file is gone (the laptop's stop, D201); a

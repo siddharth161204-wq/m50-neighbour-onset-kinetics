@@ -1,9 +1,9 @@
 {
  "what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_mutations": 280,
- "n_made": 280,
- "n_caught": 280,
+ "n_mutations": 286,
+ "n_made": 286,
+ "n_caught": 286,
  "mutations": [
   {
    "defect": "kernel estimate with the weights not normalised",
@@ -619,7 +619,7 @@
    "test": "test_search_ends_zero_above_and_failed",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_dzaev5w1/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_dzaev5w1/src/stage17_models.py\""
+   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_g_1cjch5/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_g_1cjch5/src/stage17_models.py\""
   },
   {
    "defect": "the specific heat applied to the cell's 65 g rather than the roll's 56 g",
@@ -920,7 +920,7 @@
    "test": "test_run_part_c_free_worker_takes_next_draw",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: [0, 1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8]"
+   "failure": "AssertionError: [0, 1, 2, 3, 4, 5, 6, 7, 7, 8]"
   },
   {
    "defect": "Part C's fixed shares kept",
@@ -991,6 +991,48 @@
    "made": true,
    "caught": true,
    "failure": "AssertionError: ['partC_0', 'partC_1']"
+  },
+  {
+   "defect": "no time limit on Part C's runs",
+   "test": "test_run_part_c_limit_ends_search_as_failed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a run's clock not started again at its first step",
+   "test": "test_run_part_c_time_limit",
+   "made": true,
+   "caught": true,
+   "failure": "stage17_run.RunLimit: the three-dimensional run passed its limit of 10 s of wall time at model time 0.0 s (D206)"
+  },
+  {
+   "defect": "a step level other than the model's",
+   "test": "test_run_part_c_time_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.0, (0.0, 3.3, 0))"
+  },
+  {
+   "defect": "the limit taken as passed when it is reached",
+   "test": "test_run_part_c_time_limit",
+   "made": true,
+   "caught": true,
+   "failure": "stage17_run.RunLimit: the three-dimensional run passed its limit of 10 s of wall time at model time 9.4 s (D206)"
+  },
+  {
+   "defect": "the limit wrapping itself when installed again",
+   "test": "test_run_part_c_time_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "a failed search of Part C taken as not yet made",
+   "test": "test_run_part_c_limit_ends_search_as_failed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: partC_1 searched again"
   },
   {
    "defect": "Algorithm 2 not paused by the stop file",
@@ -1179,7 +1221,7 @@
    "test": "test_recheck_imports_nothing_of_the_stage",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'argparse', 'glob', 'sys', 'scipy', 'os', 'numpy', 'json', 'math'}"
+   "failure": "AssertionError: {'math', 'os', 'scipy', 'glob', 'numpy', 'argparse', 'json', 'sys'}"
   },
   {
    "defect": "ties not averaged",
@@ -1921,7 +1963,7 @@
    "test": "test_partc_costs_estimate_and_rmse",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': False, 'n_used': 0, 'n_not_finite': 2, 'not_converged': 2, 'wall_s': 1.0927188396453857}"
+   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': False, 'n_used': 0, 'n_not_finite': 2, 'not_converged': 2, 'wall_s': 1.4716129302978516}"
   },
   {
    "defect": "the composed weights not multiplied",
