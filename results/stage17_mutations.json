@@ -619,7 +619,7 @@
    "test": "test_search_ends_zero_above_and_failed",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_g_1cjch5/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_g_1cjch5/src/stage17_models.py\""
+   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_b1ozyqdi/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_b1ozyqdi/src/stage17_models.py\""
   },
   {
    "defect": "the specific heat applied to the cell's 65 g rather than the roll's 56 g",
@@ -917,10 +917,10 @@
   },
   {
    "defect": "claims that do not exclude another worker",
-   "test": "test_run_part_c_free_worker_takes_next_draw",
+   "test": "test_run_part_c_claims",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: [0, 1, 2, 3, 4, 5, 6, 7, 7, 8]"
+   "failure": "AssertionError"
   },
   {
    "defect": "Part C's fixed shares kept",
@@ -1221,7 +1221,7 @@
    "test": "test_recheck_imports_nothing_of_the_stage",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'math', 'os', 'scipy', 'glob', 'numpy', 'argparse', 'json', 'sys'}"
+   "failure": "AssertionError: {'argparse', 'math', 'glob', 'numpy', 'json', 'scipy', 'os', 'sys'}"
   },
   {
    "defect": "ties not averaged",
@@ -1963,7 +1963,7 @@
    "test": "test_partc_costs_estimate_and_rmse",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': False, 'n_used': 0, 'n_not_finite': 2, 'not_converged': 2, 'wall_s': 1.4716129302978516}"
+   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': False, 'n_used': 0, 'n_not_finite': 2, 'not_converged': 2, 'wall_s': 2.0253827571868896}"
   },
   {
    "defect": "the composed weights not multiplied",

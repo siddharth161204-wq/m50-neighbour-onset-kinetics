@@ -55,8 +55,9 @@ N_C50 = 50                                 # Part C's draws of A and B with the 
 SAMPLES = ("A", "B", "AK", "AR", "AC")
 PARTS = ("A", "B2L", "C150", "C50", "C")
 STOP = os.path.join(RES, "stage17_STOP")      # its existence stops every worker before its next search (D201)
-RUN_LIMIT_S = 3 * 3600.0                   # D206: a three-dimensional run of Part C past this much wall time raises,
-                                           # so that its search ends as failed, recorded and counted
+RUN_LIMIT_S = 24 * 3600.0                  # D206: a three-dimensional run of Part C past this much wall time raises,
+                                           # so that its search ends as failed, recorded and counted (Stage 9's
+                                           # 1,440 min on the base mesh, D96 (1))
 
 
 def _now():

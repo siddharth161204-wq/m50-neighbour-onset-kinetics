@@ -1145,8 +1145,9 @@ def _ended_pid():
 def test_run_part_c_free_worker_takes_next_draw():
     """Part C's draws go to whichever worker is free, in the part's order (D205), not by a fixed share: three workers
     in three processes, one of them six times slower, search every draw exactly once, the slow one fewer than the three
-    a fixed share of nine would give it and each fast one at least one. Catches: claims that do not exclude another
-    worker, a fixed share kept, a worker ending at the first draw held by another."""
+    a fixed share of nine would give it and each fast one at least one. Catches: a fixed share kept, a worker ending
+    at the first draw held by another. (Claims that do not exclude another worker it catches only when two workers
+    claim a draw at the same moment, so that defect is test_run_part_c_claims's, D206 (5).)"""
     import multiprocessing
     saved = (RUN.RUNS, dict(RUN.N_PART_A), MD.threshold, MD.part_c_random, RUN.N_C50)
     tmp = tempfile.mkdtemp(prefix="s17free_")
@@ -1194,7 +1195,8 @@ def test_run_part_c_claims():
     another; a claim file held for a moment by another program (a scanner, on Windows) is tried again. Catches: a
     claim of a running process taken, a claim of an ended process never taken, a claim being written taken, this
     process's own claim refused, no limit on takeovers, a worker failing when a claim file is held, a worker that
-    loses a takeover to another taking the draw too."""
+    loses a takeover to another taking the draw too, claims that do not exclude another worker (a claim another
+    worker made after this one looked, which must not be overwritten)."""
     import subprocess
     tmp = tempfile.mkdtemp(prefix="s17claim_")
     cd = os.path.join(tmp, "claims")
@@ -1250,6 +1252,23 @@ def test_run_part_c_claims():
         beaten.other.kill()
         beaten.other.wait()
     trips.clear()
+    other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    try:                                             # another worker claims C7 after this one looked: only one wins
+        write("C7.0.json", other.pid, time.time())
+        real_gens, scans = RUN._generations, []
+
+        def missed(cd_, name):                       # this worker's first look, made before the other's claim
+            scans.append(name)
+            return {} if len(scans) == 1 else real_gens(cd_, name)
+        RUN._generations = missed
+        try:
+            assert not RUN.claim(tmp, "C7") and len(scans) >= 2
+        finally:
+            RUN._generations = real_gens
+        assert owner("C7.0.json") == other.pid and not os.path.exists(os.path.join(cd, "C7.1.json"))
+    finally:
+        other.kill()
+        other.wait()
 
     def held_once(path, flags, *a):
         if path.endswith("C5.0.json") and not trips:

@@ -354,7 +354,7 @@ MUTATIONS = [
      '            return\n        j = next(', '        j = next(',
      "Part C not stopped by the stop file"),
     # Part C's draws to whichever worker is free (D205)
-    ("stage17_run.py", "test_run_part_c_free_worker_takes_next_draw",
+    ("stage17_run.py", "test_run_part_c_claims",
      "os.O_CREAT | os.O_EXCL | os.O_WRONLY)", "os.O_CREAT | os.O_WRONLY)",
      "claims that do not exclude another worker"),
     ("stage17_run.py", "test_run_part_c_free_worker_takes_next_draw",
