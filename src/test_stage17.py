@@ -1135,6 +1135,182 @@ def test_run_part_c_union_once_each():
     ok("Part C's two sets as one list, each draw searched once")
 
 
+def _ended_pid():
+    """The process id of a process that has ended (it ran, printed its id and exited)."""
+    import subprocess
+    out = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True, text=True)
+    return int(out.stdout.strip())
+
+
+def test_run_part_c_free_worker_takes_next_draw():
+    """Part C's draws go to whichever worker is free, in the part's order (D205), not by a fixed share: three workers
+    in three processes, one of them six times slower, search every draw exactly once, the slow one fewer than the three
+    a fixed share of nine would give it and each fast one at least one. Catches: claims that do not exclude another
+    worker, a fixed share kept, a worker ending at the first draw held by another."""
+    import multiprocessing
+    saved = (RUN.RUNS, dict(RUN.N_PART_A), MD.threshold, MD.part_c_random, RUN.N_C50)
+    tmp = tempfile.mkdtemp(prefix="s17free_")
+    pace = {"s": 0.0}
+
+    def fake(model, test, draw, log=None, label=None):
+        time.sleep(pace["s"])
+        return _fake_threshold(model, test, draw, log, label)
+
+    def worker(k):
+        pace["s"] = 0.6 if k == 1 else 0.1
+        RUN.work_c("C", k, 3)
+    try:
+        RUN.RUNS = tmp
+        RUN.N_PART_A[RUN.PT] = 6
+        RUN.N_PART_A[RUN.ST] = 2
+        RUN.N_C50 = 0
+        MD.threshold = fake
+        RUN.work_a(1, 1)
+        MD.part_c_random = lambda n, *a, **k: list(range(9))
+        ctx = multiprocessing.get_context("fork")
+        procs = [ctx.Process(target=worker, args=(k,)) for k in (1, 2, 3)]
+        for p in procs:
+            p.start()
+        for p in procs:
+            p.join(120)
+        assert all(p.exitcode == 0 for p in procs), [p.exitcode for p in procs]
+        recs = RUN.read_lines(os.path.join(tmp, "partc", "thr_w*.jsonl"))
+        pools = sorted(r["pool"] for r in recs)
+        assert pools == list(range(9)), pools
+        by = {k: sum(r["worker"] == k for r in recs) for k in (1, 2, 3)}
+        assert by[1] < 3 and by[2] >= 1 and by[3] >= 1, by
+    finally:
+        RUN.RUNS, MD.threshold, MD.part_c_random, RUN.N_C50 = saved[0], saved[2], saved[3], saved[4]
+        RUN.N_PART_A.clear(); RUN.N_PART_A.update(saved[1])
+    ok("Part C's draws taken by whichever worker is free, each once")
+
+
+def test_run_part_c_claims():
+    """A claim on a draw (D205) is this process's when it makes it, and stays its own; a claim of a process that still
+    runs is left to it; a claim of a process that has ended is taken over by making the claim of the next generation,
+    a file only one process can make, so that two workers taking over at once cannot both win; a claim file still
+    being written (empty, made under two minutes ago) is left, and one left empty for ten minutes is taken over; a
+    draw taken over twice already is left alone, so that a draw on which workers fail does not stop them one after
+    another; a claim file held for a moment by another program (a scanner, on Windows) is tried again. Catches: a
+    claim of a running process taken, a claim of an ended process never taken, a claim being written taken, this
+    process's own claim refused, no limit on takeovers, a worker failing when a claim file is held, a worker that
+    loses a takeover to another taking the draw too."""
+    import subprocess
+    tmp = tempfile.mkdtemp(prefix="s17claim_")
+    cd = os.path.join(tmp, "claims")
+
+    def write(name, pid, t):
+        os.makedirs(cd, exist_ok=True)
+        with open(os.path.join(cd, name), "w") as fh:
+            json.dump({"pid": pid, "t": t, "utc": "then"}, fh)
+
+    def owner(name):
+        return json.load(open(os.path.join(cd, name)))["pid"]
+    assert RUN.claim(tmp, "C0") and RUN.claim(tmp, "C0")
+    assert owner("C0.0.json") == os.getpid() and not os.path.exists(os.path.join(cd, "C0.1.json"))
+    live = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    try:
+        write("C1.0.json", live.pid, time.time())
+        assert not RUN.claim(tmp, "C1")
+        assert owner("C1.0.json") == live.pid and not os.path.exists(os.path.join(cd, "C1.1.json"))
+    finally:
+        live.kill()
+        live.wait()
+    assert RUN.claim(tmp, "C1")                                      # its process has ended: taken over
+    assert owner("C1.1.json") == os.getpid() and owner("C1.0.json") == live.pid
+    write("C2.0.json", _ended_pid(), time.time() - 5)
+    assert RUN.claim(tmp, "C2") and owner("C2.1.json") == os.getpid()
+    open(os.path.join(cd, "C3.0.json"), "w").close()                 # made by a worker, not yet written
+    assert not RUN.claim(tmp, "C3")
+    old = time.time() - 600
+    os.utime(os.path.join(cd, "C3.0.json"), (old, old))
+    assert RUN.claim(tmp, "C3") and owner("C3.1.json") == os.getpid()
+    dead = _ended_pid()
+    for g in (0, 1, 2):
+        write("C4.%d.json" % g, dead, time.time() - 5)
+    assert not RUN.claim(tmp, "C4")                                  # taken over twice already: left alone
+    assert not os.path.exists(os.path.join(cd, "C4.3.json"))
+    write("C6.0.json", _ended_pid(), time.time() - 5)
+    real_open, trips = os.open, []
+
+    def beaten(path, flags, *a):                     # another worker makes the next generation first
+        if path.endswith("C6.1.json") and not trips:
+            trips.append(path)
+            other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+            beaten.other = other
+            write("C6.1.json", other.pid, time.time())
+            raise FileExistsError(17, "made by another worker first")
+        return real_open(path, flags, *a)
+    os.open = beaten
+    try:
+        assert not RUN.claim(tmp, "C6") and len(trips) == 1
+        assert owner("C6.1.json") == beaten.other.pid and not os.path.exists(os.path.join(cd, "C6.2.json"))
+    finally:
+        os.open = real_open
+        beaten.other.kill()
+        beaten.other.wait()
+    trips.clear()
+
+    def held_once(path, flags, *a):
+        if path.endswith("C5.0.json") and not trips:
+            trips.append(path)
+            raise PermissionError(13, "held for a moment by another program")
+        return real_open(path, flags, *a)
+    os.open = held_once
+    try:
+        assert RUN.claim(tmp, "C5") and len(trips) == 1
+    finally:
+        os.open = real_open
+    assert owner("C5.0.json") == os.getpid()
+    ok("claims: own kept, running left, ended and abandoned taken over by generation, twice taken over left, "
+       "a lost takeover left, held tried again")
+
+
+def test_run_part_c_recorded_meanwhile():
+    """A draw recorded by a worker that has since ended, after this worker read the records and before it took the
+    draw's claim (a claim of an ended process, so taken), is not searched again (D205). Catches: the records not read
+    again once a draw is claimed."""
+    saved = (RUN.RUNS, dict(RUN.N_PART_A), MD.threshold, MD.part_c_random, RUN.N_C50, RUN.thresholds)
+    tmp = tempfile.mkdtemp(prefix="s17meanwhile_")
+    calls = []
+
+    def fake(model, test, draw, log=None, label=None):
+        calls.append(label)
+        return _fake_threshold(model, test, draw, log, label)
+    try:
+        RUN.RUNS = tmp
+        RUN.N_PART_A[RUN.PT] = 3
+        RUN.N_PART_A[RUN.ST] = 2
+        RUN.N_C50 = 0
+        MD.threshold = fake
+        RUN.work_a(1, 1)
+        MD.part_c_random = lambda n, *a, **k: [0, 1]
+        d = os.path.join(tmp, "partc")
+        os.makedirs(os.path.join(d, "claims"))
+        with open(os.path.join(d, "claims", "C0.0.json"), "w") as fh:
+            json.dump({"pid": _ended_pid(), "t": time.time() - 5, "utc": "then"}, fh)
+        rec = dict(RUN._compact(_fake_threshold("resolved", RUN.PT, MD.pool_draw(MD.design(3), 0))), pool=0,
+                   chosen_by="C150", worker=9, finished_utc="then")
+        real = RUN.thresholds
+        first = []
+
+        def stale(part):                          # the records as this worker read them before draw 0's was written
+            if part == "c" and not first:
+                first.append(1)
+                return {}
+            return real(part)
+        RUN._append(os.path.join(d, "thr_w9.jsonl"), rec)
+        RUN.thresholds = stale
+        calls.clear()
+        RUN.work_c("C", 1, 1)
+        assert calls == ["partC_1"], calls
+    finally:
+        RUN.RUNS, MD.threshold, MD.part_c_random, RUN.N_C50, RUN.thresholds = (saved[0], saved[2], saved[3],
+                                                                               saved[4], saved[5])
+        RUN.N_PART_A.clear(); RUN.N_PART_A.update(saved[1])
+    ok("a draw recorded meanwhile not searched again")
+
+
 def test_runs_stop_at_the_stop_file():
     """A worker stops before its next search once results/stage17_STOP exists, in Part A, Part B's population, Part C
     and Algorithm 2 alike, and goes on from where it stopped once the file is gone (the laptop's stop, D201); a

@@ -18,9 +18,10 @@ ends, so that a worker stopped part way through a search resumes from its last r
   C     C150 and C50 as one list (D201): the random 150, then the lowest 50 not among them, so that workers sharing
         it never search one draw twice; each record names the set that brought its draw.
 
-A worker K of W takes the units of its part whose position in the part's order is K - 1 modulo W. Logs print a unit's
-status and number of runs, never its threshold. A worker stops before its next search once the file
-results/stage17_STOP exists (D201), and goes on from there when started again.
+In Parts A and B a worker K of W takes the units of its part whose position in the part's order is K - 1 modulo W; in
+Part C, whose searches take hours, each draw goes in the part's order to whichever worker is free, by a claim file
+(D205). Logs print a unit's status and number of runs, never its threshold. A worker stops before its next search
+once the file results/stage17_STOP exists (D201), and goes on from there when started again.
 
 Usage:
   python3 src/stage17_run.py list                                   # each part's units, counted
@@ -187,20 +188,101 @@ def work_b2l(worker, of):
     print(_now(), "w%d" % worker, "B2L ends", k, "done this start", flush=True)
 
 
+def _claimant_alive(pid, t):
+    """Whether the process that made a claim at time t still runs; a process that took its pid later is not it."""
+    import v12_laptop                          # the laptop launcher's own process check (Stage 5, unchanged)
+    return v12_laptop.alive(pid, t + 1.0)
+
+
+def _generations(cd, name):
+    """The claim files of a unit by generation, {generation: path}: `name`.0.json, then one more for each takeover."""
+    out = {}
+    for p in glob.glob(os.path.join(glob.escape(cd), glob.escape(name) + ".*.json")):
+        g = os.path.basename(p)[len(name) + 1:-len(".json")]
+        if g.isdigit():
+            out[int(g)] = p
+    return out
+
+
+def claim(d, name):
+    """Claims the unit `name` of the part kept in folder d for this process (D205): True if it is now this process's,
+    False if another process holds it or it is left alone. A claim is a file in d/claims, `name`.G.json, that only one
+    process can make; the unit belongs to the process named in its latest generation G. A claim whose process has
+    ended (a worker stopped, or one that failed part way) is taken over by making generation G + 1, so that of two
+    workers taking over at once only one wins, and the next worker free takes the unit up, resuming from its recorded
+    runs; a claim still being written (empty, and made under two minutes ago) is left to the worker making it. A unit
+    taken over twice is left alone: a unit on which workers fail would otherwise stop them one after another, and the
+    phase, incomplete after its two starts, stops and says so (D201). A claim file that cannot be made for a moment
+    (held by another program) is tried again, up to three times in all, and then left for a later pass."""
+    cd = os.path.join(d, "claims")
+    os.makedirs(cd, exist_ok=True)
+    for _ in range(3):
+        gens = _generations(cd, name)
+        g = max(gens) + 1 if gens else 0
+        if gens:
+            top = gens[max(gens)]
+            try:
+                with open(top) as fh:
+                    info = json.load(fh)
+            except (OSError, ValueError):
+                info = None
+            if not (isinstance(info, dict) and "pid" in info and "t" in info):
+                info = None
+            if info is None:
+                try:
+                    if time.time() - os.path.getmtime(top) < 120.0:
+                        return False                   # being written by the worker that made it
+                except OSError:
+                    return False
+            elif info["pid"] == os.getpid():
+                return True
+            elif _claimant_alive(info["pid"], info["t"]):
+                return False
+            if g > 2:
+                return False                           # taken over twice already: left for the stop to report
+        try:
+            fd = os.open(os.path.join(cd, "%s.%d.json" % (name, g)), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            continue                                   # another worker made this generation first: look again
+        except OSError:
+            time.sleep(1.0)                            # held for a moment by another program (a scanner): again
+            continue
+        with os.fdopen(fd, "w") as fh:
+            json.dump({"pid": os.getpid(), "t": time.time(), "utc": _now()}, fh)
+            fh.flush()
+            os.fsync(fh.fileno())
+        return True
+    return False
+
+
 def work_c(part, worker, of):
+    """Part C's E3 searches. Each draw is taken, in the part's order, by whichever worker is free (D205): a worker
+    claims the first draw neither recorded nor claimed by a running worker, reads the records again, searches the draw
+    unless it has been recorded meanwhile, and goes on until no draw is left to it; `of` names only the number of
+    workers started."""
     d = os.path.join(RUNS, "partc")
     os.makedirs(d, exist_ok=True)
     log = MD.RunLog(d, worker)
-    done = thresholds("c")
     D = MD.design(N_PART_A[PT])
     path = os.path.join(d, "thr_w%d.jsonl" % worker)
     random150 = set(units("C150")) if part == "C" else None
-    for j in mine(units(part), worker, of):
-        if ("resolved", PT, j) in done:
-            continue
+    todo = units(part)
+    while True:
+        done = thresholds("c")
+        left = [j for j in todo if ("resolved", PT, j) not in done]
+        if not left:
+            return
         if stopped():
             print(_now(), "w%d" % worker, "stops: the stop file exists", flush=True)
             return
+        j = next((j for j in left if claim(d, "C%d" % j)), None)
+        if j is None:
+            print(_now(), "w%d" % worker, "ends: no draw left that it may take (each is held by a running worker or "
+                  "was taken over twice)", flush=True)
+            return
+        done = thresholds("c")
+        if ("resolved", PT, j) in done:
+            continue
         res = MD.threshold("resolved", PT, MD.pool_draw(D, j), log=log, label="partC_%d" % j)
         by = part if part != "C" else ("C150" if j in random150 else "C50")
         rec = dict(_compact(res), pool=j, chosen_by=by, worker=worker, finished_utc=_now())
