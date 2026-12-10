@@ -29,6 +29,7 @@ Usage:
   python3 src/stage17_partc_costs.py check-chain                   # D202 (1)'s stand-ins, results/stage17_partc_costs_chain_check.json
   python3 src/stage17_partc_costs.py relations                     # the fitted relations, once Part A's A and B and Part C's random 150 are in
   python3 src/stage17_partc_costs.py work --worker K --of W        # repetitions, resumable (results/stage17_runs/partc_costs/)
+  python3 src/stage17_partc_costs.py run-again --units B:PLAN:K ... # repetitions run again after a registered repair (D208)
   python3 src/stage17_partc_costs.py report                        # results/stage17_partc_costs.json
 """
 import os as _os
@@ -270,6 +271,7 @@ def run(X, rel, costs, budgets=BUDGETS_H, n_reps=N_REPS, plans=PLANS, n0=N_INIT,
                 reps.append(rep)
             row.update(summarise([r["estimate_J"] for r in reps], [r["target_J"] for r in reps]))
             row["not_converged"] = sum(1 for r in reps if r.get("converged") is False)
+            row["run_again"] = sum(1 for r in reps if "replaced" in r)
             row["wall_s"] = float(sum(r.get("wall_s", 0.0) for r in reps))
     return {"rows": rows, "budgets_h": list(budgets), "plans": [p for p in PLANS if p in plans], "n_reps": n_reps,
             "n0": n0, "r_min": R_MIN, "M": int(X.size), "costs_s": dict(costs)}
@@ -371,7 +373,13 @@ def _units():
     return [(b, plan, k) for b in BUDGETS_H for plan in PLANS for k in range(N_REPS)]
 
 
+RUN_AGAIN = "run_again_d208.jsonl"         # repetitions run again after D208's repair, beside the workers' records
+
+
 def _recorded():
+    """The recorded repetitions by (budget, plan, repetition): each worker's first record, replaced by its record in
+    RUN_AGAIN where it was run again after a registered repair, the record replaced kept with it under "replaced"
+    (D208). A repetition run again that was never recorded is an error."""
     done = {}
     for f in sorted(glob.glob(os.path.join(RUNS, "w*.jsonl"))):
         for line in open(f):
@@ -379,6 +387,17 @@ def _recorded():
             if line:
                 r = json.loads(line)
                 done.setdefault((int(r["budget_h"]), r["plan"], int(r["k"])), r)
+    again = os.path.join(RUNS, RUN_AGAIN)
+    if os.path.exists(again):
+        for line in open(again):
+            line = line.strip()
+            if line:
+                r = json.loads(line)
+                key = (int(r["budget_h"]), r["plan"], int(r["k"]))
+                if key not in done:
+                    raise RuntimeError("repetition %s was run again but never recorded" % (key,))
+                first = done[key]
+                done[key] = dict(r, replaced=first.get("replaced", first))
     return done
 
 
@@ -410,6 +429,34 @@ def work(worker, of):
         print(rep["finished_utc"], "w%d" % worker, b, plan, k, "%.1f s" % rep["wall_s"], flush=True)
 
 
+def run_again(units, X, rel, costs, n_e2=None, label="D208"):
+    """The repetitions `units`, each (budget, plan, repetition), computed again from their own streams after a
+    registered repair and appended to RUN_AGAIN with the decision that registered it, the machine and the time; the
+    report then uses them in place of their first records (D208). A repetition never recorded is an error, raised
+    before any is computed."""
+    import stage17_models as MD
+    done = _recorded()
+    units = [(int(b), plan, int(k)) for b, plan, k in units]
+    for u in units:
+        if u not in done:
+            raise RuntimeError("repetition %s was never recorded" % (u,))
+    X = np.asarray(X, dtype=float)
+    fX = tabulated_kde(X)
+    path = os.path.join(RUNS, RUN_AGAIN)
+    out = []
+    for b, plan, k in units:
+        c = counts(b, costs, X.size, n_e2=n_e2)[plan]
+        t0 = time.time()
+        rep = one(plan, X, fX, rel, c, b, k)
+        rep.update(budget_h=b, plan=plan, k=k, wall_s=time.time() - t0, run_again=label, machine=MD.machine(),
+                   finished_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        with open(path, "a") as fh:
+            fh.write(json.dumps(rep) + "\n")
+        out.append(rep)
+        print(rep["finished_utc"], "run again", b, plan, k, rep["estimate_J"], "%.1f s" % rep["wall_s"], flush=True)
+    return out
+
+
 def report():
     import stage17_partb as PBm
     d, rel = _load_rel()
@@ -425,15 +472,20 @@ def report():
                    "relations, not measured; the chain applies the paper's estimator twice; this study's "
                    "construction, not the paper's (D200 (7), D202)")
     out["relations"] = d
+    out["run_again"] = [{"budget_h": b, "plan": plan, "k": k, "decision": r.get("run_again"),
+                         "estimate_J": r["estimate_J"], "target_J": r["target_J"],
+                         "first_estimate_J": r["replaced"]["estimate_J"], "first_target_J": r["replaced"]["target_J"]}
+                        for (b, plan, k), r in sorted(done.items()) if "replaced" in r]
     json.dump(out, open(os.path.join(RES, "stage17_partc_costs.json"), "w"), indent=1)
     return out
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("check-chain", "relations", "work", "report"))
+    ap.add_argument("what", choices=("check-chain", "relations", "work", "run-again", "report"))
     ap.add_argument("--worker", type=int, default=1)
     ap.add_argument("--of", type=int, default=1)
+    ap.add_argument("--units", nargs="*", default=[], help="run-again: budget:plan:repetition, e.g. 100:lumped:11")
     a = ap.parse_args()
     if a.what == "check-chain":
         out = {"N1_400": chain_composition_check(), "N1_1600": chain_composition_check(n_reps=150, N1=1600)}
@@ -445,6 +497,13 @@ def main():
         relations()
     elif a.what == "work":
         work(a.worker, a.of)
+    elif a.what == "run-again":
+        import stage17_partb as PBm
+        import stage17_run as RUN
+        d, rel = _load_rel()
+        X, J, cnt = PBm.alg2_population()
+        units = [(int(u.split(":")[0]), u.split(":")[1], int(u.split(":")[2])) for u in a.units]
+        run_again(units, X, rel, d["costs_s"], n_e2=RUN.N0)
     else:
         report()
 

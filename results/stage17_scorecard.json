@@ -1,0 +1,135 @@
+{
+ "verdicts": [
+  {
+   "id": "P1",
+   "verdict": "fails",
+   "statistic": {
+    "S_K E2 M50_PT_Exp4": 0.0023348648362699,
+    "S_K EX M50_PT_Exp4": 0.1911377161366585,
+    "S_K E2 M50_ST_Exp3": 0.01652437433447937,
+    "S_K EX M50_ST_Exp3": 0.4541785822309283
+   },
+   "rule": "the first-order share of K below 0.15 for E2 and EX in each test",
+   "reason": null
+  },
+  {
+   "id": "P2",
+   "verdict": "fails",
+   "statistic": {
+    "C largest first_order E2 M50_PT_Exp4": true,
+    "C largest total E2 M50_PT_Exp4": true,
+    "C largest first_order EX M50_PT_Exp4": false,
+    "C largest total EX M50_PT_Exp4": false,
+    "R largest first_order E2 M50_ST_Exp3": true,
+    "R largest total E2 M50_ST_Exp3": true,
+    "R largest first_order EX M50_ST_Exp3": true,
+    "R largest total EX M50_ST_Exp3": false
+   },
+   "rule": "C has the largest first-order and total share of E2 and of EX in PT-Exp4, R in ST-Exp3",
+   "reason": null
+  },
+  {
+   "id": "P3",
+   "verdict": "holds",
+   "statistic": {
+    "rho M50_PT_Exp4": 0.7062157276918914,
+    "rho M50_ST_Exp3": 0.6270180038470978
+   },
+   "rule": "rho at least 0.70 in PT-Exp4, between 0.40 and 0.90 in ST-Exp3",
+   "reason": null
+  },
+  {
+   "id": "P4",
+   "verdict": "fails",
+   "statistic": {
+    "fraction M50_PT_Exp4": 0.628,
+    "fraction M50_ST_Exp3": 0.004
+   },
+   "rule": "EX above E2 in at least 80 % of the pool in PT-Exp4 and at most 5 % in ST-Exp3",
+   "reason": null
+  },
+  {
+   "id": "P5",
+   "verdict": "holds",
+   "statistic": {
+    "1 - q05/EX_nominal M50_PT_Exp4": 0.25073746312684375,
+    "1 - q05/EX_nominal M50_ST_Exp3": 0.2887537993920972
+   },
+   "rule": "1 - q_0.05 / EX_nominal in [0.05, 0.30] in each test",
+   "reason": null
+  },
+  {
+   "id": "P6",
+   "verdict": "fails",
+   "statistic": {
+    "gain M50_PT_Exp4": 0.8647811614590146,
+    "gain M50_ST_Exp3": 0.6169311647657223
+   },
+   "rule": "the optimal proposal's gain over random choice for the 5 % quantile at N = 150 in [0.8, 2.0] in each test",
+   "reason": null
+  },
+  {
+   "id": "P7",
+   "verdict": "fails",
+   "statistic": {
+    "inside 1 %": true,
+    "inside 5 %": false,
+    "inside 50 %": false
+   },
+   "rule": "Part B item 2's 1 %, 5 % and 50 % quantiles each inside the pool's 95 % interval",
+   "reason": null
+  },
+  {
+   "id": "P8",
+   "verdict": "holds",
+   "statistic": {
+    "median |d| random": 0.005479452054794498,
+    "fraction |d| <= 0.10 random": 1.0,
+    "median |d| lowest": 0.006527415143603221
+   },
+   "rule": "(a) median |d| at most 0.05 and at least 90 % within 0.10 in the random 150; (b) median |d| at most 0.10 in the lowest 50",
+   "reason": null
+  },
+  {
+   "id": "P9",
+   "verdict": "holds",
+   "statistic": {
+    "lumped M50_PT_Exp4": 0.004,
+    "section M50_PT_Exp4": 0.0,
+    "lumped M50_ST_Exp3": 0.0,
+    "section M50_ST_Exp3": 0.0
+   },
+   "rule": "at most 2 % of Part A's searches end as zero, above or failed, in each test and model",
+   "reason": null
+  },
+  {
+   "id": "P10",
+   "verdict": "fails",
+   "statistic": {
+    "C largest first-order EX/E2 M50_PT_Exp4": true,
+    "R largest first-order EX/E2 M50_ST_Exp3": false
+   },
+   "rule": "the largest first-order share of EX/E2 is C's in PT-Exp4 and R's in ST-Exp3",
+   "reason": null
+  },
+  {
+   "id": "P11",
+   "verdict": "holds",
+   "statistic": {
+    "weighted vs unweighted median EX M50_PT_Exp4": -0.05934718100890212,
+    "weighted vs unweighted median EX M50_ST_Exp3": 0.013201320132013201
+   },
+   "rule": "at least 5 % below in PT-Exp4, within 2 % in ST-Exp3",
+   "reason": null
+  },
+  {
+   "id": "P12",
+   "verdict": "holds",
+   "statistic": {
+    "sd on EX / sd on E2": 0.23407333163752436
+   },
+   "rule": "the residual standard deviation on EX less than half that on E2",
+   "reason": null
+  }
+ ]
+}

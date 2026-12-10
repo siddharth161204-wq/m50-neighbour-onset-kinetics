@@ -173,11 +173,15 @@ def optimal_unnorm(f_X, pieces, eps=1e-10):
     xa = np.array([p[0] for p in pieces]); xb = np.array([p[1] for p in pieces])
     ya = np.array([p[2] for p in pieces]); yb = np.array([p[3] for p in pieces])
     slope = (yb - ya) / (xb - xa)
+    y_lo, y_hi = np.minimum(ya, yb), np.maximum(ya, yb)
 
     def m(x):
+        """m on the piece holding x, held inside that piece's values as it is in exact arithmetic: at a piece's end
+        y_a + slope (x_b - x_a) can fall just outside them by rounding, and where that end is the least or greatest
+        value of m no piece then holds it and f_Ytilde, so the proposal, was zero there (D208)."""
         x = np.asarray(x, dtype=float)
         j = np.clip(np.searchsorted(xb, x, side="left"), 0, len(pieces) - 1)
-        return ya[j] + slope[j] * (x - xa[j])
+        return np.clip(ya[j] + slope[j] * (x - xa[j]), y_lo[j], y_hi[j])
 
     def f_ytilde(y):
         y = np.atleast_1d(np.asarray(y, dtype=float))
@@ -765,18 +769,30 @@ class Modified:
 
 # ------------------------------------------------------------------------------------------------ quantiles
 def quantile_of(cdf, p, lo, hi, tol=1e-10):
-    """The value q with cdf(q) = p, by bisection on a bracket [lo, hi] widened until it holds p (cdf increasing)."""
+    """The value q with cdf(q) = p, by bisection on a bracket [lo, hi] widened until it holds p (cdf increasing). Not
+    a number where the distribution function is not a number at an end of the bracket, or 200 doublings do not bring
+    it to p: there is no quantile, where the search had gone on to return the end of its widened bracket (D208)."""
     a, b = float(lo), float(hi)
     span = max(b - a, 1.0)
     for _ in range(200):
-        if cdf(np.array([a]))[0] <= p:
+        Fa = float(cdf(np.array([a]))[0])
+        if math.isnan(Fa):
+            return float("nan")
+        if Fa <= p:
             break
         a -= span; span *= 2
+    else:
+        return float("nan")
     span = max(b - a, 1.0)
     for _ in range(200):
-        if cdf(np.array([b]))[0] >= p:
+        Fb = float(cdf(np.array([b]))[0])
+        if math.isnan(Fb):
+            return float("nan")
+        if Fb >= p:
             break
         b += span; span *= 2
+    else:
+        return float("nan")
     for _ in range(300):
         c = 0.5 * (a + b)
         if cdf(np.array([c]))[0] < p:

@@ -222,6 +222,23 @@ def test_plr_proposal_monotone_and_not():
     ok("estimated optimal proposal from a piecewise linear fit")
 
 
+def test_optimal_proposal_positive_at_the_ends():
+    """D208: on its last piece m(x_R) is computed as y_a + slope (x_R - x_a), which rounding can put just outside
+    the piece's values; where m(x_R) is the least (or greatest) value of m, no piece then holds it, f_Ytilde(m(x_R))
+    is zero and the tabulated proposal's density at x_R was zero, so that a draw at x_R had an infinite weight (Part C
+    item 3's two failed repetitions). A fit with knots 0, 0.3, 0.9 and values 0, 1.1, -1.3 has that rounding at x_R =
+    0.9. Catches: m not held inside its own piece's values."""
+    xa, xb, ya, yb = 0.3, 0.9, 1.1, -1.3
+    assert ya + (yb - ya) / (xb - xa) * (xb - xa) < yb          # the rounding this test needs
+    un, m = MF.optimal_unnorm(phi_std, [(0.0, 0.3, 0.0, 1.1), (xa, xb, ya, yb)])
+    assert m(np.array([0.9]))[0] == yb, m(np.array([0.9]))
+    assert np.all(un(np.array([0.0, 0.45, 0.9])) > 0), un(np.array([0.0, 0.45, 0.9]))
+    p = MF.plr_proposal(_fit([0.0, 0.3, 0.9], [0.0, 1.1, -1.3]), phi_std, 0.0, 0.9)
+    assert isinstance(p, MF.OnGrid) and p.q[0] > 0 and p.q[-1] > 0, (p.q[0], p.q[-1])
+    assert p.pdf(np.array([0.9]))[0] > 0
+    ok("estimated optimal proposal positive at both ends of its range")
+
+
 def test_fit_plr_kink_and_line():
     """Continuous piecewise linear regression with the number of breakpoints chosen by AIC (Section 5.2, through the
     port of segmented). Data: a line of slope 2 that turns to slope -1 at x = 2.2 (away from segmented's start at the
@@ -500,6 +517,24 @@ def test_quantile_of_normal():
     q2 = MF.quantile_of(special.ndtr, 0.999, -1.0, 0.0)
     assert close(q2, 3.090232306167813, 1e-9), q2
     ok("quantile by bracket and bisection")
+
+
+def test_quantile_of_not_a_number():
+    """D208: where the distribution function is not a number at an end of the bracket, or 200 doublings of the
+    bracket do not bring it to p, there is no quantile, and the search says so rather than returning the end of its
+    widened bracket (near -1e64 J for Part C item 3's two failed repetitions). Catches: a distribution function that
+    is not a number taken as above p at either end, a bracket never found used for the bisection at either end."""
+    nan_cdf = lambda y: np.full(np.size(y), np.nan)
+    assert math.isnan(MF.quantile_of(nan_cdf, 0.05, 0.0, 1.0))
+    nan_left = lambda y: np.where(np.abs(np.asarray(y, dtype=float)) < 0.5, np.nan, special.ndtr(y))
+    assert math.isnan(MF.quantile_of(nan_left, 0.05, 0.0, 1.0))          # a number again further left
+    nan_right = lambda y: np.where(np.abs(np.asarray(y, dtype=float) - 1.0) < 0.5, np.nan, special.ndtr(y - 1.0))
+    assert math.isnan(MF.quantile_of(nan_right, 0.6, 0.0, 1.0))          # a number again further right
+    half = lambda y: np.full(np.size(y), 0.5)
+    assert math.isnan(MF.quantile_of(half, 0.05, 0.0, 1.0))      # never comes down to 0.05
+    assert math.isnan(MF.quantile_of(half, 0.95, 0.0, 1.0))      # never comes up to 0.95
+    assert close(MF.quantile_of(special.ndtr, 0.05, 0.0, 1.0), -1.6448536269514722, 1e-9)
+    ok("no quantile where the distribution function has none")
 
 
 # ------------------------------------------------------------------------------------------------ the paper's m3 case
@@ -2511,6 +2546,64 @@ def test_partc_costs_estimate_and_rmse():
     assert out["rows"]["50|section"]["computable"] is False
     assert out["rows"]["50|brute"]["n_used"] == 2 and out["rows"]["50|brute"]["rmse_J"] >= 0.0
     ok("a plan's estimate and its error")
+
+
+def test_partc_costs_run_again_replaces():
+    """D208: a repetition run again after a registered repair is recorded in a file of its own beside the workers'
+    records; it replaces its first record, which is kept with it under "replaced", and each row of the report counts
+    the repetitions run again; it is computed from its own stream, as at first; a repetition run again that was never
+    recorded is an error, whether met in the records or asked for. Catches: the first record kept over the one run
+    again, the record replaced lost, a row that does not count them, a repetition run again from another stream, a
+    stray repetition taken or computed."""
+    import stage17_partc_costs as PC
+    saved = PC.RUNS
+    tmp = tempfile.mkdtemp(prefix="s17again_")
+    try:
+        PC.RUNS = os.path.join(tmp, "partc_costs")
+        os.makedirs(PC.RUNS)
+        rec = lambda b, plan, k, e: json.dumps({"budget_h": b, "plan": plan, "k": k, "estimate_J": e,
+                                               "target_J": 5000.0, "converged": True}) + "\n"
+        with open(os.path.join(PC.RUNS, "w1.jsonl"), "w") as fh:
+            fh.write(rec(50, "brute", 0, -1e64) + rec(50, "brute", 1, 5100.0))
+        assert PC._recorded()[(50, "brute", 0)]["estimate_J"] == -1e64
+        with open(os.path.join(PC.RUNS, PC.RUN_AGAIN), "w") as fh:
+            fh.write(rec(50, "brute", 0, 5300.0))
+        done = PC._recorded()
+        assert done[(50, "brute", 0)]["estimate_J"] == 5300.0, done
+        assert done[(50, "brute", 0)]["replaced"]["estimate_J"] == -1e64, done
+        assert done[(50, "brute", 1)]["estimate_J"] == 5100.0 and "replaced" not in done[(50, "brute", 1)]
+        X, rel = _pc_standin(m=2000)
+        out = PC.run(X, rel, {"E2": 1.0, "EX": 300.0, "E3": 4000.0}, budgets=(50,), n_reps=2, plans=("brute",),
+                     done=done)
+        row = out["rows"]["50|brute"]
+        assert row["run_again"] == 1 and math.isclose(row["rmse_J"], math.sqrt((300.0 ** 2 + 100.0 ** 2) / 2.0)), row
+        costs = {"E2": 1.0, "EX": 300.0, "E3": 4000.0}
+        again = PC.run_again([(50, "brute", 1)], X, rel, costs)
+        c = PC.counts(50, costs, X.size)["brute"]
+        ref = PC.one("brute", X, PC.tabulated_kde(X), rel, c, 50, 1)
+        assert again[0]["estimate_J"] == ref["estimate_J"] and again[0]["run_again"] == "D208", (again, ref)
+        done = PC._recorded()
+        assert done[(50, "brute", 1)]["estimate_J"] == ref["estimate_J"], done
+        assert done[(50, "brute", 1)]["replaced"]["estimate_J"] == 5100.0, done
+        n_lines = len(open(os.path.join(PC.RUNS, PC.RUN_AGAIN)).readlines())
+        try:
+            PC.run_again([(50, "brute", 9)], X, rel, costs)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("a repetition never recorded was run again")
+        assert len(open(os.path.join(PC.RUNS, PC.RUN_AGAIN)).readlines()) == n_lines
+        with open(os.path.join(PC.RUNS, PC.RUN_AGAIN), "a") as fh:
+            fh.write(rec(50, "brute", 7, 1.0))
+        try:
+            PC._recorded()
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("a repetition run again that was never recorded was taken")
+    finally:
+        PC.RUNS = saved
+    ok("a repetition run again after a repair replaces its first record")
 
 
 def test_partc_costs_chain_composition():

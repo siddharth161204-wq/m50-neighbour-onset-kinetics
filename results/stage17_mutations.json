@@ -1,9 +1,9 @@
 {
  "what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_mutations": 286,
- "n_made": 286,
- "n_caught": 286,
+ "n_mutations": 300,
+ "n_made": 300,
+ "n_caught": 300,
  "mutations": [
   {
    "defect": "kernel estimate with the weights not normalised",
@@ -619,7 +619,7 @@
    "test": "test_search_ends_zero_above_and_failed",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_b1ozyqdi/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_b1ozyqdi/src/stage17_models.py\""
+   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_hu685fw5/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_hu685fw5/src/stage17_models.py\""
   },
   {
    "defect": "the specific heat applied to the cell's 65 g rather than the roll's 56 g",
@@ -1221,7 +1221,7 @@
    "test": "test_recheck_imports_nothing_of_the_stage",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'argparse', 'math', 'glob', 'numpy', 'json', 'scipy', 'os', 'sys'}"
+   "failure": "AssertionError: {'glob', 'numpy', 'scipy', 'sys', 'math', 'os', 'argparse', 'json'}"
   },
   {
    "defect": "ties not averaged",
@@ -1963,7 +1963,7 @@
    "test": "test_partc_costs_estimate_and_rmse",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': False, 'n_used': 0, 'n_not_finite': 2, 'not_converged': 2, 'wall_s': 2.0253827571868896}"
+   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': False, 'n_used': 0, 'n_not_finite': 2, 'not_converged': 2, 'wall_s': 1.5901107788085938}"
   },
   {
    "defect": "the composed weights not multiplied",
@@ -2006,6 +2006,104 @@
    "made": true,
    "caught": true,
    "failure": "AssertionError"
+  },
+  {
+   "defect": "Part A's records named by the hash of their draw again",
+   "test": "test_analysis_draws_compared_by_value",
+   "made": true,
+   "caught": true,
+   "failure": "RuntimeError: the record of M50_PT_Exp4 A 1 lumped is not the design's draw"
+  },
+  {
+   "defect": "Part C's records named by the hash of their draw again",
+   "test": "test_analysis_draws_compared_by_value",
+   "made": true,
+   "caught": true,
+   "failure": "RuntimeError: the record of pool position 1 is not the design's draw"
+  },
+  {
+   "defect": "a draw's values compared within a tolerance that takes another draw",
+   "test": "test_analysis_draws_compared_by_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'kin': [88, 95, 131], 'k_r': 1.0968327326444534, 'k_z': 24.994236715137546, 'c_roll': 1035.761067784595, 'h_c': 220.63410426134115}"
+  },
+  {
+   "defect": "a draw's values compared within an absolute tolerance",
+   "test": "test_analysis_draws_compared_by_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'kin': [88, 95, 131], 'k_r': 1.0968327326444534, 'k_z': 24.994236715137546, 'c_roll': 1035.761067784595, 'h_c': 220.63410426134115}"
+  },
+  {
+   "defect": "the kinetic columns not compared",
+   "test": "test_analysis_draws_compared_by_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'kin': [89, 95, 131], 'k_r': 1.0968327326444534, 'k_z': 24.994236715137546, 'c_roll': 1035.761067784595, 'h_c': 220.63410404070703}"
+  },
+  {
+   "defect": "a draw with a value the design's lacks taken",
+   "test": "test_analysis_draws_compared_by_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'kin': [88, 95, 131], 'k_r': 1.0968327326444534, 'k_z': 24.994236715137546, 'c_roll': 1035.761067784595, 'h_c': 220.63410404070703, 'extra': 1.0}"
+  },
+  {
+   "defect": "the laptop's hours multiplied by 1.40",
+   "test": "test_limit_count_of_part_a",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'test': 'M50_PT_Exp4', 'limit_h': 4.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 4, 'measured_h': {'vm': 3.5, 'LAPTOP-L491N5O5': 2.8}, 'counted_h': 7.42, 'passed_at': '2026-12-07T12:00:00Z', 'sample_ends_utc': {'A': '2026-12-07T11:00:00Z', 'B': '2026-12-07T12:30:00Z', '"
+  },
+  {
+   "defect": "this machine's hours divided by 1.40 too",
+   "test": "test_limit_count_of_part_a",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'test': 'M50_PT_Exp4', 'limit_h': 4.5, 'ratios': {'vm': 1.4, 'LAPTOP-L491N5O5': 1.4}, 'runs': 4, 'measured_h': {'vm': 3.5, 'LAPTOP-L491N5O5': 2.8}, 'counted_h': 4.5, 'passed_at': None, 'sample_ends_utc': {'A': '2026-12-07T11:00:00Z', 'B': '2026-12-07T12:30:00Z', 'AK': '2026-12-07T12"
+  },
+  {
+   "defect": "ST-Exp3's runs counted",
+   "test": "test_limit_count_of_part_a",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'test': 'M50_PT_Exp4', 'limit_h': 4.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 5, 'measured_h': {'vm': 3.5, 'LAPTOP-L491N5O5': 102.8}, 'counted_h': 76.92857142857143, 'passed_at': '2026-12-07T12:30:00Z', 'sample_ends_utc': {'A': '2026-12-07T11:00:00Z', 'B': '2026-12-0"
+  },
+  {
+   "defect": "the limit taken as passed when it is reached",
+   "test": "test_limit_count_of_part_a",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'test': 'M50_PT_Exp4', 'limit_h': 2.0, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 4, 'measured_h': {'vm': 3.5, 'LAPTOP-L491N5O5': 2.8}, 'counted_h': 5.5, 'passed_at': '2026-12-07T10:00:00Z', 'sample_ends_utc': {'A': '2026-12-07T11:00:00Z', 'B': '2026-12-07T12:30:00Z', 'A"
+  },
+  {
+   "defect": "a sample's end taken at its first search",
+   "test": "test_limit_count_of_part_a",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'test': 'M50_PT_Exp4', 'limit_h': 4.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 4, 'measured_h': {'vm': 3.5, 'LAPTOP-L491N5O5': 2.8}, 'counted_h': 5.5, 'passed_at': '2026-12-07T13:00:00Z', 'sample_ends_utc': {'A': '2026-12-07T10:00:00Z', 'B': '2026-12-07T11:30:00Z', 'A"
+  },
+  {
+   "defect": "a sample kept after one before it was left out",
+   "test": "test_limit_count_of_part_a",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'test': 'M50_PT_Exp4', 'limit_h': 4.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 4, 'measured_h': {'vm': 3.5, 'LAPTOP-L491N5O5': 2.8}, 'counted_h': 5.5, 'passed_at': '2026-12-07T13:00:00Z', 'sample_ends_utc': {'A': '2026-12-07T11:00:00Z', 'B': '2026-12-07T12:30:00Z', 'A"
+  },
+  {
+   "defect": "a sample with a search missing taken as complete",
+   "test": "test_limit_count_of_part_a",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "defect": "ST-Exp3's searches taken into a sample's end",
+   "test": "test_limit_count_of_part_a",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'test': 'M50_PT_Exp4', 'limit_h': 4.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 4, 'measured_h': {'vm': 3.5, 'LAPTOP-L491N5O5': 2.8}, 'counted_h': 5.5, 'passed_at': '2026-12-07T13:00:00Z', 'sample_ends_utc': {'A': None, 'B': None, 'AK': None, 'AR': None, 'AC': None}, '"
   }
  ]
 }
