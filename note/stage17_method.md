@@ -79,6 +79,12 @@ tests to recover a known kink, to be no worse than a brute-force search over bre
 limits, and to be deterministic. One property of the method is worth stating because it is not a defect of the port:
 on data that are a straight line, the criterion with `segmented` often prefers a breakpoint where there is none.
 
+Added on 10 December 2026 (DECISIONS.md D209): `segmented` scores and draws the fit it returns as least squares on
+the line and the hinges at its final breakpoints, with the step terms of its last model set to zero (`segmented.lm`,
+after its check for coefficients that are not available). The port first kept that last model's own coefficients and
+residual sum of squares, which differ from these wherever the iteration has not converged. It was repaired, with a
+test that holds the fit to least squares at its breakpoints, before the parts that use the fit were computed again.
+
 ## 6. The tails
 
 Beyond the extreme values of Y the kernel estimate has nothing to work with, so Section 4 replaces it there. Two

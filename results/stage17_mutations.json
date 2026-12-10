@@ -1,9 +1,9 @@
 {
  "what": "Each defect a Stage 17 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_mutations": 311,
- "n_made": 311,
- "n_caught": 311,
+ "n_mutations": 324,
+ "n_made": 324,
+ "n_caught": 324,
  "mutations": [
   {
    "defect": "kernel estimate with the weights not normalised",
@@ -122,7 +122,7 @@
    "test": "test_fit_plr_kink_and_line",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: 5"
+   "failure": "AssertionError: 3"
   },
   {
    "defect": "Muggeo's update in the wrong direction",
@@ -144,6 +144,27 @@
    "made": true,
    "caught": true,
    "failure": "AssertionError"
+  },
+  {
+   "defect": "the final model's own coefficients and sum of squares kept, its step terms left in (the port before D209)",
+   "test": "test_plr_fit_is_least_squares_at_its_breakpoints",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1, array([0.10744794, 1.00812747, 0.97887253]), array([0.11923211, 1.00422608, 0.79926833]))"
+  },
+  {
+   "defect": "the score from least squares at the breakpoints but the curve from the final model",
+   "test": "test_plr_fit_is_least_squares_at_its_breakpoints",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1, array([0.10744794, 1.00812747, 0.97887253]), array([0.11923211, 1.00422608, 0.79926833]))"
+  },
+  {
+   "defect": "the curve from least squares at the breakpoints but the score from the final model",
+   "test": "test_plr_fit_is_least_squares_at_its_breakpoints",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1, 10.855121893114244, 10.888608895014634)"
   },
   {
    "defect": "pool value picked twice",
@@ -619,7 +640,49 @@
    "test": "test_search_ends_zero_above_and_failed",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_ehre3jwu/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_ehre3jwu/src/stage17_models.py\""
+   "failure": "AssertionError: {'status': 'above', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_l44q5s0z/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_l44q5s0z/src/stage17_models.py\""
+  },
+  {
+   "defect": "a supposed outcome taken for the run's own",
+   "test": "test_search_with_runs_ahead_is_the_search",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.0, {'status': 'zero', 'lo_J': 0.0, 'hi_J': 0.0, 'E_J': 0.0, 'runs': [{'E_J': 8000.0, 'event': True, 't_s': 108.0, 'peak_C': 280.0, 'wall_s': 0.0, 'from_record': False}, {'E_J': 5333.333333333333, 'event': True, 't_s': 105.333333333, 'peak_C': 253.33333333, 'wall_s': 0.0, 'from_rec"
+  },
+  {
+   "defect": "a run made ahead at the energy asked for, not its own",
+   "test": "test_search_with_runs_ahead_is_the_search",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.0, [{'E_J': 8000.0, 'event': True, 't_s': 108.0, 'peak_C': 280.0, 'wall_s': 0.0, 'from_record': False}, {'E_J': 5333.333333333333, 'event': True, 't_s': 108.0, 'peak_C': 280.0, 'wall_s': 0.0, 'from_record': False}, {'E_J': 3555.555555555555, 'event': True, 't_s': 105.333333333, 'p"
+  },
+  {
+   "defect": "a run made ahead and never asked for recorded in the run log",
+   "test": "test_search_with_runs_ahead_is_the_search",
+   "made": true,
+   "caught": true,
+   "failure": "FloatingPointError: integration broke"
+  },
+  {
+   "defect": "a run read from the log marked as made in the call",
+   "test": "test_search_with_runs_ahead_is_the_search",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [{'E_J': 8000.0, 'event': True, 't_s': 108.0, 'peak_C': 280.0, 'wall_s': 0.0, 'from_record': False}, {'E_J': 5333.333333333333, 'event': True, 't_s': 105.333333333, 'peak_C': 253.33333333, 'wall_s': 0.0, 'from_record': False}, {'E_J': 3555.555555555555, 'event': False, 't_s': None, '"
+  },
+  {
+   "defect": "the runs made ahead on a path the search has left not cancelled",
+   "test": "test_search_with_runs_ahead_is_the_search",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0"
+  },
+  {
+   "defect": "a run that raised taken as a run without the event",
+   "test": "test_search_with_runs_ahead_is_the_search",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (3000.0, {'status': 'failed', 'failed_at_J': 3555.555555555555, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage17_mut_duquez8z/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp/stage17_mut_duquez8z/sr"
   },
   {
    "defect": "the specific heat applied to the cell's 65 g rather than the roll's 56 g",
@@ -934,7 +997,7 @@
    "test": "test_run_part_c_free_worker_takes_next_draw",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {1: 0, 2: 9, 3: 0}"
+   "failure": "AssertionError: {1: 9, 2: 0, 3: 0}"
   },
   {
    "defect": "a claim of a running process taken",
@@ -1221,7 +1284,7 @@
    "test": "test_recheck_imports_nothing_of_the_stage",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'json', 'glob', 'math', 'scipy', 'os', 'sys', 'argparse', 'numpy'}"
+   "failure": "AssertionError: {'argparse', 'sys', 'os', 'numpy', 'math', 'glob', 'json', 'scipy'}"
   },
   {
    "defect": "ties not averaged",
@@ -1707,6 +1770,34 @@
    "failure": "AssertionError: ('uniform', 0.01)"
   },
   {
+   "defect": "the searches made one run at a time when runs ahead are asked for",
+   "test": "test_partb_item2_driver_with_runs_ahead",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (70, 0)"
+  },
+  {
+   "defect": "the pool of runs made ahead left running",
+   "test": "test_partb_item2_driver_with_runs_ahead",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: the pool not the one made, or left running"
+  },
+  {
+   "defect": "a pool of another size than asked",
+   "test": "test_partb_item2_driver_with_runs_ahead",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [(4, <concurrent.futures.thread.ThreadPoolExecutor object at 0x7f2440ed8ec0>)]"
+  },
+  {
+   "defect": "the unused runs recorded under a run log's name",
+   "test": "test_partb_item2_driver_with_runs_ahead",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: /tmp/s17alg2ahead_4jtqj0vz/partb_alg2/runs_wahead.jsonl"
+  },
+  {
    "defect": "a failed E2 entered as a value",
    "test": "test_partb_item2_driver_records_and_resumes",
    "made": true,
@@ -1963,7 +2054,7 @@
    "test": "test_partc_costs_estimate_and_rmse",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': False, 'n_used': 0, 'n_not_finite': 2, 'not_converged': 2, 'run_again': 0, 'wall_s': 1.8683900833129883}"
+   "failure": "AssertionError: {'E2': 0, 'EX': 300, 'E3': 22, 'N': [300, 7], 'r': [None, 1], 'computable': False, 'n_used': 0, 'n_not_finite': 2, 'not_converged': 2, 'run_again': 0, 'wall_s': 1.1143476963043213}"
   },
   {
    "defect": "the composed weights not multiplied",
@@ -2173,7 +2264,7 @@
    "test": "test_partc_costs_run_again_replaces",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ([{'estimate_J': 6285.3915434960445, 'target_J': 6267.506167707758, 'converged': None, 'budget_h': 50, 'plan': 'brute', 'k': 1, 'wall_s': 0.0004489421844482422, 'run_again': 'D208', 'machine': {'host': 'vm', 'cpu': 'Intel(R) Xeon(R) Processor @ 2.10GHz', 'cores': 4, 'python': '3.13.1"
+   "failure": "AssertionError: ([{'estimate_J': 6285.3915434960445, 'target_J': 6267.506167707758, 'converged': None, 'budget_h': 50, 'plan': 'brute', 'k': 1, 'wall_s': 0.0005621910095214844, 'run_again': 'D208', 'machine': {'host': 'vm', 'cpu': 'Intel(R) Xeon(R) Processor @ 2.30GHz', 'cores': 4, 'python': '3.13.1"
   },
   {
    "defect": "a repetition never recorded computed when asked for",
