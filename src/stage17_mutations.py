@@ -17,7 +17,7 @@ ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "results", "stage17_mutations.json")
 FILES = ["stage17_mf.py", "stage17_authors_run.py", "stage17_shares.py", "stage17_models.py", "stage17_run.py",
          "stage17_a0.py", "stage17_partb.py", "stage17_parta.py", "stage17_laptop.py", "stage17_analysis.py",
-         "stage17_partc_costs.py", "stage17_recheck.py", "test_stage17.py"]
+         "stage17_partc_costs.py", "stage17_recheck.py", "stage17_limit_count.py", "test_stage17.py"]
 SKIP_TOP = {"src", ".git"}                    # every other top-level entry is linked beside the copy
 
 # (module, test that must fail, text in the module, its replacement, the defect)
@@ -743,6 +743,33 @@ MUTATIONS = [
      '{"q": [float(v) for v in F], "F": [float(v) for v in q]}', "a repetition's quantiles kept as its distribution"),
     ("stage17_analysis.py", "test_analysis_part_b1_keeps_every_repetition",
      '"positions": [int(j) for j in pop["positions"]]', '"positions": []', "the population's positions not carried"),
+    # a record's draw compared with the design's by value (D207)
+    ("stage17_analysis.py", "test_analysis_draws_compared_by_value", '                if not same_draw(r["draw"], D[s][i]):',
+     '                if r["draw_key"] != MD.draw_key(D[s][i]):', "Part A's records named by the hash of their draw again"),
+    ("stage17_analysis.py", "test_analysis_draws_compared_by_value", '        if not same_draw(r["draw"], MD.pool_draw(D, j)):',
+     '        if r["draw_key"] != MD.draw_key(MD.pool_draw(D, j)):', "Part C's records named by the hash of their draw again"),
+    ("stage17_analysis.py", "test_analysis_draws_compared_by_value", "REL_TOL_DRAW = 1e-12 ", "REL_TOL_DRAW = 1e-06 ",
+     "a draw's values compared within a tolerance that takes another draw"),
+    ("stage17_analysis.py", "test_analysis_draws_compared_by_value", "rel_tol=rel, abs_tol=0.0)", "rel_tol=rel, abs_tol=1e-3)",
+     "a draw's values compared within an absolute tolerance"),
+    ("stage17_analysis.py", "test_analysis_draws_compared_by_value", "            if list(r) != list(v):\n                return False\n",
+     "            if list(r) != list(v):\n                pass\n", "the kinetic columns not compared"),
+    ("stage17_analysis.py", "test_analysis_draws_compared_by_value", "    if set(rec) != set(des):\n", "    if not set(rec) >= set(des):\n",
+     "a draw with a value the design's lacks taken"),
+    # the count of D203 (5) applied to Part A's records (D207)
+    ("stage17_limit_count.py", "test_limit_count_of_part_a", 'rows.append((r["finished_utc"], h / hosts[host]))',
+     'rows.append((r["finished_utc"], h * hosts[host]))', "the laptop's hours multiplied by 1.40"),
+    ("stage17_limit_count.py", "test_limit_count_of_part_a", 'HOSTS = {"vm": 1.0, "LAPTOP-L491N5O5": LAPTOP_RATIO}',
+     'HOSTS = {"vm": LAPTOP_RATIO, "LAPTOP-L491N5O5": LAPTOP_RATIO}', "this machine's hours divided by 1.40 too"),
+    ("stage17_limit_count.py", "test_limit_count_of_part_a", '        if r["test"] != test:\n            continue\n', '', "ST-Exp3's runs counted"),
+    ("stage17_limit_count.py", "test_limit_count_of_part_a", "total > limit_h", "total >= limit_h", "the limit taken as passed when it is reached"),
+    ("stage17_limit_count.py", "test_limit_count_of_part_a", "max(times[s])", "min(times[s])", "a sample's end taken at its first search"),
+    ("stage17_limit_count.py", "test_limit_count_of_part_a", "            break\n        kept += list(group)\n", "            continue\n        kept += list(group)\n",
+     "a sample kept after one before it was left out"),
+    ("stage17_limit_count.py", "test_limit_count_of_part_a", "len(times.get(s, ())) == 2 * n", "len(times.get(s, ())) > 0",
+     "a sample with a search missing taken as complete"),
+    ("stage17_limit_count.py", "test_limit_count_of_part_a", "        if t == test:\n            times", "        if True:\n            times",
+     "ST-Exp3's searches taken into a sample's end"),
 ]
 
 

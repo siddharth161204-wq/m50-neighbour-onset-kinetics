@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "C:\Users\Siddharth\Downloads\m50_stage5\repo17\src\stage17_partc_costs.py", line 453, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Siddharth\Downloads\m50_stage5\repo17\src\stage17_partc_costs.py", line 447, in main
+    work(a.worker, a.of)
+    ~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Siddharth\Downloads\m50_stage5\repo17\src\stage17_partc_costs.py", line 392, in work
+    fX = tabulated_kde(X)
+  File "C:\Users\Siddharth\Downloads\m50_stage5\repo17\src\stage17_partc_costs.py", line 149, in tabulated_kde
+    dens = MF.kde_pdf(grid, X, np.ones(X.size), h)
+  File "C:\Users\Siddharth\Downloads\m50_stage5\repo17\src\stage17_mf.py", line 47, in kde_pdf
+    out[a:a + chunk] = (np.exp(-0.5 * u * u) * wn[None, :]).sum(axis=1) * INV_SQRT2PI / (h * Y.size)
+                               ~~~~~~~~~^~~
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 1.53 GiB for an array with shape (4096, 50000) and data type float64

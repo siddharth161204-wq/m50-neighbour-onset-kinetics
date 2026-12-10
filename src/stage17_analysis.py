@@ -43,6 +43,7 @@ GRID = np.arange(0.0, 25000.0 + 1e-6, 25.0)   # the energies at which the distri
 N_BOOT = 2000                                  # resamples for the bands and the shares' intervals (predictions)
 GROUPS = ("K", "R", "C")
 VALUE = ("bracket", "zero")                    # a search that ended in a value
+REL_TOL_DRAW = 1e-12                           # a record's draw against the design's (D207)
 
 
 def ex_nominal(test):
@@ -51,10 +52,30 @@ def ex_nominal(test):
 
 
 # ------------------------------------------------------------------------------------------------ the records
+def same_draw(rec, des, rel=REL_TOL_DRAW):
+    """Whether a record's draw is the design's: the same names, the same kinetic columns, every other value within a
+    relative rel (D207). The records name a draw by a hash of its values (`stage17_models.draw_key`), which a
+    difference in the last bit changes; the laptop's C library computes the contact h_c = exp(...) differently in
+    the last bit from this machine's for 4 of the pool's 500 draws, so the values are compared, not the hash."""
+    if set(rec) != set(des):
+        return False
+    for k, v in des.items():
+        r = rec[k]
+        if isinstance(v, (tuple, list)) or isinstance(r, (tuple, list)):
+            if list(r) != list(v):
+                return False
+        elif r is None or v is None:
+            if not (r is None and v is None):
+                return False
+        elif not math.isclose(float(r), float(v), rel_tol=rel, abs_tol=0.0):
+            return False
+    return True
+
+
 def load_part_a(test):
     """Part A's records of one test as arrays per sample, in the design's order: {"n", "samples": {s: {"E2",
     "E2_status", "EX", "EX_status", "draws", "complete"}}}, a search not yet recorded NaN with status None. Each
-    record's draw must be the design's (its key is compared)."""
+    record's draw must be the design's (its values are compared, `same_draw`)."""
     n = RUN.N_PART_A[test]
     D = MD.design(n)
     thr = RUN.thresholds("a")
@@ -67,7 +88,7 @@ def load_part_a(test):
                 r = thr.get((model, test, s, i))
                 if r is None:
                     continue
-                if r["draw_key"] != MD.draw_key(D[s][i]):
+                if not same_draw(r["draw"], D[s][i]):
                     raise RuntimeError("the record of %s %s %d %s is not the design's draw" % (test, s, i, model))
                 S[key + "_status"][i] = r["status"]
                 S[key][i] = np.nan if r.get("E_J") is None else float(r["E_J"])
@@ -258,13 +279,13 @@ def part_c_statistics(E3, s3, EX, sx, E2, s2, random_pos, lowest_pos):
 
 def part_c_inputs(m):
     """E3 and its search's status by pool position (m positions) in PT-Exp4, from Part C's records: not a number and
-    None where a position has not been searched. Refuses a record whose draw is not the design's."""
+    None where a position has not been searched. Refuses a record whose draw is not the design's (`same_draw`)."""
     c = RUN.thresholds("c")
     E3 = np.full(m, np.nan)
     s3 = [None] * m
     D = MD.design(RUN.N_PART_A[PT])
     for (model, test, j), r in c.items():
-        if r["draw_key"] != MD.draw_key(MD.pool_draw(D, j)):
+        if not same_draw(r["draw"], MD.pool_draw(D, j)):
             raise RuntimeError("the record of pool position %d is not the design's draw" % j)
         s3[j] = r["status"]
         E3[j] = np.nan if r.get("E_J") is None else float(r["E_J"])

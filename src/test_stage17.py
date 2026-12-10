@@ -2060,6 +2060,122 @@ def test_analysis_loads_part_a_in_the_design_order():
     ok("Part A's records read back in the design's order")
 
 
+def test_analysis_draws_compared_by_value():
+    """A record's draw is the design's when its values are (`stage17_analysis.same_draw`): the same names, the
+    kinetic columns equal, every other value within a relative 1e-12. The laptop's C library computes the contact's
+    exp differently in the last bit from this machine's for 4 of the pool's 500 draws, which changes a record's key,
+    a hash of the values, and not its draw (D207). Part A's and Part C's loaders take such a record and refuse one
+    whose contact differs by a relative 1e-9 or whose kinetic columns differ. Catches: the hash compared again in
+    either loader, a tolerance that takes another draw, an absolute tolerance, the kinetic columns not compared, a
+    draw with a value the design's lacks taken."""
+    import stage17_analysis as AN
+    d = MD.design(3)["A"][1]
+    rec = json.loads(json.dumps(d))                          # as the records hold it: the kinetic columns a list
+    bit = dict(rec, h_c=math.nextafter(rec["h_c"], math.inf))
+    assert AN.same_draw(rec, d) and AN.same_draw(bit, d) and MD.draw_key(bit) != MD.draw_key(d)
+    other_kin = dict(rec, kin=[rec["kin"][0] + 1] + list(rec["kin"][1:]))
+    for bad in (dict(rec, h_c=rec["h_c"] * (1 + 1e-9)), dict(rec, k_z=rec["k_z"] * (1 - 1e-9)), other_kin,
+                {k: v for k, v in rec.items() if k != "c_roll"}, dict(rec, extra=1.0)):
+        assert not AN.same_draw(bad, d), bad
+    saved = (RUN.RUNS, dict(RUN.N_PART_A), MD.threshold)
+    tmp = tempfile.mkdtemp(prefix="s17draw_")
+    try:
+        RUN.RUNS = tmp
+        RUN.N_PART_A[RUN.PT] = 3
+        RUN.N_PART_A[RUN.ST] = 2
+        MD.threshold = _fake_threshold
+        RUN.work_a(1, 1)
+        d_a = os.path.join(tmp, "parta")
+        paths = [os.path.join(d_a, f) for f in sorted(os.listdir(d_a)) if f.startswith("thr_w")]
+        lines = {p_: [json.loads(x) for x in open(p_) if x.strip()] for p_ in paths}
+
+        def rewrite(h_c):                    # PT's lumped record of A 1 at another contact, named as the laptop does
+            for p_, recs in lines.items():
+                with open(p_, "w") as f:
+                    for r in recs:
+                        if (r["model"], r["test"], r["sample"], r["i"]) == ("lumped", RUN.PT, "A", 1):
+                            r = dict(r, draw=dict(r["draw"], h_c=h_c))
+                            r["draw_key"] = MD.draw_key(r["draw"])
+                        f.write(json.dumps(r) + "\n")
+        rewrite(bit["h_c"])
+        part = AN.load_part_a(RUN.PT)
+        assert part["samples"]["A"]["E2_status"][1] == "bracket" and part["samples"]["A"]["complete"]
+        rewrite(rec["h_c"] * (1 + 1e-9))
+        try:
+            AN.load_part_a(RUN.PT)
+            raise AssertionError("Part A: a record of another draw taken")
+        except RuntimeError as e:
+            assert "not the design's draw" in str(e), e
+        os.makedirs(os.path.join(tmp, "partc"))
+
+        def c_record(draw):                  # Part C's record of pool position 1, A's draw 1
+            r = {"model": "resolved", "test": RUN.PT, "pool": 1, "status": "bracket", "E_J": 5000.0, "draw": draw,
+                 "draw_key": MD.draw_key(draw)}
+            with open(os.path.join(tmp, "partc", "thr_w1.jsonl"), "w") as f:
+                f.write(json.dumps(r) + "\n")
+        c_record(bit)
+        assert AN.part_c_inputs(6)["E3_status"][1] == "bracket"
+        c_record(other_kin)
+        try:
+            AN.part_c_inputs(6)
+            raise AssertionError("Part C: a record of another draw taken")
+        except RuntimeError as e:
+            assert "not the design's draw" in str(e), e
+    finally:
+        RUN.RUNS, MD.threshold = saved[0], saved[2]
+        RUN.N_PART_A.clear(); RUN.N_PART_A.update(saved[1])
+    ok("a record's draw compared with the design's by value")
+
+
+def test_limit_count_of_part_a():
+    """The count of D203 (5) on stand-in records (`stage17_limit_count.count`): each run of PT-Exp4's Part A counted
+    at its wall time divided by 1.40 where the laptop made it and as it is where this machine made it, ST-Exp3's runs
+    not counted, the limit passed by the run that takes the total above it (reaching it is not passing it), and the
+    samples kept the longest run of A and B, then AK, AR and AC, whose searches had all ended by then; under the
+    limit every sample is kept, a sample with a search missing is not complete, and a run on another machine is
+    refused. Catches: the laptop's hours multiplied by 1.40, this machine's divided, ST-Exp3's runs counted, the
+    limit passed when reached, a sample's end taken at its first search, a sample kept after one before it was left
+    out, a sample with a search missing taken as complete."""
+    import stage17_limit_count as LC
+    L, V, PT_, ST_ = "LAPTOP-L491N5O5", "vm", RUN.PT, RUN.ST
+
+    def run(host, test, wall_s, t):
+        return {"machine": {"host": host}, "test": test, "out": {"wall_s": float(wall_s)}, "finished_utc": t}
+    runs = [run(V, PT_, 7200, "2026-12-07T10:00:00Z"),       # 2 h here: 2
+            run(L, PT_, 10080, "2026-12-07T12:00:00Z"),      # 2.8 laptop hours: 2.8 / 1.4 = 2, so 4
+            run(L, ST_, 360000, "2026-12-07T12:30:00Z"),     # ST-Exp3: not counted
+            run(V, PT_, 3600, "2026-12-07T13:00:00Z"),       # 5
+            run(V, PT_, 1800, "2026-12-07T14:00:00Z")]       # 5.5
+
+    def searches(ends, n=2):                    # each sample's lumped searches end an hour before its last
+        out = {}
+        for s_, t in ends.items():
+            first = "%s%02d%s" % (t[:11], int(t[11:13]) - 1, t[13:])
+            for i in range(n):
+                out[("lumped", PT_, s_, i)] = {"finished_utc": first}
+                out[("section", PT_, s_, i)] = {"finished_utc": t}
+                out[("lumped", ST_, s_, i)] = {"finished_utc": "2026-12-09T00:00:00Z"}
+        return out
+    ends = {"A": "2026-12-07T11:00:00Z", "B": "2026-12-07T12:30:00Z", "AK": "2026-12-07T12:59:59Z",
+            "AR": "2026-12-07T13:00:01Z", "AC": "2026-12-07T11:30:00Z"}
+    c = LC.count(runs, searches(ends), 2, limit_h=4.5)
+    assert c["counted_h"] == 5.5 and c["measured_h"] == {L: 2.8, V: 3.5} and c["runs"] == 4, c
+    assert c["passed_at"] == "2026-12-07T13:00:00Z" and c["kept"] == ["A", "B", "AK"], c
+    c = LC.count(runs, searches(ends), 2, limit_h=2.0)
+    assert c["passed_at"] == "2026-12-07T12:00:00Z" and c["kept"] == [], c      # reached at 10:00, passed at 12:00
+    c = LC.count(runs, searches(ends), 2, limit_h=6.0)
+    assert c["passed_at"] is None and c["kept"] == ["A", "B", "AK", "AR", "AC"], c
+    gone = searches(ends)
+    del gone[("lumped", PT_, "AK", 1)]
+    assert LC.count(runs, gone, 2, limit_h=6.0)["kept"] == ["A", "B"]
+    try:
+        LC.count(runs + [run("elsewhere", PT_, 60, "2026-12-07T15:00:00Z")], searches(ends), 2)
+        raise AssertionError("a run on an unknown machine counted")
+    except ValueError:
+        pass
+    ok("the count of D203 (5) on Part A's records")
+
+
 def test_analysis_pool_statistics_by_hand():
     """The pool's statistics (predictions, How each statistic is computed), worked by hand on eight draws. EX: 1,500,
     1,800, 900, an above, 4,100, 2,000, 4,500 and 7,000 J; E2: 1,000, 2,000, a zero, 3,000, 4,000, a failed search,
