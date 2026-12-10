@@ -395,14 +395,20 @@ def _seg_boot(y, z, k, rng):
             mjk = (hi_set.min() if hi_set.size else 0.0) + 1e6 * (nj[j + 2] <= 1 if hi_set.size else nj[j + 1] <= 1)
             ps[j] += (Mjk - ps[j] - 1e-4) if abs(Mjk - ps[j]) < abs(mjk - ps[j]) else (mjk - ps[j] + 1e-4)
         o0 = _seg_fit(y, z, ps, alpha, it_max=0)
-    # segmented.lm's final model is lm(y ~ x + U + V x beta): a fit with an aliased coefficient there stops; its
-    # residual sum of squares is what extractAIC scores, and predict uses its intercept, slope and slope changes
+    # segmented.lm's final model is lm(y ~ x + U + V x beta): a fit with an aliased coefficient there stops. It is fitted
+    # for that check and the breakpoints' standard errors only: segmented.lm then gives it the coefficients of x and of
+    # the hinges U from seg.lm.fit's last fit, least squares on x and U at the final breakpoints, sets the step
+    # coefficients to 0 and takes that fit's fitted values and residuals (R/segmented.lm.R, after the check for NA
+    # coefficients). So extractAIC scores the residual sum of squares of least squares at the breakpoints, and predict
+    # draws that fit. Keeping the final model's own coefficients and sum of squares instead left the step terms in
+    # wherever the best fit found had not converged (D209).
     psi = np.sort(o0["psi"])
     U = _seg_U(z, psi)
     beta = o0["coef"][2:2 + k]
     Vxb = -(z[:, None] > psi[None, :]).astype(float) * beta[None, :]
-    coefF, ssF = _lsq(np.column_stack([np.ones(n), z - z.min(), U, Vxb]), y)
-    return {"psi": psi, "ss": ssF, "coef": coefF[:2 + k], "it": o0.get("it")}
+    _lsq(np.column_stack([np.ones(n), z - z.min(), U, Vxb]), y)
+    coefF, ssF = _lsq(np.column_stack([np.ones(n), z - z.min(), U]), y)
+    return {"psi": psi, "ss": ssF, "coef": coefF, "it": o0.get("it")}
 
 
 def fit_plr(x, y, max_breaks=5, rng=None):

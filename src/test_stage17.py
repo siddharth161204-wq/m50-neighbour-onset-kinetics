@@ -289,6 +289,51 @@ def test_segmented_limits_breakpoints():
     ok("segmented's limits on breakpoints")
 
 
+def test_plr_fit_is_least_squares_at_its_breakpoints():
+    """segmented.lm (2.3-0, R/segmented.lm.R, after its check for NA coefficients) fits its final model with the hinge
+    and step columns only to stop on an aliased one and to give the breakpoints' standard errors; it then takes the
+    coefficients of x and of the hinges from seg.lm.fit's last fit, least squares on x and the hinges at the final
+    breakpoints, sets the step coefficients to 0, and takes that fit's fitted values and residuals. So extractAIC scores
+    the residual sum of squares of least squares at the breakpoints, and predict draws that fit (D209). Data: 40 points
+    of a line with noise (x uniform on 0 to 10, y = x + N(0, 0.5^2), both to 2 decimals, stream 0), on which the best fit
+    the restarts find is not converged at any k from 1 to 5. For every k that does not stop, the fit's coefficients and
+    its sum of squares are least squares at its breakpoints, and AIC scores that sum of squares; the fit AIC keeps has
+    its values at the knots and its residual sum of squares from that least squares. Catches: the final model's own
+    coefficients and sum of squares kept (the step terms left in: at k = 2 the curve lies 1.02 from least squares and
+    the score is 9.72 against 10.06)."""
+    rng = np.random.default_rng(0)
+    x = np.round(rng.uniform(0.0, 10.0, 40), 2)
+    y = np.round(x + rng.normal(0.0, 0.5, 40), 2)
+    n = x.size
+    aic = {}
+    for k in range(1, 6):
+        try:
+            f = MF._seg_boot(y, x, k, np.random.default_rng(MF._r_seed(y)))
+        except MF.SegError:
+            continue
+        psi = np.sort(np.asarray(f["psi"], dtype=float))
+        A = np.column_stack([np.ones(n), x - x.min(), MF._seg_U(x, psi)])
+        c = np.linalg.lstsq(A, y, rcond=None)[0]
+        ss = float(np.sum((y - A @ c) ** 2))
+        assert np.allclose(np.asarray(f["coef"], dtype=float), c, rtol=1e-9, atol=1e-9), (k, f["coef"], c)
+        assert abs(f["ss"] - ss) <= 1e-9 * ss, (k, f["ss"], ss)
+        aic[k] = n * math.log(ss / n) + 2.0 * (2 + 2 * k)
+    assert len(aic) >= 3, aic
+    fit = MF.fit_plr(x, y)
+    for k, a in aic.items():
+        assert abs(fit["aic"][k] - a) < 1e-9, (k, fit["aic"][k], a)
+    psi = np.asarray(fit["psi"], dtype=float)
+    A = np.column_stack([np.ones(n), x - x.min(), MF._seg_U(x, psi)])
+    c = np.linalg.lstsq(A, y, rcond=None)[0]
+    rss = float(np.sum((y - A @ c) ** 2))
+    kn = np.asarray(fit["knots"], dtype=float)
+    Ak = np.column_stack([np.ones(kn.size), kn - x.min(), MF._seg_U(kn, psi)])
+    assert np.allclose(np.asarray(fit["values"], dtype=float), Ak @ c, rtol=0, atol=1e-9), (fit["values"], Ak @ c)
+    assert abs(fit["rss"] - rss) <= 1e-9 * rss, (fit["rss"], rss)
+    assert abs(fit["aic"][fit["k"]] - (n * math.log(rss / n) + 2.0 * (2 + 2 * fit["k"]))) < 1e-9
+    ok("the fit of the mean function is least squares at its breakpoints, as segmented returns it")
+
+
 def test_segmented_seed_rule():
     """segmented seeds its resampling from the first five non-zero digits of mean(y) as R prints it: 13.8045741860671
     gives 13845 and -0.0123 gives -123 (R: paste(-0.0123) is "-0.0123"; dropping the point and the zeros leaves
