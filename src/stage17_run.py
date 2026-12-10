@@ -26,7 +26,7 @@ once the file results/stage17_STOP exists (D201), and goes on from there when st
 Usage:
   python3 src/stage17_run.py list                                   # each part's units, counted
   python3 src/stage17_run.py work --part A --worker K --of W        # also B2L, C150, C50, C
-  python3 src/stage17_run.py alg2
+  python3 src/stage17_run.py alg2 [--ahead 3]
   python3 src/stage17_run.py status                                 # progress and statuses, no threshold values
 """
 import os as _os
@@ -369,6 +369,7 @@ def main():
     ap.add_argument("--part", choices=PARTS)
     ap.add_argument("--worker", type=int, default=1)
     ap.add_argument("--of", type=int, default=1)
+    ap.add_argument("--ahead", type=int, default=0, help="alg2: processes making runs ahead of their turn (D210)")
     a = ap.parse_args()
     if a.cmd == "list":
         for p in ("A", "B2L", "C150"):
@@ -377,7 +378,7 @@ def main():
         status()
     elif a.cmd == "alg2":
         import stage17_partb as PB
-        PB.run_alg2()
+        PB.run_alg2(ahead=a.ahead)
     else:
         print(_now(), "worker", a.worker, "of", a.of, "starts part", a.part, flush=True)
         if a.part == "A":

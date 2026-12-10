@@ -414,3 +414,138 @@ def threshold(model, test, draw, log=None, label=None):
                 "wall_s_this_call": time.time() - t0,
                 "wall_s_of_runs": float(sum(r["wall_s"] or 0.0 for r in res["runs"]))})
     return res
+
+
+# ------------------------------------------------------------------------------------------------ runs made ahead (D210)
+class _Asks(BaseException):
+    """Stops A2's rule at the first energy whose outcome is not known. A BaseException, so that the search's handler of
+    a run that raises does not take it for a failed run."""
+
+    def __init__(self, E):
+        self.E = E
+
+
+class _Failed:
+    """A run that raised: its exception, raised again wherever the rule asks for that run."""
+
+    def __init__(self, exc):
+        self.exc = exc
+
+
+def _asks_next(known, supposed=None):
+    """The run A2's rule asks for next, as (E as the search has it, E rounded as the run is made), given the outputs of
+    the runs made (rounded energy -> output, or _Failed) and, for others, an outcome supposed (rounded energy -> event);
+    None once the search ends. The rule is `search` itself, so every energy is the one it would ask for."""
+    supposed = supposed or {}
+
+    def run_at(E):
+        e = round(float(E), 6)
+        if e in known:
+            if isinstance(known[e], _Failed):
+                raise known[e].exc
+            return known[e]
+        if e in supposed:
+            return {"event": supposed[e], "t_s": None, "peak_C": None}
+        raise _Asks(E)
+
+    try:
+        search(run_at)
+    except _Asks as a:
+        return a.E, round(float(a.E), 6)
+    return None
+
+
+_AHEAD_SEC = {}
+
+
+def _ahead_run(model, test, draw, e):
+    """One run for `threshold_ahead`, in a worker of its pool: the run `threshold` makes, the cross-section built once
+    for a draw in each worker. Returns the output and the time the run ended."""
+    if model == "section":
+        dk = draw_key(draw)
+        if dk not in _AHEAD_SEC:
+            _AHEAD_SEC.clear()
+            _AHEAD_SEC[dk] = section(draw)
+        out = run_section(test, draw, e, _AHEAD_SEC[dk])
+    else:
+        out = RUNNERS[model](test, draw, e)
+    return out, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _record_unused(path, base, e, fut):
+    """A run made ahead and never asked for, recorded apart from the run log when it ends."""
+    if fut.cancelled():
+        return                                               # cancelled before it began: no run was made
+    rec = dict(base, E_run_J=e, asked=False)
+    try:
+        out, fin = fut.result()
+        rec.update(out=out, finished_utc=fin)
+    except BaseException as exc:                            # it raised
+        rec.update(error=repr(exc), finished_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    with open(path, "a") as fh:
+        fh.write(json.dumps(rec, default=float) + "\n")
+        fh.flush()
+
+
+def threshold_ahead(model, test, draw, log, label, pool, unused_path):
+    """The search `threshold` makes, with runs made ahead of their turn (D210). While the run A2's rule asks for is
+    made, the runs it could ask for next, under either outcome of that run, are made in other workers of `pool`. The
+    rule decides every energy from the outputs of the runs before it, and a run's output depends on its model, test,
+    draw and energy alone, so the search and every run it asks for are `threshold`'s: each run asked for is recorded in
+    the log as `threshold` records it, with "ahead" true where it was begun before it was asked for, a run in the log
+    before the call is read and marked as read, and a run made ahead and never asked for is recorded in `unused_path`
+    alone, apart from the log and the search."""
+    dk = draw_key(draw)
+    host = machine()
+    known, read, running = {}, set(), {}           # rounded energy -> output; read from the log; -> (future, asked)
+    t0 = time.time()
+
+    def begin(e, asked):
+        if e not in known and e not in running and log.get(model, test, dk, e) is None:
+            running[e] = (pool.submit(_ahead_run, model, test, draw, e), asked)
+
+    while True:
+        nxt = _asks_next(known)
+        if nxt is None:
+            break
+        E1, e1 = nxt
+        rec = log.get(model, test, dk, e1)
+        if rec is not None:
+            known[e1] = dict(rec["out"])
+            read.add(e1)
+            continue
+        begin(e1, True)
+        wanted = {e1}
+        for event in (True, False):
+            n2 = _asks_next(known, {e1: event})
+            if n2 is not None:
+                begin(n2[1], False)
+                wanted.add(n2[1])
+        for e in [e for e in running if e not in wanted]:     # made ahead on a path the search has left
+            if running[e][0].cancel():                         # and not yet begun: never made
+                del running[e]
+        fut, asked = running.pop(e1)
+        try:
+            out, fin = fut.result()
+        except Exception as exc:                             # the run raised: the search ends there as failed
+            known[e1] = _Failed(exc)
+            continue
+        known[e1] = out
+        log.add({"model": model, "test": test, "draw_key": dk, "draw": draw, "label": label, "E_search_J": E1,
+                 "E_run_J": e1, "out": out, "worker": log.worker, "machine": host, "finished_utc": fin,
+                 "ahead": not asked})
+
+    def run_at(E):
+        e = round(float(E), 6)
+        if isinstance(known[e], _Failed):
+            raise known[e].exc
+        return dict(known[e], from_record=True) if e in read else known[e]
+
+    res = search(run_at)
+    base = {"model": model, "test": test, "draw_key": dk, "label": label, "machine": host}
+    for e, (fut, _asked) in running.items():
+        fut.add_done_callback(lambda f, e=e: _record_unused(unused_path, base, e, f))
+    res.update({"model": model, "test": test, "draw_key": dk, "draw": draw, "label": label,
+                "wall_s_this_call": time.time() - t0,
+                "wall_s_of_runs": float(sum(r["wall_s"] or 0.0 for r in res["runs"]))})
+    return res

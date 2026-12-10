@@ -908,6 +908,142 @@ def test_search_replays_the_archived_a2_searches():
     ok("A2's search rule replays the archive's two searches")
 
 
+class _LazyPool:
+    """An executor that begins a task only when its result is asked for, so that a task made ahead and never asked for
+    stays unbegun and can be cancelled: it makes the cancelling exact, not a matter of timing."""
+
+    def __init__(self):
+        self.cancelled = 0
+        pool = self
+        from concurrent.futures import Future, CancelledError
+
+        class _F(Future):
+            def __init__(self, fn, a):
+                super().__init__()
+                self._call = (fn, a)
+
+            def cancel(self):
+                done = super().cancel()
+                pool.cancelled += done
+                return done
+
+            def result(self, timeout=None):
+                if not self.done():
+                    if not self.set_running_or_notify_cancel():
+                        raise CancelledError()
+                    try:
+                        self.set_result(self._call[0](*self._call[1]))
+                    except Exception as exc:
+                        self.set_exception(exc)
+                return super().result(timeout)
+
+        self._F = _F
+
+    def submit(self, fn, *a):
+        return self._F(fn, a)
+
+
+def test_search_with_runs_ahead_is_the_search():
+    """Part B item 2's searches with runs made ahead (D210): `threshold_ahead` makes, beside the run A2's rule asks for,
+    the runs it could ask for next under either outcome of that run, in a pool's other workers, and reads the asked
+    ones back. The rule decides every energy from the outcomes before it, so the search must be `threshold`'s: the
+    same status, bracket, threshold and runs in the same order, every run asked for recorded once in the run log at its
+    own energy with its own output, a run read from the log before the call marked as read, and the runs made ahead
+    and never asked for recorded apart, never in the run log or the search. Over a zero, an "above", a failed run,
+    thresholds at and between the energies the rule visits, and a search resumed from its first three recorded runs.
+    With a pool that begins a run only when it is asked for, every run made ahead on a path the search has left is
+    cancelled, and the search and its records are the same. Catches: a supposed outcome taken for a run's own, a run
+    recorded at another run's energy, a run made ahead and not asked for entering the run log or the search, a run read
+    from the log marked as made in the call, a failed run taken as an outcome, the runs on a path left not cancelled."""
+    from concurrent.futures import ThreadPoolExecutor
+    saved = MD.RUNNERS["lumped"]
+    tmp = tempfile.mkdtemp(prefix="s17ahead_")
+
+    def fake(test, draw, E):
+        if draw.get("c_roll") is not None and E <= draw["c_roll"]:
+            raise FloatingPointError("integration broke")
+        ev = E >= draw["h_c"]
+        return {"event": ev, "t_s": (100.0 + E / 1000.0) if ev else None, "peak_C": 200.0 + E / 100.0, "wall_s": 0.0}
+
+    def draw_at(thr, boom=None):
+        return {"kin": "mean", "k_r": None, "k_z": None, "c_roll": boom, "h_c": thr}
+
+    def runs_of(logdir):
+        out = {}
+        for fn in sorted(os.listdir(logdir)):
+            if fn.startswith("runs_w"):
+                for line in open(os.path.join(logdir, fn)):
+                    r = json.loads(line)
+                    out.setdefault(r["draw_key"], []).append(r)
+        return out
+
+    keys = ("status", "lo_J", "hi_J", "E_J", "n_runs", "failed_at_J")
+    cases = [draw_at(t) for t in (0.0, 2.0e6, 0.5, 8000.0, 12000.0, 7062.5, 4680.56, 5333.333333, 10093.75)]
+    cases.append(draw_at(3000.0, boom=4000.0))
+    try:
+        MD.RUNNERS["lumped"] = fake
+        da, db = os.path.join(tmp, "a"), os.path.join(tmp, "b")
+        la, lb = MD.RunLog(da, "a"), MD.RunLog(db, "b")
+        unused = os.path.join(tmp, "unused.jsonl")
+        pool = ThreadPoolExecutor(max_workers=3)
+        for d in cases:
+            ra = MD.threshold("lumped", "M50_PT_Exp4", d, la, "x")
+            rb = MD.threshold_ahead("lumped", "M50_PT_Exp4", d, lb, "x", pool, unused)
+            assert [ra.get(k) for k in keys] == [rb.get(k) for k in keys], (d["h_c"], ra, rb)
+            strip = [{k: v for k, v in r.items() if k != "wall_s"} for r in ra["runs"]]
+            assert strip == [{k: v for k, v in r.items() if k != "wall_s"} for r in rb["runs"]], (d["h_c"], rb["runs"])
+            assert not any(r["from_record"] for r in rb["runs"]), rb["runs"]
+            if ra["status"] == "failed":
+                assert "integration broke" in rb["error"] and len(rb["runs"]) == 2, rb
+        pool.shutdown(wait=True)
+        A, B = runs_of(da), runs_of(db)
+        assert sorted(A) == sorted(B), (len(A), len(B))
+        for dk in A:
+            ea = {r["E_run_J"]: r["out"] for r in A[dk]}
+            eb = [r["E_run_J"] for r in B[dk]]
+            assert len(eb) == len(set(eb)) and sorted(eb) == sorted(ea), (dk, sorted(eb), sorted(ea))
+            assert all(r["out"] == ea[r["E_run_J"]] and r["E_search_J"] == {q["E_run_J"]: q["E_search_J"] for q in
+                       A[dk]}[r["E_run_J"]] for r in B[dk]), dk
+        un = [json.loads(line) for line in open(unused)]
+        assert un and all(u["asked"] is False for u in un), len(un)
+        for u in un:
+            assert u["E_run_J"] not in {r["E_run_J"] for r in A.get(u["draw_key"], [])}, u
+        # resumed: the first three runs of a search recorded before the call are read, the rest made
+        d = draw_at(4680.56)
+        dc = os.path.join(tmp, "c")
+        os.makedirs(dc)
+        first = A[MD.draw_key(d)][:3]
+        with open(os.path.join(dc, "runs_wc.jsonl"), "w") as fh:
+            for r in first:
+                fh.write(json.dumps(r) + "\n")
+        lc = MD.RunLog(dc, "c")
+        pool = ThreadPoolExecutor(max_workers=3)
+        rc = MD.threshold_ahead("lumped", "M50_PT_Exp4", d, lc, "x", pool, os.path.join(tmp, "unused_c.jsonl"))
+        pool.shutdown(wait=True)
+        ra = MD.threshold("lumped", "M50_PT_Exp4", d, MD.RunLog(os.path.join(tmp, "a2"), "a"), "x")
+        assert [ra.get(k) for k in keys] == [rc.get(k) for k in keys], rc
+        assert [r["from_record"] for r in rc["runs"]] == [True] * 3 + [False] * (rc["n_runs"] - 3), rc["runs"]
+        assert [(r["E_J"], r["event"]) for r in rc["runs"]] == [(r["E_J"], r["event"]) for r in ra["runs"]]
+        made = [json.loads(line)["E_run_J"] for line in open(os.path.join(dc, "runs_wc.jsonl"))][3:]
+        assert sorted(made) == sorted(round(r["E_J"], 6) for r in rc["runs"][3:]), made
+        # runs begun only when asked for: those on a path left are cancelled, and nothing else changes
+        dl, lazy = os.path.join(tmp, "l"), _LazyPool()
+        ll = MD.RunLog(dl, "l")
+        for d in cases:
+            ra = MD.threshold("lumped", "M50_PT_Exp4", d, MD.RunLog(os.path.join(tmp, "a3"), "a"), "x")
+            rl = MD.threshold_ahead("lumped", "M50_PT_Exp4", d, ll, "x", lazy, os.path.join(tmp, "unused_l.jsonl"))
+            assert [ra.get(k) for k in keys] == [rl.get(k) for k in keys], (d["h_c"], rl)
+            assert [(r["E_J"], r["event"], r["t_s"]) for r in ra["runs"]] == [(r["E_J"], r["event"], r["t_s"])
+                                                                             for r in rl["runs"]], d["h_c"]
+        L = runs_of(dl)
+        assert sorted(L) == sorted(A) and all(sorted(r["E_run_J"] for r in L[k]) == sorted(r["E_run_J"] for r in A[k])
+                                              for k in A), "the lazy pool's run log"
+        assert lazy.cancelled >= len(cases) and not os.path.exists(os.path.join(tmp, "unused_l.jsonl")), lazy.cancelled
+    finally:
+        MD.RUNNERS["lumped"] = saved
+    ok("the search with runs made ahead is A2's search, every asked run recorded once and the others apart")
+
+
 def test_search_ends_zero_above_and_failed():
     """The rule's other ends, as A2's code has them. An event at every energy: the energy is divided by 1.5 until it is
     below 1 J (23 runs from 8,000 J), then a run with no delivery is made, and with the event there too the threshold is
@@ -2021,6 +2157,61 @@ def test_partb_item2_driver_records_and_resumes():
     finally:
         RUN.RUNS, RUN.N0, MD.threshold, PB.RES = saved
     ok("Part B item 2's driver: its population, records and restart")
+
+
+def test_partb_item2_driver_with_runs_ahead():
+    """Part B item 2's driver with runs made ahead (D210): asked for `ahead` workers it makes one pool of them, makes
+    every new search by `threshold_ahead` with that pool and the record of unused runs beside the run log
+    (results/stage17_runs/partb_alg2/ahead_unused.jsonl), and shuts the pool down at its end; the sample and weights
+    are those it makes without. Catches: the searches made one run at a time when runs ahead are asked for, the pool
+    left running, a pool of another size, the unused runs recorded in the run log's directory under a run log's
+    name."""
+    import stage17_partb as PB
+    from concurrent.futures import ThreadPoolExecutor
+    saved = (RUN.RUNS, RUN.N0, MD.threshold, MD.threshold_ahead, PB.RES, PB._pool)
+    seen = {"one": 0, "ahead": [], "pools": []}
+
+    def fake_one(model, test, draw, log=None, label=None):
+        seen["one"] += 1
+        return _fake_threshold(model, test, draw, log, label)
+
+    def fake_ahead(model, test, draw, log, label, pool, unused):
+        seen["ahead"].append((pool, unused))
+        return _fake_threshold(model, test, draw, log, label)
+
+    def fake_pool(n):
+        p = ThreadPoolExecutor(max_workers=n)
+        seen["pools"].append((n, p))
+        return p
+
+    out = {}
+    try:
+        MD.threshold, MD.threshold_ahead, PB._pool = fake_one, fake_ahead, fake_pool
+        RUN.N0 = 400
+        draws = MD.new_draws(400)
+        for ahead in (0, 3):
+            tmp = tempfile.mkdtemp(prefix="s17alg2ahead_")
+            RUN.RUNS, PB.RES = tmp, tmp
+            d = os.path.join(tmp, "partb")
+            os.makedirs(d)
+            for j in range(400):
+                RUN._append(os.path.join(d, "lumped_w1.jsonl"),
+                            {"j": j, "status": "bracket", "E_J": 1000.0 + 3.0 * j + draws[j]["h_c"]})
+            out[ahead] = PB.run_alg2(N=30, r=5, n0=5, ahead=ahead)
+            if ahead:
+                assert seen["one"] == 35 and len(seen["ahead"]) == 35, (seen["one"], len(seen["ahead"]))
+                assert len(seen["pools"]) == 1 and seen["pools"][0][0] == 3, seen["pools"]
+                p = seen["pools"][0][1]
+                assert all(q is p for q, _u in seen["ahead"]) and p._shutdown, "the pool not the one made, or left running"
+                u = os.path.join(tmp, "partb_alg2", "ahead_unused.jsonl")
+                assert all(un == u for _q, un in seen["ahead"]), seen["ahead"][0][1]
+            else:
+                assert seen["one"] == 35 and not seen["ahead"] and not seen["pools"], seen
+        assert out[0]["status"] == out[3]["status"] == "completed"
+        assert out[0]["sample_j"] == out[3]["sample_j"] and out[0]["w"] == out[3]["w"]
+    finally:
+        RUN.RUNS, RUN.N0, MD.threshold, MD.threshold_ahead, PB.RES, PB._pool = saved
+    ok("Part B item 2's driver with runs made ahead: one pool, every search by it, the same sample")
 
 
 def test_partb_item2_score():
