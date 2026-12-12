@@ -70,7 +70,8 @@ def test_search_threshold_part_is_a2s_rule_and_a_test_that_did_not_propagate_add
     """The threshold of the one search is A2's rule itself (`stage17_models.search`): on the made-up neighbour with its
     event from 7,060 J, the eight energies 8000, 5333.33, 6666.67, 7333.33, 7000, 7166.67, 7083.33, 7041.67 in that
     order, the bracket (7041.67, 7083.33] and its midpoint 7062.5 J. A test that did not propagate (no measured time)
-    has no need and makes no further run. Catches: a search with its own steps for the threshold, a need looked for in
+    has no need and makes no further run. Where the test propagated and the need adds runs, the threshold's record is
+    still what A2's rule alone returns. Catches: a search with its own steps for the threshold, a need looked for in
     a test that did not propagate, the threshold's record changed by the need's runs."""
     f = _line()
     ref = MD.search(_line())
@@ -82,6 +83,13 @@ def test_search_threshold_part_is_a2s_rule_and_a_test_that_did_not_propagate_add
     assert (t["status"], t["lo_J"], t["hi_J"], t["E_J"], t["n_runs"]) == (
         ref["status"], ref["lo_J"], ref["hi_J"], ref["E_J"], 8), t
     assert abs(t["lo_J"] - 7041.666667) < 1e-5 and abs(t["hi_J"] - 7083.333333) < 1e-5 and abs(t["E_J"] - 7062.5) < 1e-9
+    # the same neighbour with a measured time of 150 s: the need adds three runs (7666.67, 7833.33, 7750), and the
+    # threshold's record is still A2's rule's own, key for key, its eight runs counted as eight
+    g = _line()
+    r2 = SR.search(g, t_m=150.0, E_e=E_E_PT4)
+    assert r2["n_runs"] == 11 and r2["need"]["n_added"] == 3 and len(g.calls) == 11, r2
+    assert r2["threshold"] == {k: ref[k] for k in ref if k != "runs"}, (r2["threshold"], ref)
+    assert r2["threshold"]["n_runs"] == 8 and [x["E_J"] for x in r2["runs"][:8]] == [x["E_J"] for x in ref["runs"]]
     ok("the threshold of the one search is A2's rule, and a test that did not propagate adds no run")
 
 
@@ -218,7 +226,10 @@ def test_search_failed_runs_are_recorded_in_either_part():
     threshold's bracket stands, the need is "failed" with the energy and the error, and the runs before it are kept.
     Catches: a failure in the need's runs losing the threshold, a failed threshold followed by need runs, the error
     not recorded."""
+    tried = []
+
     def boom(E):
+        tried.append(E)
         if E > 9000.0:
             raise FloatingPointError("integration broke")
         return {"event": False, "t_s": None, "peak_C": 100.0, "wall_s": 1.0}
@@ -226,6 +237,8 @@ def test_search_failed_runs_are_recorded_in_either_part():
     r = SR.search(boom, t_m=272.0, E_e=E_E_PT4)
     assert r["threshold"]["status"] == "failed" and r["need"]["status"] == "failed", r
     assert r["n_runs"] == 1 and r["need"]["n_added"] == 0 and "integration broke" in r["threshold"]["error"], r
+    # the model was asked twice, at 8,000 J and at the 12,000 J that broke, and the need asked nothing after that
+    assert tried == [8000.0, 12000.0] and "failed_at_J" not in r["need"] and "error" not in r["need"], (tried, r)
 
     inner = _line()
 
@@ -324,6 +337,14 @@ def test_design_file_round_trip_is_exact():
         for t in IN15.TEST_ORDER:
             a, b = RUN.draw_of(D, i, t), RUN.draw_of(E, i, t)
             assert MD.draw_key(a) == MD.draw_key(b) and a["h_c"] == b["h_c"], (i, t)
+    # a file whose one contact is the next double above the generator's: what is read is the file's number
+    t = D["new_contact_tests"][0]
+    F = json.loads(json.dumps(D))
+    F["draws"][3]["h_c"][t] = float(np.nextafter(D["draws"][3]["h_c"][t], np.inf))
+    path2 = os.path.join(tmp, "design_other.json")
+    RUN.write_design(F, path2)
+    G = RUN.read_design(path2)
+    assert G["draws"][3]["h_c"][t] == F["draws"][3]["h_c"][t] != D["draws"][3]["h_c"][t], "the file was not read"
     ok("the design file gives back every draw exactly")
 
 
@@ -605,9 +626,9 @@ def test_fit_profile_intervals_on_exact_values():
     """On the exact values ln D = 8, 9, 10, 11 the profile intervals have closed forms. For mu the likelihood ratio is
     n ln(1 + (mu - m)^2 / s^2), so the 95 % interval is m +- s sqrt(exp(3.8415 / n) - 1) = 9.5 +- 1.4197. For sigma
     it is n (r - 1 - ln r) with r = s^2 / sigma^2, whose two roots at 3.8415 / n this file finds by bisection:
-    sigma from 0.636 to 2.74. Catches: an interval cut at another level (1.96^2 / 2 confused with 3.84), a profile
-    that holds the other parameter at its fitted value instead of maximising over it (which narrows both), ends
-    swapped."""
+    sigma from 0.636 to 2.74. A second case, with upper bounds, has sigma's interval worked here by the plain formula
+    over a grid. Catches: an interval cut at another level (1.96^2 / 2 confused with 3.84), a profile that holds the
+    other parameter at its fitted value instead of maximising over it (which narrows both), ends swapped."""
     lo, hi = _narrow(EXACT)
     f = FIT.mle(lo, hi)
     s, n = math.sqrt(1.25), 4
@@ -626,6 +647,35 @@ def test_fit_profile_intervals_on_exact_values():
     isg = FIT.interval_sigma(lo, hi, f)
     assert abs(isg["lo"] - s / math.sqrt(r_hi)) < 2e-3 and abs(isg["hi"] - s / math.sqrt(r_lo)) < 5e-3, isg
     assert 0.63 < isg["lo"] < 0.64 and 2.7 < isg["hi"] < 2.8 and isg["one_sided"] is None, isg
+    # on exact values the mu that maximises is the mean at every sigma, so that holding mu at its fitted value
+    # leaves sigma's interval as it is. With bounds it does not: three brackets above four upper bounds, where the
+    # maximising mu falls as sigma grows. The ends are found here by the plain formula over a grid of mu (step
+    # 0.0002) and bisection in sigma: 0.1318 and 0.8911, against 0.1458 and 0.7570 with mu held at its fitted value.
+    from scipy.stats import norm
+    lo = [6000.0, 7000.0, 8000.0, 0.0, 0.0, 0.0, 0.0]
+    hi = [6100.0, 7100.0, 8100.0, 5000.0, 5500.0, 6000.0, 6500.0]
+    f = FIT.mle(lo, hi)
+    mus = np.arange(7.5, 10.5, 0.0002)
+
+    def fall(sg):
+        v = np.zeros_like(mus)
+        for a, b in zip(lo, hi):
+            za = -np.inf if a <= 0 else (math.log(a) - mus) / sg
+            with np.errstate(divide="ignore"):
+                v += np.log(norm.cdf((math.log(b) - mus) / sg) - norm.cdf(za))
+        return 2.0 * (f["loglik"] - float(v.max())) - CHI2_95
+
+    def end(a, b):
+        fa = fall(a)
+        for _ in range(40):
+            m = 0.5 * (a + b)
+            fm = fall(m)
+            a, b, fa = (m, b, fm) if fa * fm > 0 else (a, m, fa)
+        return 0.5 * (a + b)
+    want_lo, want_hi = end(0.02, f["sigma"]), end(f["sigma"], 4.0)
+    isg = FIT.interval_sigma(lo, hi, f)
+    assert abs(want_lo - 0.1318) < 1e-3 and abs(want_hi - 0.8911) < 1e-3, (want_lo, want_hi)
+    assert abs(isg["lo"] - want_lo) < 2e-3 and abs(isg["hi"] - want_hi) < 2e-3 and isg["one_sided"] is None, isg
     ok("the profile intervals of mu and sigma on exact values are their closed forms")
 
 
@@ -712,6 +762,13 @@ def test_fit_nonparametric_interval_of_the_median_is_the_sign_tests():
     lo, hi = _narrow(x16, 1e-6)
     iv = FIT.np_median_interval(lo, hi)
     assert iv["lo"] == hi[4] and iv["hi"] == hi[11], (iv, hi)
+    # on exact values equal masses on each side are the constrained maximum, which is where the iteration starts.
+    # With bounds over two cells it is not: brackets (1, 2], (3, 4] and (5, 6] with bounds at 4.5 and 2.5, and half
+    # the mass at or below 4.5. The masses p in (1, 2] and 1/2 - p in (3, 4] have the likelihood
+    # p * (1/2 - p) * (1/2) * p * (1/2), largest at p = 1/3: ln(1/216). One pass from equal masses gives
+    # p = 0.3125 and falls 0.0113 short.
+    c = FIT.np_loglik_at([1.0, 3.0, 0.0, 0.0, 5.0], [2.0, 4.0, 4.5, 2.5, 6.0], 4.5, 0.5)
+    assert abs(c - math.log(1.0 / 216.0)) < 1e-7, c - math.log(1.0 / 216.0)
     ok("the nonparametric interval of the median on exact values is the sign test's")
 
 
@@ -867,7 +924,8 @@ def test_a0_need_against_the_archives_runs():
     is early at or below its lower end, and all runs in order. With t_m = 250 s and a bracket (7,000, 7,100] J whose
     ends ran away at 300 and 258 s: an archive reporting 7,150 J at 240 s after a run at 7,050 J at 262 s agrees and
     its reported energy lies 50 J above the bracket; an archive with an early run at 6,900 J does not. Catches: the
-    archive's energy required to lie inside the bracket (it need not), an early run below the bracket passed."""
+    archive's energy required to lie inside the bracket (it need not), an early run below the bracket passed, an
+    end of the bracket counted as inside it, runs out of order passed."""
     runs = [(8000.0, True, 100.0), (6000.0, False, None), (7000.0, True, 300.0), (7100.0, True, 258.0)]
     need = {"status": "bracket", "lo_J": 7000.0, "hi_J": 7100.0}
     a = A0.compare_need(need, runs, [(7050.0, True, 262.0), (7150.0, True, 240.0)], 7150.0, 250.0)
@@ -877,6 +935,18 @@ def test_a0_need_against_the_archives_runs():
     assert not b["agrees"] and b["archive_lowest_early_J"] == 6900.0, b
     c = A0.compare_need(need, runs, [(7120.0, True, 290.0)], 7120.0, 250.0)
     assert not c["agrees"], c
+    # each condition alone, with a search whose own runs are not at the bracket's ends: an early run of the archive
+    # exactly at the lower end, a late one exactly at the upper end, and two early runs out of order (the event
+    # later at the higher energy) each end the agreement, and nothing else about them does
+    far = [(8000.0, True, 100.0), (6000.0, False, None)]
+    d = A0.compare_need(need, far, [(7000.0, True, 255.0)], 7000.0, 250.0)
+    assert d["in_order"] and not d["agrees"], d
+    e = A0.compare_need(need, far, [(7100.0, True, 290.0)], 7100.0, 250.0)
+    assert e["in_order"] and not e["agrees"], e
+    g = A0.compare_need(need, far, [(7150.0, True, 240.0), (7300.0, True, 245.0)], 7150.0, 250.0)
+    assert not g["in_order"] and not g["agrees"] and g["archive_highest_late_J"] is None, g
+    h = A0.compare_need(need, far, [(7150.0, True, 245.0), (7300.0, True, 240.0)], 7150.0, 250.0)
+    assert h["in_order"] and h["agrees"], h
     ok("a need by step 16's rule is checked against every run of the archive's search")
 
 
@@ -1024,6 +1094,20 @@ def test_gate_truth_puts_nine_propagations_in_expectation():
     ok("the gate's median puts nine propagations in expectation")
 
 
+def test_gate_scans_median_lies_between_the_ninth_and_tenth_thresholds():
+    """The scan for the smallest spread told from zero puts the median midway, in the logarithm, between the ninth
+    and the tenth threshold in rising order, so that nine tests propagate as the spread goes to zero. For thresholds
+    of 1,000 to 16,000 J in steps of 1,000 J, given out of order, it is ln sqrt(9,000 x 10,000). With the archive's
+    sixteen it lies between 6,229.2 and 6,354.2 J. Catches: the eighth and ninth taken, the thresholds not sorted,
+    the midpoint taken in the energy."""
+    ex = [1000.0 * k for k in (5, 16, 1, 9, 12, 3, 10, 7, 2, 14, 6, 11, 4, 15, 8, 13)]
+    assert abs(GATE.mu_scan(ex) - 0.5 * (math.log(9000.0) + math.log(10000.0))) < 1e-12, GATE.mu_scan(ex)
+    arch = [t["EX_J"] for t in GATE.archive_tests()]
+    m = math.exp(GATE.mu_scan(arch))
+    assert 6229.2 < m < 6354.2 and abs(m - math.sqrt(6229.166666666666 * 6354.166666666666)) < 1e-6, m
+    ok("the scan's median lies midway between the ninth and the tenth threshold")
+
+
 def test_gate_set_holds_each_tests_heat():
     """A synthetic set: every test draws its own D; a test whose D reaches its threshold propagates and its bracket,
     found by the search's own rule, holds D and is no wider than the search leaves it; a test whose D falls short
@@ -1056,6 +1140,12 @@ def test_gate_heat_inside_the_thresholds_bracket_gives_that_bracket():
     assert (lo, hi) == (10250.0, 10312.5), (lo, hi)
     lo2, hi2 = GATE.observe(t, 12000.0)
     assert lo2 < 12000.0 <= hi2 and lo2 >= 10312.5 and hi2 - lo2 <= SR.WIDTH_NEED * t["E_e_J"] + 1e-9, (lo2, hi2)
+    # the test's own width limit of the need (64.6 J) is wider than this bracket (62.5 J), so that a need narrowed
+    # below the threshold's upper end would not show; with an ejected energy of 40,000 J the limit is 50 J, narrower
+    # than the bracket, and the need is still the threshold's bracket and not its upper half
+    assert SR.WIDTH_NEED * t["E_e_J"] > 62.5, t["E_e_J"]
+    lo3, hi3 = GATE.observe(dict(t, E_e_J=40000.0), t["EX_J"] * 1.001)
+    assert (lo3, hi3) == (10250.0, 10312.5), (lo3, hi3)
     ok("a heat inside the threshold's bracket is observed as that bracket")
 
 
@@ -1090,7 +1180,8 @@ def test_gate_verdict_is_the_registered_rule():
     95 % intervals of mu and of sigma each from 0.90 to 0.99; the bias of mu-hat at most a quarter and of sigma-hat
     at most a half of the estimate's own standard deviation; the nonparametric median's interval covering at least
     0.85 with a bias of at most one standard deviation. A summary on the limits passes, and each limit passed by a
-    little fails on its own line. Catches: a limit compared the wrong way round, a line left out of the verdict."""
+    little fails on its own line, a bias on either side of zero and a coverage on either side of its range. Catches:
+    a limit compared the wrong way round, a line left out of the verdict, a bias taken with its sign."""
     on = {"share_fit_two_sided": 0.99, "cover_mu": 0.90, "cover_sigma": 0.99, "bias_mu": -0.025, "sd_mu": 0.1,
           "bias_sigma": 0.05, "sd_sigma": 0.1, "np_cover": 0.85, "np_bias": -0.3, "np_sd": 0.3}
     v = GATE.verdict(on)
@@ -1098,7 +1189,9 @@ def test_gate_verdict_is_the_registered_rule():
     for key, val, line in (("share_fit_two_sided", 0.989, "fitted"), ("cover_mu", 0.899, "cover_mu"),
                            ("cover_mu", 0.991, "cover_mu"), ("cover_sigma", 0.995, "cover_sigma"),
                            ("bias_mu", 0.026, "bias_mu"), ("bias_sigma", -0.051, "bias_sigma"),
-                           ("np_cover", 0.849, "np_cover"), ("np_bias", 0.31, "np_bias")):
+                           ("np_cover", 0.849, "np_cover"), ("np_bias", 0.31, "np_bias"),
+                           ("cover_sigma", 0.899, "cover_sigma"), ("bias_mu", -0.026, "bias_mu"),
+                           ("bias_sigma", 0.051, "bias_sigma"), ("np_bias", -0.31, "np_bias")):
         w = GATE.verdict(dict(on, **{key: val}))
         assert not w["passes"] and not w["lines"][line] and sum(not x for x in w["lines"].values()) == 1, (key, w)
     ok("the gate's verdict is the registered rule, line by line")

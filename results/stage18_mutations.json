@@ -1,0 +1,2087 @@
+{
+ "what": "Each defect a Stage 18 test names, made in a copy of the code; the test must then fail.",
+ "baseline_all_pass": true,
+ "n_tests": 58,
+ "n_tests_with_a_mutation": 58,
+ "tests_with_neither_a_mutation_nor_a_reason": [],
+ "not_mutated": [],
+ "n_mutations": 255,
+ "n_made": 255,
+ "n_caught": 255,
+ "by_module": {
+  "stage18_search.py": {
+   "n_mutations": 36,
+   "n_made": 36,
+   "n_caught": 36
+  },
+  "stage18_run.py": {
+   "n_mutations": 43,
+   "n_made": 43,
+   "n_caught": 43
+  },
+  "stage18_fit.py": {
+   "n_mutations": 65,
+   "n_made": 65,
+   "n_caught": 65
+  },
+  "stage18_gate.py": {
+   "n_mutations": 50,
+   "n_made": 50,
+   "n_caught": 50
+  },
+  "stage18_a0.py": {
+   "n_mutations": 16,
+   "n_made": 16,
+   "n_caught": 16
+  },
+  "stage18_cheap.py": {
+   "n_mutations": 45,
+   "n_made": 45,
+   "n_caught": 45
+  }
+ },
+ "survived": [],
+ "wall_s": 436.2,
+ "mutations": [
+  {
+   "module": "stage18_search.py",
+   "defect": "the limit of an early run taken as t_m",
+   "test": "test_search_class_of_a_run_at_and_beside_the_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the limit taken as strictly before t_m + 10 s",
+   "test": "test_search_class_of_a_run_at_and_beside_the_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a run with no event taken as early by its time",
+   "test": "test_search_class_of_a_run_at_and_beside_the_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the threshold searched by steps of its own, from another first energy",
+   "test": "test_search_threshold_part_is_a2s_rule_and_a_test_that_did_not_propagate_adds_no_run",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [5333.333333333333, 8000.0, 6666.666666666666, 7333.333333333333, 7000.0, 7166.666666666666, 7083.333333333333, 7041.666666666666]"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a need looked for in a test with no measured time",
+   "test": "test_search_threshold_part_is_a2s_rule_and_a_test_that_did_not_propagate_adds_no_run",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'threshold': {'status': 'bracket', 'lo_J': 7041.666666666666, 'hi_J': 7083.333333333333, 'E_J': 7062.5, 'n_runs': 8}, 'need': {'status': 'bracket', 'lo_J': 7041.666666666666, 'hi_J': 7083.333333333333, 'E_J': 7062.5, 'at_threshold': True, 'lo_runs_away': False, 't_lo_s': None, 't_hi"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the threshold's count of runs written over by the need's (seen from a test that did not propagate)",
+   "test": "test_search_threshold_part_is_a2s_rule_and_a_test_that_did_not_propagate_adds_no_run",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'status': 'bracket', 'lo_J': 7041.666666666666, 'hi_J': 7083.333333333333, 'E_J': 7062.5, 'n_runs': 11}, {'status': 'bracket', 'lo_J': 7041.666666666666, 'hi_J': 7083.333333333333, 'E_J': 7062.5, 'runs': [{'E_J': 8000.0, 'event': True, 't_s': 100.0, 'peak_C': 255.68, 'wall_s': 1.0,"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the threshold's runs not shared with the need",
+   "test": "test_search_need_already_closed_by_the_thresholds_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (9, {'status': 'zero', 'lo_J': None, 'hi_J': None, 'E_J': None, 'at_threshold': False, 'lo_runs_away': None, 't_lo_s': None, 't_hi_s': None, 'n_added': 1, 't_m_s': 272.0, 'width_limit_J': 155.230375})"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the need closed to A2's width instead of D190's",
+   "test": "test_search_need_already_closed_by_the_thresholds_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (9, {'status': 'bracket', 'lo_J': 7125.0, 'hi_J': 7166.666666666666, 'E_J': 7145.833333333333, 'at_threshold': False, 'lo_runs_away': True, 't_lo_s': 286.17021276595744, 't_hi_s': 277.30496453900724, 'n_added': 1, 't_m_s': 272.0, 'width_limit_J': 155.230375})"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the need's ends taken from the threshold's bracket",
+   "test": "test_search_need_already_closed_by_the_thresholds_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'bracket', 'lo_J': 7041.666666666666, 'hi_J': 7083.333333333333, 'E_J': 7062.5, 'at_threshold': False, 'lo_runs_away': True, 't_lo_s': 295.0354609929079, 't_hi_s': 277.30496453900724, 'n_added': 0, 't_m_s': 272.0, 'width_limit_J': 155.230375}"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the need's next run at the geometric midpoint",
+   "test": "test_search_need_closed_by_halving_between_late_and_early",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [7659.416862050704, 7827.8563410684565, 7743.178601355536]"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a step of A2's factor where both ends of the need exist",
+   "test": "test_search_need_closed_by_halving_between_late_and_early",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 11000.0, 1100"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the need's halving stopped one run early",
+   "test": "test_search_need_closed_by_halving_between_late_and_early",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [7666.666666666666, 7833.333333333333]"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the need's halving going on past the width",
+   "test": "test_search_need_closed_by_halving_between_late_and_early",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [7666.666666666666, 7833.333333333333, 7750.0, 7708.333333333333]"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the need's upper end at the highest early run",
+   "test": "test_search_need_closed_by_halving_between_late_and_early",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [7666.666666666666, 7833.333333333333, 7833.333333333333, 7833.333333333333, 7833.333333333333, 7833.333333333333, 7833.333333333333, 7833.333333333333, 7833.333333333333, 7833.333333333333, 7833.333333333333, 7833.333333333333, 7833.333333333333, 7833.333333333333, 7833.333333333333"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the need's lower end at the lowest late run",
+   "test": "test_search_need_closed_by_halving_between_late_and_early",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666, 6666.666666666666"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the threshold's count of runs written over by the need's (seen where the need adds runs)",
+   "test": "test_search_need_closed_by_halving_between_late_and_early",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'bracket', 'lo_J': 7041.666666666666, 'hi_J': 7083.333333333333, 'E_J': 7062.5, 'n_runs': 11}"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a need at the threshold narrowed past A2's width",
+   "test": "test_search_need_at_the_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'bracket', 'lo_J': 7057.291666666666, 'hi_J': 7062.5, 'E_J': 7059.895833333333, 'at_threshold': False, 'lo_runs_away': False, 't_lo_s': None, 't_hi_s': 299.468085106383, 'n_added': 3, 't_m_s': 300.0, 'width_limit_J': 10.0}"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the flag of a need at the threshold not set",
+   "test": "test_search_need_at_the_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'bracket', 'lo_J': 7041.666666666666, 'hi_J': 7083.333333333333, 'E_J': 7062.5, 'at_threshold': False, 'lo_runs_away': False, 't_lo_s': None, 't_hi_s': 295.0354609929079, 'n_added': 0, 't_m_s': 300.0, 'width_limit_J': 10.0}"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the lower end of a need at the threshold said to run away",
+   "test": "test_search_need_at_the_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'bracket', 'lo_J': 7041.666666666666, 'hi_J': 7083.333333333333, 'E_J': 7062.5, 'at_threshold': True, 'lo_runs_away': True, 't_lo_s': None, 't_hi_s': 295.0354609929079, 'n_added': 0, 't_m_s': 300.0, 'width_limit_J': 10.0}"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the step up taken from the threshold instead of the highest run",
+   "test": "test_search_need_with_no_early_run_steps_up_by_the_factor",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 13500.0, 1350"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a late run that runs away taken for the need's upper end",
+   "test": "test_search_need_with_no_early_run_steps_up_by_the_factor",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: []"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "one halving fewer after the step up",
+   "test": "test_search_need_with_no_early_run_steps_up_by_the_factor",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'bracket', 'lo_J': 21375.0, 'hi_J': 21656.25, 'E_J': 21515.625, 'at_threshold': False, 'lo_runs_away': True, 't_lo_s': 159.5567867036011, 't_hi_s': 155.43936582897624, 'n_added': 7, 't_m_s': 147.0, 'width_limit_J': 158.998375}"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the step up by a factor of its own",
+   "test": "test_search_need_with_no_early_run_steps_up_by_the_factor",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [24000.0, 18000.0, 21000.0, 22500.0, 21750.0, 21375.0, 21562.5, 21468.75]"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a need with no upper end reported as a value",
+   "test": "test_search_need_ends_above_not_monotone_and_zero",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'above', 'lo_J': 691980.46875, 'hi_J': 1000000.0, 'E_J': 691980.46875, 'at_threshold': False, 'lo_runs_away': True, 't_lo_s': 800.0, 't_hi_s': None, 'n_added': 11, 't_m_s': 272.0, 'width_limit_J': 155.230375}"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a late run above an early one closed over as a bracket",
+   "test": "test_search_need_ends_above_not_monotone_and_zero",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'bracket', 'lo_J': 7083.333333333333, 'hi_J': 7166.666666666666, 'E_J': 7125.0, 'at_threshold': False, 'lo_runs_away': True, 't_lo_s': 400.0, 't_hi_s': 100.0, 'n_added': 0, 't_m_s': 272.0, 'width_limit_J': 155.230375}"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a need of zero entered as a bracket from 0 J",
+   "test": "test_search_need_ends_above_not_monotone_and_zero",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'threshold': {'status': 'zero', 'lo_J': 0.0, 'hi_J': 0.0, 'E_J': 0.0, 'n_runs': 24}, 'need': {'status': 'bracket', 'lo_J': 0.0, 'hi_J': 0.0, 'E_J': 0.0, 'at_threshold': False, 'lo_runs_away': None, 't_lo_s': None, 't_hi_s': None, 'n_added': 0, 't_m_s': 272.0, 'width_limit_J': 155.23"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the need's ceiling met one step early",
+   "test": "test_search_need_ends_above_not_monotone_and_zero",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'status': 'above', 'lo_J': 461320.3125, 'hi_J': None, 'E_J': None, 'at_threshold': False, 'lo_runs_away': True, 't_lo_s': 800.0, 't_hi_s': None, 'n_added': 10, 't_m_s': 272.0, 'width_limit_J': 155.230375}, 461320.3125)"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a failure in the need's runs losing the threshold",
+   "test": "test_search_failed_runs_are_recorded_in_either_part",
+   "made": true,
+   "caught": true,
+   "failure": "FloatingPointError: integration broke at the need"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a failed threshold followed by need runs",
+   "test": "test_search_failed_runs_are_recorded_in_either_part",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_wexew8p2/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the words of a failed run's error not recorded",
+   "test": "test_search_failed_runs_are_recorded_in_either_part",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'failed', 'lo_J': None, 'hi_J': None, 'E_J': None, 'at_threshold': False, 'lo_runs_away': None, 't_lo_s': None, 't_hi_s': None, 'n_added': 0, 't_m_s': 150.0, 'width_limit_J': 155.230375, 'failed_at_J': 7666.666666666666, 'error': 'FloatingPointError'}"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a recorded run made again",
+   "test": "test_search_known_runs_are_read_not_made",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [8000.0, 5333.333333333333, 6666.666666666666, 7333.333333333333, 7000.0, 7166.666666666666, 7083.333333333333, 7041.666666666666, 7666.666666666666, 7833.333333333333, 7750.0]"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a run read from the record under the nearest energy",
+   "test": "test_search_known_runs_are_read_not_made",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: []"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "the mark of a run read left off",
+   "test": "test_search_known_runs_are_read_not_made",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [{'E_J': 8000.0, 'event': True, 't_s': 100.0, 'peak_C': 255.68, 'wall_s': 9.0, 'from_record': False}, {'E_J': 5333.333333333333, 'event': False, 't_s': None, 'peak_C': 200.0, 'wall_s': 9.0, 'from_record': False}, {'E_J': 6666.666666666666, 'event': False, 't_s': None, 'peak_C': 200.0"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a run of Stage 17's record made again",
+   "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_4y090ncc/src/stage17_models.py\", line 249, in search\\n    r = "
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "energies not matched after rounding",
+   "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_f6ce33l9/src/stage17_models.py\", line 24"
+  },
+  {
+   "module": "stage18_search.py",
+   "defect": "a need searched below the threshold's upper end",
+   "test": "test_gate_heat_inside_the_thresholds_bracket_gives_that_bracket",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (10281.25, 10312.5)"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "K of a joint draw taken from sample B's row",
+   "test": "test_design_joint_draws_from_the_records_and_new_contacts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, [65, 26, 130])"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "R of a joint draw taken from sample B's row",
+   "test": "test_design_joint_draws_from_the_records_and_new_contacts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, {'i': 0, 'kin': [35, 72, 469], 'k_r': 1.1759121136247452, 'k_z': 25.08549410516221, 'c_roll': 893.2423983032379, 'h_c': {'M50_PT_Exp1': 3047.96858484367, 'M50_PT_Exp2': 1680.3316888769073, 'M50_PT_Exp3': 2612.6463148295734, 'M50_PT_Exp4': 1163.7231166635438, 'M50_PP_Exp1': 2944.2"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "K and R differing between the two recorded tests (sample B's row for M50_ST_Exp3)",
+   "test": "test_design_joint_draws_from_the_records_and_new_contacts",
+   "made": true,
+   "caught": true,
+   "failure": "RuntimeError: row 0 of samples A and AC do not share K and R in Stage 17's records"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the two recorded tests given each other's contact",
+   "test": "test_design_joint_draws_from_the_records_and_new_contacts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, {'M50_PT_Exp1': 3047.96858484367, 'M50_PT_Exp2': 1680.3316888769073, 'M50_PT_Exp3': 2612.6463148295734, 'M50_PT_Exp4': 715.3009449997936, 'M50_PP_Exp1': 2944.2251590306814, 'M50_PP_Exp2': 532.2784720346947, 'M50_PP_Exp3': 1187.6075772359623, 'M50_PP_Exp4': 3069.430922143655, 'M50"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "M50_ST_Exp3 given a new contact that is not in the records",
+   "test": "test_design_joint_draws_from_the_records_and_new_contacts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, {'M50_PT_Exp1': 3047.96858484367, 'M50_PT_Exp2': 1680.3316888769073, 'M50_PT_Exp3': 2612.6463148295734, 'M50_PT_Exp4': 1163.7231166635438, 'M50_PP_Exp1': 2944.2251590306814, 'M50_PP_Exp2': 532.2784720346947, 'M50_PP_Exp3': 1187.6075772359623, 'M50_PP_Exp4': 3069.430922143655, 'M5"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the new tests of a joint draw sharing one contact",
+   "test": "test_design_joint_draws_from_the_records_and_new_contacts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, {'M50_PT_Exp1': 3047.96858484367, 'M50_PT_Exp2': 3047.96858484367, 'M50_PT_Exp3': 3047.96858484367, 'M50_PT_Exp4': 1163.7231166635438, 'M50_PP_Exp1': 3047.96858484367, 'M50_PP_Exp2': 3047.96858484367, 'M50_PP_Exp3': 3047.96858484367, 'M50_PP_Exp4': 3047.96858484367, 'M50_ST_Exp1'"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a contact outside D36's range",
+   "test": "test_design_joint_draws_from_the_records_and_new_contacts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, 'M50_PT_Exp1')"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the new contacts uniform in the conductance",
+   "test": "test_design_joint_draws_from_the_records_and_new_contacts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, 'M50_PT_Exp1')"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a design that changes with n",
+   "test": "test_design_joint_draws_from_the_records_and_new_contacts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a design beyond sample A's rows not refused",
+   "test": "test_design_joint_draws_from_the_records_and_new_contacts",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: ('section', 'M50_PT_Exp4', 'A', 250)"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a design written rounded",
+   "test": "test_design_file_round_trip_is_exact",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: the design changed on its way through the file"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a design rebuilt by the generator of the machine that reads the file",
+   "test": "test_design_file_round_trip_is_exact",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: the file was not read"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a design rebuilt at the generator's full size, the file not read",
+   "test": "test_design_file_round_trip_is_exact",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: the design changed on its way through the file"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the record's columns read in the wrong order",
+   "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_bf0uquci/src/stage17_models.py\", line 249, in search\\n    r "
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the record's energies not rounded as the runs are made",
+   "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_qzpjjjl2/src/stage17_models.py\", line 24"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the measured time of another test",
+   "test": "test_one_search_at_a_draw_records_every_run_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'threshold': {'status': 'bracket', 'lo_J': 7041.666666666666, 'hi_J': 7083.333333333333, 'E_J': 7062.5, 'n_runs': 8}, 'need': {'status': 'bracket', 'lo_J': 7083.333333333333, 'hi_J': 7166.666666666666, 'E_J': 7125.0, 'at_threshold': False, 'lo_runs_away': True, 't_lo_s': 295.0354610"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the ejected energy of another test",
+   "test": "test_one_search_at_a_draw_records_every_run_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('lo_J', {'status': 'bracket', 'lo_J': 7708.333333333333, 'hi_J': 7750.0, 'E_J': 7729.166666666666, 'at_threshold': False, 'lo_runs_away': True, 't_lo_s': 162.05673765957457, 't_hi_s': 153.1914893617021, 'n_added': 4, 't_m_s': 152.0, 'width_limit_J': 64.59454965538531}, {'status': 'b"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a run with no event not recorded",
+   "test": "test_one_search_at_a_draw_records_every_run_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 6"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a run recorded twice",
+   "test": "test_one_search_at_a_draw_records_every_run_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 20"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a restart that repeats runs (the log asked at the energy before rounding)",
+   "test": "test_one_search_at_a_draw_records_every_run_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a recorded run was made again"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a need for a test that did not propagate",
+   "test": "test_one_search_at_a_draw_records_every_run_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'threshold': {'status': 'bracket', 'lo_J': 7041.666666666666, 'hi_J': 7083.333333333333, 'E_J': 7062.5, 'n_runs': 8}, 'need': {'status': 'bracket', 'lo_J': 7041.666666666666, 'hi_J': 7083.333333333333, 'E_J': 7062.5, 'at_threshold': True, 'lo_runs_away': False, 't_lo_s': None, 't_hi"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the record's runs made again (looked up at the energy before rounding)",
+   "test": "test_one_search_with_a_stage17_record_makes_only_the_needs_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([5333.333333, 6666.666667, 7333.333333, 7166.666667, 7083.333333, 7041.666667], {'status': 'bracket', 'lo_J': 7083.333333333333, 'hi_J': 7166.666666666666, 'E_J': 7125.0, 'at_threshold': False, 'lo_runs_away': True, 't_lo_s': 295.03546106382987, 't_hi_s': 277.304964468085, 'n_added'"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the need's runs skipped because the threshold was read",
+   "test": "test_one_search_with_a_stage17_record_makes_only_the_needs_runs",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: 'NoneType' object is not subscriptable"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "units ordered test by test",
+   "test": "test_units_in_order_of_joint_draw_and_stop_file",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a worker's first unit left out",
+   "test": "test_units_in_order_of_joint_draw_and_stop_file",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 23"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "every worker given every unit, so that a unit is searched twice",
+   "test": "test_units_in_order_of_joint_draw_and_stop_file",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 48"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a worker that ignores the stop file",
+   "test": "test_units_in_order_of_joint_draw_and_stop_file",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a worker made a search although the stop file exists"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a restart that repeats searches",
+   "test": "test_units_in_order_of_joint_draw_and_stop_file",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (48, 72)"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the two recorded tests' runs not read from Stage 17's records",
+   "test": "test_units_in_order_of_joint_draw_and_stop_file",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [[8000.0, True, 100.0, 255.68, 0.5, False], [5333.333333333333, False, None, 200.0, 0.5, False], [6666.666666666666, True, 250.12674493579436, 255.68, 0.5, False], [6000.0, False, None, 200.0, 0.5, False], [6333.333333333333, True, 287.65843125418934, 255.68, 0.5, False], [6166.66666"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a search's cost taken from one run, not summed over the run log",
+   "test": "test_cost_is_summed_from_the_run_log_by_machine",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'wall_s': 0.5, 'counted_s': 5.0, 'n_runs': 10}"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the laptop's seconds of a search counted undivided",
+   "test": "test_cost_is_summed_from_the_run_log_by_machine",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'wall_s': 28.0, 'counted_s': 28.0, 'n_runs': 2}"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the laptop's hours counted undivided",
+   "test": "test_cost_is_summed_from_the_run_log_by_machine",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.009166666666666667"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "this machine's hours divided",
+   "test": "test_cost_is_summed_from_the_run_log_by_machine",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'wall_s': 5.0, 'counted_s': 3.5714285714285716, 'n_runs': 10}"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a run on an unknown machine counted silently",
+   "test": "test_cost_is_summed_from_the_run_log_by_machine",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a run on a machine with no ratio was counted"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the hours measured on the laptop divided",
+   "test": "test_cost_is_summed_from_the_run_log_by_machine",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'vm': 0.001388888888888889, 'LAPTOP-L491N5O5': 0.005555555555555556}"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a joint draw kept with a test missing",
+   "test": "test_count_keeps_the_joint_draws_complete_when_the_limit_was_passed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'limit_h': 3.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 6, 'measured_h': {'vm': 6.0}, 'counted_h': 6.0, 'passed_at': '2026-12-13T04:00:00Z', 'complete': [0, 1, 2], 'kept_n': 2, 'asked_n': 3}"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a later complete joint draw kept past an incomplete one",
+   "test": "test_count_keeps_the_joint_draws_complete_when_the_limit_was_passed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'limit_h': 3.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 6, 'measured_h': {'vm': 6.0}, 'counted_h': 6.0, 'passed_at': '2026-12-13T04:00:00Z', 'complete': [1, 2], 'kept_n': 1, 'asked_n': 3}"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the limit applied to measured instead of counted hours",
+   "test": "test_count_keeps_the_joint_draws_complete_when_the_limit_was_passed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'limit_h': 3.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 6, 'measured_h': {'LAPTOP-L491N5O5': 6.0}, 'counted_h': 6.0, 'passed_at': '2026-12-13T04:00:00Z', 'complete': [0, 1, 2], 'kept_n': 2, 'asked_n': 3}"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a joint draw that ended with the run that passed the limit dropped",
+   "test": "test_count_keeps_the_joint_draws_complete_when_the_limit_was_passed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'limit_h': 3.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 6, 'measured_h': {'vm': 6.0}, 'counted_h': 6.0, 'passed_at': '2026-12-13T04:00:00Z', 'complete': [0, 1, 2], 'kept_n': 1, 'asked_n': 3}"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "a worker of Part A that runs on past the limit",
+   "test": "test_part_a_worker_stops_past_the_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (48, 0.05180555555555574)"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the limit read in seconds",
+   "test": "test_part_a_worker_stops_past_the_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1, 0.0011111111111111111)"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the counted hours compared with the limit's seconds",
+   "test": "test_part_a_worker_stops_past_the_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (48, 0.05180555555555574)"
+  },
+  {
+   "module": "stage18_run.py",
+   "defect": "the limit not looked at before a start's first search, so that a restart goes on",
+   "test": "test_part_a_worker_stops_past_the_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a worker started again past the limit made a search"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the energies taken without their logarithm",
+   "test": "test_fit_probability_of_an_observation_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.35320047 0.45039762 0.0032811 ]"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "mu not subtracted in an observation's probability",
+   "test": "test_fit_probability_of_an_observation_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "sigma not divided by in an observation's probability",
+   "test": "test_fit_probability_of_an_observation_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "an upper bound read as a lower one",
+   "test": "test_fit_probability_of_an_observation_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.68268949 0.30853754 0.15865525]"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a product in place of a sum of the logarithms",
+   "test": "test_fit_probability_of_an_observation_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: -0.25927556095102755"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the probability as a difference of two distribution functions",
+   "test": "test_fit_probability_keeps_its_digits_in_either_tail",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (np.float64(-inf), np.float64(-57.8316898117741))"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "an interval in the upper tail not mirrored",
+   "test": "test_fit_probability_keeps_its_digits_in_either_tail",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: -inf"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the spread with the divisor n - 1",
+   "test": "test_fit_maximum_on_exact_values_is_the_mean_and_spread_of_the_logarithms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'mu': 9.500002800360178, 'sigma': 1.2909962585641372, 'median_J': 13359.764241761264, 'loglik': -67.82183509929561, 'n': 4, 'common_J': None, 'sigma_at_upper_end': False}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a maximum taken over mu alone, at a spread of one",
+   "test": "test_fit_maximum_on_exact_values_is_the_mean_and_spread_of_the_logarithms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'mu': 9.499988924468617, 'sigma': 1.0, 'median_J': 13359.578864407506, 'loglik': -67.87554800062543, 'n': 4, 'common_J': None, 'sigma_at_upper_end': False}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a likelihood that drops the brackets' widths",
+   "test": "test_fit_maximum_on_exact_values_is_the_mean_and_spread_of_the_logarithms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: -6.122041228919365"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the lowest spread tried returned as if it were a spread",
+   "test": "test_fit_zero_spread_where_two_brackets_meet_at_one_energy",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'mu': 8.527143522342852, 'sigma': 1e-05, 'median_J': 5050.000000370906, 'loglik': -1.3862943611542327, 'n': 2, 'common_J': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a median away from the shared end, in the first bracket's middle",
+   "test": "test_fit_zero_spread_where_two_brackets_meet_at_one_energy",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'zero_sigma', 'mu': 8.522168356842823, 'sigma': 0.0, 'median_J': 5024.937810560451, 'loglik': -1.3862943611542327, 'n': 2, 'common_J': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "an optimiser that stops at the grid's best spread",
+   "test": "test_fit_maximum_with_bounds_agrees_with_a_grid",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'status': 'fit', 'mu': 8.696319003065238, 'sigma': 0.15109311324504957, 'median_J': 5980.856134879963, 'loglik': -12.71531459737867, 'n': 6, 'common_J': None, 'sigma_at_upper_end': False}, np.float64(8.69500000000036), np.float64(0.16800000000000012), np.float64(-12.681232947370827"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the search over mu stopped short of the maximum",
+   "test": "test_fit_maximum_with_bounds_agrees_with_a_grid",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'status': 'fit', 'mu': 8.538455096754944, 'sigma': 0.26066586409615583, 'median_J': 5107.44775086488, 'loglik': -13.858368018270207, 'n': 6, 'common_J': None, 'sigma_at_upper_end': False}, np.float64(8.69500000000036), np.float64(0.16800000000000012), np.float64(-12.681232947370827"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the upper bounds left out of the likelihood",
+   "test": "test_fit_maximum_with_bounds_agrees_with_a_grid",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'status': 'fit', 'mu': 8.747011322272396, 'sigma': 0.15074231347405803, 'median_J': 6291.855651184705, 'loglik': -11.239644965539954, 'n': 4, 'common_J': None, 'sigma_at_upper_end': False}, np.float64(8.69500000000036), np.float64(0.16800000000000012), np.float64(-12.68123294737082"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the lower bound left out of the likelihood",
+   "test": "test_fit_maximum_with_bounds_agrees_with_a_grid",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'status': 'fit', 'mu': 8.649714461775988, 'sigma': 0.15061166867053075, 'median_J': 5708.516501354209, 'loglik': -11.298922887394271, 'n': 5, 'common_J': None, 'sigma_at_upper_end': False}, np.float64(8.69500000000036), np.float64(0.16800000000000012), np.float64(-12.68123294737082"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a bound entered with the wrong sign",
+   "test": "test_fit_maximum_with_bounds_agrees_with_a_grid",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'zero_sigma', 'mu': 3.26139971457828, 'sigma': 0.0, 'median_J': 26.086024589462692, 'loglik': 0.0, 'n': 6, 'common_J': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a spread held off zero by a floor",
+   "test": "test_fit_zero_spread_where_one_energy_fits_every_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'zero_sigma', 'mu': 8.776590088123822, 'sigma': 1e-05, 'median_J': 6480.740698407863, 'loglik': 0.0, 'n': 3, 'common_J': [6000.0, 7000.0]}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the upper end of sigma's one-sided interval cut by the two-sided rule",
+   "test": "test_fit_zero_spread_where_one_energy_fits_every_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: -1.9207294115827658"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "sigma's interval from zero reported as closed at both ends",
+   "test": "test_fit_zero_spread_where_one_energy_fits_every_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 0.0, 'hi': 0.20412981945784545, 'one_sided': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a bound ignored when the common bracket is formed",
+   "test": "test_fit_zero_spread_where_one_energy_fits_every_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'zero_sigma', 'mu': 8.776590088123822, 'sigma': 0.0, 'median_J': 6480.740698407863, 'loglik': 0.0, 'n': 4, 'common_J': [6000.0, 7000.0]}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "an interval cut at another level (1.96^2 / 2 taken for the chi-square point)",
+   "test": "test_fit_profile_intervals_on_exact_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 8.622240691684537, 'hi': 10.377759308094973, 'one_sided': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "mu's profile holding sigma at its fitted value",
+   "test": "test_fit_profile_intervals_on_exact_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 8.404345289990522, 'hi': 10.595654708894678, 'one_sided': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "sigma's profile holding mu at its fitted value",
+   "test": "test_fit_profile_intervals_on_exact_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 0.1457552608705752, 'hi': 0.7570059924640837, 'one_sided': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the ends of mu's interval swapped",
+   "test": "test_fit_profile_intervals_on_exact_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 10.91979274394379, 'hi': 8.080207256595571, 'one_sided': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the ends of sigma's interval swapped",
+   "test": "test_fit_profile_intervals_on_exact_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 2.7417992947527474, 'hi': 0.6362502617647753, 'one_sided': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the threshold's upper end in place of its midpoint",
+   "test": "test_fit_what_each_search_says_of_d",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'kind': 'upper', 'lo': 0.0, 'hi': 6050.0}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a zero threshold of a test that did not propagate entered as a bound",
+   "test": "test_fit_what_each_search_says_of_d",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the need's bracket of a propagated test replaced by its threshold's",
+   "test": "test_fit_what_each_search_says_of_d",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a failed search entered as a test that says nothing",
+   "test": "test_fit_what_each_search_says_of_d",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a failed search entered among the observations",
+   "test": "test_fit_what_each_search_says_of_d",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['a', 'b', 'c', 'd'], 'lo': [7000.0, 0.0, 0.0, None], 'hi': [7100.0, 6000.0, inf, None], 'kind': ['interval', 'upper', 'none', 'left_out'], 'says_nothing': ['c'], 'left_out': [], 'impossible': []}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a test that says nothing counted among the fit's tests",
+   "test": "test_fit_what_each_search_says_of_d",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'status': 'fit', 'mu': 8.695065613927767, 'sigma': 0.16774735843817626, 'median_J': 5973.364490721205, 'loglik': -12.681226162413282, 'n': 6, 'common_J': None, 'sigma_at_upper_end': False}, {'status': 'fit', 'mu': 8.695065613927767, 'sigma': 0.16774735843817626, 'median_J': 5973.36"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a bound's mass spread over the brackets above it",
+   "test": "test_fit_nonparametric_estimate_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.5, 0.5]"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the outermost cells kept in place of the innermost",
+   "test": "test_fit_nonparametric_estimate_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: []"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the iteration stopped before it has converged",
+   "test": "test_fit_nonparametric_estimate_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.66650390625, 0.33349609375]"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a median read from the cell after the one where the mass passes one half",
+   "test": "test_fit_nonparametric_estimate_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 3.0, 'hi': 4.0, 'value': 3.4641016151377544, 'bound': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a cell's middle taken in the energy, not its logarithm",
+   "test": "test_fit_nonparametric_estimate_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 1.0, 'hi': 2.0, 'value': 1.5, 'bound': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the value at m counted with the mass above m",
+   "test": "test_fit_nonparametric_interval_of_the_median_is_the_sign_tests",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: -3.098835762452218"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the median's set cut at another level",
+   "test": "test_fit_nonparametric_interval_of_the_median_is_the_sign_tests",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'lo': 1210.0012100000001, 'hi': 1771.5627715610008, 'n_candidates': 18, 'connected': True, 'empty': False}, [1000.0009999999999, 1100.0011, 1210.0012100000001, 1331.0013310000004, 1464.1014641000002, 1610.5116105100003, 1771.5627715610008, 1948.719048717101, 2143.5909535888113])"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the median's interval closed at the last value inside the set",
+   "test": "test_fit_nonparametric_interval_of_the_median_is_the_sign_tests",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'lo': 1100.0011, 'hi': 1948.7151512829012, 'n_candidates': 18, 'connected': True, 'empty': False}, [1000.0009999999999, 1100.0011, 1210.0012100000001, 1331.0013310000004, 1464.1014641000002, 1610.5116105100003, 1771.5627715610008, 1948.719048717101, 2143.5909535888113])"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the constrained maximum not maximised (one pass of the iteration)",
+   "test": "test_fit_nonparametric_interval_of_the_median_is_the_sign_tests",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: -0.011294006618759234"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "Phi in place of 1 - Phi for the probability that D reaches an energy",
+   "test": "test_fit_probability_that_d_reaches_an_energy",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the energy that D is to reach without its logarithm",
+   "test": "test_fit_probability_that_d_reaches_an_energy",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a division by a spread of zero",
+   "test": "test_fit_probability_that_d_reaches_an_energy",
+   "made": true,
+   "caught": true,
+   "failure": "ZeroDivisionError: float division by zero"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "an energy at the median not reached where there is no spread",
+   "test": "test_fit_probability_that_d_reaches_an_energy",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the leave-one-out fit made on all the tests",
+   "test": "test_fit_leave_one_out_fits_the_others_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'p': 0.6053712091566728, 'mu': 10.00002958979572, 'sigma': 1.870844444392259}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the left-out test's need used in place of its threshold",
+   "test": "test_fit_leave_one_out_fits_the_others_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'p': 4.815855558401664e-07, 'mu': 8.999998454700092, 'sigma': 0.8164905554415391}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a spread of zero passed to a division in leave-one-out",
+   "test": "test_fit_leave_one_out_where_the_others_have_no_spread_or_no_fit",
+   "made": true,
+   "caught": true,
+   "failure": "ZeroDivisionError: float division by zero"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a contradicted draw fitted by dropping the test in silence",
+   "test": "test_fit_leave_one_out_where_the_others_have_no_spread_or_no_fit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'zero_sigma', 'p': 1.0, 'mu': 8.527094505064328, 'sigma': 0.0}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the left-out test's own contradiction ending the draw",
+   "test": "test_fit_leave_one_out_where_the_others_have_no_spread_or_no_fit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'impossible', 'p': None, 'mu': None, 'sigma': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the comparator's k counted with the test left in",
+   "test": "test_fit_scores_and_the_one_probability_comparator",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the log score of the wrong outcome",
+   "test": "test_fit_scores_and_the_one_probability_comparator",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'log': -0.6542656112944156, 'brier': 0.27783203125, 'n': 16}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a clipped log score",
+   "test": "test_fit_scores_and_the_one_probability_comparator",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'log': -2.376764301520483, 'brier': 0.296875, 'n': 16}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the Brier score without its square",
+   "test": "test_fit_scores_and_the_one_probability_comparator",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'log': -0.7498880528786827, 'brier': 0.5234375, 'n': 16}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the root of mu's curve without its sign",
+   "test": "test_fit_confidence_curves_agree_with_the_profile_intervals",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the profile ratio of mu's curve not doubled",
+   "test": "test_fit_confidence_curves_agree_with_the_profile_intervals",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the root of sigma's curve without its sign",
+   "test": "test_fit_confidence_curves_agree_with_the_profile_intervals",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 0.43356964363114003, 'hi': 2.411341706088387, 'one_sided': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a curve of sigma that disagrees with the interval the fit reports (its ratio not doubled)",
+   "test": "test_fit_confidence_curves_agree_with_the_profile_intervals",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 0.43356964363114003, 'hi': 2.411341706088387, 'one_sided': None}"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a curve of sigma that starts at zero where the fit has no spread",
+   "test": "test_fit_confidence_of_sigma_where_the_fit_has_no_spread",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "sigma's curve reading zero at zero where the fit has no spread",
+   "test": "test_fit_confidence_of_sigma_where_the_fit_has_no_spread",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "a fit with a spread holding one half at zero",
+   "test": "test_fit_confidence_of_sigma_where_the_fit_has_no_spread",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the mean of the draws' interval ends in place of the mixture's quantile",
+   "test": "test_fit_mixture_over_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (3.040036014499492, 6.959963984627393)"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the quantile of the pooled estimates alone",
+   "test": "test_fit_mixture_over_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (-3.637978807091713e-10, 10.000000000582077)"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "an observation with its ends crossed not refused by the nonparametric estimate",
+   "test": "test_fit_nonparametric_estimate_refuses_an_observation_with_its_ends_crossed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: npmle took a crossed observation"
+  },
+  {
+   "module": "stage18_fit.py",
+   "defect": "the thresholds without their logarithms in the gate's truth",
+   "test": "test_gate_truth_puts_nine_propagations_in_expectation",
+   "made": true,
+   "caught": true,
+   "failure": "ValueError: f(a) and f(b) must have different signs"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the count of tests that do not propagate solved for",
+   "test": "test_gate_truth_puts_nine_propagations_in_expectation",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the median sought between the thresholds without their logarithms",
+   "test": "test_gate_truth_puts_nine_propagations_in_expectation",
+   "made": true,
+   "caught": true,
+   "failure": "ValueError: f(a) and f(b) must have different signs"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "a test's threshold taken at its bracket's upper end",
+   "test": "test_gate_truth_puts_nine_propagations_in_expectation",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [3537.0370370370365, 4444.444444444444, 4555.555555555555, 5055.555555555556, 5083.333333333334, 5541.666666666666, 5625.0, 5625.0, 6250.0, 6375.0, 6875.0, 7083.333333333333, 7125.0, 8625.0, 10312.5, 10812.5]"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "a bracket that does not hold the drawn heat",
+   "test": "test_gate_set_holds_each_tests_heat",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PP_Exp1', 5626.885636256796, 5833.333333333333, 6000.0)"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "an upper bound for a test that propagated",
+   "test": "test_gate_set_holds_each_tests_heat",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PP_Exp1', 5626.885636256796, 0.0, 4541.666666666666)"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the upper bound at the drawn heat",
+   "test": "test_gate_set_holds_each_tests_heat",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp1', 6638.63264086951, 0.0, 6638.63264086951)"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "a bracket left wider than the search's rule leaves it",
+   "test": "test_gate_set_holds_each_tests_heat",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PP_Exp1', 5626.885636256796, 5333.333333333333, 6666.666666666666)"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "a heat inside the threshold's bracket taken as short of the threshold",
+   "test": "test_gate_heat_inside_the_thresholds_bracket_gives_that_bracket",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.0, 10281.25)"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the bias of mu as the mean of absolute errors",
+   "test": "test_gate_summary_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 4, 'n_with_an_estimate': 4, 'n_errors': 0, 'np_n_errors': 0, 'share_fit_two_sided': 0.75, 'n_zero_sigma': 0, 'bias_mu': 0.09999999999999964, 'sd_mu': 0.1290994448735801, 'cover_mu': 0.75, 'bias_sigma': -0.009999999999999981, 'sd_sigma': 0.025819888974716113, 'mean_sigma_over_tr"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the bias of sigma as the mean of absolute errors",
+   "test": "test_gate_summary_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 4, 'n_with_an_estimate': 4, 'n_errors': 0, 'np_n_errors': 0, 'share_fit_two_sided': 0.75, 'n_zero_sigma': 0, 'bias_mu': 0.05000000000000071, 'sd_mu': 0.1290994448735801, 'cover_mu': 0.75, 'bias_sigma': 0.020000000000000004, 'sd_sigma': 0.025819888974716113, 'mean_sigma_over_tru"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the bias of the nonparametric median as the mean of absolute errors",
+   "test": "test_gate_summary_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 4, 'n_with_an_estimate': 4, 'n_errors': 0, 'np_n_errors': 0, 'share_fit_two_sided': 0.75, 'n_zero_sigma': 0, 'bias_mu': 0.05000000000000071, 'sd_mu': 0.1290994448735801, 'cover_mu': 0.75, 'bias_sigma': -0.009999999999999981, 'sd_sigma': 0.025819888974716113, 'mean_sigma_over_tr"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the standard deviation over sets with the divisor n",
+   "test": "test_gate_summary_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 4, 'n_with_an_estimate': 4, 'n_errors': 0, 'np_n_errors': 0, 'share_fit_two_sided': 0.75, 'n_zero_sigma': 0, 'bias_mu': 0.05000000000000071, 'sd_mu': 0.11180339887498908, 'cover_mu': 0.75, 'bias_sigma': -0.009999999999999981, 'sd_sigma': 0.022360679774997897, 'mean_sigma_over_t"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "mu's coverage counting the estimate inside its own interval",
+   "test": "test_gate_summary_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 4, 'n_with_an_estimate': 4, 'n_errors': 0, 'np_n_errors': 0, 'share_fit_two_sided': 0.75, 'n_zero_sigma': 0, 'bias_mu': 0.05000000000000071, 'sd_mu': 0.1290994448735801, 'cover_mu': 1.0, 'bias_sigma': -0.009999999999999981, 'sd_sigma': 0.025819888974716113, 'mean_sigma_over_tru"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "sigma's coverage counting the estimate inside its own interval",
+   "test": "test_gate_summary_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 4, 'n_with_an_estimate': 4, 'n_errors': 0, 'np_n_errors': 0, 'share_fit_two_sided': 0.75, 'n_zero_sigma': 0, 'bias_mu': 0.05000000000000071, 'sd_mu': 0.1290994448735801, 'cover_mu': 0.75, 'bias_sigma': -0.009999999999999981, 'sd_sigma': 0.025819888974716113, 'mean_sigma_over_tr"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "an end of an interval counted as outside",
+   "test": "test_gate_summary_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 4, 'n_with_an_estimate': 4, 'n_errors': 0, 'np_n_errors': 0, 'share_fit_two_sided': 0.75, 'n_zero_sigma': 0, 'bias_mu': 0.05000000000000071, 'sd_mu': 0.1290994448735801, 'cover_mu': 0.5, 'bias_sigma': -0.009999999999999981, 'sd_sigma': 0.025819888974716113, 'mean_sigma_over_tru"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the nonparametric interval, in joules, compared with the truth's logarithm",
+   "test": "test_gate_summary_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 4, 'n_with_an_estimate': 4, 'n_errors': 0, 'np_n_errors': 0, 'share_fit_two_sided': 0.75, 'n_zero_sigma': 0, 'bias_mu': 0.05000000000000071, 'sd_mu': 0.1290994448735801, 'cover_mu': 0.75, 'bias_sigma': -0.009999999999999981, 'sd_sigma': 0.025819888974716113, 'mean_sigma_over_tr"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "a one-sided interval counted among the sets fitted with two-sided ones",
+   "test": "test_gate_summary_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 4, 'n_with_an_estimate': 4, 'n_errors': 0, 'np_n_errors': 0, 'share_fit_two_sided': 1.0, 'n_zero_sigma': 0, 'bias_mu': 0.05000000000000071, 'sd_mu': 0.1290994448735801, 'cover_mu': 0.75, 'bias_sigma': -0.009999999999999981, 'sd_sigma': 0.025819888974716113, 'mean_sigma_over_tru"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the share fitted compared the wrong way round",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('share_fit_two_sided', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the lower limit of mu's coverage left out",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('cover_mu', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the upper limit of mu's coverage left out",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('cover_mu', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the upper limit of sigma's coverage left out",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('cover_sigma', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the lower limit of sigma's coverage compared the wrong way round",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': False, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': False}"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the bias of mu compared the wrong way round",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': False, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': False}"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the bias of sigma compared the wrong way round",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': False, 'np_cover': True, 'np_bias': True}, 'passes': False}"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the nonparametric coverage compared the wrong way round",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('np_cover', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the nonparametric bias compared the wrong way round",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': False}, 'passes': False}"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the nonparametric bias's line left out of the verdict's lines",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True}, 'passes': True}"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the nonparametric bias's line left out of the verdict",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('np_bias', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': False}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the share fitted left out of the verdict",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('share_fit_two_sided', {'lines': {'fitted': False, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the limit on mu's bias at half a standard deviation",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('bias_mu', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the lower limit of sigma's coverage left out",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('cover_sigma', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the bias of mu taken with its sign, so that a bias below zero passes",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('bias_mu', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the bias of sigma taken with its sign, so that a bias below zero passes",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('bias_sigma', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the nonparametric bias taken with its sign, so that a bias below zero passes",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('np_bias', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the scan's median between the eighth and the ninth threshold",
+   "test": "test_gate_scans_median_lies_between_the_ninth_and_tenth_thresholds",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 9.046088338490165"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the scan's thresholds not sorted",
+   "test": "test_gate_scans_median_lies_between_the_ninth_and_tenth_thresholds",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 8.573857534069738"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the scan's midpoint taken in the energy",
+   "test": "test_gate_scans_median_lies_between_the_ninth_and_tenth_thresholds",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 9.159047077588632"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the nonparametric coverage's limit at 0.80",
+   "test": "test_gate_verdict_is_the_registered_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('np_cover', {'lines': {'fitted': True, 'cover_mu': True, 'cover_sigma': True, 'bias_mu': True, 'bias_sigma': True, 'np_cover': True, 'np_bias': True}, 'passes': True})"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "brackets compared by their midpoints",
+   "test": "test_gate_spread_is_told_from_zero_where_no_energy_fits_every_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the bounds left out where a spread is told from zero",
+   "test": "test_gate_spread_is_told_from_zero_where_no_energy_fits_every_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the truth written over the estimate in a row",
+   "test": "test_gate_one_sets_record_carries_the_fits_own_numbers",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'error': None, 'mu_lo': 8.211604984238676, 'mu_hi': 8.588395015758515, 'sigma_lo': 0.1729850658728818, 'sigma_hi': 0.4454973343665118, 'two_sided': True, 'ratio_median': 1.4575982275540584, 'n_brackets': 9, 'told_from_zero': True, 'np_error': None, 'np_ln_median': 8"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the ends of mu's interval swapped in a set's record",
+   "test": "test_gate_one_sets_record_carries_the_fits_own_numbers",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'error': None, 'mu': 8.400000169006539, 'sigma': 0.25819855598021435, 'mu_lo': 8.588395015758515, 'mu_hi': 8.211604984238676, 'sigma_lo': 0.1729850658728818, 'sigma_hi': 0.4454973343665118, 'two_sided': True, 'ratio_median': 1.4575982275540584, 'n_brackets': 9, 'tol"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the ends of sigma's interval swapped in a set's record",
+   "test": "test_gate_one_sets_record_carries_the_fits_own_numbers",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'error': None, 'mu': 8.400000169006539, 'sigma': 0.25819855598021435, 'mu_lo': 8.211604984238676, 'mu_hi': 8.588395015758515, 'sigma_lo': 0.4454973343665118, 'sigma_hi': 0.1729850658728818, 'two_sided': True, 'ratio_median': 1.4575982275540584, 'n_brackets': 9, 'tol"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the bounds counted as brackets",
+   "test": "test_gate_one_sets_record_carries_the_fits_own_numbers",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'error': None, 'mu': 8.400000169006539, 'sigma': 0.25819855598021435, 'mu_lo': 8.211604984238676, 'mu_hi': 8.588395015758515, 'sigma_lo': 0.1729850658728818, 'sigma_hi': 0.4454973343665118, 'two_sided': True, 'ratio_median': 1.4575982275540584, 'n_brackets': 16, 'to"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the ratio of the median's interval written as a difference",
+   "test": "test_gate_one_sets_record_carries_the_fits_own_numbers",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "the nonparametric median recorded without its logarithm",
+   "test": "test_gate_one_sets_record_carries_the_fits_own_numbers",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'error': None, 'mu': 8.400000169006539, 'sigma': 0.25819855598021435, 'mu_lo': 8.211604984238676, 'mu_hi': 8.588395015758515, 'sigma_lo': 0.1729850658728818, 'sigma_hi': 0.4454973343665118, 'two_sided': True, 'ratio_median': 1.4575982275540584, 'n_brackets': 9, 'tol"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "one bad set ending a whole attempt",
+   "test": "test_gate_a_set_whose_fit_raises_is_recorded_and_counts_against_the_gate",
+   "made": true,
+   "caught": true,
+   "failure": "ValueError: every observation needs 0 <= lo < hi"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "an error dropped from the count of sets",
+   "test": "test_gate_a_set_whose_fit_raises_is_recorded_and_counts_against_the_gate",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 1, 'n_with_an_estimate': 1, 'n_errors': 1, 'np_n_errors': 1, 'share_fit_two_sided': 1.0, 'n_zero_sigma': 0, 'bias_mu': 0.0, 'sd_mu': None, 'cover_mu': 1.0, 'bias_sigma': 0.0, 'sd_sigma': None, 'mean_sigma_over_truth': 1.0, 'cover_sigma': 1.0, 'median_sigma_lo_over_truth': 0.5, "
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "an error in the nonparametric estimate erasing the log-normal's record",
+   "test": "test_gate_a_set_whose_fit_raises_is_recorded_and_counts_against_the_gate",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'error', 'error': None, 'mu': None, 'sigma': None, 'mu_lo': 8.211604984240804, 'mu_hi': 8.588395015765672, 'sigma_lo': 0.17298506587288262, 'sigma_hi': 0.4454973343600181, 'two_sided': True, 'ratio_median': 1.4575982275613886, 'n_brackets': 9, 'told_from_zero': True, 'np_e"
+  },
+  {
+   "module": "stage18_gate.py",
+   "defect": "a set with no interval left out of mu's coverage",
+   "test": "test_gate_a_set_whose_fit_raises_is_recorded_and_counts_against_the_gate",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 2, 'n_with_an_estimate': 1, 'n_errors': 1, 'np_n_errors': 1, 'share_fit_two_sided': 0.5, 'n_zero_sigma': 0, 'bias_mu': 0.0, 'sd_mu': None, 'cover_mu': 1.0, 'bias_sigma': 0.0, 'sd_sigma': None, 'mean_sigma_over_truth': 1.0, 'cover_sigma': 0.5, 'median_sigma_lo_over_truth': 0.5, "
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "the runs' order not examined, as where only the two reported energies are compared",
+   "test": "test_a0_runs_of_two_searches_fall_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "an event below a run with none passed as in order",
+   "test": "test_a0_runs_of_two_searches_fall_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "an order checked on events alone",
+   "test": "test_a0_runs_of_two_searches_fall_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "a repeated energy taken as agreeing whatever time it gave",
+   "test": "test_a0_runs_of_two_searches_fall_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "a repeated energy taken as agreeing whatever event it gave",
+   "test": "test_a0_runs_of_two_searches_fall_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "a repeated energy refused within the tolerance of its time",
+   "test": "test_a0_runs_of_two_searches_fall_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "the archive's energy required to lie inside the bracket",
+   "test": "test_a0_need_against_the_archives_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'in_order': True, 'archive_lowest_early_J': 7150.0, 'archive_highest_late_J': 7050.0, 'archive_reported_J': 7150.0, 'reported_minus_hi_J': 50.0, 'reported_minus_lo_J': 150.0, 'agrees': False}"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "an early run below the bracket passed (agreement read from the late runs alone)",
+   "test": "test_a0_need_against_the_archives_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'in_order': False, 'archive_lowest_early_J': 6900.0, 'archive_highest_late_J': None, 'archive_reported_J': 7150.0, 'reported_minus_hi_J': 50.0, 'reported_minus_lo_J': 150.0, 'agrees': True}"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "the archive's highest early run reported as its lowest",
+   "test": "test_a0_need_against_the_archives_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'in_order': False, 'archive_lowest_early_J': 7150.0, 'archive_highest_late_J': None, 'archive_reported_J': 7150.0, 'reported_minus_hi_J': 50.0, 'reported_minus_lo_J': 150.0, 'agrees': False}"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "the archive's energy measured from the bracket's lower end",
+   "test": "test_a0_need_against_the_archives_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'in_order': True, 'archive_lowest_early_J': 7150.0, 'archive_highest_late_J': 7050.0, 'archive_reported_J': 7150.0, 'reported_minus_hi_J': 150.0, 'reported_minus_lo_J': 150.0, 'agrees': True}"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "an early run of the archive at the bracket's lower end passed",
+   "test": "test_a0_need_against_the_archives_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'in_order': True, 'archive_lowest_early_J': 7000.0, 'archive_highest_late_J': None, 'archive_reported_J': 7000.0, 'reported_minus_hi_J': -100.0, 'reported_minus_lo_J': 0.0, 'agrees': True}"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "a late run of the archive at the bracket's upper end passed",
+   "test": "test_a0_need_against_the_archives_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'in_order': True, 'archive_lowest_early_J': None, 'archive_highest_late_J': 7100.0, 'archive_reported_J': 7100.0, 'reported_minus_hi_J': 0.0, 'reported_minus_lo_J': 100.0, 'agrees': True}"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "runs out of order passed",
+   "test": "test_a0_need_against_the_archives_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'in_order': False, 'archive_lowest_early_J': 7150.0, 'archive_highest_late_J': None, 'archive_reported_J': 7150.0, 'reported_minus_hi_J': 50.0, 'reported_minus_lo_J': 150.0, 'agrees': True}"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "the smallest size taken",
+   "test": "test_a0_size_is_the_largest_within_the_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "a limit that excludes its own value",
+   "test": "test_a0_size_is_the_largest_within_the_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_a0.py",
+   "defect": "a size returned when none fits",
+   "test": "test_a0_size_is_the_largest_within_the_limit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a slab as thick as the diameter",
+   "test": "test_cheap_slab_has_the_cells_volume_between_the_two_halves_of_its_side",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a slab with half the facing area",
+   "test": "test_cheap_slab_has_the_cells_volume_between_the_two_halves_of_its_side",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the slab's mesh laid with its coarse end at the heated face",
+   "test": "test_cheap_slab_has_the_cells_volume_between_the_two_halves_of_its_side",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (np.float64(0.0005973672397105035), np.float64(1.9999999999995716e-05))"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the slab's reacting mass left at the central specific heat",
+   "test": "test_cheap_slab_has_the_cells_volume_between_the_two_halves_of_its_side",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the delivery spread over both faces of the slab",
+   "test": "test_cheap_slab_faces_carry_the_cross_sections_boundary_terms_half_by_half",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: q_share"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the contact spread over both faces of the slab",
+   "test": "test_cheap_slab_faces_carry_the_cross_sections_boundary_terms_half_by_half",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: g_contact"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a face's convection taken over the whole circumference",
+   "test": "test_cheap_slab_faces_carry_the_cross_sections_boundary_terms_half_by_half",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: h_conv"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the far face's node taken as the heated one",
+   "test": "test_cheap_slab_faces_carry_the_cross_sections_boundary_terms_half_by_half",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the two faces of the slab exchanged",
+   "test": "test_cheap_slab_faces_carry_the_cross_sections_boundary_terms_half_by_half",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: g_contact"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "k_z entering the slab's chain",
+   "test": "test_cheap_slab_conducts_across_the_layers_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.025464790894703253"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the can's conductance entering the slab's chain",
+   "test": "test_cheap_slab_conducts_across_the_layers_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.4896394521614798"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a half-cell missing at the far face",
+   "test": "test_cheap_slab_conducts_across_the_layers_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.4758432883992569"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a whole cell in place of a half at the heated face",
+   "test": "test_cheap_slab_conducts_across_the_layers_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.4901716949472591"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a link of the slab's chain missing",
+   "test": "test_cheap_slab_conducts_across_the_layers_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [(np.int64(0), np.int64(1)), (np.int64(0), np.int64(41)), (np.int64(1), np.int64(2)), (np.int64(2), np.int64(3)), (np.int64(3), np.int64(4))]"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the heated face linked twice and the far face not at all",
+   "test": "test_cheap_slab_conducts_across_the_layers_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [(np.int64(0), np.int64(1)), (np.int64(0), np.int64(41)), (np.int64(1), np.int64(2)), (np.int64(2), np.int64(3)), (np.int64(3), np.int64(4))]"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a slab with a time step of its own",
+   "test": "test_cheap_slab_runs_by_the_cross_sections_own_step",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a slab with a reaction step of its own (its own limit on the sub-steps)",
+   "test": "test_cheap_slab_runs_by_the_cross_sections_own_step",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a slab with a matrix of its own",
+   "test": "test_cheap_slab_runs_by_the_cross_sections_own_step",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the delivery scaled by the wrong area",
+   "test": "test_cheap_slab_keeps_the_delivered_energy_and_carries_it_to_the_far_face",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 5.362088668849935"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the delivery scaled by the wrong length",
+   "test": "test_cheap_slab_keeps_the_delivered_energy_and_carries_it_to_the_far_face",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 21.448354675380074"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a broken chain, the far face never warming",
+   "test": "test_cheap_slab_keeps_the_delivered_energy_and_carries_it_to_the_far_face",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 101.34164059747724"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the far face linked to the first cell, warming at once",
+   "test": "test_cheap_slab_keeps_the_delivered_energy_and_carries_it_to_the_far_face",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (88.77032942258444, 10.724177337690662)"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a coarse section built at the central roll",
+   "test": "test_cheap_coarse_section_is_the_cross_section_on_a_coarser_mesh",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: C_all"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a coarse section of a class of its own",
+   "test": "test_cheap_coarse_section_is_the_cross_section_on_a_coarser_mesh",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a coarse section built at the central contact",
+   "test": "test_cheap_coarse_section_is_the_cross_section_on_a_coarser_mesh",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: g_contact"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a coarse section on the archive's own mesh at every rung",
+   "test": "test_cheap_coarse_section_is_the_cross_section_on_a_coarser_mesh",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.5, 3108, 3108)"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "another switch time in the coarse run",
+   "test": "test_cheap_coarse_run_at_the_base_steps_is_stage17s_run",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 800"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "kinetics that are not the draw's in the coarse run (every ln A of the mean model raised by a half)",
+   "test": "test_cheap_coarse_run_at_the_base_steps_is_stage17s_run",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('peak_C', 32.86056293953095, 32.86031011029951)"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the trigger's history of another draw's contact in the coarse run",
+   "test": "test_cheap_coarse_run_at_the_base_steps_is_stage17s_run",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('peak_C', 32.86046439467532, 32.86031011029951)"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the factor applied to the early step only",
+   "test": "test_cheap_coarse_run_at_the_base_steps_is_stage17s_run",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 700"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the factor applied to the late step only",
+   "test": "test_cheap_coarse_run_at_the_base_steps_is_stage17s_run",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 0.8292210102081299, 'base_steps': 400}"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "the coarsest passing rung taken across a failing one",
+   "test": "test_cheap_ladder_takes_the_last_rung_before_the_first_that_leaves_five_per_cent",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'chosen': 3, 'first_out': 2, 'tol': 0.05, 'rungs': [{'rung': 0, 'threshold_J': {'M50_PT_Exp4': 7000.0, 'M50_ST_Exp3': 10000.0}, 'ratio': {'M50_PT_Exp4': 1.0, 'M50_ST_Exp3': 1.0}, 'within': True}, {'rung': 1, 'threshold_J': {'M50_PT_Exp4': 7100.0, 'M50_ST_Exp3': 9900.0}, 'ratio': {'M"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "one test's threshold checked alone",
+   "test": "test_cheap_ladder_takes_the_last_rung_before_the_first_that_leaves_five_per_cent",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a rung passed where either test's threshold is within",
+   "test": "test_cheap_ladder_takes_the_last_rung_before_the_first_that_leaves_five_per_cent",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'chosen': 3, 'first_out': None, 'tol': 0.05, 'rungs': [{'rung': 0, 'threshold_J': {'M50_PT_Exp4': 7000.0, 'M50_ST_Exp3': 10000.0}, 'ratio': {'M50_PT_Exp4': 1.0, 'M50_ST_Exp3': 1.0}, 'within': True}, {'rung': 1, 'threshold_J': {'M50_PT_Exp4': 7100.0, 'M50_ST_Exp3': 9900.0}, 'ratio': "
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a rung with no bracket passed",
+   "test": "test_cheap_ladder_takes_the_last_rung_before_the_first_that_leaves_five_per_cent",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a rung at exactly 5 % taken as having left",
+   "test": "test_cheap_ladder_takes_the_last_rung_before_the_first_that_leaves_five_per_cent",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a threshold that falls below EX passed",
+   "test": "test_cheap_ladder_takes_the_last_rung_before_the_first_that_leaves_five_per_cent",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a ladder whose first rung is out read as holding it",
+   "test": "test_cheap_ladder_takes_the_last_rung_before_the_first_that_leaves_five_per_cent",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a ladder whose first rung is out was read"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a cheap model run at a draw before it is frozen",
+   "test": "test_cheap_runner_refuses_a_draw_before_the_models_are_frozen",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: E1 ran at a draw with no frozen record"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a cheap model run at a draw after its code has changed",
+   "test": "test_cheap_runner_refuses_a_draw_before_the_models_are_frozen",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a cheap model ran at a draw under another code's frozen record"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "a draw taken for the nominal where one of its values is the nominal's",
+   "test": "test_cheap_runner_refuses_a_draw_before_the_models_are_frozen",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: E1 ran at a draw with no frozen record"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "E1 run on the full section",
+   "test": "test_cheap_runner_runs_each_model_as_it_is_defined",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "E1c run on another mesh than the frozen rung's",
+   "test": "test_cheap_runner_runs_each_model_as_it_is_defined",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "E1c run with another factor than the frozen rung's",
+   "test": "test_cheap_runner_runs_each_model_as_it_is_defined",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_cheap.py",
+   "defect": "an unknown model given E1c's runner",
+   "test": "test_cheap_runner_runs_each_model_as_it_is_defined",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: an unknown model was given a runner"
+  }
+ ]
+}
