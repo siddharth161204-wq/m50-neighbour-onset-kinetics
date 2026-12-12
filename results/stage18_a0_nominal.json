@@ -1,0 +1,781 @@
+{
+ "all_sixteen_agree": true,
+ "largest_archive_energy_above_the_bracket_J": 397.22241920624583,
+ "largest_archive_energy_above_the_bracket_as_share_of_archives_width": 0.5241935903587741,
+ "largest_difference_of_a_C8_time_s": 0.0,
+ "needs": 9,
+ "needs_that_agree": 9,
+ "needs_with_the_archives_energy_inside": 2,
+ "tests": {
+  "M50_PP_Exp1": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.12897424307134417,
+    "n_runs": 13,
+    "n_runs_of_the_search": 13,
+    "wall_s": 464.307275056839
+   },
+   "need": {
+    "archive": {
+     "its_runs_read_by_step16s_rule": {
+      "closed_to_step16s_width": false,
+      "hi_J": 6035.811996367571,
+      "lo_J": 5533.13392347451,
+      "monotone": true,
+      "t_hi_s": 156.27393515981873,
+      "t_lo_s": 190.1738544247647,
+      "width_J": 502.67807289306074
+     },
+     "reported_J": 6035.811996367571,
+     "status": "matched",
+     "t_reported_s": 156.27393515981873
+    },
+    "archives_rule": "another rule: Stage 9's rule for f_t read on C8 (D174 (5)): a grid above the threshold, then bisection until a run's C8 lies within 10 s of the measured time or the bracket is 0.005 E_e wide",
+    "comparison": {
+     "agrees": true,
+     "archive_highest_late_J": 5533.13392347451,
+     "archive_lowest_early_J": 6035.811996367571,
+     "archive_reported_J": 6035.811996367571,
+     "archives_width_limit_J": 793.1738054635056,
+     "in_order": true,
+     "reported_above_hi_as_share_of_archives_width": 0.045150250954951086,
+     "reported_inside_the_bracket": false,
+     "reported_minus_hi_J": 35.81199636757083,
+     "reported_minus_lo_J": 202.4786630342378
+    },
+    "stage18": {
+     "at_threshold": false,
+     "hi_J": 6000.0,
+     "lo_J": 5833.333333333333,
+     "lo_runs_away": true,
+     "n_added": 4,
+     "status": "bracket",
+     "t_hi_s": 158.39367509316943,
+     "t_lo_s": 168.7836171476001,
+     "width_limit_J": 198.2934513658764
+    }
+   },
+   "propagated": true,
+   "threshold": {
+    "archive_J": [
+     4527.777777777777,
+     4555.555555555555
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     4527.777777777777,
+     4555.555555555555
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_PP_Exp2": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.11770800709724426,
+    "n_runs": 11,
+    "n_runs_of_the_search": 11,
+    "wall_s": 423.74882555007935
+   },
+   "need": {
+    "archive": {
+     "its_runs_read_by_step16s_rule": {
+      "closed_to_step16s_width": false,
+      "hi_J": 7649.158834944935,
+      "lo_J": 7333.333333333333,
+      "monotone": true,
+      "t_hi_s": 148.44641546341757,
+      "t_lo_s": 181.6632724972992,
+      "width_J": 315.8255016116018
+     },
+     "reported_J": 7649.158834944935,
+     "status": "matched",
+     "t_reported_s": 148.44641546341757
+    },
+    "archives_rule": "another rule: Stage 9's rule for f_t read on C8 (D174 (5)): a grid above the threshold, then bisection until a run's C8 lies within 10 s of the measured time or the bracket is 0.005 E_e wide",
+    "comparison": {
+     "agrees": true,
+     "archive_highest_late_J": 7333.333333333333,
+     "archive_lowest_early_J": 7649.158834944935,
+     "archive_reported_J": 7649.158834944935,
+     "archives_width_limit_J": 635.9937346354013,
+     "in_order": true,
+     "reported_above_hi_as_share_of_archives_width": 0.10350023597219529,
+     "reported_inside_the_bracket": false,
+     "reported_minus_hi_J": 65.8255016116018,
+     "reported_minus_lo_J": 149.15883494493482
+    },
+    "stage18": {
+     "at_threshold": false,
+     "hi_J": 7583.333333333333,
+     "lo_J": 7500.0,
+     "lo_runs_away": true,
+     "n_added": 3,
+     "status": "bracket",
+     "t_hi_s": 154.41717134261054,
+     "t_lo_s": 162.59196838276404,
+     "width_limit_J": 158.99843365885033
+    }
+   },
+   "propagated": true,
+   "threshold": {
+    "archive_J": [
+     6833.333333333333,
+     6875.0
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     6833.333333333333,
+     6875.0
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_PP_Exp3": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.09072951369815403,
+    "n_runs": 8,
+    "n_runs_of_the_search": 8,
+    "wall_s": 326.6262493133545
+   },
+   "need": null,
+   "propagated": false,
+   "threshold": {
+    "archive_J": [
+     6208.333333333333,
+     6250.0
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     6208.333333333333,
+     6250.0
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_PP_Exp4": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.09642866969108582,
+    "n_runs": 9,
+    "n_runs_of_the_search": 9,
+    "wall_s": 347.14321088790894
+   },
+   "need": {
+    "archive": {
+     "its_runs_read_by_step16s_rule": {
+      "closed_to_step16s_width": false,
+      "hi_J": 6000.0,
+      "lo_J": 5666.666666666666,
+      "monotone": true,
+      "t_hi_s": 223.70421289442174,
+      "t_lo_s": 305.1440526815523,
+      "width_J": 333.33333333333394
+     },
+     "reported_J": 6048.488408564897,
+     "status": "threshold",
+     "t_reported_s": 216.94416832731136
+    },
+    "archives_rule": "another rule: Stage 9's rule for f_t read on C8 (D174 (5)): a grid above the threshold, then bisection until a run's C8 lies within 10 s of the measured time or the bracket is 0.005 E_e wide",
+    "comparison": {
+     "agrees": true,
+     "archive_highest_late_J": 5666.666666666666,
+     "archive_lowest_early_J": 6000.0,
+     "archive_reported_J": 6048.488408564897,
+     "archives_width_limit_J": 727.5814538215739,
+     "in_order": true,
+     "reported_above_hi_as_share_of_archives_width": 0.29571269869713745,
+     "reported_inside_the_bracket": false,
+     "reported_minus_hi_J": 215.1550752315643,
+     "reported_minus_lo_J": 381.82174189823127
+    },
+    "stage18": {
+     "at_threshold": false,
+     "hi_J": 5833.333333333333,
+     "lo_J": 5666.666666666666,
+     "lo_runs_away": true,
+     "n_added": 1,
+     "status": "bracket",
+     "t_hi_s": 252.71737757895167,
+     "t_lo_s": 305.1440526815523,
+     "width_limit_J": 181.89536345539346
+    }
+   },
+   "propagated": true,
+   "threshold": {
+    "archive_J": [
+     5583.333333333333,
+     5625.0
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     5583.333333333333,
+     5625.0
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_PT_Exp1": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.09745357010099623,
+    "n_runs": 8,
+    "n_runs_of_the_search": 8,
+    "wall_s": 350.8328523635864
+   },
+   "need": null,
+   "propagated": false,
+   "threshold": {
+    "archive_J": [
+     10750.0,
+     10812.5
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     10750.0,
+     10812.5
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_PT_Exp2": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.08632735603385501,
+    "n_runs": 8,
+    "n_runs_of_the_search": 8,
+    "wall_s": 310.77848172187805
+   },
+   "need": null,
+   "propagated": false,
+   "threshold": {
+    "archive_J": [
+     6333.333333333333,
+     6375.0
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     6333.333333333333,
+     6375.0
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_PT_Exp3": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.09285107599364387,
+    "n_runs": 8,
+    "n_runs_of_the_search": 8,
+    "wall_s": 334.2638735771179
+   },
+   "need": null,
+   "propagated": false,
+   "threshold": {
+    "archive_J": [
+     8562.5,
+     8625.0
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     8562.5,
+     8625.0
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_PT_Exp4": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.09235024544927808,
+    "n_runs": 8,
+    "n_runs_of_the_search": 8,
+    "wall_s": 332.4608836174011
+   },
+   "need": {
+    "archive": {
+     "its_runs_read_by_step16s_rule": {
+      "closed_to_step16s_width": true,
+      "hi_J": 7166.666666666666,
+      "lo_J": 7083.333333374091,
+      "monotone": true,
+      "t_hi_s": 251.96973801765057,
+      "t_lo_s": 310.6239813059781,
+      "width_J": 83.33333329257493
+     },
+     "reported_J": 7440.159378987441,
+     "status": "threshold",
+     "t_reported_s": 188.49568371432528
+    },
+    "archives_rule": "another rule: Stage 9's rule for f_t read on C8 (D174 (5)): a grid above the threshold, then bisection until a run's C8 lies within 10 s of the measured time or the bracket is 0.005 E_e wide",
+    "comparison": {
+     "agrees": true,
+     "archive_highest_late_J": 7083.333333374091,
+     "archive_lowest_early_J": 7166.666666666666,
+     "archive_reported_J": 7440.159378987441,
+     "archives_width_limit_J": 620.9216730491447,
+     "in_order": true,
+     "reported_above_hi_as_share_of_archives_width": 0.4404624998475918,
+     "reported_inside_the_bracket": false,
+     "reported_minus_hi_J": 273.49271232077535,
+     "reported_minus_lo_J": 356.8260456541084
+    },
+    "stage18": {
+     "at_threshold": false,
+     "hi_J": 7166.666666666666,
+     "lo_J": 7083.333333333333,
+     "lo_runs_away": true,
+     "n_added": 0,
+     "status": "bracket",
+     "t_hi_s": 251.96973801765057,
+     "t_lo_s": 310.6239813059781,
+     "width_limit_J": 155.23041826228618
+    }
+   },
+   "propagated": true,
+   "threshold": {
+    "archive_J": [
+     7041.666666666666,
+     7083.333333333333
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     7041.666666666666,
+     7083.333333333333
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_SP_Exp1": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.08978058775266011,
+    "n_runs": 9,
+    "n_runs_of_the_search": 9,
+    "wall_s": 323.2101159095764
+   },
+   "need": {
+    "archive": {
+     "its_runs_read_by_step16s_rule": {
+      "closed_to_step16s_width": false,
+      "hi_J": 5964.679149919946,
+      "lo_J": 5666.666666666666,
+      "monotone": true,
+      "t_hi_s": 223.19925302383206,
+      "t_lo_s": 284.4204730576797,
+      "width_J": 298.01248325328015
+     },
+     "reported_J": 5964.679149919946,
+     "status": "matched",
+     "t_reported_s": 223.19925302383206
+    },
+    "archives_rule": "another rule: Stage 9's rule for f_t read on C8 (D174 (5)): a grid above the threshold, then bisection until a run's C8 lies within 10 s of the measured time or the bracket is 0.005 E_e wide",
+    "comparison": {
+     "agrees": true,
+     "archive_highest_late_J": 5666.666666666666,
+     "archive_lowest_early_J": 5964.679149919946,
+     "archive_reported_J": 5964.679149919946,
+     "archives_width_limit_J": 726.8199733581566,
+     "in_order": true,
+     "reported_above_hi_as_share_of_archives_width": 0.0,
+     "reported_inside_the_bracket": true,
+     "reported_minus_hi_J": -35.32085008005379,
+     "reported_minus_lo_J": 131.34581658661318
+    },
+    "stage18": {
+     "at_threshold": false,
+     "hi_J": 6000.0,
+     "lo_J": 5833.333333333333,
+     "lo_runs_away": true,
+     "n_added": 1,
+     "status": "bracket",
+     "t_hi_s": 218.39219169800361,
+     "t_lo_s": 244.11831383177577,
+     "width_limit_J": 181.70499333953916
+    }
+   },
+   "propagated": true,
+   "threshold": {
+    "archive_J": [
+     5500.0,
+     5541.666666666666
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     5500.0,
+     5541.666666666666
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_SP_Exp2": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.1289622069067425,
+    "n_runs": 13,
+    "n_runs_of_the_search": 13,
+    "wall_s": 464.26394486427307
+   },
+   "need": {
+    "archive": {
+     "its_runs_read_by_step16s_rule": {
+      "closed_to_step16s_width": false,
+      "hi_J": 6495.154999720344,
+      "lo_J": 6015.288518379235,
+      "monotone": true,
+      "t_hi_s": 148.6148638836637,
+      "t_lo_s": 181.61674239868137,
+      "width_J": 479.86648134110874
+     },
+     "reported_J": 6495.154999720344,
+     "status": "matched",
+     "t_reported_s": 148.6148638836637
+    },
+    "archives_rule": "another rule: Stage 9's rule for f_t read on C8 (D174 (5)): a grid above the threshold, then bisection until a run's C8 lies within 10 s of the measured time or the bracket is 0.005 E_e wide",
+    "comparison": {
+     "agrees": true,
+     "archive_highest_late_J": 6015.288518379235,
+     "archive_lowest_early_J": 6495.154999720344,
+     "archive_reported_J": 6495.154999720344,
+     "archives_width_limit_J": 756.6752591135114,
+     "in_order": true,
+     "reported_above_hi_as_share_of_archives_width": 0.213858804603436,
+     "reported_inside_the_bracket": false,
+     "reported_minus_hi_J": 161.82166638701074,
+     "reported_minus_lo_J": 328.4883330536777
+    },
+    "stage18": {
+     "at_threshold": false,
+     "hi_J": 6333.333333333333,
+     "lo_J": 6166.666666666666,
+     "lo_runs_away": true,
+     "n_added": 4,
+     "status": "bracket",
+     "t_hi_s": 158.66616735874055,
+     "t_lo_s": 170.08276909185588,
+     "width_limit_J": 189.16881477837785
+    }
+   },
+   "propagated": true,
+   "threshold": {
+    "archive_J": [
+     5055.555555555556,
+     5083.333333333334
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     5055.555555555556,
+     5083.333333333334
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_SP_Exp3": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.13510778764883677,
+    "n_runs": 14,
+    "n_runs_of_the_search": 14,
+    "wall_s": 486.3880355358124
+   },
+   "need": {
+    "archive": {
+     "its_runs_read_by_step16s_rule": {
+      "closed_to_step16s_width": false,
+      "hi_J": 4581.706126077289,
+      "lo_J": 3555.555555555555,
+      "monotone": true,
+      "t_hi_s": 209.94215991717974,
+      "t_lo_s": 403.3092718928277,
+      "width_J": 1026.1505705217337
+     },
+     "reported_J": 4581.706126077289,
+     "status": "matched",
+     "t_reported_s": 209.94215991717974
+    },
+    "archives_rule": "another rule: Stage 9's rule for f_t read on C8 (D174 (5)): a grid above the threshold, then bisection until a run's C8 lies within 10 s of the measured time or the bracket is 0.005 E_e wide",
+    "comparison": {
+     "agrees": true,
+     "archive_highest_late_J": 3555.555555555555,
+     "archive_lowest_early_J": 4581.706126077289,
+     "archive_reported_J": 4581.706126077289,
+     "archives_width_limit_J": 843.1426786318789,
+     "in_order": true,
+     "reported_above_hi_as_share_of_archives_width": 0.0310155934273986,
+     "reported_inside_the_bracket": false,
+     "reported_minus_hi_J": 26.150570521734153,
+     "reported_minus_lo_J": 137.26168163284456
+    },
+    "stage18": {
+     "at_threshold": false,
+     "hi_J": 4555.555555555555,
+     "lo_J": 4444.444444444444,
+     "lo_runs_away": true,
+     "n_added": 4,
+     "status": "bracket",
+     "t_hi_s": 211.90430551919334,
+     "t_lo_s": 220.62588664285065,
+     "width_limit_J": 210.78566965796972
+    }
+   },
+   "propagated": true,
+   "threshold": {
+    "archive_J": [
+     3518.5185185185182,
+     3537.0370370370365
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     3518.5185185185182,
+     3537.0370370370365
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_SP_Exp4": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.08921376003159417,
+    "n_runs": 8,
+    "n_runs_of_the_search": 8,
+    "wall_s": 321.169536113739
+   },
+   "need": null,
+   "propagated": false,
+   "threshold": {
+    "archive_J": [
+     7083.333333333333,
+     7125.0
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     7083.333333333333,
+     7125.0
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_ST_Exp1": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.0959313733710183,
+    "n_runs": 9,
+    "n_runs_of_the_search": 9,
+    "wall_s": 345.3529441356659
+   },
+   "need": null,
+   "propagated": false,
+   "threshold": {
+    "archive_J": [
+     4416.666666666666,
+     4444.444444444444
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     4416.666666666666,
+     4444.444444444444
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_ST_Exp2": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.08454241262541877,
+    "n_runs": 8,
+    "n_runs_of_the_search": 8,
+    "wall_s": 304.35268545150757
+   },
+   "need": null,
+   "propagated": false,
+   "threshold": {
+    "archive_J": [
+     5583.333333333333,
+     5625.0
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     5583.333333333333,
+     5625.0
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_ST_Exp3": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.09349753889772627,
+    "n_runs": 8,
+    "n_runs_of_the_search": 8,
+    "wall_s": 336.5911400318146
+   },
+   "need": {
+    "archive": {
+     "its_runs_read_by_step16s_rule": {
+      "closed_to_step16s_width": true,
+      "hi_J": 10312.499999993373,
+      "lo_J": 10250.0,
+      "monotone": true,
+      "t_hi_s": 113.98700264788138,
+      "t_lo_s": null,
+      "width_J": 62.49999999337342
+     },
+     "reported_J": 10312.499999993373,
+     "status": "threshold",
+     "t_reported_s": 113.98700264788138
+    },
+    "archives_rule": "another rule: Stage 9's rule for f_t read on C8 (D174 (5)): a grid above the threshold, then bisection until a run's C8 lies within 10 s of the measured time or the bracket is 0.005 E_e wide",
+    "comparison": {
+     "agrees": true,
+     "archive_highest_late_J": 10250.0,
+     "archive_lowest_early_J": 10312.499999993373,
+     "archive_reported_J": 10312.499999993373,
+     "archives_width_limit_J": 258.37819862154123,
+     "in_order": true,
+     "reported_above_hi_as_share_of_archives_width": 0.0,
+     "reported_inside_the_bracket": true,
+     "reported_minus_hi_J": -6.626578397117555e-09,
+     "reported_minus_lo_J": 62.49999999337342
+    },
+    "stage18": {
+     "at_threshold": true,
+     "hi_J": 10312.5,
+     "lo_J": 10250.0,
+     "lo_runs_away": false,
+     "n_added": 0,
+     "status": "bracket",
+     "t_hi_s": 113.98700264788138,
+     "t_lo_s": null,
+     "width_limit_J": 64.59454965538531
+    }
+   },
+   "propagated": true,
+   "threshold": {
+    "archive_J": [
+     10250.0,
+     10312.5
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     10250.0,
+     10312.5
+    ],
+    "status": "bracket"
+   }
+  },
+  "M50_ST_Exp4": {
+   "agrees": true,
+   "cost": {
+    "core_hours": 0.09712467491626739,
+    "n_runs": 9,
+    "n_runs_of_the_search": 9,
+    "wall_s": 349.6488296985626
+   },
+   "need": {
+    "archive": {
+     "its_runs_read_by_step16s_rule": {
+      "closed_to_step16s_width": true,
+      "hi_J": 5111.111111111111,
+      "lo_J": 5055.555555603727,
+      "monotone": true,
+      "t_hi_s": 327.5667452967035,
+      "t_lo_s": 384.77184928140343,
+      "width_J": 55.55555550738427
+     },
+     "reported_J": 5508.333530317357,
+     "status": "threshold",
+     "t_reported_s": 231.79754925269683
+    },
+    "archives_rule": "another rule: Stage 9's rule for f_t read on C8 (D174 (5)): a grid above the threshold, then bisection until a run's C8 lies within 10 s of the measured time or the bracket is 0.005 E_e wide",
+    "comparison": {
+     "agrees": true,
+     "archive_highest_late_J": 5055.555555603727,
+     "archive_lowest_early_J": 5111.111111111111,
+     "archive_reported_J": 5508.333530317357,
+     "archives_width_limit_J": 757.7780928881153,
+     "in_order": true,
+     "reported_above_hi_as_share_of_archives_width": 0.5241935903587741,
+     "reported_inside_the_bracket": false,
+     "reported_minus_hi_J": 397.22241920624583,
+     "reported_minus_lo_J": 452.7779747618015
+    },
+    "stage18": {
+     "at_threshold": false,
+     "hi_J": 5111.111111111111,
+     "lo_J": 5055.555555555556,
+     "lo_runs_away": true,
+     "n_added": 0,
+     "status": "bracket",
+     "t_hi_s": 327.5667452967035,
+     "t_lo_s": 384.77184928140343,
+     "width_limit_J": 189.44452322202883
+    }
+   },
+   "propagated": true,
+   "threshold": {
+    "archive_J": [
+     5027.777777777777,
+     5055.555555555556
+    ],
+    "archives_rule": "A2's, the same rule",
+    "largest_difference_of_a_C8_time_s": 0.0,
+    "same_bracket": true,
+    "same_runs_in_the_same_order": true,
+    "stage18_J": [
+     5027.777777777777,
+     5055.555555555556
+    ],
+    "status": "bracket"
+   }
+  }
+ },
+ "thresholds_with_the_archives_bracket": 16,
+ "thresholds_with_the_archives_runs": 16,
+ "what": "Part A0 item 3: the one search at the nominal draw beside the archived cross-section thresholds and needs of the sixteen tests."
+}

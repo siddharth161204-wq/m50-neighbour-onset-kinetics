@@ -1,0 +1,185 @@
+{
+ "core_hours_counted": 1.6169830232858664,
+ "limit_core_hours": 200.0,
+ "machine": {
+  "cores": 4,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "host": "vm",
+  "python": "3.13.18"
+ },
+ "measured_h": {
+  "vm": 1.6169830232858664
+ },
+ "n": 100,
+ "n_runs": 151,
+ "n_with_the_two_recorded_thresholds_read": 100,
+ "one_joint_draw_core_hours": 1.6169830232858657,
+ "one_joint_draw_core_hours_with_the_two_recorded_thresholds_read": 1.4311352389388614,
+ "part_A_core_hours_at": {
+  "100": 161.69830232858658,
+  "200": 323.39660465717316,
+  "50": 80.84915116429329
+ },
+ "part_A_core_hours_at_with_the_two_recorded_thresholds_read": {
+  "100": 143.11352389388614,
+  "200": 286.2270477877723,
+  "50": 71.55676194694307
+ },
+ "restart": "the four workers, first started at 07:56 UTC on 12 December 2026, stopped at about 08:04 when the machine restarted, and were started again at 08:11 UTC; each resumed from the run log, the run in progress at the stop was made again, and every run is in the log once (the first start's logs are kept in results/stage18_runs/a0/first_start/)",
+ "rule": "the largest of 200, 100 and 50 joint draws for which the nominal draw's cost of the sixteen searches puts Part A within 200 core-hours, counted as D203 (5) counts them",
+ "runs_the_need_added_in_the_two_recorded_tests_s": {
+  "M50_PT_Exp4": 0,
+  "M50_ST_Exp3": 0
+ },
+ "sizes": [
+  200,
+  100,
+  50
+ ],
+ "tests": {
+  "M50_PP_Exp1": {
+   "core_hours": 0.12897424307134417,
+   "n_runs": 13,
+   "n_runs_of_the_search": 13,
+   "wall_s": 464.307275056839
+  },
+  "M50_PP_Exp2": {
+   "core_hours": 0.11770800709724426,
+   "n_runs": 11,
+   "n_runs_of_the_search": 11,
+   "wall_s": 423.74882555007935
+  },
+  "M50_PP_Exp3": {
+   "core_hours": 0.09072951369815403,
+   "n_runs": 8,
+   "n_runs_of_the_search": 8,
+   "wall_s": 326.6262493133545
+  },
+  "M50_PP_Exp4": {
+   "core_hours": 0.09642866969108582,
+   "n_runs": 9,
+   "n_runs_of_the_search": 9,
+   "wall_s": 347.14321088790894
+  },
+  "M50_PT_Exp1": {
+   "core_hours": 0.09745357010099623,
+   "n_runs": 8,
+   "n_runs_of_the_search": 8,
+   "wall_s": 350.8328523635864
+  },
+  "M50_PT_Exp2": {
+   "core_hours": 0.08632735603385501,
+   "n_runs": 8,
+   "n_runs_of_the_search": 8,
+   "wall_s": 310.77848172187805
+  },
+  "M50_PT_Exp3": {
+   "core_hours": 0.09285107599364387,
+   "n_runs": 8,
+   "n_runs_of_the_search": 8,
+   "wall_s": 334.2638735771179
+  },
+  "M50_PT_Exp4": {
+   "core_hours": 0.09235024544927808,
+   "n_runs": 8,
+   "n_runs_of_the_search": 8,
+   "wall_s": 332.4608836174011
+  },
+  "M50_SP_Exp1": {
+   "core_hours": 0.08978058775266011,
+   "n_runs": 9,
+   "n_runs_of_the_search": 9,
+   "wall_s": 323.2101159095764
+  },
+  "M50_SP_Exp2": {
+   "core_hours": 0.1289622069067425,
+   "n_runs": 13,
+   "n_runs_of_the_search": 13,
+   "wall_s": 464.26394486427307
+  },
+  "M50_SP_Exp3": {
+   "core_hours": 0.13510778764883677,
+   "n_runs": 14,
+   "n_runs_of_the_search": 14,
+   "wall_s": 486.3880355358124
+  },
+  "M50_SP_Exp4": {
+   "core_hours": 0.08921376003159417,
+   "n_runs": 8,
+   "n_runs_of_the_search": 8,
+   "wall_s": 321.169536113739
+  },
+  "M50_ST_Exp1": {
+   "core_hours": 0.0959313733710183,
+   "n_runs": 9,
+   "n_runs_of_the_search": 9,
+   "wall_s": 345.3529441356659
+  },
+  "M50_ST_Exp2": {
+   "core_hours": 0.08454241262541877,
+   "n_runs": 8,
+   "n_runs_of_the_search": 8,
+   "wall_s": 304.35268545150757
+  },
+  "M50_ST_Exp3": {
+   "core_hours": 0.09349753889772627,
+   "n_runs": 8,
+   "n_runs_of_the_search": 8,
+   "wall_s": 336.5911400318146
+  },
+  "M50_ST_Exp4": {
+   "core_hours": 0.09712467491626739,
+   "n_runs": 9,
+   "n_runs_of_the_search": 9,
+   "wall_s": 349.6488296985626
+  }
+ },
+ "warm_up": [
+  {
+   "finished_utc": "2026-12-12T08:11:11Z",
+   "machine": {
+    "cores": 4,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "host": "vm",
+    "python": "3.13.18"
+   },
+   "warm_up_s": 7.982820510864258,
+   "worker": 1
+  },
+  {
+   "finished_utc": "2026-12-12T08:11:11Z",
+   "machine": {
+    "cores": 4,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "host": "vm",
+    "python": "3.13.18"
+   },
+   "warm_up_s": 8.00793194770813,
+   "worker": 2
+  },
+  {
+   "finished_utc": "2026-12-12T08:11:11Z",
+   "machine": {
+    "cores": 4,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "host": "vm",
+    "python": "3.13.18"
+   },
+   "warm_up_s": 7.9733781814575195,
+   "worker": 3
+  },
+  {
+   "finished_utc": "2026-12-12T08:11:11Z",
+   "machine": {
+    "cores": 4,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "host": "vm",
+    "python": "3.13.18"
+   },
+   "warm_up_s": 7.953046560287476,
+   "worker": 4
+  }
+ ],
+ "what": "Part A0 items 4 and 5: the time of one search in each test at the nominal draw on this machine, summed from the run log (each run's wall time, whichever start made it), and the number of joint draws by the brief's rule.",
+ "workers_at_once": 4
+}
