@@ -38,6 +38,21 @@ which the nonparametric one becomes on exact values, covers 0.89 to 0.96 as the 
 the fit's spread is biased low by about a quarter of its standard deviation on sixteen exact values. The unconditional
 arm is reported beside the registered one and does not enter the verdict.
 
+The rule above is attempt 1's, and attempt 1 failed it on one line: mu's interval held the truth in 0.999 and 1.000
+of the sets with nine brackets at the spreads 0.25 and 0.5, above 0.99 (DECISIONS.md D217, with the reading of that
+attempt's sets in results/stage18_gate_reading_attempt1.json). The interval was not too wide to be the profile's: it
+had the same width on the sets as drawn, where it held the truth in 0.930 to 0.935. Holding the sets to nine brackets
+at the median that gives nine in expectation fixes the number of propagations, which carries most of what a set says
+about the median, at its expected value, and the estimates of such sets lie closer to the truth than the interval,
+which must hold for any number of propagations, is wide. The rule of a later attempt, registered in D217 before that
+attempt is run, changes that one line and adds one:
+  cover_mu           on the sets with nine brackets, the 95 % interval of mu holds the truth in at least 0.90 of
+                     the sets, with no upper limit;
+  cover_mu_as_drawn  on the sets as drawn, the 95 % interval of mu holds the truth in 0.90 to 0.99 of the sets.
+The other six lines stand as they are, on the sets with nine brackets. A later attempt draws its own sets, from the
+streams SEED + (attempt, k, arm) where attempt 1 drew from SEED + (k, arm), so that the changed rule is not scored on
+the sets it was written after.
+
 What the gate reads off, whatever its verdict:
   the smallest spread told from zero   over sets drawn with the median midway, in the logarithm, between the ninth
       and the tenth threshold in order (where a spread near zero gives nine propagations) at spreads 0.003, 0.005,
@@ -234,6 +249,30 @@ def verdict(s):
     return {"lines": lines, "passes": all(lines.values())}
 
 
+def verdict2(reg, unc):
+    """The rule of a later attempt on one spread's two summaries (D217): the registered rule's lines on the sets
+    with nine brackets, mu's coverage there held from below only; and mu's coverage on the sets as drawn, held from
+    both sides."""
+    L = LIMITS
+    tol = 1e-12
+    lines = dict(verdict(reg)["lines"])
+    lines["cover_mu"] = bool(reg["cover_mu"] >= L["cover"][0] - tol)
+    lines["cover_mu_as_drawn"] = bool(L["cover"][0] - tol <= unc["cover_mu"] <= L["cover"][1] + tol)
+    return dict(lines=lines, passes=all(lines.values()))
+
+
+def verdict_of(attempt, block):
+    """An attempt's verdict at one spread: attempt 1 by the rule registered before it (D212), a later one by D217's."""
+    if attempt == 1:
+        return verdict(block["registered"])
+    return verdict2(block["registered"], block["unconditional"])
+
+
+def seed_of(attempt, k, arm):
+    """The stream of one arm: attempt 1's are SEED + (k, arm), as it ran; a later attempt draws its own sets."""
+    return SEED + ((k, arm) if attempt == 1 else (attempt, k, arm))
+
+
 def row_of(rec, arm, sigma, mu, j):
     """One set's row in the gate's table: the truth as mu and sigma, the estimates as mu_hat and sigma_hat."""
     row = {c: v for c, v in rec.items() if c not in ("mu", "sigma")}
@@ -269,6 +308,8 @@ def run(attempt, workers):
     EX = [t["EX_J"] for t in tests]
     out = {"what": "Stage 18, Part A0.2: the gate of the estimator on synthetic sets of sixteen tests",
            "attempt": attempt, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           "rule": "D212 (8)" if attempt == 1 else "D217 (5)",
+           "streams": "SEED + (k, arm)" if attempt == 1 else "SEED + (attempt, k, arm)",
            "limits": LIMITS, "n_sets": N_SETS, "seed": list(SEED), "sigmas": list(SIGMAS), "scan_sigmas": list(SCAN),
            "thresholds_J": {t["test"]: t["EX_J"] for t in tests},
            "code_sha256": {f: _sha(os.path.join(HERE, f)) for f in ("stage18_fit.py", "stage18_gate.py",
@@ -281,17 +322,17 @@ def run(attempt, workers):
             mu = mu_for(sigma, EX, K)
             block = {"mu": mu, "median_J": math.exp(mu), "sigma": sigma}
             for arm, nine_only in (("registered", True), ("unconditional", False)):
-                sets, drawn, counts = draw_sets(SEED + (k, 0 if nine_only else 1), mu, sigma, tests, N_SETS,
-                                                nine_only)
+                sets, drawn, counts = draw_sets(seed_of(attempt, k, 0 if nine_only else 1), mu, sigma, tests,
+                                                N_SETS, nine_only)
                 recs = pool.map(fit_set, [(s["lo"], s["hi"]) for s in sets], chunksize=10)
                 block[arm] = dict(summary(recs, mu, sigma), sets_drawn=drawn, sets_by_number_of_brackets=counts)
                 rows.extend(row_of(r, arm, sigma, mu, j) for j, r in enumerate(recs))
                 print("sigma %.3f %-13s done at %.0f s" % (sigma, arm, time.time() - t0), flush=True)
-            block["verdict"] = verdict(block["registered"])
+            block["verdict"] = verdict_of(attempt, block)
             out["spreads"]["%g" % sigma] = block
         mu = mu_scan(EX)
         for k, sigma in enumerate(SCAN):
-            sets, drawn, counts = draw_sets(SEED + (100 + k, 0), mu, sigma, tests, N_SETS, True)
+            sets, drawn, counts = draw_sets(seed_of(attempt, 100 + k, 0), mu, sigma, tests, N_SETS, True)
             told = [told_from_zero(s["lo"], s["hi"]) for s in sets]
             out["scan"]["%g" % sigma] = {"mu": mu, "median_J": math.exp(mu), "sigma": sigma, "n": len(sets),
                                          "sets_drawn": drawn, "sets_by_number_of_brackets": counts,
@@ -319,7 +360,7 @@ def run(attempt, workers):
     log = os.path.join(RES, "stage18_gate_attempts.json")
     attempts = json.load(open(log)) if os.path.exists(log) else []
     attempts.append({"attempt": attempt, "started_utc": out["started_utc"], "finished_utc": out["finished_utc"],
-                     "passes": out["passes"], "code_sha256": out["code_sha256"],
+                     "passes": out["passes"], "rule": out["rule"], "code_sha256": out["code_sha256"],
                      "lines": {s: b["verdict"]["lines"] for s, b in out["spreads"].items()},
                      "file": os.path.basename(out_json)})
     json.dump(attempts, open(log, "w"), indent=1, sort_keys=True)

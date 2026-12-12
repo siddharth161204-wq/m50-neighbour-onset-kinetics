@@ -1,0 +1,311 @@
+{
+ "attempt": 1,
+ "source": "stage18_gate_sets_attempt1.csv",
+ "source_sha256": "e48a580478114a569e97c3e16c9e74867f0981f0a84585aa4f115ac493ceadd1",
+ "spreads": {
+  "0.1": {
+   "cover_mu_as_drawn": 0.935,
+   "cover_mu_as_drawn_among_sets_with_nine": 0.9636363636363636,
+   "cover_mu_held_to_nine": 0.96,
+   "half_width_held_to_nine_over_as_drawn": 0.9745396171413014,
+   "median_J": 6273.632672003825,
+   "mu": 8.744110839380255,
+   "n_as_drawn_with_nine": 385,
+   "registered": {
+    "by_number_of_brackets": {
+     "9": {
+      "cover_mu": 0.96,
+      "mean_error": 0.0023145983912460366,
+      "n": 1000,
+      "sd_mu_hat": 0.025654439582990088
+     }
+    },
+    "correlation_of_mu_hat_with_the_number_of_brackets": null,
+    "cover_mu": 0.96,
+    "median_half_width": 0.061003602932125034,
+    "missed_with_the_interval_above_the_truth": 25,
+    "missed_with_the_interval_below_the_truth": 15,
+    "n": 1000,
+    "n_with_an_estimate": 1000,
+    "sd_mu_hat": 0.025654439582990088,
+    "sd_over_half_width_by_1p96": 0.8242427595429246,
+    "share_of_variance_within_one_number_of_brackets": 1.0
+   },
+   "sd_mu_hat_held_to_nine_over_as_drawn": 0.8051743655103922,
+   "share_of_variance_the_number_of_brackets_carries": 0.34896130555619065,
+   "unconditional": {
+    "by_number_of_brackets": {
+     "10": {
+      "cover_mu": 0.9411764705882353,
+      "mean_error": 0.016236910289602946,
+      "n": 238,
+      "sd_mu_hat": 0.025213059331391344
+     },
+     "11": {
+      "cover_mu": 0.8421052631578947,
+      "mean_error": 0.03182445204618212,
+      "n": 57,
+      "sd_mu_hat": 0.026736911639471
+     },
+     "12": {
+      "cover_mu": 0.75,
+      "mean_error": 0.04137876885338443,
+      "n": 8,
+      "sd_mu_hat": 0.026126425555402844
+     },
+     "6": {
+      "cover_mu": 0.7,
+      "mean_error": -0.06480483525136549,
+      "n": 10,
+      "sd_mu_hat": 0.024416531864953094
+     },
+     "7": {
+      "cover_mu": 0.8356164383561644,
+      "mean_error": -0.04038832148808602,
+      "n": 73,
+      "sd_mu_hat": 0.023793001502589128
+     },
+     "8": {
+      "cover_mu": 0.9519650655021834,
+      "mean_error": -0.016096269759845683,
+      "n": 229,
+      "sd_mu_hat": 0.025679921428616203
+     },
+     "9": {
+      "cover_mu": 0.9636363636363636,
+      "mean_error": 0.0008082301073599751,
+      "n": 385,
+      "sd_mu_hat": 0.02643344299699727
+     }
+    },
+    "correlation_of_mu_hat_with_the_number_of_brackets": 0.5856470243270331,
+    "cover_mu": 0.935,
+    "median_half_width": 0.06259735557090229,
+    "missed_with_the_interval_above_the_truth": 33,
+    "missed_with_the_interval_below_the_truth": 32,
+    "n": 1000,
+    "n_with_an_estimate": 1000,
+    "sd_mu_hat": 0.031861967645639075,
+    "sd_over_half_width_by_1p96": 0.9976189726398886,
+    "share_of_variance_within_one_number_of_brackets": 0.6510386944438094
+   }
+  },
+  "0.25": {
+   "cover_mu_as_drawn": 0.93,
+   "cover_mu_as_drawn_among_sets_with_nine": 0.996309963099631,
+   "cover_mu_held_to_nine": 0.999,
+   "half_width_held_to_nine_over_as_drawn": 0.9862197719555051,
+   "median_J": 6433.208863603132,
+   "mu": 8.769228738411243,
+   "n_as_drawn_with_nine": 271,
+   "registered": {
+    "by_number_of_brackets": {
+     "9": {
+      "cover_mu": 0.999,
+      "mean_error": 0.00560486663549753,
+      "n": 1000,
+      "sd_mu_hat": 0.04307669146617921
+     }
+    },
+    "correlation_of_mu_hat_with_the_number_of_brackets": null,
+    "cover_mu": 0.999,
+    "median_half_width": 0.15288655456627476,
+    "missed_with_the_interval_above_the_truth": 0,
+    "missed_with_the_interval_below_the_truth": 1,
+    "n": 1000,
+    "n_with_an_estimate": 1000,
+    "sd_mu_hat": 0.04307669146617921,
+    "sd_over_half_width_by_1p96": 0.5522314552272773,
+    "share_of_variance_within_one_number_of_brackets": 1.0
+   },
+   "sd_mu_hat_held_to_nine_over_as_drawn": 0.5663989733619015,
+   "share_of_variance_the_number_of_brackets_carries": 0.671392919496042,
+   "unconditional": {
+    "by_number_of_brackets": {
+     "10": {
+      "cover_mu": 0.9903846153846154,
+      "mean_error": 0.041265432809417746,
+      "n": 208,
+      "sd_mu_hat": 0.0440434344928261
+     },
+     "11": {
+      "cover_mu": 0.8571428571428571,
+      "mean_error": 0.07189673235678384,
+      "n": 126,
+      "sd_mu_hat": 0.045434638406171034
+     },
+     "12": {
+      "cover_mu": 0.6153846153846154,
+      "mean_error": 0.10718495936952976,
+      "n": 39,
+      "sd_mu_hat": 0.039036080686382875
+     },
+     "13": {
+      "cover_mu": 0.5,
+      "mean_error": 0.10517987300002396,
+      "n": 6,
+      "sd_mu_hat": 0.022793566205133793
+     },
+     "4": {
+      "cover_mu": 0.0,
+      "mean_error": -0.3211842773634572,
+      "n": 2,
+      "sd_mu_hat": 0.08380912150262226
+     },
+     "5": {
+      "cover_mu": 0.4,
+      "mean_error": -0.1887579913369244,
+      "n": 5,
+      "sd_mu_hat": 0.05760280630936401
+     },
+     "6": {
+      "cover_mu": 0.7333333333333333,
+      "mean_error": -0.14089474293122173,
+      "n": 45,
+      "sd_mu_hat": 0.04228415125221826
+     },
+     "7": {
+      "cover_mu": 0.897196261682243,
+      "mean_error": -0.08532167360730902,
+      "n": 107,
+      "sd_mu_hat": 0.04330553168760574
+     },
+     "8": {
+      "cover_mu": 0.9842931937172775,
+      "mean_error": -0.03888269594508742,
+      "n": 191,
+      "sd_mu_hat": 0.04662697558730565
+     },
+     "9": {
+      "cover_mu": 0.996309963099631,
+      "mean_error": 0.007225112623029162,
+      "n": 271,
+      "sd_mu_hat": 0.041628820391893216
+     }
+    },
+    "correlation_of_mu_hat_with_the_number_of_brackets": 0.8085983725447626,
+    "cover_mu": 0.93,
+    "median_half_width": 0.15502280415969238,
+    "missed_with_the_interval_above_the_truth": 38,
+    "missed_with_the_interval_below_the_truth": 32,
+    "n": 1000,
+    "n_with_an_estimate": 1000,
+    "sd_mu_hat": 0.07605361854823718,
+    "sd_over_half_width_by_1p96": 0.9615511423127447,
+    "share_of_variance_within_one_number_of_brackets": 0.32860708050395804
+   }
+  },
+  "0.5": {
+   "cover_mu_as_drawn": 0.933,
+   "cover_mu_as_drawn_among_sets_with_nine": 1.0,
+   "cover_mu_held_to_nine": 1.0,
+   "half_width_held_to_nine_over_as_drawn": 1.0119455829056605,
+   "median_J": 6697.83487918581,
+   "mu": 8.809539600793755,
+   "n_as_drawn_with_nine": 213,
+   "registered": {
+    "by_number_of_brackets": {
+     "9": {
+      "cover_mu": 1.0,
+      "mean_error": 0.01022679538072957,
+      "n": 1000,
+      "sd_mu_hat": 0.05925375808315591
+     }
+    },
+    "correlation_of_mu_hat_with_the_number_of_brackets": null,
+    "cover_mu": 1.0,
+    "median_half_width": 0.3062073696490666,
+    "missed_with_the_interval_above_the_truth": 0,
+    "missed_with_the_interval_below_the_truth": 0,
+    "n": 1000,
+    "n_with_an_estimate": 1000,
+    "sd_mu_hat": 0.05925375808315591,
+    "sd_over_half_width_by_1p96": 0.3792698811945417,
+    "share_of_variance_within_one_number_of_brackets": 1.0
+   },
+   "sd_mu_hat_held_to_nine_over_as_drawn": 0.36951938645863275,
+   "share_of_variance_the_number_of_brackets_carries": 0.8292510494909123,
+   "unconditional": {
+    "by_number_of_brackets": {
+     "10": {
+      "cover_mu": 0.9948979591836735,
+      "mean_error": 0.08226138108562431,
+      "n": 196,
+      "sd_mu_hat": 0.06549255703673615
+     },
+     "11": {
+      "cover_mu": 0.9562043795620438,
+      "mean_error": 0.13424655465668955,
+      "n": 137,
+      "sd_mu_hat": 0.07612263628701225
+     },
+     "12": {
+      "cover_mu": 0.6909090909090909,
+      "mean_error": 0.19815144428539,
+      "n": 55,
+      "sd_mu_hat": 0.07276938868454462
+     },
+     "13": {
+      "cover_mu": 0.42105263157894735,
+      "mean_error": 0.2448688856027914,
+      "n": 19,
+      "sd_mu_hat": 0.08161025491426242
+     },
+     "14": {
+      "cover_mu": 0.4,
+      "mean_error": 0.276345388050677,
+      "n": 5,
+      "sd_mu_hat": 0.10498538732750237
+     },
+     "4": {
+      "cover_mu": 0.0,
+      "mean_error": -0.5912910020954989,
+      "n": 8,
+      "sd_mu_hat": 0.14330654981430624
+     },
+     "5": {
+      "cover_mu": 0.35,
+      "mean_error": -0.42351303985754285,
+      "n": 20,
+      "sd_mu_hat": 0.10459322909672053
+     },
+     "6": {
+      "cover_mu": 0.9193548387096774,
+      "mean_error": -0.2585220443658045,
+      "n": 62,
+      "sd_mu_hat": 0.06956384014913915
+     },
+     "7": {
+      "cover_mu": 0.9823008849557522,
+      "mean_error": -0.1494183689569084,
+      "n": 113,
+      "sd_mu_hat": 0.05682412155471596
+     },
+     "8": {
+      "cover_mu": 0.9941860465116279,
+      "mean_error": -0.0664340787449671,
+      "n": 172,
+      "sd_mu_hat": 0.05679463528261096
+     },
+     "9": {
+      "cover_mu": 1.0,
+      "mean_error": 0.0116055138087372,
+      "n": 213,
+      "sd_mu_hat": 0.05954589305903732
+     }
+    },
+    "correlation_of_mu_hat_with_the_number_of_brackets": 0.8907844288388747,
+    "cover_mu": 0.933,
+    "median_half_width": 0.3025927231875798,
+    "missed_with_the_interval_above_the_truth": 38,
+    "missed_with_the_interval_below_the_truth": 29,
+    "n": 1000,
+    "n_with_an_estimate": 1000,
+    "sd_mu_hat": 0.16035358428965485,
+    "sd_over_half_width_by_1p96": 1.0386477545392252,
+    "share_of_variance_within_one_number_of_brackets": 0.1707489505090877
+   }
+  }
+ },
+ "what": "Stage 18, Part A0.2: a gate attempt's sets read by their number of propagations (D217)"
+}

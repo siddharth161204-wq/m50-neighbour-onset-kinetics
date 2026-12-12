@@ -11,6 +11,7 @@ import math
 import os
 import sys
 import tempfile
+import time
 
 import numpy as np
 
@@ -1273,6 +1274,152 @@ def test_gate_a_set_whose_fit_raises_is_recorded_and_counts_against_the_gate():
 
 
 
+# attempt 1's numbers at sigma 0.25 (results/stage18_gate_attempt1.json): the sets with nine brackets, and as drawn
+_REG_025 = {"share_fit_two_sided": 1.0, "cover_mu": 0.999, "cover_sigma": 0.955, "bias_mu": 0.0056, "sd_mu": 0.0431,
+            "bias_sigma": -0.0137, "sd_sigma": 0.0535, "np_cover": 0.989, "np_bias": -0.0012, "np_sd": 0.0722}
+_UNC_025 = dict(_REG_025, cover_mu=0.930, cover_sigma=0.942, sd_mu=0.0761)
+
+
+def test_gate_second_attempts_rule_holds_mus_ceiling_on_the_sets_as_drawn():
+    """D217's rule for a second attempt at one spread: the seven lines on the sets with nine brackets, the coverage
+    of mu's interval there held from below only (at least 0.90), and an eighth line, the coverage of mu's interval on
+    the sets as drawn, from 0.90 to 0.99. Attempt 1's numbers at sigma 0.25 (0.999 on the sets with nine brackets,
+    0.930 as drawn) fail the first rule on one line and pass the second; each limit passed by a little fails on its
+    own line; the new line reads mu's coverage on the sets as drawn and nothing else of them. Catches: the ceiling
+    kept on the sets with nine brackets, the floor dropped with it, the new line read on the sets with nine brackets,
+    either limit of the new line left out, the new line left out of the verdict."""
+    reg, unc = _REG_025, _UNC_025
+    v1 = GATE.verdict(reg)
+    assert not v1["passes"] and [k for k, x in sorted(v1["lines"].items()) if not x] == ["cover_mu"], v1
+    v = GATE.verdict2(reg, unc)
+    assert v["passes"] and len(v["lines"]) == 8 and all(v["lines"].values()), v
+    assert set(v["lines"]) == set(v1["lines"]) | {"cover_mu_as_drawn"}, v
+    assert GATE.verdict2(dict(reg, cover_mu=1.0), unc)["passes"]
+    assert GATE.verdict2(dict(reg, cover_mu=0.90), dict(unc, cover_mu=0.99))["passes"]
+    assert GATE.verdict2(reg, dict(unc, cover_mu=0.90))["passes"]
+    for r, u, line in ((dict(reg, cover_mu=0.899), unc, "cover_mu"),
+                       (reg, dict(unc, cover_mu=0.899), "cover_mu_as_drawn"),
+                       (reg, dict(unc, cover_mu=0.991), "cover_mu_as_drawn"),
+                       (dict(reg, cover_sigma=0.991), unc, "cover_sigma"),
+                       (dict(reg, cover_sigma=0.899), unc, "cover_sigma"),
+                       (dict(reg, share_fit_two_sided=0.989), unc, "fitted"),
+                       (dict(reg, bias_mu=-0.011), unc, "bias_mu"),
+                       (dict(reg, bias_sigma=0.027), unc, "bias_sigma"),
+                       (dict(reg, np_cover=0.849), unc, "np_cover"),
+                       (dict(reg, np_bias=0.073), unc, "np_bias")):
+        w = GATE.verdict2(r, u)
+        assert not w["passes"] and not w["lines"][line] and sum(not x for x in w["lines"].values()) == 1, (line, w)
+    assert GATE.verdict2(reg, dict(unc, cover_sigma=0.5, bias_mu=1.0, bias_sigma=1.0, np_cover=0.0, np_bias=9.0,
+                                   share_fit_two_sided=0.0))["passes"]
+    ok("a second attempt's rule holds mu's ceiling on the sets as drawn and its floor on both")
+
+
+def test_gate_each_attempt_has_its_rule_and_its_own_sets():
+    """Attempt 1 is scored by D212's rule on the streams SEED + (k, arm), and its record stays reproducible: the
+    first set with nine brackets at sigma 0.1 from that stream gives the fit of the first row of
+    results/stage18_gate_sets_attempt1.csv. A later attempt is scored by D217's rule and draws its own sets, from
+    SEED + (attempt, k, arm), so that the repaired rule is not scored on the sets it was written after. Catches: a
+    later attempt on attempt 1's sets, attempt 1's streams changed, attempt 2 scored by the first rule, attempt 1
+    scored by the second."""
+    assert GATE.seed_of(1, 2, 0) == (20261212, 18, 2, 0) and GATE.seed_of(1, 105, 1) == (20261212, 18, 105, 1)
+    assert GATE.seed_of(2, 2, 0) == (20261212, 18, 2, 2, 0) and GATE.seed_of(3, 0, 1) == (20261212, 18, 3, 0, 1)
+    seeds = [GATE.seed_of(a, k, arm) for a in (1, 2, 3) for k in (0, 1, 2, 100, 105) for arm in (0, 1)]
+    assert len(set(seeds)) == len(seeds), seeds
+    block = {"registered": _REG_025, "unconditional": _UNC_025}
+    assert GATE.verdict_of(1, block) == GATE.verdict(_REG_025) and not GATE.verdict_of(1, block)["passes"]
+    assert GATE.verdict_of(2, block) == GATE.verdict2(_REG_025, _UNC_025) and GATE.verdict_of(2, block)["passes"]
+    assert GATE.verdict_of(3, block) == GATE.verdict_of(2, block)
+    import csv
+    row = next(r for r in csv.DictReader(open(os.path.join(RES_DIR, "stage18_gate_sets_attempt1.csv")))
+               if r["arm"] == "registered" and r["sigma"] == "0.1" and r["set"] == "0")
+    tests = GATE.archive_tests()
+    mu = GATE.mu_for(0.1, [t["EX_J"] for t in tests], 9)
+    assert abs(mu - float(row["mu"])) < 1e-12, (mu, row["mu"])
+    sets, drawn, counts = GATE.draw_sets(GATE.seed_of(1, 0, 0), mu, 0.1, tests, 1, True)
+    rec = GATE.fit_set((sets[0]["lo"], sets[0]["hi"]))
+    assert rec["n_brackets"] == 9 and abs(rec["mu"] - float(row["mu_hat"])) < 1e-6, (rec, row)
+    assert abs(rec["sigma"] - float(row["sigma_hat"])) < 1e-6 and abs(rec["mu_lo"] - float(row["mu_lo"])) < 1e-6, rec
+    other, _, _ = GATE.draw_sets(GATE.seed_of(2, 0, 0), mu, 0.1, tests, 1, True)
+    assert other[0]["D"] != sets[0]["D"], "attempt 2 drew attempt 1's first set"
+    ok("each attempt of the gate has its rule and its own sets, and attempt 1's first set is its record's")
+
+
+import stage18_gate_reading as GR        # noqa: E402
+
+
+def test_gate_reading_by_number_of_propagations_by_hand():
+    """The reading of an attempt's sets (D217): for an arm at one spread, how often mu's interval holds the truth,
+    on which side it misses, the standard deviation of the estimate, the median half-width of the interval, and the
+    same split by the set's number of brackets, with the share of the estimate's variance that lies within sets of
+    one number. By hand for six sets with the truth at 9: numbers of brackets 8, 8, 9, 9, 9, 10; estimates 8.8, 8.9,
+    9.0, 9.1, 8.95, 9.2; half-widths 0.15 throughout but the last, 0.1. The interval holds 9 in the second to fifth;
+    the first lies below the truth and the last above. Variance (divisor n) 0.0170139;
+    within numbers (0.0025 * 2 + 0.0038889 * 3 + 0) / 6 = 0.0027778; share 0.163265. Catches: the standard deviation
+    taken with divisor n, a miss on the wrong side, the half-width taken as the width, the variance within taken with divisor
+    n - 1, a number's coverage read from all the sets, the mean error taken without the truth."""
+    rows = [{"n_brackets": nb, "mu_hat": m, "mu_lo": m - h, "mu_hi": m + h}
+            for nb, m, h in ((8, 8.8, 0.15), (8, 8.9, 0.15), (9, 9.0, 0.15), (9, 9.1, 0.15), (9, 8.95, 0.15),
+                             (10, 9.2, 0.1))]
+    a = GR.arm_reading(rows, 9.0)
+    assert a["n"] == 6 and abs(a["cover_mu"] - 4 / 6) < 1e-12, a
+    assert a["missed_with_the_interval_below_the_truth"] == 1 and a["missed_with_the_interval_above_the_truth"] == 1
+    assert abs(a["sd_mu_hat"] - math.sqrt(0.0170139 * 6 / 5)) < 1e-6 and abs(a["median_half_width"] - 0.15) < 1e-12, a
+    assert abs(a["sd_over_half_width_by_1p96"] - a["sd_mu_hat"] / (0.15 / 1.959964)) < 1e-9, a
+    assert abs(a["share_of_variance_within_one_number_of_brackets"] - 0.163265) < 1e-6, a
+    b = a["by_number_of_brackets"]
+    assert sorted(b) == ["10", "8", "9"] and b["8"]["n"] == 2 and b["9"]["n"] == 3 and b["10"]["n"] == 1, b
+    assert b["8"]["cover_mu"] == 0.5 and b["9"]["cover_mu"] == 1.0 and b["10"]["cover_mu"] == 0.0, b
+    assert abs(b["8"]["mean_error"] - (-0.15)) < 1e-12 and abs(b["9"]["mean_error"] - 0.0166667) < 1e-6, b
+    assert abs(b["9"]["sd_mu_hat"] - 0.0763763) < 1e-6 and b["10"]["sd_mu_hat"] is None, b
+    assert abs(a["correlation_of_mu_hat_with_the_number_of_brackets"] - 0.914207) < 1e-6, a
+    # sets all of one number: the whole variance lies within it, and there is no correlation to give
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        one = GR.arm_reading([dict(r, n_brackets=9) for r in rows], 9.0)
+    assert one["correlation_of_mu_hat_with_the_number_of_brackets"] is None, one
+    assert abs(one["share_of_variance_within_one_number_of_brackets"] - 1.0) < 1e-12 and one["cover_mu"] == a["cover_mu"]
+    ok("the reading of an attempt's sets by their number of propagations, by hand")
+
+
+def test_gate_reading_reads_the_gates_table_and_sets_the_two_arms_side_by_side():
+    """The reading takes the gate's rows of an attempt's table and leaves the scan's, an empty cell being no value,
+    and sets the arm held to nine beside the sets as drawn at each spread. By hand with the truth at 9: held to
+    nine, two sets (9.0 in 8.9 to 9.1; 9.1 in 8.95 to 9.25), both holding the truth; as drawn, a set with nine
+    brackets that misses (9.3 in 9.1 to 9.5), a set with seven that holds it (8.9 in 8.7 to 9.1) and a set with nine
+    and no estimate, a miss: 1.0 held to nine, 1/3 as drawn, 0 of 2 among the sets as drawn with nine; half-widths
+    0.125 against 0.2; standard deviations 0.0707107 against 0.2828427; the two estimates as drawn differ in their
+    number of brackets, which so carries all of their variance. Catches: the scan's rows read as sets, the two arms
+    exchanged, the sets as drawn with nine taken from the arm held to nine, an empty cell read as zero, a set with
+    no estimate dropped from the coverage."""
+    cols = ["part", "arm", "sigma", "mu", "set", "n_brackets", "mu_hat", "mu_lo", "mu_hi"]
+    table = [("scan", "registered", "0.01", "8.7", 0, 9, "", "", ""),
+             ("gate", "registered", "0.25", "9.0", 0, 9, 9.0, 8.9, 9.1),
+             ("gate", "registered", "0.25", "9.0", 1, 9, 9.1, 8.95, 9.25),
+             ("gate", "unconditional", "0.25", "9.0", 0, 9, 9.3, 9.1, 9.5),
+             ("gate", "unconditional", "0.25", "9.0", 1, 7, 8.9, 8.7, 9.1),
+             ("gate", "unconditional", "0.25", "9.0", 2, 9, "", "", "")]
+    tmp = tempfile.mkdtemp(prefix="s18read_")
+    path = os.path.join(tmp, "sets.csv")
+    with open(path, "w") as f:
+        f.write(",".join(cols) + "\n")
+        for row in table:
+            f.write(",".join(str(x) for x in row) + "\n")
+    sets = GR.read_sets(path)
+    assert sorted(sets) == ["0.25"] and sets["0.25"]["mu"] == 9.0, sets
+    assert len(sets["0.25"]["registered"]) == 2 and len(sets["0.25"]["unconditional"]) == 3, sets
+    assert sets["0.25"]["unconditional"][2] == {"n_brackets": 9, "mu_hat": None, "mu_lo": None, "mu_hi": None}, sets
+    b = GR.spread_reading(sets["0.25"])
+    assert b["cover_mu_held_to_nine"] == 1.0 and abs(b["cover_mu_as_drawn"] - 1 / 3) < 1e-12, b
+    assert b["cover_mu_as_drawn_among_sets_with_nine"] == 0.0 and b["n_as_drawn_with_nine"] == 2, b
+    assert abs(b["half_width_held_to_nine_over_as_drawn"] - 0.625) < 1e-9, b
+    assert abs(b["sd_mu_hat_held_to_nine_over_as_drawn"] - 0.25) < 1e-9, b
+    assert abs(b["share_of_variance_the_number_of_brackets_carries"] - 1.0) < 1e-12, b
+    assert b["unconditional"]["n"] == 3 and b["unconditional"]["n_with_an_estimate"] == 2 and b["mu"] == 9.0, b
+    ok("the reading takes the gate's rows and sets the two arms side by side")
+
+
+
 # ------------------------------------------------------------------------------- Part D's two cheap models (A0.7)
 import stage13_inputs as IN13            # noqa: E402
 import stage13_section as S13            # noqa: E402
@@ -1532,6 +1679,539 @@ def test_cheap_runner_runs_each_model_as_it_is_defined():
         else:
             raise AssertionError("an unknown model was given a runner")
     ok("each cheap model's run is the one its definition names")
+
+
+# ------------------------------------------------------------------------------------------------ Part D's worker
+import stage18_partd as PD               # noqa: E402
+
+
+def _cheap_stand_ins(made):
+    """Stand-ins for the two cheap models' runs: the made-up neighbour of the search's tests, its threshold moved by
+    the draw's contact, the coarse cross-section's 300 J above the slab's, so that a run of one read as the other's
+    shows. Each call is noted in `made` with what the model was given."""
+    def slab_run(test, draw, E, sec=None, t_end=900.0):
+        made.append(("E1", test, E, type(sec).__name__, None))
+        return _stand_in(test, draw, E)
+
+    def coarse_run(test, draw, E, sec, mult, t_end=900.0):
+        made.append(("E1c", test, E, int(sec.n), mult))
+        return _stand_in(test, dict(draw, h_c=draw["h_c"] + 300.0), E)
+    return slab_run, coarse_run
+
+
+def test_partd_units_are_stage17s_part_a_and_each_draw_is_its_records():
+    """Part D's units are the draws of Stage 17's five samples in both tests, 2,500 of them, in Stage 17's own order
+    of completion (in each test A and B draw by draw, which are the pool, then AK, AR, AC), each to be searched with
+    both cheap models; a unit's draw is the draw of Stage 17's record of EX at that unit, so that each cheap threshold
+    stands beside an EX at the very same draw, and a record whose draw does not give its own key is refused. Catches:
+    a sample or a test left out, the pool not first, the draw taken from the lumped twin's record of another row or
+    generated anew (two of Stage 17's 250 contacts do not regenerate here), a damaged record used."""
+    u = PD.units()
+    assert u == RUN17.units("A") and len(u) == 2500 and len(set(u)) == 2500
+    assert u[:4] == [("M50_PT_Exp4", "A", 0), ("M50_PT_Exp4", "B", 0), ("M50_PT_Exp4", "A", 1), ("M50_PT_Exp4", "B", 1)]
+    assert {x[1] for x in u[:500]} == {"A", "B"} and [x[1] for x in u[500:1250:250]] == ["AK", "AR", "AC"]
+    assert PD.units(2)[10:] == [("M50_ST_Exp3", "A", 0), ("M50_ST_Exp3", "B", 0), ("M50_ST_Exp3", "A", 1),
+                                ("M50_ST_Exp3", "B", 1), ("M50_ST_Exp3", "AK", 0), ("M50_ST_Exp3", "AK", 1),
+                                ("M50_ST_Exp3", "AR", 0), ("M50_ST_Exp3", "AR", 1), ("M50_ST_Exp3", "AC", 0),
+                                ("M50_ST_Exp3", "AC", 1)]
+    assert PD.MODELS == ("E1", "E1c")
+    thr = RUN17.thresholds("a")
+    for test, s, i in (("M50_PT_Exp4", "AC", 7), ("M50_ST_Exp3", "AK", 249), ("M50_ST_Exp3", "B", 0)):
+        d = PD.draw_for(thr, test, s, i)
+        rec = thr[("section", test, s, i)]
+        assert d == rec["draw"] and MD.draw_key(d) == rec["draw_key"], (test, s, i)
+    a, ac = PD.draw_for(thr, "M50_PT_Exp4", "A", 7), PD.draw_for(thr, "M50_PT_Exp4", "AC", 7)
+    assert ac["kin"] == a["kin"] and ac["k_r"] == a["k_r"] and ac["h_c"] != a["h_c"]
+    assert ac["h_c"] == PD.draw_for(thr, "M50_PT_Exp4", "B", 7)["h_c"]
+    bad = dict(thr)
+    bad[("section", "M50_PT_Exp4", "A", 3)] = dict(thr[("section", "M50_PT_Exp4", "A", 3)],
+                                                  draw=dict(a))
+    try:
+        PD.draw_for(bad, "M50_PT_Exp4", "A", 3)
+    except RuntimeError as e:
+        assert "M50_PT_Exp4" in str(e) and "A" in str(e) and "3" in str(e), e
+    else:
+        raise AssertionError("a record whose draw does not give its key was used")
+    try:
+        PD.draw_for({}, "M50_PT_Exp4", "A", 3)
+    except RuntimeError as e:
+        assert "no record" in str(e), e
+    else:
+        raise AssertionError("a unit with no record of EX was given a draw")
+    ok("Part D's units are Stage 17's Part A, and each draw is its record's")
+
+
+def test_partd_one_search_is_a2s_rule_on_the_frozen_model_under_its_own_name():
+    """One threshold of a cheap model at a draw is A2's rule (from 8,000 J, steps of 1.5, closed to 1 % of the
+    midpoint) over the frozen model's run, the slab through the cross-section's own run on a `Slab`, the coarse
+    cross-section through `run_coarse` at the frozen rung (77 unknowns, steps 50 times longer); every run is one line
+    of the run log under the model's own name, at the energy rounded to the microjoule; made again, the search reads
+    every run and makes none; and a run of one model is never read as the other's at the same energy. On stand-ins
+    for the two runs. Catches: a search by another rule or first energy, a run not recorded or recorded under the
+    cross-section's name (so that EX's runs or the other model's answer for it), the coarse cross-section run at
+    another rung, a restart that repeats runs."""
+    saved = (MD.run_section, CH.run_coarse)
+    tmp = tempfile.mkdtemp(prefix="s18pd_")
+    made = []
+    try:
+        MD.run_section, CH.run_coarse = _cheap_stand_ins(made)
+        draw = dict(DRAW_OFF)
+        log = MD.RunLog(tmp, 1)
+        r = PD.one("E1", "M50_ST_Exp3", draw, log=log, label="t")
+        ref = MD.search(lambda E: _stand_in("M50_ST_Exp3", draw, E))
+        assert ref["status"] == "bracket" and ref["n_runs"] == 8, ref
+        for k in ("status", "lo_J", "hi_J", "E_J", "n_runs"):
+            assert r[k] == ref[k], (k, r[k], ref[k])
+        assert [x["E_J"] for x in r["runs"]] == [x["E_J"] for x in ref["runs"]]
+        assert r["model"] == "E1" and r["test"] == "M50_ST_Exp3" and r["draw"] == draw and r["label"] == "t", r
+        assert r["draw_key"] == MD.draw_key(draw) and abs(r["wall_s_of_runs_made"] - 0.5 * 8) < 1e-9, r
+        assert len(made) == 8 and all(m[0] == "E1" and m[1] == "M50_ST_Exp3" and m[3] == "Slab" for m in made), made
+        assert [m[2] for m in made] == [round(x["E_J"], 6) for x in ref["runs"]], made
+        lines = [json.loads(x) for x in open(os.path.join(tmp, "runs_w1.jsonl"))]
+        assert len(lines) == 8 and {x["model"] for x in lines} == {"E1"}, lines
+        assert [x["E_run_J"] for x in lines] == [round(x["E_J"], 6) for x in ref["runs"]], lines
+        assert all(x["test"] == "M50_ST_Exp3" and x["draw_key"] == r["draw_key"] and x["label"] == "t"
+                   and x["draw"] == draw and x["machine"] == MD.machine() for x in lines), lines
+        # the other model at the same draw: its own runs, under its own name, on the frozen rung
+        rc = PD.one("E1c", "M50_ST_Exp3", draw, log=log, label="t")
+        refc = MD.search(lambda E: _stand_in("M50_ST_Exp3", dict(draw, h_c=draw["h_c"] + 300.0), E))
+        assert rc["E_J"] == refc["E_J"] and rc["E_J"] != r["E_J"] and rc["model"] == "E1c", (rc["E_J"], r["E_J"])
+        cm = [m for m in made if m[0] == "E1c"]
+        fz = CH.frozen()["E1c"]
+        assert len(cm) == refc["n_runs"] and len(made) == 8 + refc["n_runs"], (len(cm), len(made))
+        assert all(m[3] == CH.coarse_section(draw, fz["refine"]).n == 77 and m[4] == fz["mult"] == 50 for m in cm), cm
+        lines = [json.loads(x) for x in open(os.path.join(tmp, "runs_w1.jsonl"))]
+        assert [x["model"] for x in lines] == ["E1"] * 8 + ["E1c"] * refc["n_runs"], [x["model"] for x in lines]
+        # made again by another worker: every run read, none made
+        n = len(made)
+        r2 = PD.one("E1", "M50_ST_Exp3", draw, log=MD.RunLog(tmp, 2), label="t")
+        assert len(made) == n and all(x["from_record"] for x in r2["runs"]), "a recorded run was made again"
+        assert r2["E_J"] == r["E_J"] and r2["wall_s_of_runs_made"] == 0.0, r2
+        # without a log nothing is written and the search is the same
+        r3 = PD.one("E1", "M50_ST_Exp3", draw)
+        assert r3["E_J"] == r["E_J"] and len(made) == n + 8 and not any(x["from_record"] for x in r3["runs"])
+        try:
+            PD.one("section", "M50_ST_Exp3", draw)
+        except ValueError as e:
+            assert "section" in str(e)
+        else:
+            raise AssertionError("a model that is not one of Part D's cheap models was searched")
+    finally:
+        MD.run_section, CH.run_coarse = saved
+    ok("one cheap threshold is A2's rule on the frozen model, recorded under the model's own name")
+
+
+def test_partd_worker_partition_stop_file_restart_and_records():
+    """A worker K of W takes the units at positions K - 1 modulo W and searches both cheap models at each; it stops
+    before its next search once the stop file exists; started again it makes no search again; each search is one
+    line with the model, the test, the sample, the row, Stage 17's draw and the bracket; a search that fails is
+    recorded as failed with the energy and the error and is not made again; and a worker's first act is one short
+    run of each model at the nominal draw, recorded as warm-up and kept out of the run log. On stand-ins, with two
+    draws of each sample. Catches: a unit or a model left out or searched twice, a worker that ignores the stop file,
+    a restart that repeats searches, a failed search dropped or repeated, the warm-up counted among a search's runs."""
+    saved = (MD.run_section, CH.run_coarse, PD.RUNS, PD.STOP)
+    tmp = tempfile.mkdtemp(prefix="s18pdw_")
+    made = []
+    thr = RUN17.thresholds("a")
+    try:
+        slab_run, coarse_run = _cheap_stand_ins(made)
+
+        def coarse_or_fail(test, draw, E, sec, mult, t_end=900.0):
+            if test == "M50_ST_Exp3" and draw == thr[("section", "M50_ST_Exp3", "AR", 1)]["draw"] and t_end == 900.0:
+                raise FloatingPointError("the step broke")
+            return coarse_run(test, draw, E, sec, mult, t_end)
+        MD.run_section, CH.run_coarse = slab_run, coarse_or_fail
+        PD.RUNS, PD.STOP = tmp, os.path.join(tmp, "STOP")
+        open(PD.STOP, "w").close()
+        PD.work(1, 2, n=2)
+        assert PD.searches() == {}, "a worker made a search although the stop file exists"
+        os.remove(PD.STOP)
+        PD.work(1, 2, n=2)
+        got = PD.searches()
+        want1 = [(m, t, s, i) for t, s, i in RUN17.mine(PD.units(2), 1, 2) for m in PD.MODELS]
+        assert sorted(got) == sorted(want1) and len(got) == 20, len(got)
+        n1 = len(made)
+        PD.work(2, 2, n=2)
+        PD.work(1, 2, n=2)
+        got = PD.searches()
+        lines = RUN17.read_lines(os.path.join(tmp, "srch_w*.jsonl"))
+        assert sorted(got) == sorted((m, t, s, i) for t, s, i in PD.units(2) for m in PD.MODELS)
+        assert len(got) == 40 and len(lines) == 40, (len(got), len(lines))
+        rec = got[("E1", "M50_PT_Exp4", "AK", 1)]
+        assert rec["draw"] == thr[("section", "M50_PT_Exp4", "AK", 1)]["draw"] and rec["status"] == "bracket", rec
+        assert rec["draw_key"] == thr[("section", "M50_PT_Exp4", "AK", 1)]["draw_key"] and rec["worker"] in (1, 2)
+        assert rec["lo_J"] < 7060.0 + rec["draw"]["h_c"] - 2000.0 <= rec["hi_J"] and rec["n_runs"] == len(rec["runs"])
+        assert isinstance(rec["runs"][0], list) and len(rec["runs"][0]) == 6 and rec["machine"] == MD.machine(), rec
+        assert rec["label"] == "partD_AK_1" and "finished_utc" in rec, rec
+        c = got[("E1c", "M50_PT_Exp4", "AK", 1)]
+        assert abs((c["lo_J"] + c["hi_J"]) / 2 - (rec["lo_J"] + rec["hi_J"]) / 2 - 300.0) < 0.02 * c["E_J"], (c, rec)
+        f = got[("E1c", "M50_ST_Exp3", "AR", 1)]
+        assert f["status"] == "failed" and f["failed_at_J"] == 8000.0 and "the step broke" in f["error"], f
+        assert got[("E1", "M50_ST_Exp3", "AR", 1)]["status"] == "bracket"
+        # the restart of worker 1 made nothing again, the failed search included
+        n_all = len(made)
+        PD.work(1, 2, n=2)
+        PD.work(2, 2, n=2)
+        assert len(made) == n_all + 4 and len(RUN17.read_lines(os.path.join(tmp, "srch_w*.jsonl"))) == 40, len(made)
+        # the warm-up: one short run of each model at the nominal draw at every start, none of them in the run log
+        warm = [m for m in made if m[2] == 0.0]
+        assert len(warm) == 2 * 6 and {m[0] for m in warm} == {"E1", "E1c"}, warm
+        runs = RUN17.read_lines(os.path.join(tmp, "runs_w*.jsonl"))
+        assert all(x["E_run_J"] > 0.0 for x in runs) and len(runs) == sum(r["n_runs"] for r in got.values()), len(runs)
+        assert f["n_runs"] == 0 and f["runs"] == [], f
+        assert sorted(json.load(open(os.path.join(tmp, "warm_up_w%d.json" % k)))["worker"] for k in (1, 2)) == [1, 2]
+        assert n1 > 0
+    finally:
+        MD.run_section, CH.run_coarse, PD.RUNS, PD.STOP = saved
+    ok("Part D's worker: the partition, the stop file, the restart, the failed search and the warm-up")
+
+
+# ------------------------------------------------------------------------------------------------ the laptop's launcher
+import stage18_laptop as LP              # noqa: E402
+
+PT18, ST18 = MD.TESTS
+
+
+def _as_made(rec):
+    """A search as the code returns it, from its record: the runs as dictionaries."""
+    out = json.loads(json.dumps(rec))
+    out["runs"] = [{"E_J": x[0], "event": x[1], "t_s": x[2], "peak_C": x[3], "wall_s": x[4], "from_record": False}
+                   for x in rec["runs"]]
+    return out
+
+
+def test_laptop_check_compares_a_search_with_its_record():
+    """The laptop's check passes a search that repeats its record: the same status, bracket, energies and outcomes,
+    each time of C8 within 0.01 s and each peak within 0.01 K (D45 (1)), and for the one search also the need's
+    status, ends and whether it is the threshold's; it fails one that differs in any of these or by more than either
+    tolerance, or that has a run more or fewer. On PT-Exp4's record at the nominal draw. Catches: a tolerance not
+    applied, the energies, the outcomes or the bracket not compared, the need not compared, the runs' count not
+    compared."""
+    ref = RUN.searches("a0")[("nominal", PT18)]
+
+    def res(run=None, thr=None, need=None, drop=False):
+        r = json.loads(json.dumps(ref))
+        if run is not None:
+            r["runs"][run[0]][run[1]] = run[2]
+        r["threshold"].update(thr or {})
+        if need == "none":
+            r["need"] = None
+        else:
+            r["need"].update(need or {})
+        if drop:
+            r["runs"] = r["runs"][:-1]
+        return r
+    c = LP.compare_search(res(), ref)
+    assert c["passed"] and c["t_C8_largest_difference_s"] == 0.0 and c["peak_largest_difference_K"] == 0.0, c
+    c = LP.compare_search(res(run=(0, 2, ref["runs"][0][2] + 0.006)), ref)
+    assert c["passed"] and abs(c["t_C8_largest_difference_s"] - 0.006) < 1e-9, c
+    c = LP.compare_search(res(run=(1, 3, ref["runs"][1][3] - 0.009)), ref)
+    assert c["passed"] and abs(c["peak_largest_difference_K"] - 0.009) < 1e-9, c
+    assert not LP.compare_search(res(run=(0, 2, ref["runs"][0][2] + 0.02)), ref)["passed"]
+    assert not LP.compare_search(res(run=(1, 3, ref["runs"][1][3] + 0.02)), ref)["passed"]
+    assert not LP.compare_search(res(run=(2, 0, ref["runs"][2][0] + 0.5)), ref)["passed"]
+    assert not LP.compare_search(res(run=(1, 1, not ref["runs"][1][1])), ref)["passed"]
+    assert not LP.compare_search(res(thr={"hi_J": ref["threshold"]["hi_J"] + 1.0}), ref)["passed"]
+    assert not LP.compare_search(res(thr={"lo_J": ref["threshold"]["lo_J"] - 1.0}), ref)["passed"]
+    assert not LP.compare_search(res(thr={"status": "failed"}), ref)["passed"]
+    assert not LP.compare_search(res(need={"lo_J": ref["need"]["lo_J"] - 1.0}), ref)["passed"]
+    assert not LP.compare_search(res(need={"hi_J": ref["need"]["hi_J"] + 1.0}), ref)["passed"]
+    assert not LP.compare_search(res(need={"status": "not_monotone"}), ref)["passed"]
+    assert not LP.compare_search(res(need={"at_threshold": True}), ref)["passed"]
+    assert not LP.compare_search(res(need="none"), ref)["passed"]
+    assert not LP.compare_search(res(drop=True), ref)["passed"]
+    # a threshold alone (a cheap model's): the same comparison without a need
+    lad = json.load(open(LP.LADDER))["E1_nominal"][ST18]
+    assert LP.compare(lad, lad)["passed"]
+    worse = json.loads(json.dumps(lad))
+    worse["runs"][3][3] += 0.011
+    assert not LP.compare(worse, lad)["passed"] and LP.compare(worse, lad)["same_status_bracket_energies_outcomes"]
+    # two runs that must be one: equal to the last digit, or not the same
+    a = {"event": False, "t_s": None, "peak_C": 61.234567890123, "t_end_s": 5.0, "wall_s": 1.0}
+    assert LP.same_run(a, dict(a, wall_s=2.0))
+    assert not LP.same_run(a, dict(a, peak_C=np.nextafter(a["peak_C"], 100.0)))
+    assert not LP.same_run(a, dict(a, event=True)) and not LP.same_run(a, dict(a, t_end_s=4.99))
+    b = dict(a, event=True, t_s=3.2)
+    assert LP.same_run(b, dict(b)) and not LP.same_run(b, dict(b, t_s=np.nextafter(3.2, 4.0)))
+    ok("the laptop check's comparison of a search with its record")
+
+
+def _check_stand_ins(change=None):
+    """Stand-ins for every run of the laptop's check, each repeating its record; `change` names one case to spoil.
+    Returns the stand-ins and a list the calls are noted in."""
+    a0 = RUN.searches("a0")[("nominal", PT18)]
+    lad = json.load(open(LP.LADDER))
+    calls = []
+
+    def ex_one(test, draw, log=None, label=None, known=None):
+        calls.append(("EX", test, draw))
+        r = _as_made(a0)
+        if change == "EX":
+            r["need"]["hi_J"] += 1.0
+        return r
+
+    def cheap_one(model, test, draw, log=None, label=None):
+        calls.append((model, test, draw))
+        rec = lad["E1_nominal"][test] if model == "E1" else lad["leg2"]["rungs"][lad["leg2"]["chosen"]]["searches"][test]
+        r = dict(_as_made(dict(rec, runs=[x + [False] for x in rec["runs"]])), wall_s_this_call=1.0)
+        if change == (model, test):
+            r["runs"][0]["peak_C"] += 0.02
+        return r
+
+    def full_run(test, draw, E, sec=None, t_end=900.0):
+        calls.append(("full", test, draw, E, t_end))
+        return {"event": False, "t_s": None, "peak_C": 61.5, "t_end_s": t_end, "wall_s": 1.0}
+
+    def coarse_run(test, draw, E, sec, mult, t_end=900.0):
+        calls.append(("coarse", test, draw, E, t_end, int(sec.n), mult))
+        return {"event": False, "t_s": None, "peak_C": 61.5 + (1e-9 if change == "same" else 0.0), "t_end_s": t_end,
+                "wall_s": 2.0}
+    return (ex_one, cheap_one, full_run, coarse_run), calls
+
+
+def test_laptop_check_passes_only_when_every_case_does():
+    """Before any run on the laptop: PT-Exp4's one search at the nominal draw must repeat Part A0's record, each
+    cheap model's threshold at the nominal draw in both tests must repeat the ladder's record, and the coarse
+    cross-section's run at refinement 1 and factor 1 must equal the cross-section's own run to the last digit at an
+    off-centre draw of the design, whose kinetics are read by their index from the publisher's files (D216 (5)).
+    The check passes only when all six cases do, writes its record, and once passed is not made again. On stand-ins
+    for the runs. Catches: a case left out, the check passed when one case fails, the identity made at the nominal
+    draw (where the files are never read) or compared within a tolerance, a passed check made again."""
+    saved = (LP.RUN.one, LP.PD.one, MD.run_section, CH.run_coarse, LP.CHECK)
+    tmp = tempfile.mkdtemp(prefix="s18chk_")
+    try:
+        LP.CHECK = os.path.join(tmp, "check.json")
+        for change in ("EX", ("E1", PT18), ("E1", ST18), ("E1c", PT18), ("E1c", ST18), "same"):
+            (LP.RUN.one, LP.PD.one, MD.run_section, CH.run_coarse), calls = _check_stand_ins(change)
+            assert LP.check() is False, change
+            out = json.load(open(LP.CHECK))
+            failed = [k for k, c in out["cases"].items() if not c["passed"]]
+            assert out["passed"] is False and len(failed) == 1 and len(out["cases"]) == 6, (change, failed)
+        (LP.RUN.one, LP.PD.one, MD.run_section, CH.run_coarse), calls = _check_stand_ins()
+        assert LP.check() is True
+        out = json.load(open(LP.CHECK))
+        assert out["passed"] is True and sorted(out["cases"]) == sorted(
+            ["EX_M50_PT_Exp4", "E1_M50_PT_Exp4", "E1_M50_ST_Exp3", "E1c_M50_PT_Exp4", "E1c_M50_ST_Exp3",
+             "coarse_run_is_the_sections_run"]), out["cases"].keys()
+        assert out["machine"] == MD.machine() and out["tolerances"] == {"t_C8_s": 0.01, "peak_K": 0.01}, out
+        searched = [c for c in calls if c[0] in ("EX", "E1", "E1c")]
+        assert all(c[2] == MD.NOMINAL for c in searched) and len(searched) == 5, searched
+        full = [c for c in calls if c[0] == "full"]
+        coarse = [c for c in calls if c[0] == "coarse"]
+        D = RUN.read_design()
+        off = RUN.draw_of(D, 0, PT18)
+        assert len(full) == 1 and len(coarse) == 1 and full[0][1:4] == (PT18, off, 8000.0) and full[0][4] == 5.0, full
+        assert coarse[0][1:5] == (PT18, off, 8000.0, 5.0) and coarse[0][5] == MD.section(off).n == 3108, coarse
+        assert coarse[0][6] == 1 and isinstance(off["kin"], list) and off != MD.NOMINAL, (coarse, off)
+        n = len(calls)
+        assert LP.check() is True and len(calls) == n, "a check that had passed was made again"
+    finally:
+        LP.RUN.one, LP.PD.one, MD.run_section, CH.run_coarse, LP.CHECK = saved
+    ok("the laptop's check passes only when all six cases do")
+
+
+def _part_a_records(d, n, tests, hours_each=0.0, host="LAPTOP-L491N5O5"):
+    """Stand-in records of Part A in folder d/parta: a search line for each (joint draw, test), and one run line of
+    hours_each hours for each."""
+    os.makedirs(os.path.join(d, "parta"), exist_ok=True)
+    with open(os.path.join(d, "parta", "srch_w1.jsonl"), "a") as fh, \
+            open(os.path.join(d, "parta", "runs_w1.jsonl"), "a") as fr:
+        for i in range(n):
+            for t in tests:
+                fh.write(json.dumps({"i": i, "test": t, "threshold": {"status": "bracket"}, "need": None,
+                                     "finished_utc": "2026-12-12T20:00:00Z"}) + "\n")
+                fr.write(json.dumps({"model": "section", "test": t, "draw_key": "k%d" % i, "E_run_J": 8000.0,
+                                     "label": "partA_%d" % i, "out": {"wall_s": hours_each * 3600.0},
+                                     "machine": {"host": host}, "finished_utc": "2026-12-12T20:00:00Z"}) + "\n")
+
+
+def test_laptop_phases_end_and_the_workers_are_split():
+    """Part A has ended on the laptop when every test of each of the n joint draws is recorded, or when its runs have
+    passed the 200 core-hours of the rule, counted as D203 (5) counts them, after which its workers start no search;
+    Part D is complete when both cheap models are recorded at all 2,500 units. The phases still due run side by
+    side, Part D on two of the workers and Part A on the rest, and a phase that is alone has them all. The workers
+    are those asked for, never more than the brief's 20, and no more than the free memory allows at 0.4 GB each with
+    2 GB left free; at least one. Each worker's command is its part's own, Part A's with the number of joint draws.
+    Catches: Part A taken as ended at part of its searches or not ended at the limit, Part D complete at one model,
+    more than 20 workers, the memory not consulted, Part D given Part A's cores, a command without the number of
+    joint draws."""
+    saved = (RUN.RUNS, LP.PD.RUNS, LP.L5.mem_gb)
+    tmp = tempfile.mkdtemp(prefix="s18ph_")
+    try:
+        RUN.RUNS, LP.PD.RUNS = tmp, os.path.join(tmp, "partd")
+        assert LP.n_joint_draws() == 100
+        assert LP.a_ended(2) is False and LP.d_complete() is False and LP.due(2) == ["A", "D"]
+        _part_a_records(tmp, 2, IN15.TEST_ORDER[:15])
+        assert LP.a_ended(2) is False, "Part A taken as ended with a test of each joint draw missing"
+        _part_a_records(tmp, 2, IN15.TEST_ORDER[15:])
+        assert LP.a_ended(2) is True and LP.a_ended(3) is False and LP.due(2) == ["D"] and LP.due(3) == ["A", "D"]
+        _part_a_records(tmp, 1, ["M50_PT_Exp1"], hours_each=250.0)       # 250 laptop hours count as 178.6
+        assert LP.a_ended(3) is False, "the laptop's hours counted as they were measured"
+        _part_a_records(tmp, 1, ["M50_PT_Exp1"], hours_each=31.0)        # 281 laptop hours count as 200.7
+        assert LP.a_ended(3) is True, "Part A not ended although its runs have passed the limit"
+        os.makedirs(LP.PD.RUNS)
+        with open(os.path.join(LP.PD.RUNS, "srch_w1.jsonl"), "w") as fh:
+            for t, s, i in LP.PD.units():
+                fh.write(json.dumps({"model": "E1", "test": t, "sample": s, "i": i, "status": "bracket"}) + "\n")
+        assert LP.d_complete() is False, "Part D taken as complete with one model"
+        with open(os.path.join(LP.PD.RUNS, "srch_w2.jsonl"), "w") as fh:
+            for t, s, i in LP.PD.units()[:-1]:
+                fh.write(json.dumps({"model": "E1c", "test": t, "sample": s, "i": i, "status": "failed"}) + "\n")
+        assert LP.d_complete() is False and LP.due(2) == ["D"]
+        with open(os.path.join(LP.PD.RUNS, "srch_w2.jsonl"), "a") as fh:
+            t, s, i = LP.PD.units()[-1]
+            fh.write(json.dumps({"model": "E1c", "test": t, "sample": s, "i": i, "status": "bracket"}) + "\n")
+        assert LP.d_complete() is True and LP.due(2) == [] and LP.due(3) == []
+        # the split
+        assert LP.split(["A", "D"], 20) == {"A": 18, "D": 2} and LP.split(["A"], 20) == {"A": 20}
+        assert LP.split(["D"], 20) == {"D": 20} and LP.split(["A", "D"], 3) == {"A": 1, "D": 2}
+        assert LP.split(["A", "D"], 2) == {"A": 1, "D": 1} and LP.split(["A", "D"], 1) == {"A": 1}
+        assert LP.split([], 20) == {}
+        # the workers
+        LP.L5.mem_gb = lambda: (31.6, 19.2)
+        assert [LP.workers(w) for w in (20, 24, 12, 0)] == [20, 20, 12, 1]
+        LP.L5.mem_gb = lambda: (31.6, 6.6)
+        assert LP.workers(20) == 11
+        LP.L5.mem_gb = lambda: (31.6, 2.1)
+        assert LP.workers(20) == 1
+        # the commands
+        assert LP.commands("A", 2, 100) == [
+            ("A_w01", ["stage18_run.py", "work", "--worker", "1", "--of", "2", "--n", "100"]),
+            ("A_w02", ["stage18_run.py", "work", "--worker", "2", "--of", "2", "--n", "100"])]
+        assert LP.commands("D", 1, 100) == [("D_w01", ["stage18_partd.py", "work", "--worker", "1", "--of", "1"])]
+    finally:
+        RUN.RUNS, LP.PD.RUNS, LP.L5.mem_gb = saved
+    ok("the laptop's phases: when each has ended, the split of the workers and their commands")
+
+
+def _laptop18_loop(ends, stop_before_round=None, want=20):
+    """Runs the laptop's loop with every process stood in for. ends: {phase: the round of launches after which it
+    has ended} (absent: never). Returns the launches, one {phase: workers} for each round, and the loop's record."""
+    names = ("launch", "monitor", "make_zip", "due", "workers")
+    saved = {k: getattr(LP, k) for k in names}
+    saved_stop = RUN.STOP
+    tmp = tempfile.mkdtemp(prefix="s18loop_")
+    st = {"launches": [], "zips": 0}
+
+    def due(n=None):
+        if stop_before_round is not None and len(st["launches"]) == stop_before_round - 1:
+            open(RUN.STOP, "w").close()
+        return [p for p in ("A", "D") if len(st["launches"]) < ends.get(p, 10 ** 9)]
+
+    def launch(counts, n_draws):
+        st["launches"].append(dict(counts))
+        return [7]
+    try:
+        RUN.STOP = os.path.join(tmp, "stage18_STOP")
+        LP.launch, LP.due, LP.workers = launch, due, lambda w: w
+        LP.monitor = lambda pids, limits=None: None
+        LP.make_zip = lambda: st.__setitem__("zips", st["zips"] + 1)
+        out = LP.run_phases(want, 100)
+    finally:
+        for k, v in saved.items():
+            setattr(LP, k, v)
+        RUN.STOP = saved_stop
+    return st, out
+
+
+def test_laptop_loop_runs_the_two_parts_side_by_side_at_most_twice_each():
+    """The laptop's loop: Part A and Part D are started together, Part D on two workers and Part A on the rest, so
+    that neither waits for the other; when the round's processes have ended, a part not yet ended is started once
+    more, alone with every worker or beside the other; a part not ended after two starts is not started a third
+    time, the window says so, and the other part is not held up by it; the stop file ends the loop before the next
+    round; the records are zipped after every round. Catches: Part A started only after Part D, a part started a
+    third time, a part that cannot end stopping the other, a round started after the stop file appears."""
+    st, out = _laptop18_loop({"A": 1, "D": 1})
+    assert st["launches"] == [{"A": 18, "D": 2}] and out["complete"] and out["notes"] == [] and st["zips"] == 1, st
+    assert out["phase_starts"] == {"A": 1, "D": 1}, out
+    st, out = _laptop18_loop({"A": 1, "D": 2})
+    assert st["launches"] == [{"A": 18, "D": 2}, {"D": 20}] and out["complete"], st
+    st, out = _laptop18_loop({"A": 2, "D": 1})
+    assert st["launches"] == [{"A": 18, "D": 2}, {"A": 20}] and out["complete"] and st["zips"] == 2, st
+    st, out = _laptop18_loop({"A": 2})
+    assert st["launches"] == [{"A": 18, "D": 2}, {"A": 18, "D": 2}] and not out["complete"], st
+    assert len(out["notes"]) == 1 and "Part D" in out["notes"][0] and "Tell Claude" in out["notes"][0], out
+    st, out = _laptop18_loop({"D": 1})
+    assert st["launches"] == [{"A": 18, "D": 2}, {"A": 20}] and not out["complete"] and len(out["notes"]) == 1, st
+    st, out = _laptop18_loop({"D": 3}, want=1)        # one worker: Part A alone, twice; then Part D is not held up
+    assert st["launches"] == [{"A": 1}, {"A": 1}, {"D": 1}] and not out["complete"], st
+    assert len(out["notes"]) == 1 and "Part A" in out["notes"][0] and out["phase_starts"] == {"A": 2, "D": 1}, out
+    st, out = _laptop18_loop({"A": 3, "D": 3}, stop_before_round=2)
+    assert st["launches"] == [{"A": 18, "D": 2}] and not out["complete"], st
+    assert any("stage18_STOP" in x for x in out["notes"]), out
+    st, out = _laptop18_loop({"A": 1, "D": 1}, stop_before_round=1)
+    assert st["launches"] == [] and st["zips"] == 0, st
+    ok("the laptop's loop: the two parts side by side, each started at most twice")
+
+
+def test_laptop_one_window_and_what_it_needs():
+    """A second window of the launcher, while the first one's process lives, starts nothing; once that process has
+    ended a new window goes on; and a window that lacks a file the runs need (the publisher's kinetics files, the
+    two-cell solver, Stage 17's records, the design, the frozen record) names it and starts nothing. Catches: two
+    windows each starting the workers, so that every search is made twice; runs started without the kinetics
+    files, each failing at its first draw."""
+    import subprocess
+    saved = (LP.LOCK, LP.check, LP.NEEDS, RUN.STOP)
+    tmp = tempfile.mkdtemp(prefix="s18win_")
+    calls = []
+    try:
+        LP.LOCK = os.path.join(tmp, "stage18_laptop_workers.json")
+        RUN.STOP = os.path.join(tmp, "stage18_STOP")
+        LP.NEEDS = []
+        LP.check = lambda: calls.append("check") or False
+        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        json.dump({"phases": {"A": 0}, "started_utc": now, "workers": 0, "pids": [],
+                   "launcher": {"pid": os.getppid(), "started_utc": now}}, open(LP.LOCK, "w"))
+        assert LP.main() == 0 and calls == [], calls
+        p = subprocess.Popen([sys.executable, "-c", "pass"])
+        p.wait()
+        json.dump({"phases": {"A": 0}, "started_utc": now, "workers": 0, "pids": [],
+                   "launcher": {"pid": p.pid, "started_utc": now}}, open(LP.LOCK, "w"))
+        assert LP.main() == 1 and calls == ["check"], calls
+        assert json.load(open(LP.LOCK))["launcher"]["pid"] == os.getpid()
+        LP.NEEDS = [os.path.join(tmp, "not_there.csv")]
+        assert LP.main() == 1 and calls == ["check"], "the check was made although a needed file is missing"
+    finally:
+        LP.LOCK, LP.check, LP.NEEDS, RUN.STOP = saved
+    need = [os.path.relpath(f, LP.REPO).replace(os.sep, "/") for f in LP.NEEDS]
+    for f in ("inputs/kinetics/supplementary/An_Ele.csv", "inputs/kinetics/supplementary/NCM811.csv",
+              "inputs/kinetics/supplementary/Separator.csv", "external/m50-two-cell-pilot/src/lumped_two_cell.py",
+              "results/stage18_design.json", "results/stage18_cheap_frozen.json", "results/stage18_cheap_ladder.json",
+              "results/stage18_a0_costs.json", "results/stage17_runs/parta/thr_w1.jsonl",
+              "results/stage18_runs/a0/srch_w1.jsonl"):
+        assert f in need, f
+    ok("one window of the launcher at a time, and none without the files the runs need")
+
+
+def test_laptop_zip_holds_this_computers_records_only():
+    """The zip the window makes holds the records made on this computer for Stage 18: Part A's and Part D's search
+    and run lines and warm-ups, the logs, the lock and the check; and not Part A0's records, which were made on the
+    cloud machine and are in the repository. Catches: a part's records left out of the zip, the repository's own
+    records sent back as the laptop's."""
+    import zipfile
+    saved = (RUN.RUNS, LP.PD.RUNS, LP.LOGS, LP.LOCK, LP.CHECK, LP.ZIP, LP.REPO)
+    tmp = tempfile.mkdtemp(prefix="s18zip_")
+    try:
+        LP.REPO = tmp
+        RUN.RUNS = os.path.join(tmp, "results", "stage18_runs")
+        LP.PD.RUNS = os.path.join(RUN.RUNS, "partd")
+        LP.LOGS = os.path.join(tmp, "results", "stage18_logs")
+        LP.LOCK = os.path.join(tmp, "results", "stage18_laptop_workers.json")
+        LP.CHECK = os.path.join(tmp, "results", "stage18_laptop_check.json")
+        LP.ZIP = os.path.join(tmp, "out.zip")
+        files = ["results/stage18_runs/parta/srch_w01.jsonl", "results/stage18_runs/parta/runs_w01.jsonl",
+                 "results/stage18_runs/partd/srch_w2.jsonl", "results/stage18_runs/partd/runs_w2.jsonl",
+                 "results/stage18_runs/partd/warm_up_w2.json", "results/stage18_logs/laptop_x_A_w01.log",
+                 "results/stage18_laptop_workers.json", "results/stage18_laptop_check.json"]
+        for f in files + ["results/stage18_runs/a0/srch_w1.jsonl", "results/stage18_design.json"]:
+            os.makedirs(os.path.dirname(os.path.join(tmp, f)), exist_ok=True)
+            open(os.path.join(tmp, f), "w").write("x\n")
+        LP.make_zip()
+        names = sorted(n.replace("\\", "/") for n in zipfile.ZipFile(LP.ZIP).namelist())
+        assert names == sorted(files), names
+    finally:
+        RUN.RUNS, LP.PD.RUNS, LP.LOGS, LP.LOCK, LP.CHECK, LP.ZIP, LP.REPO = saved
+    ok("the laptop's zip holds this computer's records of Stage 18 and nothing else")
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
