@@ -2,8 +2,13 @@
 statistic is computed") fixes it, and the scorecard of the predictions by their registered rules (Brief 37; D221,
 D223, D225).
 
-  python3 src/stage18_analysis.py parta     results/stage18_partA.json, the joint draws kept and Part A's two items
-  python3 src/stage18_analysis.py partb     results/stage18_partB.json, the fits over the joint draws (--workers K)
+  python3 src/stage18_analysis.py parta      results/stage18_partA.json, the joint draws kept and Part A's two items
+  python3 src/stage18_analysis.py partb      results/stage18_partB.json, the fits over the joint draws (--workers K)
+  python3 src/stage18_analysis.py partc      results/stage18_partC.json, the two pairs from Part B's file
+  python3 src/stage18_analysis.py partd      results/stage18_partD.json, Part D but for the plans' errors
+  python3 src/stage18_analysis.py plans      the plans' repetitions (--worker W --of N; --only a plan's name)
+  python3 src/stage18_analysis.py plansfile  results/stage18_partD_plans.json, the plans' rows and the harness's check
+  python3 src/stage18_analysis.py score      results/stage18_scorecard.json and results/stage18_registry_rows.csv
 
 The joint draws that enter are those `stage18_run.count` keeps: the design's first onward, each complete with its
 sixteen tests no later than the run that took Part A's cost past the limit. Each of their records must be at the
@@ -1137,3 +1142,196 @@ def registry_rows(card, lines):
             "18", label, " ".join(statement), "; ".join(expectation) if expectation else "none recorded", verdict,
             "no" if verdict == "failed" else "", "", "predictions_stage18.md:%d" % n, "no", NOT_LISTED, ""))))
     return rows
+
+
+# ------------------------------------------------------------------------------------------------ the parts' files
+FILES = {"A": "stage18_partA.json", "B": "stage18_partB.json", "C": "stage18_partC.json", "D": "stage18_partD.json",
+         "plans": "stage18_partD_plans.json", "scorecard": "stage18_scorecard.json",
+         "registry": "stage18_registry_rows.csv"}
+NO_DRAW = "no joint draw is kept, so Part B is not made"
+
+
+def fixed(fix=None):
+    """What does not come from the laptop, from the repository's results (fix: another directory that holds them):
+    the design, the joint draws asked for (Part A0's rule, in its costs' file), the archive's table of the sixteen
+    tests and Part A0's searches at the nominal draw, {test: record}. A test without its search there is an error."""
+    fix = RES if fix is None else fix
+    S, _ = keyed(RUN17.read_lines(os.path.join(fix, "stage18_runs", "a0", "srch_w*.jsonl")),
+                 lambda r: (r["i"], r["test"]), lambda r: (r["threshold"], r["need"]), "Part A0's search of")
+    for t in ORDER:
+        if ("nominal", t) not in S:
+            raise RuntimeError("Part A0's search of %s at the nominal draw is not recorded" % t)
+    return {"design": RUN.read_design(os.path.join(fix, "stage18_design.json")),
+            "n": int(json.load(open(os.path.join(fix, "stage18_a0_costs.json")))["n"]),
+            "archive": PA.read_archive(os.path.join(fix, "stage18_records.json")),
+            "nominal": {t: S[("nominal", t)] for t in ORDER}}
+
+
+def _write(res, name, obj):
+    """Writes a part's file into res as Stage 17's were written, and returns what it holds as the file gives it
+    back."""
+    path = os.path.join(res, name)
+    with open(path, "w") as fh:
+        json.dump(SA._jsonable(obj), fh, indent=1)
+        fh.write("\n")
+    return _read(res, name)
+
+
+def _read(res, name):
+    """A part's file in res, None where it is not made."""
+    path = os.path.join(res, name)
+    return json.load(open(path)) if os.path.exists(path) else None
+
+
+def _same(a, b):
+    return json.dumps(SA._jsonable(a), sort_keys=True) == json.dumps(SA._jsonable(b), sort_keys=True)
+
+
+def _part_a(res, F):
+    """Part A from the laptop's records in res: its search lines and its run records, under the registered limit."""
+    d = os.path.join(res, "stage18_runs", "parta")
+    return part_a(RUN17.read_lines(os.path.join(d, "srch_w*.jsonl")), RUN17.read_lines(os.path.join(d, "runs_*.jsonl")),
+                  F["design"], F["n"], F["archive"], F["nominal"])
+
+
+def file_a(res, fix=None):
+    """Part A's file, written into res from the laptop's records there; it is written where no joint draw is kept
+    too, and says so."""
+    return _write(res, FILES["A"], _part_a(res, fixed(fix))[0])
+
+
+def file_b(res, fix=None, workers=1, n_replicates=PB.N_REPLICATES):
+    """Part B's file, written into res: over the joint draws Part A keeps of the laptop's records there, with the
+    laptop's table of ignition temperatures where res holds it. Refused where no joint draw is kept."""
+    F = fixed(fix)
+    D = _part_a(res, F)[1]
+    if not D:
+        raise RuntimeError(NO_DRAW)
+    return _write(res, FILES["B"], part_b(D, ORDER, F["archive"], F["nominal"], F["design"],
+                                          _read(res, "stage18_tign.json"), n_replicates, workers))
+
+
+def file_c(res):
+    """Part C's file, written into res: the two pairs' statistics with their intervals at the central values and
+    over the replicates of Part B's file there, on Stage 17's five samples of each of its two tests, and the
+    dependence of the fitted median on EX over that file's joint draws. Refused where Part B's file is not made or
+    holds no estimate."""
+    B = _read(res, FILES["B"])
+    if B is None:
+        raise RuntimeError(NOT_MADE % "B")
+    if B["replicates"] is None:
+        raise RuntimeError("no joint draw of Part B's file has an estimate, so Part C is not made")
+    mu, sigma = B["item1"]["mu_star"], B["item1"]["sigma_star"]
+    part17 = {t: SA.load_part_a(t) for t in MD17.TESTS}
+    return _write(res, FILES["C"], {"mu_star": mu, "sigma_star": sigma,
+                                    "pairs": part_c(samples_c(part17), mu, sigma, B["replicates"]),
+                                    "dependence": dependence(B["draws"], list(MD17.TESTS))})
+
+
+def file_d(res, n_reps=PB17.N_REPS, sizes=PB17.SIZES, n_boot=SA.N_BOOT):
+    """Part D's file but for the plans' errors, written into res: `part_d` on the laptop's search lines and run
+    records there, with Stage 17's records of its two tests, its run logs, its E3 and its population beside them,
+    each from the repository."""
+    d = os.path.join(res, "stage18_runs", "partd")
+    part17 = {t: SA.load_part_a(t) for t in MD17.TESTS}
+    c3 = SA.part_c_inputs(len(SA.pool(part17[PT])["draws"]))
+    sec17 = search_seconds(RUN17.read_lines(os.path.join(RUN17.RUNS, "parta", "runs_w*.jsonl")), RUN.HOSTS)
+    out = part_d(cheap_thresholds(RUN17.read_lines(os.path.join(d, "srch_w*.jsonl")), part17),
+                 search_seconds(RUN17.read_lines(os.path.join(d, "runs_w*.jsonl")), RUN.HOSTS), part17,
+                 RUN17.thresholds("a"), sec17, c3["E3"], c3["E3_status"], RUN17.units("C150"), nominal_costs(),
+                 PB17.alg2_population()[0].size, n_reps=n_reps, sizes=sizes, n_boot=n_boot)
+    return _write(res, FILES["D"], out)
+
+
+def _plans(res):
+    """What the plans are run and read with: Stage 17's population and relations, the plans' counts as this
+    harness makes them, and Part D's file in res (None where it is not made). A file whose counts are not these is
+    refused."""
+    X = PB17.alg2_population()[0]
+    counts = plan_counts(nominal_costs(), X.size)
+    D = _read(res, FILES["D"])
+    if D is not None and not _same(D["item4"]["counts"], counts):
+        raise RuntimeError("the plans' counts in Part D's file are not the counts this harness makes")
+    return X, C17._load_rel()[1], counts, D
+
+
+def plans_run(res, worker=1, of=1, only=None):
+    """Worker `worker` of `of` on the plans' repetitions, recorded in res: every unit that can be computed, or
+    those of the plans whose name holds `only` (the workers share what is left after that choice). Brute force
+    needs no file; a plan with a cheap model takes its relation from Part D's file in res and is refused without
+    it. Returns the repetitions it made."""
+    X, rel, counts, D = _plans(res)
+    units = [u for u in plan_units(counts) if only is None or only in u[1]]
+    relc = None
+    models = sorted({u[1].split("|")[0] for u in units if u[1] != "brute"})
+    if models:
+        if D is None:
+            raise RuntimeError("a plan with a cheap model needs Part D's file, which is not made")
+        relc = D["item4"]["relations"]
+        for m in models:
+            if relc.get(m) is None:
+                raise RuntimeError("Part D's file holds no relation of %s, so its plans are not run" % m)
+    return plans_work(os.path.join(res, "stage18_runs", "partd_plans"), units, X, rel, relc, counts, worker, of)
+
+
+def file_plans(res):
+    """The plans' file, written into res from the repetitions recorded there: each plan's row at each budget; the
+    comparison of brute force's errors with Stage 17's (D225 (12), its first line) once every repetition of brute
+    force is recorded, None before; and the harness's exact check on Stage 17's stream (its second line)."""
+    X, rel, counts, _ = _plans(res)
+    done, done17 = plans_recorded(os.path.join(res, "stage18_runs", "partd_plans")), C17._recorded()
+    whole = all((b, "brute", k) in done for b in BUDGETS_H for k in range(N_REPS_D))
+    return _write(res, FILES["plans"], {"population": int(X.size), "counts": counts, "repetitions_recorded": len(done),
+                                        "rows": plan_rows(done, counts),
+                                        "brute": brute_agreement(done, done17) if whole else None,
+                                        "brute_exact": brute_exact(X, rel, counts, done17)})
+
+
+def file_scorecard(res, predictions=PREDICTIONS):
+    """The scorecard and the registry's rows, written into res from the parts' files there, a part whose file is
+    not made given as None and the plans' file read beside Part D's."""
+    import csv
+    A, B, C, D = (_read(res, FILES[k]) for k in "ABCD")
+    if D is not None:
+        D = dict(D, plans=_read(res, FILES["plans"]))
+    card = _write(res, FILES["scorecard"], scorecard(A, B, C, D))
+    with open(os.path.join(res, FILES["registry"]), "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(REGISTRY_COLUMNS))
+        w.writeheader()
+        w.writerows(registry_rows(card, open(predictions).read().split("\n")))
+    return card
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("what", choices=("parta", "partb", "partc", "partd", "plans", "plansfile", "score"))
+    ap.add_argument("--workers", type=int, default=1, help="partb: the processes that fit the joint draws")
+    ap.add_argument("--worker", type=int, default=1, help="plans: this worker's number, from 1")
+    ap.add_argument("--of", type=int, default=1, help="plans: the workers that share the repetitions")
+    ap.add_argument("--only", default=None, help="plans: only the plans whose name holds this")
+    a = ap.parse_args()
+    if a.what == "parta":
+        out = file_a(RES)
+        print("wrote results/%s: %d of %d joint draws kept" % (FILES["A"], out["kept_n"], out["asked_n"]))
+    elif a.what == "partb":
+        out = file_b(RES, workers=a.workers)
+        print("wrote results/%s over %d joint draws" % (FILES["B"], out["n"]))
+    elif a.what == "partc":
+        file_c(RES)
+        print("wrote results/%s" % FILES["C"])
+    elif a.what == "partd":
+        out = file_d(RES)
+        print("wrote results/%s: %d of %d searches recorded" % (FILES["D"], out["searches"]["searches"],
+                                                               out["searches"]["searches_expected"]))
+    elif a.what == "plans":
+        print("made %d repetitions" % len(plans_run(RES, a.worker, a.of, a.only)))
+    elif a.what == "plansfile":
+        out = file_plans(RES)
+        print("wrote results/%s: %d repetitions recorded" % (FILES["plans"], out["repetitions_recorded"]))
+    else:
+        file_scorecard(RES)
+        print("wrote results/%s and results/%s" % (FILES["scorecard"], FILES["registry"]))
+
+
+if __name__ == "__main__":
+    main()

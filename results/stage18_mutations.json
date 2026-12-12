@@ -1,13 +1,13 @@
 {
  "what": "Each defect a Stage 18 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_tests": 106,
- "n_tests_with_a_mutation": 106,
+ "n_tests": 144,
+ "n_tests_with_a_mutation": 144,
  "tests_with_neither_a_mutation_nor_a_reason": [],
  "not_mutated": [],
- "n_mutations": 608,
- "n_made": 608,
- "n_caught": 608,
+ "n_mutations": 987,
+ "n_made": 987,
+ "n_caught": 987,
  "by_module": {
   "stage18_search.py": {
    "n_mutations": 36,
@@ -83,10 +83,20 @@
    "n_mutations": 30,
    "n_made": 30,
    "n_caught": 30
+  },
+  "stage18_merge.py": {
+   "n_mutations": 16,
+   "n_made": 16,
+   "n_caught": 16
+  },
+  "stage18_analysis.py": {
+   "n_mutations": 363,
+   "n_made": 363,
+   "n_caught": 363
   }
  },
  "survived": [],
- "wall_s": 731.3,
+ "wall_s": 2447.2,
  "mutations": [
   {
    "module": "stage18_search.py",
@@ -318,7 +328,7 @@
    "test": "test_search_failed_runs_are_recorded_in_either_part",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_zlvtdpcm/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
+   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_3mi4wa6k/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
   },
   {
    "module": "stage18_search.py",
@@ -358,7 +368,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_7ntiiasi/src/stage17_models.py\", line 249, in search\\n    r = "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_y8b8b4ie/src/stage17_models.py\", line 249, in search\\n    r = "
   },
   {
    "module": "stage18_search.py",
@@ -366,7 +376,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_3ewcoekt/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_b4kvdtfc/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_search.py",
@@ -486,7 +496,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_chgd8pcd/src/stage17_models.py\", line 249, in search\\n    r "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_8zmwlevq/src/stage17_models.py\", line 249, in search\\n    r "
   },
   {
    "module": "stage18_run.py",
@@ -494,7 +504,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_ilc_s3cq/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_xb5ynsgy/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_run.py",
@@ -2230,7 +2240,7 @@
    "test": "test_cheap_coarse_run_at_the_base_steps_is_stage17s_run",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 1.4503507614135742, 'base_steps': 400}"
+   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 0.8409309387207031, 'base_steps': 400}"
   },
   {
    "module": "stage18_cheap.py",
@@ -3606,7 +3616,7 @@
    "test": "test_tign_file_is_written_once_and_a_failure_does_not_stop_the_runs",
    "made": true,
    "caught": true,
-   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s18tign_q5p8wo54/stage18_tign.json.failed.txt'"
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s18tign_yl8x74gn/stage18_tign.json.failed.txt'"
   },
   {
    "module": "stage18_laptop.py",
@@ -3622,7 +3632,7 @@
    "test": "test_recheck_imports_nothing_of_the_stage",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'os', 'stage18_gate', 'sys', 'math', 'json', 'statistics', 'csv', 'argparse'}"
+   "failure": "AssertionError: {'sys', 'statistics', 'json', 'stage18_gate', 'math', 'os', 'argparse', 'csv'}"
   },
   {
    "module": "stage18_recheck.py",
@@ -4948,6 +4958,3038 @@
    "module": "stage18_partb.py",
    "defect": "the tests listed out of their order in the nominal draw's file",
    "test": "test_partb_nominal_file_holds_the_nominal_draw_and_reads_back",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "the first file of the zip left out of the copy",
+   "test": "test_merge_brings_the_laptops_files_in_and_compares_each_with_its_source",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ['results/stage18_design.json', 'results/stage18_laptop_workers.json', 'results/stage18_logs/laptop_20261212T140000Z_A_w01.log', 'results/stage18_runs/parta/runs_w12.jsonl', 'results/stage18_runs/parta/srch_w1.jsonl', 'results/stage18_runs/partd/runs_w3.jsonl', 'results/stage18_runs/"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "a file copied in but not compared with the zip's bytes",
+   "test": "test_merge_brings_the_laptops_files_in_and_compares_each_with_its_source",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a copy that differs from its source was accepted"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "a file's hash in the record taken from its name, not its bytes",
+   "test": "test_merge_brings_the_laptops_files_in_and_compares_each_with_its_source",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'name': 'results/stage18_laptop_check.json', 'bytes': 16, 'sha256': '44e9bbf497df6e28f672a998d762022a410e9a2fc8d567ac72c9e11b63049ce5'}"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "the zip's hash in the record taken from its path, not its bytes",
+   "test": "test_merge_brings_the_laptops_files_in_and_compares_each_with_its_source",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "every file copied in from the first file's extraction",
+   "test": "test_merge_brings_the_laptops_files_in_and_compares_each_with_its_source",
+   "made": true,
+   "caught": true,
+   "failure": "RuntimeError: the copy of results/stage18_laptop_workers.json in the repository is not what the zip holds"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "the zip's names not checked at all",
+   "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a zip holding '/etc/passwd' was merged"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "a path that climbs out of its directory passed over by every check",
+   "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
+   "made": true,
+   "caught": true,
+   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_xr9laj6m/repo/../outside.jsonl'"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "a path that begins at the root passed over by every check",
+   "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a zip holding '/etc/passwd' was merged"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "a link in the zip taken as a file",
+   "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a zip holding a link was merged"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "any file under results taken, the repository's own among them",
+   "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a zip holding 'results/stage18_design.json' was merged"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "a name checked by its beginning only",
+   "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a zip holding 'results/stage18_runs/parta/srch_w1.jsonl.exe' was merged"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "a file written before the names' check refuses the zip",
+   "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: /etc/passwd"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "a name that is in the zip twice taken",
+   "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
+   "made": true,
+   "caught": true,
+   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_kuyhabsx/extracted/results/stage18_tign.json'"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "the files before one that is already there copied in before the refusal",
+   "test": "test_merge_replaces_nothing_and_extracts_only_into_an_empty_directory",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "a record already in the repository removed and replaced by the zip's",
+   "test": "test_merge_replaces_nothing_and_extracts_only_into_an_empty_directory",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a file already in the repository was replaced"
+  },
+  {
+   "module": "stage18_merge.py",
+   "defect": "an extraction on top of an earlier one",
+   "test": "test_merge_replaces_nothing_and_extracts_only_into_an_empty_directory",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: the zip was extracted into a directory that held a file"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "every complete joint draw kept, one that ended past the limit among them",
+   "test": "test_analysis_joint_draws_are_those_the_count_keeps_each_at_the_designs_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'limit_h': 3.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 6, 'measured_h': {'vm': 6.0}, 'counted_h': 6.0, 'passed_at': '2026-12-13T04:00:00Z', 'complete': [0, 1, 2], 'kept_n': 2, 'asked_n': 3}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the limit given to the count not the one asked for",
+   "test": "test_analysis_joint_draws_are_those_the_count_keeps_each_at_the_designs_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'limit_h': 200.0, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 6, 'measured_h': {'vm': 6.0}, 'counted_h': 6.0, 'passed_at': None, 'complete': [0, 1, 2], 'kept_n': 3, 'asked_n': 3}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the records read without their draws being compared with the design's",
+   "test": "test_analysis_joint_draws_are_those_the_count_keeps_each_at_the_designs_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a record that is not at the design's draw was taken"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the draws compared by the hash of their values",
+   "test": "test_analysis_joint_draws_are_those_the_count_keeps_each_at_the_designs_draw",
+   "made": true,
+   "caught": true,
+   "failure": "RuntimeError: the record of joint draw 1, M50_PP_Exp2, is not at the design's draw"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a search beyond the kept draws passed over without a count",
+   "test": "test_analysis_joint_draws_are_those_the_count_keeps_each_at_the_designs_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'limit_h': 3.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 6, 'measured_h': {'vm': 6.0}, 'counted_h': 6.0, 'passed_at': '2026-12-13T04:00:00Z', 'complete': [0, 1, 2], 'kept_n': 2, 'asked_n': 3}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the first joint draw beyond the kept not counted as beyond them",
+   "test": "test_analysis_joint_draws_are_those_the_count_keeps_each_at_the_designs_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'limit_h': 3.5, 'ratios': {'vm': 1.0, 'LAPTOP-L491N5O5': 1.4}, 'runs': 6, 'measured_h': {'vm': 6.0}, 'counted_h': 6.0, 'passed_at': '2026-12-13T04:00:00Z', 'complete': [0, 1, 2], 'kept_n': 2, 'asked_n': 3}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the searches recorded counted without those beyond the kept",
+   "test": "test_analysis_joint_draws_are_those_the_count_keeps_each_at_the_designs_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a failed need not counted as a failed search",
+   "test": "test_analysis_counts_of_p10_over_part_as_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'searches': 12, 'failed': 1, 'without_a_thresholds_bracket': 2, 'fraction_without_a_thresholds_bracket': 0.16666666666666666, 'searches_of_propagated_tests': 8, 'without_a_needs_bracket': 3, 'fraction_without_a_needs_bracket': 0.375, 'endings': {'threshold': {'bracket': 10, 'zero': "
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a search whose threshold and need both failed counted twice",
+   "test": "test_analysis_counts_of_p10_over_part_as_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'searches': 12, 'failed': 3, 'without_a_thresholds_bracket': 2, 'fraction_without_a_thresholds_bracket': 0.16666666666666666, 'searches_of_propagated_tests': 8, 'without_a_needs_bracket': 3, 'fraction_without_a_needs_bracket': 0.375, 'endings': {'threshold': {'bracket': 10, 'zero': "
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the needs' fraction taken over all the searches",
+   "test": "test_analysis_counts_of_p10_over_part_as_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a threshold at zero counted as bracketed",
+   "test": "test_analysis_counts_of_p10_over_part_as_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'searches': 12, 'failed': 2, 'without_a_thresholds_bracket': 1, 'fraction_without_a_thresholds_bracket': 0.08333333333333333, 'searches_of_propagated_tests': 8, 'without_a_needs_bracket': 3, 'fraction_without_a_needs_bracket': 0.375, 'endings': {'threshold': {'bracket': 10, 'zero': "
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a need that ended without a bracket and did not fail counted as bracketed",
+   "test": "test_analysis_counts_of_p10_over_part_as_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'searches': 12, 'failed': 2, 'without_a_thresholds_bracket': 2, 'fraction_without_a_thresholds_bracket': 0.16666666666666666, 'searches_of_propagated_tests': 8, 'without_a_needs_bracket': 2, 'fraction_without_a_needs_bracket': 0.25, 'endings': {'threshold': {'bracket': 10, 'zero': 1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the needs' endings tallied from the thresholds'",
+   "test": "test_analysis_counts_of_p10_over_part_as_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'threshold': {'bracket': 10, 'zero': 1, 'failed': 1}, 'need': {'bracket': 7, 'failed': 1}}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a row of the table at other kinetics than the design's draw taken",
+   "test": "test_analysis_inputs_of_the_joint_draws_are_the_designs_and_the_laptops_table",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a table that is not the design's draws was taken"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a row of the table under another draw's number taken",
+   "test": "test_analysis_inputs_of_the_joint_draws_are_the_designs_and_the_laptops_table",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a table that is not the design's draws was taken"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the contact not in the logarithm",
+   "test": "test_analysis_inputs_of_the_joint_draws_are_the_designs_and_the_laptops_table",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'M50_PP_Exp1': [700.0, 750.0, 800.0], 'M50_PP_Exp2': [713.0, 763.0, 813.0]}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "every test given the first test's contact",
+   "test": "test_analysis_inputs_of_the_joint_draws_are_the_designs_and_the_laptops_table",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "more draws of the design taken than entered",
+   "test": "test_analysis_inputs_of_the_joint_draws_are_the_designs_and_the_laptops_table",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'T_ign_C': [210.0, None, 221.5], 'k_r': [1.0, 1.1, 1.2, 1.3], 'k_z': [25.0, 26.0, 27.0, 28.0], 'c_roll': [900.0, 907.0, 914.0, 921.0]}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the ignition temperatures of rows beyond the joint draws taken",
+   "test": "test_analysis_inputs_of_the_joint_draws_are_the_designs_and_the_laptops_table",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the table said to be read where the laptop sent none",
+   "test": "test_analysis_inputs_of_the_joint_draws_are_the_designs_and_the_laptops_table",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'inputs': {'k_r': [1.0, 1.1, 1.2], 'k_z': [25.0, 26.0, 27.0], 'c_roll': [900.0, 907.0, 914.0]}, 'lnh': {'M50_PP_Exp1': [6.551080335043404, 6.620073206530356, 6.684611727667927], 'M50_PP_Exp2': [6.569481420414296, 6.637258031284457, 6.70073110954781]}, 'ignition_temperature': \"the la"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "every input of the design read from the radial conductivity",
+   "test": "test_analysis_inputs_of_the_joint_draws_are_the_designs_and_the_laptops_table",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'T_ign_C': [210.0, None, 221.5], 'k_r': [1.0, 1.1, 1.2], 'k_z': [1.0, 1.1, 1.2], 'c_roll': [1.0, 1.1, 1.2]}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a gap entered as zero",
+   "test": "test_analysis_item4_moves_an_input_with_a_gap_over_the_draws_that_have_it",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'k_r': -0.19364916731037085, 'T_ign_C': -0.13693063937629152}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the gap's draw dropped from the other inputs too",
+   "test": "test_analysis_item4_moves_an_input_with_a_gap_over_the_draws_that_have_it",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'completed': 3, 'entered': 3, 'contradicted': 1, 'left_out': [], 'without_a_maximum': [], 'ess': 1.8, 'ess_fraction': 0.6, 'moves': {'k_r': -0.2182178902359922, 'T_ign_C': -0.21821789023599253}, 'contact_moves': {'M50_PT_Exp1': -0.5039526306789697, 'M50_PT_Exp2': 0.2182178902359922}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the gaps not counted",
+   "test": "test_analysis_item4_moves_an_input_with_a_gap_over_the_draws_that_have_it",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'k_r': 0, 'T_ign_C': 0}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the raw weights' move of the input with a gap taken from the registered weights",
+   "test": "test_analysis_item4_moves_an_input_with_a_gap_over_the_draws_that_have_it",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'k_r': -0.697137002317335, 'T_ign_C': -0.21821789023599253}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a draw that has the input's value left out of its move",
+   "test": "test_analysis_item4_moves_an_input_with_a_gap_over_the_draws_that_have_it",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'k_r': -0.19364916731037085, 'T_ign_C': -0.7071067811865475}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the three-dimensional ratios taken from a joint draw",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the joint draws' records out of their order",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one draw's record under another's number",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the contacts given to sensitivity (h) with rows and columns exchanged",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "IndexError: index 5 is out of bounds for axis 0 with size 5"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the inputs given to the weights shifted by a draw",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "RuntimeError: row 0 of the table of ignition temperatures is not the design's joint draw 0"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the sensitivities' moves taken against the nonparametric median",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the outcomes the leave-one-out is scored against not the archive's",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the replicates drawn from another stream",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "another number of replicates than asked for",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the curve drawn at the nonparametric median, not the fitted one",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "sensitivity (i) taken from a joint draw",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "what item 4 says of the ignition temperatures' table left out",
+   "test": "test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'ignition_temperature'"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a repeated line not counted",
+   "test": "test_analysis_part_a_file_is_the_kept_draws_two_items_and_the_counts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a line that contradicts an earlier one taken silently",
+   "test": "test_analysis_part_a_file_is_the_kept_draws_two_items_and_the_counts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a line that contradicts an earlier one was taken"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "item 2 taken from a joint draw",
+   "test": "test_analysis_part_a_file_is_the_kept_draws_two_items_and_the_counts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "item 1 over the draws asked for in place of those kept",
+   "test": "test_analysis_part_a_file_is_the_kept_draws_two_items_and_the_counts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'draws': 3, 'tests': {'M50_PP_Exp1': {'propagated': True, 'threshold': {'median_J': 5040.0, 'lo_J': 5002.0, 'hi_J': 5078.0, 'n': 3, 'failed': 0, 'zero': 0, 'above': 0}, 'need': {'median_J': 5200.0, 'lo_J': 5152.5, 'hi_J': 5247.5, 'n': 3, 'at_threshold': 0, 'fraction': 0.0, 'other': "
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a repeated line counted as another search",
+   "test": "test_analysis_part_a_file_is_the_kept_draws_two_items_and_the_counts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P10's counts over the first kept draw alone",
+   "test": "test_analysis_part_a_file_is_the_kept_draws_two_items_and_the_counts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the rows drawn apart for each pair",
+   "test": "test_analysis_part_c_intervals_are_the_replicates_with_one_bootstrap_of_the_rows_each",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 'P', {'value': 0.2588737917505319, 'not_a_number': 0, 'interval': [0.15554047024778722, 0.3247183434743552]}, np.float64(0.15678676560365218), np.float64(0.32679296015039594))"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the rows drawn apart for each sample",
+   "test": "test_analysis_part_c_intervals_are_the_replicates_with_one_bootstrap_of_the_rows_each",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 'P', {'value': 0.2588737917505319, 'not_a_number': 0, 'interval': [0.1893775439402943, 0.3273390658731272]}, np.float64(0.15678676560365218), np.float64(0.32679296015039594))"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the rows drawn from another stream",
+   "test": "test_analysis_part_c_intervals_are_the_replicates_with_one_bootstrap_of_the_rows_each",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 'P', {'value': 0.2588737917505319, 'not_a_number': 0, 'interval': [0.1584401775568525, 0.33054674058642236]}, np.float64(0.15678676560365218), np.float64(0.32679296015039594))"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the rows not resampled",
+   "test": "test_analysis_part_c_intervals_are_the_replicates_with_one_bootstrap_of_the_rows_each",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 'P', {'value': 0.2588737917505319, 'not_a_number': 0, 'interval': [0.1860749493599882, 0.327307321592333]}, np.float64(0.15678676560365218), np.float64(0.32679296015039594))"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the replicates' values of mu and sigma not used",
+   "test": "test_analysis_part_c_intervals_are_the_replicates_with_one_bootstrap_of_the_rows_each",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 'P', {'value': 0.2588737917505319, 'not_a_number': 0, 'interval': [0.22513022420978274, 0.2722069914264453]}, np.float64(0.15678676560365218), np.float64(0.32679296015039594))"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "other percentiles than 2.5 and 97.5",
+   "test": "test_analysis_part_c_intervals_are_the_replicates_with_one_bootstrap_of_the_rows_each",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 'P', {'value': 0.2588737917505319, 'not_a_number': 0, 'interval': [0.1596635424634076, 0.3259060057159978]}, np.float64(0.15678676560365218), np.float64(0.32679296015039594))"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the central values taken from a replicate",
+   "test": "test_analysis_part_c_intervals_are_the_replicates_with_one_bootstrap_of_the_rows_each",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a replicate at which a statistic is not a number not counted",
+   "test": "test_analysis_part_c_intervals_are_the_replicates_with_one_bootstrap_of_the_rows_each",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 'outcome.first_order.C', {'value': 0.03266823894929143, 'not_a_number': 0, 'interval': [0.014440044402441508, 0.057840392816162885]})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a replicate at which a statistic is not a number entered in its percentiles",
+   "test": "test_analysis_part_c_intervals_are_the_replicates_with_one_bootstrap_of_the_rows_each",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 'outcome.first_order.C', {'value': 0.03266823894929143, 'not_a_number': 0, 'interval': [nan, nan]})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a draw without an estimate entered",
+   "test": "test_analysis_dependence_of_the_fitted_median_on_the_threshold_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: '<' not supported between instances of 'NoneType' and 'float'"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Pearson's correlation in place of the ranks",
+   "test": "test_analysis_dependence_of_the_fitted_median_on_the_threshold_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'draws': 5, 'failed': 1, 'without_a_bracket': 2, 'draws_in_the_standard_deviations': 3, 'rank_correlation': 0.34260113126721775, 'sd_of_mu_less_ln_EX': 0.11547005383792576, 'sd_of_ln_EX': 0.09999999999999964, 'sd_of_mu': 0.20816659994661352}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the standard deviation of ln EX with the divisor n",
+   "test": "test_analysis_dependence_of_the_fitted_median_on_the_threshold_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the standard deviation of the sum where the difference is asked",
+   "test": "test_analysis_dependence_of_the_fitted_median_on_the_threshold_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a threshold above every energy, or at zero, entered as a number",
+   "test": "test_analysis_dependence_of_the_fitted_median_on_the_threshold_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'draws': 5, 'failed': 1, 'without_a_bracket': 0, 'draws_in_the_standard_deviations': 5, 'rank_correlation': 0.05129891760425771, 'sd_of_mu_less_ln_EX': 2.6500750339828607, 'sd_of_ln_EX': 2.583759266394948, 'sd_of_mu': 0.1923538406167134}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one test's failed searches left out of another's",
+   "test": "test_analysis_dependence_of_the_fitted_median_on_the_threshold_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'U'"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a rank correlation given over two draws",
+   "test": "test_analysis_dependence_of_the_fitted_median_on_the_threshold_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'draws': 2, 'failed': 0, 'without_a_bracket': 1, 'draws_in_the_standard_deviations': 1, 'rank_correlation': 0.9999999999999999, 'sd_of_mu_less_ln_EX': None, 'sd_of_ln_EX': None, 'sd_of_mu': None}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a rank correlation given where one side does not vary",
+   "test": "test_analysis_dependence_of_the_fitted_median_on_the_threshold_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'draws': 4, 'failed': 0, 'without_a_bracket': 0, 'draws_in_the_standard_deviations': 4, 'rank_correlation': nan, 'sd_of_mu_less_ln_EX': 0.1707825127659935, 'sd_of_ln_EX': 0.0, 'sd_of_mu': 0.1707825127659935}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "E2 handed to Part C where EX belongs",
+   "test": "test_analysis_samples_of_part_c_are_stage_17s_five_of_ex_as_the_pair_takes_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 'A')"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the thresholds handed over as recorded, a zero not a number and an above not infinite",
+   "test": "test_analysis_samples_of_part_c_are_stage_17s_five_of_ex_as_the_pair_takes_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 'AK')"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a search of Stage 17 that is not recorded passed over in silence",
+   "test": "test_analysis_samples_of_part_c_are_stage_17s_five_of_ex_as_the_pair_takes_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a search of Stage 17 that is not recorded was passed over"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a sample left out",
+   "test": "test_analysis_samples_of_part_c_are_stage_17s_five_of_ex_as_the_pair_takes_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one test's samples given to the other",
+   "test": "test_analysis_samples_of_part_c_are_stage_17s_five_of_ex_as_the_pair_takes_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_ST_Exp3', 'A')"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a record's value put at another row",
+   "test": "test_analysis_cheap_thresholds_are_part_ds_records_each_at_stage_17s_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E': array([  nan, 5300., 5100.]), 'status': ['bracket', None, 'bracket']}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a record's ending put at another row",
+   "test": "test_analysis_cheap_thresholds_are_part_ds_records_each_at_stage_17s_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E': array([5100.,   nan, 5300.]), 'status': [None, 'bracket', 'bracket']}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a record whose draw is not Stage 17's taken",
+   "test": "test_analysis_cheap_thresholds_are_part_ds_records_each_at_stage_17s_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: taken: draw"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "every record's draw compared with sample A's",
+   "test": "test_analysis_cheap_thresholds_are_part_ds_records_each_at_stage_17s_draw",
+   "made": true,
+   "caught": true,
+   "failure": "RuntimeError: the record of E1c in M50_ST_Exp3, sample AR, row 1 is not at Stage 17's draw"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "an ending without a value entered as a number",
+   "test": "test_analysis_cheap_thresholds_are_part_ds_records_each_at_stage_17s_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a second line with another value passed over as a repeat",
+   "test": "test_analysis_cheap_thresholds_are_part_ds_records_each_at_stage_17s_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: taken: different"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a record that is not one of Part D's units passed over",
+   "test": "test_analysis_cheap_thresholds_are_part_ds_records_each_at_stage_17s_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: taken: unit"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the searches expected counted for one model",
+   "test": "test_analysis_cheap_thresholds_are_part_ds_records_each_at_stage_17s_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'values': {'E1': {'M50_PT_Exp4': {'A': {'E': array([5100.,   nan, 5300.]), 'status': ['bracket', None, 'bracket']}, 'B': {'E': array([nan, nan, nan]), 'status': [None, None, None]}, 'AK': {'E': array([nan, nan, nan]), 'status': [None, None, None]}, 'AR': {'E': array([nan, nan, nan])"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "an incomplete part called complete",
+   "test": "test_analysis_cheap_thresholds_are_part_ds_records_each_at_stage_17s_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'values': {'E1': {'M50_PT_Exp4': {'A': {'E': array([5100.,   nan, 5300.]), 'status': ['bracket', None, 'bracket']}, 'B': {'E': array([nan, nan, nan]), 'status': [None, None, None]}, 'AK': {'E': array([nan, nan, nan]), 'status': [None, None, None]}, 'AR': {'E': array([nan, nan, nan])"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a repeated line counted as another search of Part D",
+   "test": "test_analysis_cheap_thresholds_are_part_ds_records_each_at_stage_17s_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'values': {'E1': {'M50_PT_Exp4': {'A': {'E': array([5100.,   nan, 5300.]), 'status': ['bracket', None, 'bracket']}, 'B': {'E': array([nan, nan, nan]), 'status': [None, None, None]}, 'AK': {'E': array([nan, nan, nan]), 'status': [None, None, None]}, 'AR': {'E': array([nan, nan, nan])"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a failed search not counted among those without a bracket",
+   "test": "test_analysis_counts_of_p10_over_part_ds_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a zero counted as a bracket",
+   "test": "test_analysis_counts_of_p10_over_part_ds_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the fraction given of an incomplete part",
+   "test": "test_analysis_counts_of_p10_over_part_ds_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "every ending without a bracket counted as failed",
+   "test": "test_analysis_counts_of_p10_over_part_ds_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the fraction of the recorded taken over the searches expected",
+   "test": "test_analysis_counts_of_p10_over_part_ds_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part D's endings counted over the pool alone",
+   "test": "test_analysis_counts_of_p10_over_part_ds_searches_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the laptop's seconds counted whole",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {('E1', 'M50_PT_Exp4', 'k0'): {'s': 21.0, 'runs': 2}, ('E1', 'M50_PT_Exp4', 'k1'): {'s': 2.8, 'runs': 1}, ('E1', 'M50_PT_Exp4', 'k9'): {'s': 140.0, 'runs': 1}, ('E1c', 'M50_PT_Exp4', 'k0'): {'s': 70.0, 'runs': 1}, ('E1', 'M50_ST_Exp3', 'k0'): {'s': 700.0, 'runs': 1}}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a search outside the pool entered in the cost",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'searches': 3, 'mean_s': 39.0, 'searches_whose_runs_are_not_as_many_as_recorded': 0}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a search of another model entered in the cost",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'searches': 3, 'mean_s': 10.666666666666666, 'searches_whose_runs_are_not_as_many_as_recorded': 1}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a search of another test entered in the cost",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'searches': 3, 'mean_s': 10.666666666666666, 'searches_whose_runs_are_not_as_many_as_recorded': 1}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a search without a run in the logs passed over",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a search without a run in the logs was passed over"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a machine without a ratio counted as this one",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a machine without a ratio was counted"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a search whose runs in the logs are not as many as it records not counted",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the pool's searches' times summed, not averaged",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'searches': 2, 'mean_s': 17.0, 'searches_whose_runs_are_not_as_many_as_recorded': 0}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "EX's cost taken from the lumped model's searches",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'cheap': {'searches': 2, 'mean_s': 8.5, 'searches_whose_runs_are_not_as_many_as_recorded': 0}, 'EX': {'searches': 1, 'mean_s': 1000.0000000000001, 'searches_whose_runs_are_not_as_many_as_recorded': 0}, 'share_of_EX': 0.008499999999999999, 'nominal': {'cheap_s': 9.67, 'EX_s': 327.97,"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "EX's cost taken from the cheap model's own logs",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'cheap': {'searches': 2, 'mean_s': 8.5, 'searches_whose_runs_are_not_as_many_as_recorded': 0}, 'EX': {'searches': 2, 'mean_s': 8.5, 'searches_whose_runs_are_not_as_many_as_recorded': 0}, 'share_of_EX': 1.0, 'nominal': {'cheap_s': 9.67, 'EX_s': 327.97, 'share_of_EX': 0.02948440406134"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the share of EX's cost inverted",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the nominal share formed on the measured cost",
+   "test": "test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "B's rows before A's in the pool",
+   "test": "test_analysis_item2_of_part_d_is_stage_17s_ranks_and_shares_on_the_cheap_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'with_EX': {'rho': 0.942857142857143, 'draws': 6}, 'with_E3': {'rho': 1.0, 'draws': 3}}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a failed E3 ranked",
+   "test": "test_analysis_item2_of_part_d_is_stage_17s_ranks_and_shares_on_the_cheap_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'with_EX': {'rho': 0.942857142857143, 'draws': 6}, 'with_E3': {'rho': -0.7999999999999999, 'draws': 4}}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "an E3 searched outside the random set ranked",
+   "test": "test_analysis_item2_of_part_d_is_stage_17s_ranks_and_shares_on_the_cheap_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'with_EX': {'rho': 0.942857142857143, 'draws': 6}, 'with_E3': {'rho': -0.6000000000000001, 'draws': 4}}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the cheap threshold's endings taken from EX's",
+   "test": "test_analysis_item2_of_part_d_is_stage_17s_ranks_and_shares_on_the_cheap_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'with_EX': {'rho': 0.8999999999999998, 'draws': 5}, 'with_E3': {'rho': -0.5, 'draws': 3}}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the samples of K and R exchanged",
+   "test": "test_analysis_item2_of_part_d_is_stage_17s_ranks_and_shares_on_the_cheap_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: first_order"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "another stream for the shares' intervals",
+   "test": "test_analysis_item2_of_part_d_is_stage_17s_ranks_and_shares_on_the_cheap_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: first_order_interval"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a zero in the shares not said",
+   "test": "test_analysis_item2_of_part_d_is_stage_17s_ranks_and_shares_on_the_cheap_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a zero left out of the shares",
+   "test": "test_analysis_item2_of_part_d_is_stage_17s_ranks_and_shares_on_the_cheap_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the shares' endings counted over the pool alone",
+   "test": "test_analysis_item2_of_part_d_is_stage_17s_ranks_and_shares_on_the_cheap_threshold",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "EX given as the low-fidelity value",
+   "test": "test_analysis_item3_of_part_d_is_stage_17s_item_1_with_the_cheap_threshold_low_and_ex_high",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a draw whose cheap search ended above entered",
+   "test": "test_analysis_item3_of_part_d_is_stage_17s_item_1_with_the_cheap_threshold_low_and_ex_high",
+   "made": true,
+   "caught": true,
+   "failure": "numpy.linalg.LinAlgError: SVD did not converge in Linear Least Squares"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a zero of the cheap model left out of item 3",
+   "test": "test_analysis_item3_of_part_d_is_stage_17s_item_1_with_the_cheap_threshold_low_and_ex_high",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 397"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a draw whose search of EX failed entered",
+   "test": "test_analysis_item3_of_part_d_is_stage_17s_item_1_with_the_cheap_threshold_low_and_ex_high",
+   "made": true,
+   "caught": true,
+   "failure": "numpy.linalg.LinAlgError: SVD did not converge in Linear Least Squares"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the gain of another quantile reported",
+   "test": "test_analysis_item3_of_part_d_is_stage_17s_item_1_with_the_cheap_threshold_low_and_ex_high",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the gain of another way reported",
+   "test": "test_analysis_item3_of_part_d_is_stage_17s_item_1_with_the_cheap_threshold_low_and_ex_high",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the draws left out of item 3 not counted",
+   "test": "test_analysis_item3_of_part_d_is_stage_17s_item_1_with_the_cheap_threshold_low_and_ex_high",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 398"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the lumped model's threshold put where the cheap one belongs",
+   "test": "test_analysis_fits_of_part_d_are_stage_17s_with_the_cheap_threshold_in_place_of_ex",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the draws outside the random set entered",
+   "test": "test_analysis_fits_of_part_d_are_stage_17s_with_the_cheap_threshold_in_place_of_ex",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the count of the draws left out of the fit lost",
+   "test": "test_analysis_fits_of_part_d_are_stage_17s_with_the_cheap_threshold_in_place_of_ex",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'rank_correlation_with_E3': {'rho': 0.9805668016194332, 'draws': 39}, 'residual_sd_J': 65.07668826706525, 'fit_draws': 38, 'fit_left_out': 0, 'fit': {'k': 0, 'psi': [], 'knots': [4267.439592361323, 6561.710966976319], 'values': [4674.871118515954, 7239.958107281482], 'monotone': Tru"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "E3's rank correlation with the lumped model's threshold reported",
+   "test": "test_analysis_fits_of_part_d_are_stage_17s_with_the_cheap_threshold_in_place_of_ex",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the spread left about the fit on the lumped model's threshold reported",
+   "test": "test_analysis_fits_of_part_d_are_stage_17s_with_the_cheap_threshold_in_place_of_ex",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a cheap model's cost taken as its search's time alone",
+   "test": "test_analysis_nominal_costs_are_d215s_to_the_hundredth_of_a_second",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E1': {'M50_PT_Exp4': 9.48, 'M50_ST_Exp3': 8.89}, 'E1c': {'M50_PT_Exp4': 7.49, 'M50_ST_Exp3': 7.82}, 'EX': {'M50_PT_Exp4': 327.97, 'M50_ST_Exp3': 347.79}, 'E3': {'M50_PT_Exp4': 4071.98, 'M50_ST_Exp3': 4642.24}}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the nominal costs left unrounded",
+   "test": "test_analysis_nominal_costs_are_d215s_to_the_hundredth_of_a_second",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E1': {'M50_PT_Exp4': 9.673325061798096, 'M50_ST_Exp3': 9.061046123504639}, 'E1c': {'M50_PT_Exp4': 7.675499439239502, 'M50_ST_Exp3': 7.992035627365112}, 'EX': {'M50_PT_Exp4': 327.97, 'M50_ST_Exp3': 347.79}, 'E3': {'M50_PT_Exp4': 4071.98, 'M50_ST_Exp3': 4642.24}}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "another test's history added to a cheap model's cost",
+   "test": "test_analysis_nominal_costs_are_d215s_to_the_hundredth_of_a_second",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E1': {'M50_PT_Exp4': 9.67, 'M50_ST_Exp3': 9.08}, 'E1c': {'M50_PT_Exp4': 7.68, 'M50_ST_Exp3': 8.01}, 'EX': {'M50_PT_Exp4': 327.97, 'M50_ST_Exp3': 347.79}, 'E3': {'M50_PT_Exp4': 4071.98, 'M50_ST_Exp3': 4642.24}}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "E3's cost taken as EX's",
+   "test": "test_analysis_nominal_costs_are_d215s_to_the_hundredth_of_a_second",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'E1': {'M50_PT_Exp4': 9.67, 'M50_ST_Exp3': 9.06}, 'E1c': {'M50_PT_Exp4': 7.68, 'M50_ST_Exp3': 7.99}, 'EX': {'M50_PT_Exp4': 327.97, 'M50_ST_Exp3': 347.79}, 'E3': {'M50_PT_Exp4': 327.97, 'M50_ST_Exp3': 347.79}}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the plans with all and with half exchanged",
+   "test": "test_analysis_counts_of_the_plans_with_a_cheap_model_are_the_predictions",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "E3's cost taken for the cheap one's in the plan with all",
+   "test": "test_analysis_counts_of_the_plans_with_a_cheap_model_are_the_predictions",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "E3's cost taken for the cheap one's in the plan with half",
+   "test": "test_analysis_counts_of_the_plans_with_a_cheap_model_are_the_predictions",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the draws paid for in the plan with all not all of them",
+   "test": "test_analysis_counts_of_the_plans_with_a_cheap_model_are_the_predictions",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "EX fitted on the cheap threshold",
+   "test": "test_analysis_relation_of_a_cheap_threshold_is_the_papers_fit_on_ex_over_the_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'knots': [3766.1959158590057, 9197.600505014383], 'values': [4582.744894823761, 11372.000631267972], 'k': 0, 'monotone': True, 'draws': 119, 'left_out': 1, 's': 525.127794958712}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a draw whose cheap search ended above entered in the relation",
+   "test": "test_analysis_relation_of_a_cheap_threshold_is_the_papers_fit_on_ex_over_the_pool",
+   "made": true,
+   "caught": true,
+   "failure": "numpy.linalg.LinAlgError: SVD did not converge in Linear Least Squares"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a zero of the cheap model left out of the relation",
+   "test": "test_analysis_relation_of_a_cheap_threshold_is_the_papers_fit_on_ex_over_the_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'knots': [4582.744894823757, 11372.000631267978], 'values': [3825.325964607741, 9139.934003508777], 'k': 0, 'monotone': True, 'draws': 118, 'left_out': 2, 's': 153.24687615663822}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a zero of the cheap model entered as it is recorded, not as 0 J",
+   "test": "test_analysis_relation_of_a_cheap_threshold_is_the_papers_fit_on_ex_over_the_pool",
+   "made": true,
+   "caught": true,
+   "failure": "numpy.linalg.LinAlgError: SVD did not converge in Linear Least Squares"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the relation's spread with the divisor n",
+   "test": "test_analysis_relation_of_a_cheap_threshold_is_the_papers_fit_on_ex_over_the_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the draws left out of the relation not counted",
+   "test": "test_analysis_relation_of_a_cheap_threshold_is_the_papers_fit_on_ex_over_the_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'knots': [4582.744894823757, 11372.000631267978], 'values': [3766.195915859007, 9197.600505014387], 'k': 0, 'monotone': True, 'draws': 119, 'left_out': 0, 's': 6.820724474010067e-13}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the budget and the repetition exchanged in the stream",
+   "test": "test_analysis_one_repetition_of_a_plan_is_stage_17s_functions_on_the_registered_stream",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('brute', {'estimate_J': 5407.026693500131, 'target_J': 5243.633898161905, 'converged': None}, 4917.264663436912, 5238.593264900674)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "every plan on one plan's stream",
+   "test": "test_analysis_one_repetition_of_a_plan_is_stage_17s_functions_on_the_registered_stream",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('brute', {'estimate_J': 5377.525165509433, 'target_J': 5259.31233747645, 'converged': None}, 4917.264663436912, 5238.593264900674)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the plans on another stream than the registered one",
+   "test": "test_analysis_one_repetition_of_a_plan_is_stage_17s_functions_on_the_registered_stream",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('brute', {'estimate_J': 5247.502916217643, 'target_J': 5263.704283254464, 'converged': None}, 4917.264663436912, 5238.593264900674)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a draw made before the truth",
+   "test": "test_analysis_one_repetition_of_a_plan_is_stage_17s_functions_on_the_registered_stream",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('brute', {'estimate_J': 5818.523812552299, 'target_J': 5232.1720705282, 'converged': None}, 4917.264663436912, 5238.593264900674)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the cheap value formed on E2 and not on EX*",
+   "test": "test_analysis_one_repetition_of_a_plan_is_stage_17s_functions_on_the_registered_stream",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1|all', {'estimate_J': 6257.925962007248, 'target_J': 5259.31233747645, 'converged': True}, 5073.92238529578, 5259.31233747645)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the cheap value's noise left out",
+   "test": "test_analysis_one_repetition_of_a_plan_is_stage_17s_functions_on_the_registered_stream",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1|all', {'estimate_J': 4830.963015094907, 'target_J': 5259.31233747645, 'converged': True}, 5073.92238529578, 5259.31233747645)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the other model's relation used",
+   "test": "test_analysis_one_repetition_of_a_plan_is_stage_17s_functions_on_the_registered_stream",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1c|all', {'estimate_J': 5162.954220083331, 'target_J': 5215.942489985545, 'converged': True}, 4771.352165524096, 5215.942489985545)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the plans with all and with half exchanged in a repetition",
+   "test": "test_analysis_one_repetition_of_a_plan_is_stage_17s_functions_on_the_registered_stream",
+   "made": true,
+   "caught": true,
+   "failure": "IndexError: list index out of range"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "EX itself given to the plan with half where the cheap value belongs",
+   "test": "test_analysis_one_repetition_of_a_plan_is_stage_17s_functions_on_the_registered_stream",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1|half', {'estimate_J': 5049.798546338929, 'target_J': 5224.984756944888, 'converged': True}, 5464.441469163892, 5224.984756944888)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the density of the plan with all tabulated on EX, not on the cheap value",
+   "test": "test_analysis_one_repetition_of_a_plan_is_stage_17s_functions_on_the_registered_stream",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1|all', {'estimate_J': 5984.267024991723, 'target_J': 5259.31233747645, 'converged': True}, 5073.92238529578, 5259.31233747645)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the ratio taken to another budget's brute force",
+   "test": "test_analysis_rows_of_the_plans_and_brute_forces_agreement_with_stage_17_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'computable': True, 'E3': 88, 'repetitions_missing': 0, 'n_used': 4, 'n_not_finite': 0, 'rmse_J': 10.0, 'bias_J': 0.0, 'sd_J': 11.547005383792516, 'mean_target_J': 5000.0, 'rmse_over_mean_target': 0.002, 'not_converged': 0, 'over_brute': 6.324555320336758}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a missing repetition passed over",
+   "test": "test_analysis_rows_of_the_plans_and_brute_forces_agreement_with_stage_17_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the standard error without the root of n",
+   "test": "test_analysis_rows_of_the_plans_and_brute_forces_agreement_with_stage_17_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'rmse_J': 1.5811388300841898, 'se_J': 0.5477225575051661, 'n': 4}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the spread of the squared differences with the divisor n",
+   "test": "test_analysis_rows_of_the_plans_and_brute_forces_agreement_with_stage_17_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'rmse_J': 1.5811388300841898, 'se_J': 0.23717082451262844, 'n': 4}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "two standard errors allowed where 2.4 are",
+   "test": "test_analysis_rows_of_the_plans_and_brute_forces_agreement_with_stage_17_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "an error below Stage 17's taken as agreeing whatever its size",
+   "test": "test_analysis_rows_of_the_plans_and_brute_forces_agreement_with_stage_17_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "brute force taken to agree where one budget does",
+   "test": "test_analysis_rows_of_the_plans_and_brute_forces_agreement_with_stage_17_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the two standard errors added, not their squares",
+   "test": "test_analysis_rows_of_the_plans_and_brute_forces_agreement_with_stage_17_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the ratio to brute force inverted",
+   "test": "test_analysis_rows_of_the_plans_and_brute_forces_agreement_with_stage_17_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a repetition that says nothing of convergence counted as not converged",
+   "test": "test_analysis_rows_of_the_plans_and_brute_forces_agreement_with_stage_17_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'100|brute': {'computable': True, 'E3': 88, 'repetitions_missing': 0, 'n_used': 4, 'n_not_finite': 0, 'rmse_J': 1.5811388300841898, 'bias_J': 0.0, 'sd_J': 1.8257418583505538, 'mean_target_J': 5000.0, 'rmse_over_mean_target': 0.00031622776601683794, 'not_converged': 0, 'over_brute': "
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a tolerance in place of equality",
+   "test": "test_analysis_harness_given_stage_17s_stream_repeats_its_recorded_brute_force_to_the_last_digit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'repetitions': 6, 'same': 6, 'first_difference': None, 'agrees': True}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the target left uncompared",
+   "test": "test_analysis_harness_given_stage_17s_stream_repeats_its_recorded_brute_force_to_the_last_digit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a repetition missing from Stage 17's records passed over",
+   "test": "test_analysis_harness_given_stage_17s_stream_repeats_its_recorded_brute_force_to_the_last_digit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a repetition of Stage 17's brute force that is not recorded was passed over"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Stage 17's function checked in place of this harness's",
+   "test": "test_analysis_harness_given_stage_17s_stream_repeats_its_recorded_brute_force_to_the_last_digit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the harness's own stream used in the exact check",
+   "test": "test_analysis_harness_given_stage_17s_stream_repeats_its_recorded_brute_force_to_the_last_digit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'repetitions': 6, 'same': 0, 'first_difference': {'budget_h': 50, 'k': 0, 'here': [1210.4446756210905, 1652.9527999532438], 'recorded': [1024.1434965444068, 1617.661268552039]}, 'agrees': False}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the harness taken as Stage 17's where one repetition is the same",
+   "test": "test_analysis_harness_given_stage_17s_stream_repeats_its_recorded_brute_force_to_the_last_digit",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'repetitions': 6, 'same': 5, 'first_difference': {'budget_h': 100, 'k': 1, 'here': [2019.1345608767379, 1585.5881012018453], 'recorded': [2019.134560876738, 1585.5881012018453]}, 'agrees': True}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a recorded repetition computed again",
+   "test": "test_analysis_plans_worker_records_each_repetition_once_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "two workers taking the same repetition",
+   "test": "test_analysis_plans_worker_records_each_repetition_once_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "every worker writing into one file",
+   "test": "test_analysis_plans_worker_records_each_repetition_once_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "every repetition made as the first",
+   "test": "test_analysis_plans_worker_records_each_repetition_once_and_resumes",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the weak trigger's costs taken for the plans",
+   "test": "test_analysis_counts_of_every_plan_at_every_budget_are_from_the_strong_triggers_costs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "E1's cost given to E1c",
+   "test": "test_analysis_counts_of_every_plan_at_every_budget_are_from_the_strong_triggers_costs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the plans' two ways exchanged in the counts",
+   "test": "test_analysis_counts_of_every_plan_at_every_budget_are_from_the_strong_triggers_costs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "E3's cost in the weak trigger's test taken",
+   "test": "test_analysis_counts_of_every_plan_at_every_budget_are_from_the_strong_triggers_costs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the plan with all paid for half the population",
+   "test": "test_analysis_counts_of_every_plan_at_every_budget_are_from_the_strong_triggers_costs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a plan that cannot be computed given repetitions",
+   "test": "test_analysis_counts_of_every_plan_at_every_budget_are_from_the_strong_triggers_costs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one model's thresholds given to the other",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1c', 'M50_PT_Exp4')"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "item 4's fit and relation taken in the weak trigger's test",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "E3 ranked in the weak trigger's test",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1', 'M50_ST_Exp3')"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the pool taken as A alone",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the shares computed with a sample missing",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "an item computed over a pool with a search missing",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the strong trigger's EX ranked in both tests",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1', 'M50_ST_Exp3')"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the lumped model's threshold as item 3's high-fidelity value",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1', 'M50_PT_Exp4')"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the relation fitted on the lumped model's threshold",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the pool's endings counted over all five samples",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "an incomplete Part D called complete",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the strong trigger's pool of EX used in both tests",
+   "test": "test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1', 'M50_ST_Exp3')"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a range's lower end left out of it",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a range's upper end left out of it",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P1's range of the median wider than registered",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P1's median scored on the spread",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P1', {'statistics': {'median_J': 5500.0, 'sigma': 0.28}, 'parts': {'median': False, 'sigma': True}, 'holds': False})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P1's range of the spread wider than registered",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the two intervals of the median exchanged in P1b",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P1b', {'statistics': {'ratio_of_ends': {'tests': 1.4, 'inputs': 1.7}, 'width_of_sigma': {'tests': 0.27, 'inputs': 0.1}}, 'parts': {'median': False, 'sigma': True}, 'holds': False})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the two intervals of the spread exchanged in P1b",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P1b', {'statistics': {'ratio_of_ends': {'tests': 1.4, 'inputs': 1.7}, 'width_of_sigma': {'tests': 0.27, 'inputs': 0.1}}, 'parts': {'median': True, 'sigma': False}, 'holds': False})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P1b's median scored on the spread's widths and its spread on the median's ratios",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P1b', {'statistics': {'ratio_of_ends': {'tests': 1.4, 'inputs': 1.7}, 'width_of_sigma': {'tests': 0.27, 'inputs': 0.1}}, 'parts': {'median': False, 'sigma': False}, 'holds': False})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "an interval no wider than the other called the wider",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P1c's range wider than registered",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P3's difference taken the other way",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P3', {'statistics': {'difference_log': -0.2, 'loo_log': -0.95, 'comparator_log': -0.7499, 'loo_brier': 0.29, 'comparator_brier': 0.2778}, 'parts': {'difference_log': False}, 'holds': False})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P3's own end left out",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P4's effective number allowed above 0.90 of n",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a move's sign deciding P4",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a move of exactly half a standard deviation failed",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "an input left out of P4",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the missing table of ignition temperatures not said",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'ess_fraction': 0.55, 'moves': {'T_ign_C': None, 'k_r': -0.2, 'k_z': 0.1, 'c_roll': 0.0}}, 'parts': {'ess_fraction': True, 'T_ign_C': None, 'k_r': True, 'k_z': True, 'c_roll': True}, 'holds': None, 'not_scored': 'the move of T_ign_C is not computed'}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the draws without a value of an input not reported beside P4",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'beside'"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "inputs with a value at every draw reported as gaps beside P4",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a one-sided interval not reported beside P1b",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'beside'"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the nonparametric median being a bound not reported beside P1c",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'beside'"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a statistic that is not a number scored",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a missing statistic scored as a failure",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'median_J': 5500.0, 'sigma': None}, 'parts': {'median': True, 'sigma': False}, 'holds': False}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a missing statistic scored as a pass",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'median_J': 5500.0, 'sigma': None}, 'parts': {'median': True, 'sigma': True}, 'holds': True}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a part that is not there leaving undecided a rule that another part already fails",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'median_J': 7000.0, 'sigma': None}, 'parts': {'median': False, 'sigma': None}, 'holds': None, 'not_scored': 'sigma is not computed'}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P11's range wider than registered",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the joint draws asked for and kept reported one for the other",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the draws of Part B's file reported as those with an estimate",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the comparator's Brier score reported as leave-one-out's",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "leave-one-out's log score reported as the comparator's",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the observed propagations written in, not read from the file",
+   "test": "test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "M50_ST_Exp4 without its lower end",
+   "test": "test_scorecard_scores_how_often_the_need_is_the_threshold_test_by_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one of Stage 17's two tests scored",
+   "test": "test_scorecard_scores_how_often_the_need_is_the_threshold_test_by_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'M50_PP_Exp1': 0.01, 'M50_PP_Exp2': 0.01, 'M50_SP_Exp1': 0.01, 'M50_SP_Exp2': 0.01, 'M50_SP_Exp3': 0.01, 'M50_PP_Exp4': 0.08, 'M50_ST_Exp4': 0.15, 'M50_ST_Exp3': 0.99}, 'parts': {'M50_PP_Exp1': True, 'M50_PP_Exp2': True, 'M50_SP_Exp1': True, 'M50_SP_Exp2': True, 'M50_"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "M50_PP_Exp1 given M50_PP_Exp4's range",
+   "test": "test_scorecard_scores_how_often_the_need_is_the_threshold_test_by_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: M50_PP_Exp1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "M50_PP_Exp2 given M50_PP_Exp4's range",
+   "test": "test_scorecard_scores_how_often_the_need_is_the_threshold_test_by_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: M50_PP_Exp2"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "M50_SP_Exp1 given M50_PP_Exp4's range",
+   "test": "test_scorecard_scores_how_often_the_need_is_the_threshold_test_by_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: M50_SP_Exp1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "M50_SP_Exp2 given M50_PP_Exp4's range",
+   "test": "test_scorecard_scores_how_often_the_need_is_the_threshold_test_by_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: M50_SP_Exp2"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "M50_SP_Exp3 given M50_PP_Exp4's range",
+   "test": "test_scorecard_scores_how_often_the_need_is_the_threshold_test_by_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: M50_SP_Exp3"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "M50_PP_Exp4 given M50_ST_Exp4's upper end",
+   "test": "test_scorecard_scores_how_often_the_need_is_the_threshold_test_by_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a test without a fraction passed",
+   "test": "test_scorecard_scores_how_often_the_need_is_the_threshold_test_by_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the scored tests reported beside P2 in place of Stage 17's two",
+   "test": "test_scorecard_scores_how_often_the_need_is_the_threshold_test_by_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(a) given (b)'s upper end",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('a', 'move', 0.101)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(a) passed below zero",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('a', 'move', -0.001)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(b) without its lower end",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('b', 'move', 0.029)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(c) given (d)'s upper end",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('c', 'move', 0.021)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a fall of exactly 15 % passed",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('c', 'fall_of_sigma', 0.15)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(c) scored on the median alone",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('c', 'fall_of_sigma', 0.15)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(d) given (c)'s lower end",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('d', 'move', -0.021)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(e)'s spread compared the other way",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('e', {'statistics': {'sigma_over_S': 2.0, 'move': 0.05, 'median_share': 0.041}, 'parts': {'spread': False, 'median': True}, 'holds': False})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(e) passed on its sign",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('e', 'move', -0.201)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(f) passed on its sign",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('f', 'move', -0.031)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(f)'s own move reported as the connection's",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(g)'s range wider than registered",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('g', 'parallel_over_series', 1.46)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(h) passed above zero",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('h', 'move', 0.001)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(i) scored on the median alone",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('i', 'spread_ratio', 1.39)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(i) without its lower end",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('i', 'median_higher_by', 0.049)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(i)'s spread ratio of exactly 1.4 failed",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('i', 'spread_ratio', 1.4)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a sensitivity's own reason for not being computed left out",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(e)'s move reported as its median's share",
+   "test": "test_scorecard_scores_each_sensitivity_by_its_own_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a share of exactly one half passed",
+   "test": "test_scorecard_scores_whose_uncertainty_propagation_is_from_part_cs_central_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the two pairs' ranges of the probability exchanged",
+   "test": "test_scorecard_scores_whose_uncertainty_propagation_is_from_part_cs_central_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P6b', {'statistics': {'M50_PT_Exp4': 0.24, 'M50_ST_Exp3': 0.05}, 'parts': {'M50_PT_Exp4': False, 'M50_ST_Exp3': False}, 'holds': False})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the two pairs' ranges of the share left exchanged",
+   "test": "test_scorecard_scores_whose_uncertainty_propagation_is_from_part_cs_central_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one pair deciding for both",
+   "test": "test_scorecard_scores_whose_uncertainty_propagation_is_from_part_cs_central_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P6', {'statistics': {'M50_PT_Exp4': 0.77, 'M50_ST_Exp3': 0.8}, 'parts': {'M50_PT_Exp4': True}, 'holds': True, 'beside': {'intervals': {'M50_PT_Exp4': [0.67, 0.87], 'M50_ST_Exp3': [0.7000000000000001, 0.9]}}})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the interval's end scored in place of the value",
+   "test": "test_scorecard_scores_whose_uncertainty_propagation_is_from_part_cs_central_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P6b', {'statistics': {'M50_PT_Exp4': None, 'M50_ST_Exp3': None}, 'parts': {'M50_PT_Exp4': None, 'M50_ST_Exp3': None}, 'holds': None, 'not_scored': 'M50_PT_Exp4 is not computed; M50_ST_Exp3 is not computed'})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a rank correlation of exactly one half failed",
+   "test": "test_scorecard_scores_whose_uncertainty_propagation_is_from_part_cs_central_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one test's rank correlation scored for both",
+   "test": "test_scorecard_scores_whose_uncertainty_propagation_is_from_part_cs_central_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P7 scored on the probability of propagation",
+   "test": "test_scorecard_scores_whose_uncertainty_propagation_is_from_part_cs_central_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P7', {'statistics': {'M50_PT_Exp4': 0.24, 'M50_ST_Exp3': 0.05}, 'parts': {'M50_PT_Exp4': False, 'M50_ST_Exp3': False}, 'holds': False})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the share's value reported as its interval beside P6",
+   "test": "test_scorecard_scores_whose_uncertainty_propagation_is_from_part_cs_central_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a twentieth itself passed",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the two models' bars exchanged",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('b', {'statistics': {'E1|M50_PT_Exp4': 0.8, 'E1|M50_ST_Exp3': 0.8, 'E1c|M50_PT_Exp4': 0.9, 'E1c|M50_ST_Exp3': 0.9}, 'parts': {'E1|M50_PT_Exp4': False, 'E1|M50_ST_Exp3': False, 'E1c|M50_PT_Exp4': True, 'E1c|M50_ST_Exp3': True}, 'holds': False})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a rank correlation at its bar failed",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('b', {'statistics': {'E1|M50_PT_Exp4': 0.8, 'E1|M50_ST_Exp3': 0.8, 'E1c|M50_PT_Exp4': 0.9, 'E1c|M50_ST_Exp3': 0.9}, 'parts': {'E1|M50_PT_Exp4': False, 'E1|M50_ST_Exp3': False, 'E1c|M50_PT_Exp4': False, 'E1c|M50_ST_Exp3': False}, 'holds': False})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one model deciding for both",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('a', {'statistics': {'E1|M50_PT_Exp4': 0.03, 'E1|M50_ST_Exp3': 0.03}, 'parts': {'E1|M50_PT_Exp4': True, 'E1|M50_ST_Exp3': True}, 'holds': True, 'beside': {'nominal_share_of_EX': {'E1|M50_PT_Exp4': 0.028, 'E1|M50_ST_Exp3': 0.028}, 'searches': {'E1|M50_PT_Exp4': 500, 'E1|M50_ST_Exp3':"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one test deciding for both",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('a', {'statistics': {'E1|M50_PT_Exp4': 0.03, 'E1c|M50_PT_Exp4': 0.03}, 'parts': {'E1|M50_PT_Exp4': True, 'E1c|M50_PT_Exp4': True}, 'holds': True, 'beside': {'nominal_share_of_EX': {'E1|M50_PT_Exp4': 0.028, 'E1c|M50_PT_Exp4': 0.028}, 'searches': {'E1|M50_PT_Exp4': 500, 'E1c|M50_PT_Ex"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(d) asking all four",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(d) passing on two",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'E1|M50_PT_Exp4': 1.3, 'E1|M50_ST_Exp3': 0.7, 'E1c|M50_PT_Exp4': 0.7, 'E1c|M50_ST_Exp3': 1.0}, 'parts': {'E1|M50_PT_Exp4': False, 'E1|M50_ST_Exp3': True, 'E1c|M50_PT_Exp4': True, 'E1c|M50_ST_Exp3': False}, 'holds': True, 'beside': {'gains_below_one': 2}}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a gain of exactly 1 counted as below",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "shares that are not there scored as a failure",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'E1|M50_PT_Exp4': 'R', 'E1|M50_ST_Exp3': None, 'E1c|M50_PT_Exp4': 'R', 'E1c|M50_ST_Exp3': None}, 'parts': {'E1|M50_PT_Exp4': True, 'E1|M50_ST_Exp3': False, 'E1c|M50_PT_Exp4': True, 'E1c|M50_ST_Exp3': False}, 'holds': False}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the kinetics' share passed as the roll's",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "gains that are not there counted as failing",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('d', {'statistics': {'E1|M50_PT_Exp4': 0.7, 'E1|M50_ST_Exp3': None, 'E1c|M50_PT_Exp4': 0.7, 'E1c|M50_ST_Exp3': None}, 'parts': {'E1|M50_PT_Exp4': True, 'E1|M50_ST_Exp3': None, 'E1c|M50_PT_Exp4': True, 'E1c|M50_ST_Exp3': None}, 'holds': False, 'beside': {'gains_below_one': 2}})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(d) left undecided where two already fail",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a cost over a part of the pool scored",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'E1|M50_PT_Exp4': 0.03, 'E1|M50_ST_Exp3': 0.03, 'E1c|M50_PT_Exp4': 0.03, 'E1c|M50_ST_Exp3': 0.03}, 'parts': {'E1|M50_PT_Exp4': True, 'E1|M50_ST_Exp3': True, 'E1c|M50_PT_Exp4': True, 'E1c|M50_ST_Exp3': True}, 'holds': True, 'beside': {'nominal_share_of_EX': {'E1|M50_PT"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the pool's reason given where the shares are not computed",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'E1|M50_PT_Exp4': 'R', 'E1|M50_ST_Exp3': None, 'E1c|M50_PT_Exp4': 'R', 'E1c|M50_ST_Exp3': None}, 'parts': {'E1|M50_PT_Exp4': True, 'E1|M50_ST_Exp3': None, 'E1c|M50_PT_Exp4': True, 'E1c|M50_ST_Exp3': None}, 'holds': None, 'not_scored': 'E1|M50_ST_Exp3 is not computed; "
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the reading without the zeros not deciding its own verdict",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the smallest share named in the reading without the zeros",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'E1|M50_PT_Exp4': 'R', 'E1|M50_ST_Exp3': 'R', 'E1c|M50_PT_Exp4': 'R', 'E1c|M50_ST_Exp3': 'R'}, 'parts': {'E1|M50_PT_Exp4': True, 'E1|M50_ST_Exp3': True, 'E1c|M50_PT_Exp4': True, 'E1c|M50_ST_Exp3': True}, 'holds': True, 'beside': {'without_the_zeros': {'E1|M50_PT_Exp4'"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the pool's share reported as the nominal draw's",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "gains that are not there counted as below one",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'E1|M50_PT_Exp4': 1.2, 'E1|M50_ST_Exp3': None, 'E1c|M50_PT_Exp4': 0.7, 'E1c|M50_ST_Exp3': None}, 'parts': {'E1|M50_PT_Exp4': False, 'E1|M50_ST_Exp3': None, 'E1c|M50_PT_Exp4': True, 'E1c|M50_ST_Exp3': None}, 'holds': None, 'not_scored': 'a search of the pool is not rec"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the rank correlation with E3 scored in place of EX's",
+   "test": "test_scorecard_scores_the_cheap_models_four_statements_apart",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('b', {'statistics': {'E1|M50_PT_Exp4': None, 'E1|M50_ST_Exp3': None, 'E1c|M50_PT_Exp4': None, 'E1c|M50_ST_Exp3': None}, 'parts': {'E1|M50_PT_Exp4': None, 'E1|M50_ST_Exp3': None, 'E1c|M50_PT_Exp4': None, 'E1c|M50_ST_Exp3': None}, 'holds': None, 'not_scored': 'E1|M50_PT_Exp4 is not co"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(i) read at 100 core-hours",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(ii) failing a plan that only ties at 0.90",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(ii) read at 200 core-hours",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(iv) passing a tie",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(iv) read at 100 core-hours alone",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(iv) read at 200 core-hours alone",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(iii) taking E1's plans",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(iii) taking the better of all four plans",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(iii) taking E1c's worse plan",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(iii)'s lower end left out",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(iii)'s upper end left out",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a tie reported as below brute force",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "an exact check that was not made taken as passed",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a comparison of errors that was not made taken as made",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the streams' difference leaving P9 unscored where the harness is Stage 17's to the last digit",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the harness's failed exact check passed over",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a failed check and a check not made given each other's reason",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the failure of the predictions' sentence on brute force not said beside the verdict",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'brute_force'"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the harness's two checks read one for the other",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the harness's two checks reported one for the other",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a plan that cannot be computed asked for its error",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a plan whose repetitions are not all there leaving undecided what another plan already fails",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "(iii) left undecided where the error that is there already fails it",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'computable': {'50|brute': True, '50|E1|all': False, '50|E1|half': False, '50|E1c|all': False, '50|E1c|half': False, '100|brute': True, '100|E1|all': False, '100|E1c|all': False, '100|E1|half': True, '100|E1c|half': True, '200|brute': True, '200|E1|all': True, '200|E1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a plan's error in joules reported as its ratio to brute force's",
+   "test": "test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part D's failed searches left out of the first count",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part A's failed searches left out of the first count",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the first count passed where Part D's searches are not all recorded",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'failed': {'part_a': 0, 'part_d': 0}, 'part_a': {'searches': 1600, 'without_a_thresholds_bracket': 16, 'fraction_without_a_thresholds_bracket': 0.01, 'searches_of_propagated_tests': 900, 'without_a_needs_bracket': 45, 'fraction_without_a_needs_bracket': 0.05}, 'contra"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a third contradicted draw passed",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "two contradicted draws failed",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "contradicted draws that are not listed counted as none",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'failed': {'part_a': 0, 'part_d': 0}, 'part_a': {'searches': 1600, 'without_a_thresholds_bracket': 16, 'fraction_without_a_thresholds_bracket': 0.01, 'searches_of_propagated_tests': 900, 'without_a_needs_bracket': 45, 'fraction_without_a_needs_bracket': 0.05}, 'contra"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the thresholds' end of 1 % left out",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'failed': {'part_a': 0, 'part_d': 0}, 'part_a': {'searches': 1600, 'without_a_thresholds_bracket': 16, 'fraction_without_a_thresholds_bracket': 0.01, 'searches_of_propagated_tests': 900, 'without_a_needs_bracket': 45, 'fraction_without_a_needs_bracket': 0.05}, 'contra"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the thresholds given the needs' 5 %",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the needs' end of 5 % left out",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'failed': {'part_a': 0, 'part_d': 0}, 'part_a': {'searches': 1600, 'without_a_thresholds_bracket': 16, 'fraction_without_a_thresholds_bracket': 0.01, 'searches_of_propagated_tests': 900, 'without_a_needs_bracket': 45, 'fraction_without_a_needs_bracket': 0.05}, 'contra"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the needs' count read from the thresholds'",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part D's end of 1 % left out",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'failed': {'part_a': 0, 'part_d': 0}, 'part_a': {'searches': 1600, 'without_a_thresholds_bracket': 16, 'fraction_without_a_thresholds_bracket': 0.01, 'searches_of_propagated_tests': 900, 'without_a_needs_bracket': 45, 'fraction_without_a_needs_bracket': 0.05}, 'contra"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the two parts' failed searches reported one for the other",
+   "test": "test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the reason naming another part",
+   "test": "test_scorecard_says_which_file_is_not_made_and_scores_what_the_others_allow",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P1', {'statistics': {'median_J': None, 'sigma': None}, 'parts': {'median': None, 'sigma': None}, 'holds': None, 'not_scored': \"Part C's file is not made\"})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a missing file stopping the whole scorecard",
+   "test": "test_scorecard_says_which_file_is_not_made_and_scores_what_the_others_allow",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: 'NoneType' object is not subscriptable"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P9 saying the plans are not run where Part D's file is not made",
+   "test": "test_scorecard_says_which_file_is_not_made_and_scores_what_the_others_allow",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P9', {'statistics': {}, 'parts': {'i': None, 'ii': None, 'iii': None, 'iv': None}, 'holds': None, 'not_scored': \"Part D's plans are not run\"})"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a prediction not scored counted as not holding",
+   "test": "test_scorecard_says_which_file_is_not_made_and_scores_what_the_others_allow",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'scored': 24, 'hold': 24, 'do_not_hold': 2, 'not_scored': 2}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a prediction that does not hold counted as not scored",
+   "test": "test_scorecard_says_which_file_is_not_made_and_scores_what_the_others_allow",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'scored': 2, 'hold': 1, 'do_not_hold': 1, 'not_scored': 25}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "every prediction counted as scored",
+   "test": "test_scorecard_says_which_file_is_not_made_and_scores_what_the_others_allow",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'scored': 26, 'hold': 24, 'do_not_hold': 0, 'not_scored': 2}"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P10's first count not saying that Part D's file is not made",
+   "test": "test_scorecard_says_which_file_is_not_made_and_scores_what_the_others_allow",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "P10's first count not saying that Part A's file is not made",
+   "test": "test_scorecard_says_which_file_is_not_made_and_scores_what_the_others_allow",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'failed': {'part_a': None, 'part_d': 0}, 'part_a': {'searches': None, 'without_a_thresholds_bracket': None, 'fraction_without_a_thresholds_bracket': None, 'searches_of_propagated_tests': None, 'without_a_needs_bracket': None, 'fraction_without_a_needs_bracket': None},"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the needs' count giving Part B's file as its reason",
+   "test": "test_scorecard_says_which_file_is_not_made_and_scores_what_the_others_allow",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'statistics': {'failed': {'part_a': None, 'part_d': 0}, 'part_a': {'searches': None, 'without_a_thresholds_bracket': None, 'fraction_without_a_thresholds_bracket': None, 'searches_of_propagated_tests': None, 'without_a_needs_bracket': None, 'fraction_without_a_needs_bracket': None},"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the contradicted draws' count giving Part A's file as its reason",
+   "test": "test_scorecard_says_which_file_is_not_made_and_scores_what_the_others_allow",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a row's verdict taken from another prediction's entry",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a failed prediction called held",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a prediction not scored given a verdict",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a failed prediction called foreseen",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a prediction not scored called not foreseen",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the statement and the expectation exchanged",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "two expectations run together",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a prediction without an expectation left blank",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a source that names another line",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: P1"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "words that are not the predictions' own written",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a statement that is not the predictions' own words was written"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "an expectation that is not the predictions' own words written",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: an expectation that is not the predictions' own words was written"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a prediction without an entry in the scorecard not refused by name",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'P7'"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the scorecard's key written in place of the prediction's label",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a row left out",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the rows out of order",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "two of the registry's columns exchanged",
+   "test": "test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the limit not applied to the laptop's runs",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part A's lines read from the repository's results",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one worker's search lines read for all of Part A",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the design's draws taken for the joint draws asked for",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the joint draws asked for not the registered hundred",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one test's search at the nominal draw given for every test",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a joint draw's searches taken for the nominal draw's",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the table of ignition temperatures not read",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'completed': 3, 'entered': 3, 'contradicted': 0, 'left_out': [], 'without_a_maximum': [], 'ess': 2.999940624320862, 'ess_fraction': 0.9999802081069541, 'moves': {'k_r': 0.0024999765733048507, 'k_z': 0.001995905177929544, 'c_roll': -0.0033474083406009143}, 'contact_moves': {'M50_PT_E"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part B made over joint draws that were not kept",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part B made where no joint draw is kept",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "ZeroDivisionError: float division by zero"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part C made from other central values than those of Part B's file",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part C made over a part of Part B's replicates",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: 'int' object is not subscriptable"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the dependence made over a part of Part B's joint draws",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part C not refused where Part B's file is not made",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: 'NoneType' object is not subscriptable"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part C made from a Part B's file that holds no estimate",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: 'NoneType' object is not subscriptable"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one part's file passed to the scorecard as another's",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the registry's rows written from another scorecard than the file's",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a part's file written under another name",
+   "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmptfudbk9x/stage18_partC.json'"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part D's lines and run logs read from the repository's results",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "one worker's search lines read for all of Part D",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "EX's cost taken from the cheap models' logs",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "RuntimeError: the search of section in M50_PT_Exp4, sample A, row 0 has no run in the logs"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the laptop's seconds of the cheap models not brought to this machine's",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part D's population not Stage 17's",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the plans' population not Stage 17's",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "RuntimeError: the plans' counts in Part D's file are not the counts this harness makes"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a plan with a cheap model run by another relation than the file's",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the plans' counts not checked against those of Part D's file",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: not refused: counts"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "brute force compared before any of its repetitions is there",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: (50, 'brute', 0)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "brute force compared before all its repetitions are there",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: (50, 'brute', 1)"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "brute force's errors compared with themselves",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the exact check left out of the plans' file",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the plans' repetitions read from the repository's results",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the plans left out of the scorecard",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Part D's file left out of the scorecard",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a plan with a cheap model not refused where Part D's file is not made",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: 'NoneType' object is not subscriptable"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "a plan with a cheap model run without its relation",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: 'NoneType' object is not subscriptable"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "the worker's number and the number of workers exchanged",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_analysis.py",
+   "defect": "Stage 17's repetitions counted as the plans' own",
+   "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
    "made": true,
    "caught": true,
    "failure": "AssertionError"
