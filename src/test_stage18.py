@@ -1179,6 +1179,268 @@ def test_gate_a_set_whose_fit_raises_is_recorded_and_counts_against_the_gate():
     ok("a set whose fit raises is recorded with its error and counts against the gate")
 
 
+
+# ------------------------------------------------------------------------------- Part D's two cheap models (A0.7)
+import stage13_inputs as IN13            # noqa: E402
+import stage13_section as S13            # noqa: E402
+import stage15_model as M15              # noqa: E402
+import stage15_section as S15            # noqa: E402
+import stage18_cheap as CH               # noqa: E402
+
+DRAW_OFF = {"kin": "mean", "k_r": 1.1, "k_z": 25.2, "c_roll": 900.0, "h_c": 800.0}     # a roll and a contact off centre
+
+
+def _halves(sec):
+    front = sec.tc < math.pi / 2
+    return front, ~front
+
+
+def test_cheap_slab_has_the_cells_volume_between_the_two_halves_of_its_side():
+    """The slab's rule: its two faces are the two halves of the cell's lateral surface (each pi R L, the archive's
+    delivery region) and its thickness is the cell's volume over that area, which is R. Per unit length of the half
+    section each face is R pi / 2 wide. Its cells are the cross-section's own radial cells counted from the heated
+    face, so the finest lie under it. At the nominal draw and at one off centre, the slab's heat capacity, its
+    roll's and its reacting mass are the cross-section's. Catches: a slab as thick as the diameter with the facing
+    half's area (twice the cell), a slab with half the facing area (twice the flux), the mesh laid with its coarse
+    end at the heated face, the reacting mass left at the central specific heat's volume."""
+    for draw in (dict(MD.NOMINAL), DRAW_OFF):
+        sec = MD.section(draw)
+        sl = CH.slab(draw)
+        assert abs(sl.thickness - IN13.V_CELL / IN13.A_HALF) < 1e-15 and abs(sl.thickness - IN13.R) < 1e-15
+        assert abs(sl.width - IN13.A_HALF / (2 * IN13.LZ)) < 1e-15 and abs(sl.width - IN13.R * math.pi / 2) < 1e-15
+        assert sl.n_roll == sec.nr and sl.n == sec.nr + 2, (sl.n_roll, sl.n, sec.nr)
+        dx = np.diff(sl.x)
+        assert sl.x[0] == 0.0 and abs(sl.x[-1] - IN13.R) < 1e-15 and np.all(dx > 0)
+        assert np.allclose(dx, np.diff(sec.rho)[::-1], rtol=0, atol=1e-15) and dx[0] < dx[-1] / 5, (dx[0], dx[-1])
+        assert abs(sl.C_total / sec.C_total - 1) < 1e-12, (sl.C_total, sec.C_total)
+        assert abs(sl.C_roll.sum() / sec.C_roll.sum() - 1) < 1e-12
+        assert abs(sl.m_roll.sum() / sec.m_roll.sum() - 1) < 1e-12
+        C = sl.capacity()
+        assert np.array_equal(C, sl.C_all) and len(C) == sl.n
+        assert abs(C[sl.ci[0]] - IN13.C_S * sl.width) < 1e-12 and abs(C[sl.ci[1]] - IN13.C_S * sl.width) < 1e-12
+    ok("the slab has the cell's volume between the two halves of its side, on the cross-section's own radial cells")
+
+
+def test_cheap_slab_faces_carry_the_cross_sections_boundary_terms_half_by_half():
+    """Each face of the slab carries the sum of the cross-section's own boundary terms over its half of the
+    circumference: the contact (all of it on the heated face), the convection (the facing half's outside the
+    45 degree sector, and the whole far half's), the radiation to the surroundings, the radiation received from the
+    trigger, and the delivery (all of it on the heated face: 1 / (2 L) per unit length of the half section). The
+    far face is the last can node. Catches: the delivery or the contact spread over both faces, a face's convection
+    taken over the whole circumference, the far face's node taken as the heated one."""
+    for draw in (dict(MD.NOMINAL), DRAW_OFF):
+        sec = MD.section(draw)
+        sl = CH.slab(draw)
+        f, b = _halves(sec)
+        for name in ("g_contact", "h_conv", "w_rad", "g_rad", "q_share"):
+            a, s = getattr(sec, name), getattr(sl, name)
+            assert s.shape == (2,), (name, s.shape)
+            assert abs(s[0] - a[f].sum()) <= 1e-12 * abs(a.sum()) and abs(s[1] - a[b].sum()) <= 1e-12 * abs(a.sum()), name
+        assert sl.g_contact[1] == 0.0 and sl.g_contact[0] > 0.0 and sl.q_share[1] == 0.0
+        assert abs(sl.q_share[0] * S15.LENGTH_FACTOR - 1.0) < 1e-12, sl.q_share
+        assert sl.h_conv[1] > sl.h_conv[0] > 0.0 and abs(sl.h_conv[1] / sl.h_conv[0] - 2.0) < 1e-9, sl.h_conv
+        assert list(sl.ci) == [sl.n_roll, sl.n_roll + 1] and sl.far == sl.n_roll + 1
+        assert list(sl.can_index()) == list(sl.ci)
+    ok("each face of the slab carries the cross-section's boundary terms over its half of the circumference")
+
+
+def test_cheap_slab_conducts_across_the_layers_only():
+    """The slab conducts with the roll's conductivity across the layers and nothing else: its conductances form one
+    chain from the heated face's can node through the roll's cells to the far face's, whose resistance in series is
+    thickness / (k_r width) = 2 / (pi k_r) per unit length of the half section. The conductivity along the layers
+    and the can's in-plane conductance have no direction in one coordinate and do not enter. Catches: k_z or the
+    can's conductance entering the chain, a half-cell missing at a face, a link missing or doubled."""
+    for draw in (dict(MD.NOMINAL), DRAW_OFF):
+        k_r = MD.properties(draw)["k_r"]
+        sl = CH.slab(draw)
+        a, b, g = sl._edges()
+        assert len(g) == sl.n_roll + 1 and np.all(g > 0), len(g)
+        links = sorted((min(i, j), max(i, j)) for i, j in zip(a, b))
+        want = sorted([(i, i + 1) for i in range(sl.n_roll - 1)] + [(0, sl.n_roll), (sl.n_roll - 1, sl.n_roll + 1)])
+        assert links == want, links[:5]
+        assert abs(np.sum(1.0 / g) * math.pi * k_r / 2.0 - 1.0) < 1e-12, np.sum(1.0 / g)
+    other = dict(DRAW_OFF, k_z=24.9)
+    assert np.array_equal(CH.slab(other)._edges()[2], CH.slab(DRAW_OFF)._edges()[2])
+    twice = CH.Slab(MD.section(DRAW_OFF), 2 * 1.1, MD.properties(DRAW_OFF)["rho_cp"])
+    assert np.allclose(twice._edges()[2], 2 * CH.slab(DRAW_OFF)._edges()[2], rtol=1e-12)
+    ok("the slab conducts across the layers only, as one chain of resistance 2 / (pi k_r)")
+
+
+def test_cheap_slab_runs_by_the_cross_sections_own_step():
+    """The slab is a reactive cross-section in every method but the three that lay out its cells: its run (the
+    reaction step, the level rule, the time steps, the explicit radiation, C8 on the mean) and its matrix are the
+    archive's functions themselves, not copies. Catches: a slab with a reaction step or a time step of its own."""
+    assert issubclass(CH.Slab, S15.ReactiveSection)
+    assert CH.Slab.run is S15.ReactiveSection.run and CH.Slab.factor is S13.Section.factor
+    mine = {k for k, v in vars(CH.Slab).items() if callable(v)}
+    assert mine == {"__init__", "capacity", "_edges", "can_index"}, mine
+    ok("the slab runs by the cross-section's own run and matrix")
+
+
+def test_cheap_slab_keeps_the_delivered_energy_and_carries_it_to_the_far_face():
+    """With its faces closed (no contact, convection or radiation) and the reaction off, the slab keeps what is
+    delivered: 6,000 J by the 21.39 s pulse raise its mean by 6,000 / (2 L C_total) to one part in 1e9. Five seconds
+    in, the far face has not felt the heated one (a Fourier number of 0.025 over the thickness); by 900 s the slab is
+    uniform to a hundredth of a kelvin. Catches: the delivery scaled by the wrong area or length, a broken chain (a
+    far face that never warms), a chain with too little resistance (a far face that warms at once)."""
+    sl = CH.slab(dict(MD.NOMINAL))
+    for name in ("g_contact", "h_conv", "w_rad", "g_rad"):
+        setattr(sl, name, np.zeros(2))
+    E = 6000.0
+    pulse = M15.Triangular(E, IN15.TAU_TRIGGER, 0.0)
+    r5 = sl.run(None, [pulse], 5.0, dt_early=0.01, dt_late=0.1, t_switch=30.0, reaction=False)
+    rise_mean_5 = r5["mean_end_C"] + 273.15 - IN13.T_AMB
+    assert abs(rise_mean_5 * sl.C_total * S15.LENGTH_FACTOR / pulse.cumulative(5.0) - 1.0) < 1e-9, rise_mean_5
+    assert r5["peak_far_C"] + 273.15 - IN13.T_AMB < 1e-3 * rise_mean_5, (r5["peak_far_C"], rise_mean_5)
+    r = sl.run(None, [pulse], 900.0, dt_early=0.01, dt_late=0.1, t_switch=30.0, reaction=False)
+    rise = r["mean_end_C"] + 273.15 - IN13.T_AMB
+    assert abs(rise * sl.C_total * S15.LENGTH_FACTOR / E - 1.0) < 1e-9, rise
+    assert abs(r["delivered_J"] - E) < 1e-9 * E
+    T = r["T_final"]
+    assert T.max() - T.min() < 0.01 and abs(T[sl.far] - IN13.T_AMB - rise) < 0.01, (T.max() - T.min())
+    ok("the closed slab keeps the delivered energy and carries it to the far face in the time its thickness asks")
+
+
+def test_cheap_coarse_section_is_the_cross_section_on_a_coarser_mesh():
+    """E1c is the archive's reactive cross-section itself, built at the draw's roll and contact on the mesh of a
+    rung: at rung 1 it is Stage 17's own section, array for array; at a coarser rung it has fewer cells and the same
+    heat capacity and delivery. Catches: a coarse section built at the central roll, a class of its own."""
+    for draw in (dict(MD.NOMINAL), DRAW_OFF):
+        base = MD.section(draw)
+        one = CH.coarse_section(draw, 1.0)
+        assert type(one) is S15.ReactiveSection and one.n == base.n
+        for name in ("C_all", "g_contact", "h_conv", "w_rad", "g_rad", "q_share", "g_r", "g_t", "m_roll"):
+            assert np.array_equal(getattr(one, name), getattr(base, name)), name
+        prev = base.n
+        for refine in (0.5, 0.25):
+            c = CH.coarse_section(draw, refine)
+            assert type(c) is S15.ReactiveSection and c.n < 0.5 * prev, (refine, c.n, prev)
+            assert abs(c.C_total / base.C_total - 1) < 1e-12 and abs(c.q_share.sum() / base.q_share.sum() - 1) < 1e-12
+            assert abs(c.m_roll.sum() / base.m_roll.sum() - 1) < 1e-12
+            prev = c.n
+    assert IN13.K_R == CH.LP.K_RADIAL and IN13.RHO_CP == (CH.LP.C_CELL - IN13.C_CAN) / IN13.V_CELL
+    ok("the coarse section is the archive's cross-section on a coarser mesh, at the draw's roll and contact")
+
+
+def test_cheap_coarse_run_at_the_base_steps_is_stage17s_run():
+    """E1c's run is Stage 17's run of the cross-section with both base steps multiplied by the rung's factor and
+    nothing else changed: at factor 1 and rung 1 it returns what `stage17_models.run_section` returns, to the last
+    digit; at factor 2 it makes half the base steps over the same time. Catches: another switch time, the kinetics
+    or the trigger's history of another draw, a factor applied to one step only."""
+    test, E = "M50_PT_Exp4", 7000.0
+    draw = dict(MD.NOMINAL)
+    sec = CH.coarse_section(draw, 1.0)
+    want = MD.run_section(test, draw, E, t_end=4.0)
+    got = CH.run_coarse(test, draw, E, sec, 1, t_end=4.0)
+    for k in ("event", "t_s", "peak_C", "t_end_s"):
+        assert got[k] == want[k], (k, got[k], want[k])
+    assert got["base_steps"] == 400, got["base_steps"]
+    two = CH.run_coarse(test, draw, E, sec, 2, t_end=4.0)
+    assert two["base_steps"] == 200 and two["t_end_s"] == 4.0 and abs(two["peak_C"] - got["peak_C"]) < 0.5, two
+    late = CH.run_coarse(test, draw, 0.0, CH.coarse_section(draw, 0.25), 5, t_end=40.0)
+    assert late["base_steps"] == 600 + 20, late["base_steps"]          # 30 s of 0.05 s, then 10 s of 0.5 s
+    ok("the coarse run at factor 1 is Stage 17's run, and a factor multiplies both base steps")
+
+
+def test_cheap_ladder_takes_the_last_rung_before_the_first_that_leaves_five_per_cent():
+    """The ladder's rule: the rungs are taken in order from the archive's own, and the model is the last rung before
+    the first whose threshold at the nominal draw leaves 5 % of EX in either test, or does not end in a bracket. A
+    rung that comes back within 5 % after one that left is not taken. Exactly 5 % stays. Catches: the coarsest
+    passing rung taken across a failing one, one test's threshold checked alone, a rung with no bracket passed."""
+    ex = {"M50_PT_Exp4": 7000.0, "M50_ST_Exp3": 10000.0}
+
+    def rungs(*pairs):
+        return [{"rung": k, "threshold_J": {"M50_PT_Exp4": a, "M50_ST_Exp3": b}} for k, (a, b) in enumerate(pairs)]
+    allin = rungs((7000.0, 10000.0), (7100.0, 9900.0), (7300.0, 10400.0))
+    assert CH.read_ladder(allin, ex)["chosen"] == 2
+    third = rungs((7000.0, 10000.0), (7100.0, 9900.0), (7400.0, 10000.0), (7000.0, 10000.0))
+    got = CH.read_ladder(third, ex)
+    assert got["chosen"] == 1 and got["first_out"] == 2, got
+    assert [r["within"] for r in got["rungs"]] == [True, True, False, True], got
+    one_test = rungs((7000.0, 10000.0), (7000.0, 10600.0))
+    assert CH.read_ladder(one_test, ex)["chosen"] == 0
+    none = rungs((7000.0, 10000.0), (None, 10000.0), (7000.0, 10000.0))
+    assert CH.read_ladder(none, ex)["chosen"] == 0
+    edge = rungs((7000.0, 10000.0), (7350.0, 9500.0))
+    assert CH.read_ladder(edge, ex)["chosen"] == 1 and abs(CH.read_ladder(edge, ex)["rungs"][1]["ratio"]["M50_PT_Exp4"] - 1.05) < 1e-12
+    low = rungs((7000.0, 10000.0), (6649.0, 10000.0))
+    assert CH.read_ladder(low, ex)["chosen"] == 0
+    try:
+        CH.read_ladder(rungs((7400.0, 10000.0)), ex)
+    except ValueError as e:
+        assert "first rung" in str(e), e
+    else:
+        raise AssertionError("a ladder whose first rung is out was read")
+    ok("the ladder takes the last rung before the first that leaves 5 % of EX in either test")
+
+
+def test_cheap_runner_refuses_a_draw_before_the_models_are_frozen():
+    """A threshold of a cheap model at a draw other than the nominal is refused until the frozen record exists and
+    names this code by its hash; the nominal draw is always allowed. Catches: a cheap model run at a draw before it
+    is frozen, or after its code has changed."""
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "frozen.json")
+        for model in ("E1", "E1c"):
+            try:
+                CH.runner(model, "M50_PT_Exp4", DRAW_OFF, frozen_path=path)
+            except RuntimeError as e:
+                assert "frozen" in str(e), e
+            else:
+                raise AssertionError("%s ran at a draw with no frozen record" % model)
+        assert callable(CH.runner("E1", "M50_PT_Exp4", dict(MD.NOMINAL), frozen_path=path))
+        json.dump({"E1c": {"refine": 0.25, "mult": 5}, "code_sha256": "0" * 64}, open(path, "w"))
+        try:
+            CH.runner("E1", "M50_PT_Exp4", DRAW_OFF, frozen_path=path)
+        except RuntimeError as e:
+            assert "changed" in str(e), e
+        else:
+            raise AssertionError("a cheap model ran at a draw under another code's frozen record")
+        json.dump({"E1c": {"refine": 0.25, "mult": 5}, "code_sha256": CH.code_sha256()}, open(path, "w"))
+        assert callable(CH.runner("E1", "M50_PT_Exp4", DRAW_OFF, frozen_path=path))
+        assert callable(CH.runner("E1c", "M50_PT_Exp4", DRAW_OFF, frozen_path=path))
+        assert CH.is_nominal(dict(MD.NOMINAL)) and not CH.is_nominal(DRAW_OFF)
+        assert not CH.is_nominal(dict(MD.NOMINAL, h_c=2000.0001))
+    ok("a cheap model is refused at a draw until it is frozen under this code's hash")
+
+
+def test_cheap_runner_runs_each_model_as_it_is_defined():
+    """E1's run at a draw is Stage 17's run of the cross-section handed the slab built at that draw; E1c's is the
+    coarse run on the frozen rung's mesh with the frozen factor. Both return a run as A2's rule reads it. Catches:
+    E1 run on the full section, E1c run at another rung than the frozen one."""
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "frozen.json")
+        json.dump({"E1c": {"refine": 0.25, "mult": 5}, "code_sha256": CH.code_sha256()}, open(path, "w"))
+        seen = {}
+        keep_a, keep_b = MD.run_section, CH.run_coarse
+
+        def fake_section(test, draw, E, sec=None, t_end=IN15.T_END):
+            seen["E1"] = (test, draw, E, sec)
+            return {"event": False, "t_s": None, "peak_C": 100.0, "t_end_s": t_end, "wall_s": 0.0}
+
+        def fake_coarse(test, draw, E, sec, mult, t_end=IN15.T_END):
+            seen["E1c"] = (test, draw, E, sec, mult)
+            return {"event": True, "t_s": 50.0, "peak_C": 255.68, "t_end_s": 50.0, "wall_s": 0.0, "base_steps": 1}
+        MD.run_section, CH.run_coarse = fake_section, fake_coarse
+        try:
+            out = CH.runner("E1", "M50_ST_Exp3", DRAW_OFF, frozen_path=path)(6500.0)
+            out_c = CH.runner("E1c", "M50_ST_Exp3", DRAW_OFF, frozen_path=path)(6500.0)
+        finally:
+            MD.run_section, CH.run_coarse = keep_a, keep_b
+        assert out["event"] is False and out_c["event"] is True
+        t, dr, E, sec = seen["E1"]
+        assert t == "M50_ST_Exp3" and dr == DRAW_OFF and E == 6500.0 and type(sec) is CH.Slab
+        assert abs(sec.C_total / MD.section(DRAW_OFF).C_total - 1) < 1e-12 and sec.h_c == 800.0
+        t, dr, E, sec, mult = seen["E1c"]
+        assert type(sec) is S15.ReactiveSection and mult == 5 and sec.n == CH.coarse_section(DRAW_OFF, 0.25).n
+        try:
+            CH.runner("E2", "M50_ST_Exp3", DRAW_OFF, frozen_path=path)
+        except ValueError as e:
+            assert "E2" in str(e)
+        else:
+            raise AssertionError("an unknown model was given a runner")
+    ok("each cheap model's run is the one its definition names")
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
 
 if __name__ == "__main__":
