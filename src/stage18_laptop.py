@@ -13,7 +13,9 @@ three parts, all of which must pass:
   3. at the first joint draw of the design, whose kinetics are read by their index from the publisher's files, the
      coarse cross-section's run at refinement 1 and factor 1 equals the cross-section's own run to the last digit
      (D216 (5)): 8,000 J over 5 s of the model's time, a run of the full cross-section and no threshold of anything.
-Then two parts, side by side, because Part D shares nothing with Part A and neither waits for the other:
+Then, once, each joint draw's ignition temperature (stage18_tign.py: Part B item 4's summary of K, which needs the
+publisher's files and runs no model). Then two parts, side by side, because Part D shares nothing with Part A and
+neither waits for the other:
   A   Part A, the sixteen tests at each joint draw (stage18_run.py work --worker K --of W --n N);
   D   Part D, the two cheap models at Stage 17's draws (stage18_partd.py work --worker K --of W).
 While both are due Part D has two of the workers and Part A the rest; a part that is alone has them all. Part A has
@@ -45,6 +47,7 @@ import stage17_models as MD                # noqa: E402
 import stage18_cheap as CH                 # noqa: E402
 import stage18_partd as PD                 # noqa: E402
 import stage18_run as RUN                  # noqa: E402
+import stage18_tign as TG                  # noqa: E402
 
 REPO = os.path.normpath(os.path.join(HERE, ".."))
 RES = os.path.join(REPO, "results")
@@ -140,6 +143,26 @@ def check():
     out["finished_utc"] = L5.utc()
     json.dump(out, open(CHECK, "w"), indent=1)
     return out["passed"]
+
+
+# ------------------------------------------------------------------------------------------------ the kinetics' summary
+def kinetics_summary(n):
+    """Stage 13's ignition temperature of each of the n joint draws' kinetics (Part B item 4's summary of K,
+    stage18_tign.py), written once before the parts start because it needs the publisher's files. It runs no model.
+    A failure is shown and recorded beside the file's place, and does not stop the runs. True when the file is there."""
+    if os.path.exists(TG.OUT):
+        return True
+    try:
+        TG.write(RUN.read_design(), n)
+        print(L5.utc(), "the joint draws' ignition temperatures are written (%s)." % os.path.basename(TG.OUT),
+              flush=True)
+        return True
+    except Exception as e:                 # the runs do not wait for a summary
+        with open(TG.OUT + ".failed.txt", "w") as fh:
+            fh.write("%s %s: %s\n" % (L5.utc(), type(e).__name__, e))
+        print(L5.utc(), "the joint draws' ignition temperatures could not be written (%s: %s); the runs go on. "
+              "Tell Claude." % (type(e).__name__, e), flush=True)
+        return False
 
 
 # ------------------------------------------------------------------------------------------------ the parts
@@ -271,11 +294,12 @@ def monitor(pids, limits=None):
 
 def make_zip():
     """This computer's records of Stage 18: Part A's and Part D's searches and runs, Part D's warm-ups, the logs, the
-    lock and the check. Part A0's records were made on the cloud machine and are in the repository."""
+    lock, the check and the joint draws' ignition temperatures. Part A0's records were made on the cloud machine and
+    are in the repository."""
     files = glob.glob(os.path.join(RUN.RUNS, "parta", "*.jsonl"))
     files += glob.glob(os.path.join(PD.RUNS, "*.jsonl")) + glob.glob(os.path.join(PD.RUNS, "warm_up_w*.json"))
     files += glob.glob(os.path.join(LOGS, "laptop_*.log"))
-    files += [f for f in (LOCK, CHECK) if os.path.exists(f)]
+    files += [f for f in (LOCK, CHECK, TG.OUT, TG.OUT + ".failed.txt") if os.path.exists(f)]
     tmp = ZIP + ".tmp%d" % os.getpid()
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(files):
@@ -355,6 +379,7 @@ def main():
     print("%d workers asked for, at most %d; as many are started as the memory free allows (%.1f GB each, %.0f GB "
           "left free). Part A: %d joint draws of sixteen tests." % (want, MAX_WORKERS, GB_PER_WORKER, GB_FREE, n_draws),
           flush=True)
+    kinetics_summary(n_draws)
     out = run_phases(want, n_draws)
     make_zip()
     if out["complete"]:

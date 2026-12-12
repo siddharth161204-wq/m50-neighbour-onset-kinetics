@@ -1,0 +1,93 @@
+{
+ "what": "A stand-in for Part D's item 3 before any cheap model is run at a draw: an assumed relation, ln X = ln EX + s z, on Stage 17's recorded EX over its pool, through Stage 17's Part B item 1.",
+ "stream": [
+  20261212,
+  6
+ ],
+ "tests": {
+  "M50_PT_Exp4": [
+   {
+    "assumed_rank_correlation": 0.8,
+    "scatter_ln": 0.1177894228437277,
+    "n_reps": 500,
+    "rmse_random_J": 99.22512397294123,
+    "rmse_optimal_J": 147.0741811494687,
+    "gain_optimal_150_q05": 0.6746603870063409,
+    "fit_k": 1,
+    "fit_monotone": true
+   },
+   {
+    "assumed_rank_correlation": 0.9,
+    "scatter_ln": 0.08037393685706352,
+    "n_reps": 500,
+    "rmse_random_J": 99.22512397294123,
+    "rmse_optimal_J": 101.41606412226561,
+    "gain_optimal_150_q05": 0.9783965176692027,
+    "fit_k": 4,
+    "fit_monotone": false
+   },
+   {
+    "assumed_rank_correlation": 0.97,
+    "scatter_ln": 0.03827504408349256,
+    "n_reps": 500,
+    "rmse_random_J": 99.22512397294123,
+    "rmse_optimal_J": 113.12688428505722,
+    "gain_optimal_150_q05": 0.8771135579312314,
+    "fit_k": 4,
+    "fit_monotone": false
+   },
+   {
+    "assumed_rank_correlation": 0.99,
+    "scatter_ln": 0.021546468516351076,
+    "n_reps": 500,
+    "rmse_random_J": 99.22512397294123,
+    "rmse_optimal_J": 155.74483940506767,
+    "gain_optimal_150_q05": 0.6371005572446121,
+    "fit_k": 0,
+    "fit_monotone": true
+   }
+  ],
+  "M50_ST_Exp3": [
+   {
+    "assumed_rank_correlation": 0.8,
+    "scatter_ln": 0.10420522584661274,
+    "n_reps": 500,
+    "rmse_random_J": 191.4375273299724,
+    "rmse_optimal_J": 232.11677152789852,
+    "gain_optimal_150_q05": 0.8247466396755531,
+    "fit_k": 1,
+    "fit_monotone": true
+   },
+   {
+    "assumed_rank_correlation": 0.9,
+    "scatter_ln": 0.07433311457692403,
+    "n_reps": 500,
+    "rmse_random_J": 191.4375273299724,
+    "rmse_optimal_J": 378.8419689125364,
+    "gain_optimal_150_q05": 0.5053229130856137,
+    "fit_k": 4,
+    "fit_monotone": true
+   },
+   {
+    "assumed_rank_correlation": 0.97,
+    "scatter_ln": 0.03531268614222613,
+    "n_reps": 500,
+    "rmse_random_J": 191.4375273299724,
+    "rmse_optimal_J": 336.16999135439045,
+    "gain_optimal_150_q05": 0.569466437377984,
+    "fit_k": 1,
+    "fit_monotone": true
+   },
+   {
+    "assumed_rank_correlation": 0.99,
+    "scatter_ln": 0.0184558912362496,
+    "n_reps": 500,
+    "rmse_random_J": 191.4375273299724,
+    "rmse_optimal_J": 155.97458632628417,
+    "gain_optimal_150_q05": 1.227363584279705,
+    "fit_k": 3,
+    "fit_monotone": false
+   }
+  ]
+ }
+}

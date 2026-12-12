@@ -1,0 +1,444 @@
+{
+ "attempt": 2,
+ "code_sha256": {
+  "stage17_models.py": "922eb91ea4c97242ed75ea7438aadff1098e96a42b01396b78cc7b2c81066734",
+  "stage18_fit.py": "c14a7c83fe388dfeb9ab0be27c82c73036886f3d11d2f953333e9f1c0eb24f1d",
+  "stage18_gate.py": "2cb56f9e9634a4de388e61dce08446b4596329b43392acd6e0df4afda6f6d7e9",
+  "stage18_search.py": "bd3201ea8aab47f5ae17153614222d70b6b8f3a827bf80f88345528e4379da73"
+ },
+ "finished_utc": "2026-12-12T13:08:39Z",
+ "limits": {
+  "bias_mu_sd": 0.25,
+  "bias_sigma_sd": 0.5,
+  "cover": [
+   0.9,
+   0.99
+  ],
+  "fitted": 0.99,
+  "np_bias_sd": 1.0,
+  "np_cover": 0.85,
+  "told_from_zero": 0.95
+ },
+ "machine": {
+  "cores": 4,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "host": "vm",
+  "python": "3.13.18"
+ },
+ "n_sets": 1000,
+ "passes": true,
+ "rule": "D217 (5)",
+ "scan": {
+  "0.003": {
+   "median_J": 6291.356228544407,
+   "mu": 8.746931943073296,
+   "n": 1000,
+   "sets_by_number_of_brackets": {
+    "8": 1,
+    "9": 1000
+   },
+   "sets_drawn": 1001,
+   "share_told_from_zero": 0.108,
+   "sigma": 0.003
+  },
+  "0.005": {
+   "median_J": 6291.356228544407,
+   "mu": 8.746931943073296,
+   "n": 1000,
+   "sets_by_number_of_brackets": {
+    "10": 29,
+    "8": 19,
+    "9": 1000
+   },
+   "sets_drawn": 1048,
+   "share_told_from_zero": 0.605,
+   "sigma": 0.005
+  },
+  "0.01": {
+   "median_J": 6291.356228544407,
+   "mu": 8.746931943073296,
+   "n": 1000,
+   "sets_by_number_of_brackets": {
+    "10": 179,
+    "8": 174,
+    "9": 1000
+   },
+   "sets_drawn": 1353,
+   "share_told_from_zero": 0.95,
+   "sigma": 0.01
+  },
+  "0.02": {
+   "median_J": 6291.356228544407,
+   "mu": 8.746931943073296,
+   "n": 1000,
+   "sets_by_number_of_brackets": {
+    "10": 382,
+    "8": 388,
+    "9": 1000
+   },
+   "sets_drawn": 1770,
+   "share_told_from_zero": 1.0,
+   "sigma": 0.02
+  },
+  "0.03": {
+   "median_J": 6291.356228544407,
+   "mu": 8.746931943073296,
+   "n": 1000,
+   "sets_by_number_of_brackets": {
+    "10": 465,
+    "11": 2,
+    "7": 1,
+    "8": 443,
+    "9": 1000
+   },
+   "sets_drawn": 1911,
+   "share_told_from_zero": 1.0,
+   "sigma": 0.03
+  },
+  "0.05": {
+   "median_J": 6291.356228544407,
+   "mu": 8.746931943073296,
+   "n": 1000,
+   "sets_by_number_of_brackets": {
+    "10": 545,
+    "11": 39,
+    "12": 1,
+    "7": 11,
+    "8": 537,
+    "9": 1000
+   },
+   "sets_drawn": 2133,
+   "share_told_from_zero": 1.0,
+   "sigma": 0.05
+  }
+ },
+ "scan_sigmas": [
+  0.003,
+  0.005,
+  0.01,
+  0.02,
+  0.03,
+  0.05
+ ],
+ "seed": [
+  20261212,
+  18
+ ],
+ "sigmas": [
+  0.1,
+  0.25,
+  0.5
+ ],
+ "smallest_sigma_told_from_zero": 0.01,
+ "spreads": {
+  "0.1": {
+   "median_J": 6273.632672003825,
+   "mu": 8.744110839380255,
+   "registered": {
+    "bias_mu": 0.0022971616935159034,
+    "bias_sigma": -0.009851438182860453,
+    "cover_mu": 0.972,
+    "cover_sigma": 0.905,
+    "mean_sigma_over_truth": 0.9014856181713955,
+    "median_ratio_of_the_medians_interval": 1.1283075312050788,
+    "median_sigma_hi_over_truth": 1.5148025027972731,
+    "median_sigma_lo_over_truth": 0.6011867351765496,
+    "n": 1000,
+    "n_errors": 0,
+    "n_with_an_estimate": 1000,
+    "n_zero_sigma": 0,
+    "np_bias": -0.002545122299533631,
+    "np_cover": 0.945,
+    "np_median_ratio_of_the_medians_interval": 1.152027027027027,
+    "np_n": 1000,
+    "np_n_errors": 0,
+    "np_n_median_bounded_on_one_side": 0,
+    "np_sd": 0.03331710678087912,
+    "np_spread_mean_over_truth": 0.8741900257267673,
+    "sd_mu": 0.025362603500254068,
+    "sd_sigma": 0.022870634243050927,
+    "sets_by_number_of_brackets": {
+     "10": 660,
+     "11": 168,
+     "12": 20,
+     "13": 4,
+     "6": 21,
+     "7": 197,
+     "8": 649,
+     "9": 1000
+    },
+    "sets_drawn": 2719,
+    "share_fit_two_sided": 1.0
+   },
+   "sigma": 0.1,
+   "unconditional": {
+    "bias_mu": -0.0008594760113354027,
+    "bias_sigma": -0.006349958524207611,
+    "cover_mu": 0.943,
+    "cover_sigma": 0.935,
+    "mean_sigma_over_truth": 0.9365004147579239,
+    "median_ratio_of_the_medians_interval": 1.1328321869773803,
+    "median_sigma_hi_over_truth": 1.561769945129325,
+    "median_sigma_lo_over_truth": 0.6236403239735306,
+    "n": 1000,
+    "n_errors": 0,
+    "n_with_an_estimate": 1000,
+    "n_zero_sigma": 0,
+    "np_bias": -0.0035661301899434505,
+    "np_cover": 0.938,
+    "np_median_ratio_of_the_medians_interval": 1.1666666666666667,
+    "np_n": 1000,
+    "np_n_errors": 0,
+    "np_n_median_bounded_on_one_side": 0,
+    "np_sd": 0.038973152162292295,
+    "np_spread_mean_over_truth": 0.9176726639228869,
+    "sd_mu": 0.030853714378615244,
+    "sd_sigma": 0.022411747817642533,
+    "sets_by_number_of_brackets": {
+     "10": 251,
+     "11": 54,
+     "12": 6,
+     "5": 1,
+     "6": 10,
+     "7": 63,
+     "8": 235,
+     "9": 380
+    },
+    "sets_drawn": 1000,
+    "share_fit_two_sided": 1.0
+   },
+   "verdict": {
+    "lines": {
+     "bias_mu": true,
+     "bias_sigma": true,
+     "cover_mu": true,
+     "cover_mu_as_drawn": true,
+     "cover_sigma": true,
+     "fitted": true,
+     "np_bias": true,
+     "np_cover": true
+    },
+    "passes": true
+   }
+  },
+  "0.25": {
+   "median_J": 6433.208863603132,
+   "mu": 8.769228738411243,
+   "registered": {
+    "bias_mu": 0.005553285509616757,
+    "bias_sigma": -0.01426625589843461,
+    "cover_mu": 0.998,
+    "cover_sigma": 0.945,
+    "mean_sigma_over_truth": 0.9429349764062616,
+    "median_ratio_of_the_medians_interval": 1.3563553724628026,
+    "median_sigma_hi_over_truth": 1.6013199376494522,
+    "median_sigma_lo_over_truth": 0.6222932741520979,
+    "n": 1000,
+    "n_errors": 0,
+    "n_with_an_estimate": 1000,
+    "n_zero_sigma": 0,
+    "np_bias": -0.000438015133026326,
+    "np_cover": 0.991,
+    "np_median_ratio_of_the_medians_interval": 1.4521276595744679,
+    "np_n": 1000,
+    "np_n_errors": 0,
+    "np_n_median_bounded_on_one_side": 0,
+    "np_sd": 0.06856527278434327,
+    "np_spread_mean_over_truth": 0.8989976967491272,
+    "sd_mu": 0.04196631655784425,
+    "sd_sigma": 0.05712425784805762,
+    "sets_by_number_of_brackets": {
+     "10": 796,
+     "11": 392,
+     "12": 148,
+     "13": 32,
+     "14": 3,
+     "4": 11,
+     "5": 36,
+     "6": 146,
+     "7": 401,
+     "8": 749,
+     "9": 1000
+    },
+    "sets_drawn": 3714,
+    "share_fit_two_sided": 1.0
+   },
+   "sigma": 0.25,
+   "unconditional": {
+    "bias_mu": -0.004460337064669417,
+    "bias_sigma": -0.013133715338501523,
+    "cover_mu": 0.918,
+    "cover_sigma": 0.945,
+    "mean_sigma_over_truth": 0.9474651386459939,
+    "median_ratio_of_the_medians_interval": 1.3575901662878982,
+    "median_sigma_hi_over_truth": 1.6046791964600344,
+    "median_sigma_lo_over_truth": 0.6202901158156782,
+    "n": 1000,
+    "n_errors": 0,
+    "n_with_an_estimate": 1000,
+    "n_zero_sigma": 0,
+    "np_bias": -0.011642190211095027,
+    "np_cover": 0.941,
+    "np_median_ratio_of_the_medians_interval": 1.413698630136986,
+    "np_n": 1000,
+    "np_n_errors": 0,
+    "np_n_median_bounded_on_one_side": 5,
+    "np_sd": 0.10187346715657318,
+    "np_spread_mean_over_truth": 0.871531689757594,
+    "sd_mu": 0.07797662266860544,
+    "sd_sigma": 0.06010688449260004,
+    "sets_by_number_of_brackets": {
+     "10": 212,
+     "11": 111,
+     "12": 29,
+     "13": 5,
+     "14": 1,
+     "15": 1,
+     "4": 1,
+     "5": 10,
+     "6": 49,
+     "7": 111,
+     "8": 207,
+     "9": 263
+    },
+    "sets_drawn": 1000,
+    "share_fit_two_sided": 1.0
+   },
+   "verdict": {
+    "lines": {
+     "bias_mu": true,
+     "bias_sigma": true,
+     "cover_mu": true,
+     "cover_mu_as_drawn": true,
+     "cover_sigma": true,
+     "fitted": true,
+     "np_bias": true,
+     "np_cover": true
+    },
+    "passes": true
+   }
+  },
+  "0.5": {
+   "median_J": 6697.83487918581,
+   "mu": 8.809539600793755,
+   "registered": {
+    "bias_mu": 0.008854161823474982,
+    "bias_sigma": -0.023309677715505905,
+    "cover_mu": 0.999,
+    "cover_sigma": 0.947,
+    "mean_sigma_over_truth": 0.9533806445689882,
+    "median_ratio_of_the_medians_interval": 1.8572365622190758,
+    "median_sigma_hi_over_truth": 1.6913742249174835,
+    "median_sigma_lo_over_truth": 0.6232581241115798,
+    "n": 1000,
+    "n_errors": 0,
+    "n_with_an_estimate": 1000,
+    "n_zero_sigma": 0,
+    "np_bias": 0.005368195746072502,
+    "np_cover": 0.997,
+    "np_median_ratio_of_the_medians_interval": 1.96875,
+    "np_n": 1000,
+    "np_n_errors": 0,
+    "np_n_median_bounded_on_one_side": 0,
+    "np_sd": 0.11745196228397405,
+    "np_spread_mean_over_truth": 0.862796275286052,
+    "sd_mu": 0.06106674242499754,
+    "sd_sigma": 0.11225954022900399,
+    "sets_by_number_of_brackets": {
+     "1": 1,
+     "10": 916,
+     "11": 617,
+     "12": 284,
+     "13": 89,
+     "14": 18,
+     "3": 3,
+     "4": 21,
+     "5": 101,
+     "6": 271,
+     "7": 529,
+     "8": 883,
+     "9": 1000
+    },
+    "sets_drawn": 4733,
+    "share_fit_two_sided": 1.0
+   },
+   "sigma": 0.5,
+   "unconditional": {
+    "bias_mu": -0.0015422303696333017,
+    "bias_sigma": -0.023601424115977543,
+    "cover_mu": 0.926,
+    "cover_sigma": 0.942,
+    "mean_sigma_over_truth": 0.9527971517680449,
+    "median_ratio_of_the_medians_interval": 1.8273269543315034,
+    "median_sigma_hi_over_truth": 1.636006461586892,
+    "median_sigma_lo_over_truth": 0.6101634371596477,
+    "n": 1000,
+    "n_errors": 0,
+    "n_with_an_estimate": 1000,
+    "n_zero_sigma": 0,
+    "np_bias": -0.0162043526278719,
+    "np_cover": 0.93,
+    "np_median_ratio_of_the_medians_interval": 1.8744863013698627,
+    "np_n": 1000,
+    "np_n_errors": 0,
+    "np_n_median_bounded_on_one_side": 33,
+    "np_sd": 0.19601220896772278,
+    "np_spread_mean_over_truth": 0.8344970165449666,
+    "sd_mu": 0.15418321797485912,
+    "sd_sigma": 0.12272085021084134,
+    "sets_by_number_of_brackets": {
+     "10": 172,
+     "11": 126,
+     "12": 67,
+     "13": 27,
+     "14": 2,
+     "3": 1,
+     "4": 6,
+     "5": 16,
+     "6": 52,
+     "7": 111,
+     "8": 182,
+     "9": 238
+    },
+    "sets_drawn": 1000,
+    "share_fit_two_sided": 1.0
+   },
+   "verdict": {
+    "lines": {
+     "bias_mu": true,
+     "bias_sigma": true,
+     "cover_mu": true,
+     "cover_mu_as_drawn": true,
+     "cover_sigma": true,
+     "fitted": true,
+     "np_bias": true,
+     "np_cover": true
+    },
+    "passes": true
+   }
+  }
+ },
+ "started_utc": "2026-12-12T12:01:44Z",
+ "streams": "SEED + (attempt, k, arm)",
+ "thresholds_J": {
+  "M50_PP_Exp1": 4541.666666666666,
+  "M50_PP_Exp2": 6854.166666666666,
+  "M50_PP_Exp3": 6229.166666666666,
+  "M50_PP_Exp4": 5604.166666666666,
+  "M50_PT_Exp1": 10781.25,
+  "M50_PT_Exp2": 6354.166666666666,
+  "M50_PT_Exp3": 8593.75,
+  "M50_PT_Exp4": 7062.5,
+  "M50_SP_Exp1": 5520.833333333333,
+  "M50_SP_Exp2": 5069.444444444445,
+  "M50_SP_Exp3": 3527.7777777777774,
+  "M50_SP_Exp4": 7104.166666666666,
+  "M50_ST_Exp1": 4430.555555555555,
+  "M50_ST_Exp2": 5604.166666666666,
+  "M50_ST_Exp3": 10281.25,
+  "M50_ST_Exp4": 5041.666666666666
+ },
+ "wall_s": 4015.7412469387054,
+ "what": "Stage 18, Part A0.2: the gate of the estimator on synthetic sets of sixteen tests",
+ "workers": 4
+}

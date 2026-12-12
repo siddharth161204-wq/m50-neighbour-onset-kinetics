@@ -1,0 +1,121 @@
+{
+ "what": "Stage 18, V4: gate attempt 1 read again from its table of sets",
+ "attempt": 1,
+ "rule": "D212 (8)",
+ "spreads": {
+  "0.1": {
+   "n": 1000,
+   "fitted": 1.0,
+   "cover_mu": 0.96,
+   "cover_sigma": 0.923,
+   "bias_mu": 0.002314598391247813,
+   "sd_mu": 0.025654439582990088,
+   "bias_sigma": -0.008548362946592225,
+   "sd_sigma": 0.02203243912116087,
+   "np_cover": 0.952,
+   "np_bias": -0.0022222465649619494,
+   "np_sd": 0.03361590591381074,
+   "cover_mu_as_drawn": 0.935,
+   "lines": {
+    "fitted": true,
+    "cover_mu": true,
+    "cover_sigma": true,
+    "bias_mu": true,
+    "bias_sigma": true,
+    "np_cover": true,
+    "np_bias": true
+   },
+   "passes": true,
+   "median_ratio_of_the_medians_interval": 1.1297622427361935,
+   "np_median_ratio_of_the_medians_interval": 1.1666666666666667,
+   "median_ratio_of_the_medians_interval_as_drawn": 1.1333691111833222,
+   "np_median_ratio_of_the_medians_interval_as_drawn": 1.1666666666666667
+  },
+  "0.25": {
+   "n": 1000,
+   "fitted": 1.0,
+   "cover_mu": 0.999,
+   "cover_sigma": 0.955,
+   "bias_mu": 0.00560486663549753,
+   "sd_mu": 0.0430766914661792,
+   "bias_sigma": -0.013651905286590466,
+   "sd_sigma": 0.05345927312399502,
+   "np_cover": 0.989,
+   "np_bias": -0.0011645216332318853,
+   "np_sd": 0.07223126037501942,
+   "cover_mu_as_drawn": 0.93,
+   "lines": {
+    "fitted": true,
+    "cover_mu": false,
+    "cover_sigma": true,
+    "bias_mu": true,
+    "bias_sigma": true,
+    "np_cover": true,
+    "np_bias": true
+   },
+   "passes": false,
+   "median_ratio_of_the_medians_interval": 1.3576742415487826,
+   "np_median_ratio_of_the_medians_interval": 1.4375,
+   "median_ratio_of_the_medians_interval_as_drawn": 1.3634873062196662,
+   "np_median_ratio_of_the_medians_interval_as_drawn": 1.430232558139535
+  },
+  "0.5": {
+   "n": 1000,
+   "fitted": 1.0,
+   "cover_mu": 1.0,
+   "cover_sigma": 0.964,
+   "bias_mu": 0.01022679538072957,
+   "sd_mu": 0.05925375808315591,
+   "bias_sigma": -0.022891845339490347,
+   "sd_sigma": 0.11056978158095211,
+   "np_cover": 0.996,
+   "np_bias": 0.005507252569991294,
+   "np_sd": 0.11087520568841626,
+   "cover_mu_as_drawn": 0.933,
+   "lines": {
+    "fitted": true,
+    "cover_mu": false,
+    "cover_sigma": true,
+    "bias_mu": true,
+    "bias_sigma": true,
+    "np_cover": true,
+    "np_bias": true
+   },
+   "passes": false,
+   "median_ratio_of_the_medians_interval": 1.8448809626010547,
+   "np_median_ratio_of_the_medians_interval": 1.9541284403669728,
+   "median_ratio_of_the_medians_interval_as_drawn": 1.8315919486273078,
+   "np_median_ratio_of_the_medians_interval_as_drawn": 1.8595041322314052
+  }
+ },
+ "scan": {
+  "0.003": {
+   "n": 1000,
+   "share_told_from_zero": 0.102
+  },
+  "0.005": {
+   "n": 1000,
+   "share_told_from_zero": 0.619
+  },
+  "0.01": {
+   "n": 1000,
+   "share_told_from_zero": 0.958
+  },
+  "0.02": {
+   "n": 1000,
+   "share_told_from_zero": 1.0
+  },
+  "0.03": {
+   "n": 1000,
+   "share_told_from_zero": 1.0
+  },
+  "0.05": {
+   "n": 1000,
+   "share_told_from_zero": 1.0
+  }
+ },
+ "smallest_sigma_told_from_zero": 0.01,
+ "passes": false,
+ "largest_difference_from_the_record": 1.7763568394002505e-15,
+ "agrees_with_the_record": true
+}

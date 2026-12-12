@@ -210,3 +210,51 @@ What the gate reads off, whatever its verdict, is what sixteen tests can and can
   0.95;
 - the width of the interval on the median: the median over sets of the ratio of the interval's upper end to its lower
   end, at each of the three spreads, for the log-normal's median and for the nonparametric one.
+
+## 10. The gate's result
+
+The gate was run twice (DECISIONS.md D217, D219; `results/stage18_gate_attempts.json`).
+
+Attempt 1 failed one of the seven lines of section 9 at two of the three spreads, and passed the other six at all
+three. The line was the upper limit on how often mu's interval holds the truth on the sets with nine brackets: 0.960
+at a spread of 0.1, and 0.999 and 1.000 at 0.25 and 0.5, against a limit of 0.99. The cause was the acceptance and not
+the estimator. The number of tests that propagate carries most of what a set of sixteen says about the median, and
+the gate's median is the one at which nine propagate in expectation. Holding the sets to nine brackets therefore
+keeps the sets whose most informative number sits at its expected value, and their fitted medians lie closer to the
+truth than those of sets of sixteen in general, while the interval, which has to hold whatever number propagated, is
+as wide as the scatter of all sets. On the first 1,000 sets as drawn the same interval held the truth in 0.935, 0.930
+and 0.933.
+
+The rule was then changed in one line and extended by one, before attempt 2 was run, and attempt 2 drew sets of its
+own. The change was written after attempt 1 was read, so it is post hoc, and the gate's verdict is to be read with
+that label:
+
+2. the 95 % interval of mu holds the truth in at least 0.90 of the sets with nine brackets, with no upper limit;
+8. on the first 1,000 sets as drawn, the 95 % interval of mu holds the truth in 0.90 to 0.99 of the sets.
+
+Attempt 2 passed all eight lines at all three spreads. At spreads of 0.1, 0.25 and 0.5: every set gave a fit; mu's
+interval held the truth in 0.972, 0.998 and 0.999 of the sets with nine brackets and in 0.943, 0.918 and 0.926 of the
+sets as drawn; sigma's in 0.905, 0.945 and 0.947; the bias of mu was 0.09, 0.13 and 0.14 of its standard deviation
+and that of sigma 0.43, 0.25 and 0.21 of its own; the nonparametric median's interval held the truth in 0.945, 0.991
+and 0.997, with a bias of 0.08, 0.01 and 0.05 of its standard deviation. A separate script that imports nothing of
+the stage recomputed every line of both attempts from their tables of sets and agrees with both records
+(`src/stage18_recheck.py`).
+
+What sixteen tests can tell, from attempt 2 with attempt 1's values in brackets:
+
+- A spread of 0.01 from zero. With nine brackets at the archived energies, no one energy fits every test in 0.950
+  (0.958) of 1,000 sets at a spread of 0.01, in 0.605 (0.619) at 0.005 and in 0.108 (0.102) at 0.003. The brackets
+  are about 1 % wide, and a spread below that is hidden inside them.
+- The median to within a ratio, between the two ends of its 95 % interval, of 1.13 (1.13), 1.36 (1.36) and 1.86
+  (1.85) at spreads of 0.1, 0.25 and 0.5: about 6 %, 16 % and 36 % either side. The nonparametric median's interval
+  is wider: 1.15 (1.17), 1.45 (1.44) and 1.97 (1.95).
+
+What they cannot tell:
+
+- The spread to better than a factor of about 1.6 either way: the ends of sigma's interval are 0.60 and 1.51, 0.62
+  and 1.60, and 0.62 and 1.69 times the truth, and the fitted spread is low by 5 to 10 % on average.
+- At a small spread sigma's interval is somewhat narrow. At 0.1 it held the truth in 0.905 (0.923) of the sets with
+  nine brackets and 0.935 (0.927) of the sets as drawn, against the 0.95 it names; the line passed by half a standard
+  error in attempt 2.
+- The interval on the median is not an interval given that nine propagated. It holds the truth in 0.92 to 0.94 of
+  sets of sixteen tests and in 0.96 to 1.00 of those in which nine propagate, and it is reported as it is.

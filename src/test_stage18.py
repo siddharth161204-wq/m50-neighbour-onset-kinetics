@@ -2185,11 +2185,12 @@ def test_laptop_one_window_and_what_it_needs():
 
 def test_laptop_zip_holds_this_computers_records_only():
     """The zip the window makes holds the records made on this computer for Stage 18: Part A's and Part D's search
-    and run lines and warm-ups, the logs, the lock and the check; and not Part A0's records, which were made on the
-    cloud machine and are in the repository. Catches: a part's records left out of the zip, the repository's own
-    records sent back as the laptop's."""
+    and run lines and warm-ups, the logs, the lock, the check and the joint draws' ignition temperatures; and not
+    Part A0's records, which were made on the cloud machine and are in the repository. Catches: a part's records
+    left out of the zip, the kinetics' summary left out of it, the repository's own records sent back as the
+    laptop's."""
     import zipfile
-    saved = (RUN.RUNS, LP.PD.RUNS, LP.LOGS, LP.LOCK, LP.CHECK, LP.ZIP, LP.REPO)
+    saved = (RUN.RUNS, LP.PD.RUNS, LP.LOGS, LP.LOCK, LP.CHECK, LP.ZIP, LP.REPO, LP.TG.OUT)
     tmp = tempfile.mkdtemp(prefix="s18zip_")
     try:
         LP.REPO = tmp
@@ -2199,10 +2200,12 @@ def test_laptop_zip_holds_this_computers_records_only():
         LP.LOCK = os.path.join(tmp, "results", "stage18_laptop_workers.json")
         LP.CHECK = os.path.join(tmp, "results", "stage18_laptop_check.json")
         LP.ZIP = os.path.join(tmp, "out.zip")
+        LP.TG.OUT = os.path.join(tmp, "results", "stage18_tign.json")
         files = ["results/stage18_runs/parta/srch_w01.jsonl", "results/stage18_runs/parta/runs_w01.jsonl",
                  "results/stage18_runs/partd/srch_w2.jsonl", "results/stage18_runs/partd/runs_w2.jsonl",
                  "results/stage18_runs/partd/warm_up_w2.json", "results/stage18_logs/laptop_x_A_w01.log",
-                 "results/stage18_laptop_workers.json", "results/stage18_laptop_check.json"]
+                 "results/stage18_laptop_workers.json", "results/stage18_laptop_check.json",
+                 "results/stage18_tign.json"]
         for f in files + ["results/stage18_runs/a0/srch_w1.jsonl", "results/stage18_design.json"]:
             os.makedirs(os.path.dirname(os.path.join(tmp, f)), exist_ok=True)
             open(os.path.join(tmp, f), "w").write("x\n")
@@ -2210,8 +2213,494 @@ def test_laptop_zip_holds_this_computers_records_only():
         names = sorted(n.replace("\\", "/") for n in zipfile.ZipFile(LP.ZIP).namelist())
         assert names == sorted(files), names
     finally:
-        RUN.RUNS, LP.PD.RUNS, LP.LOGS, LP.LOCK, LP.CHECK, LP.ZIP, LP.REPO = saved
+        RUN.RUNS, LP.PD.RUNS, LP.LOGS, LP.LOCK, LP.CHECK, LP.ZIP, LP.REPO, LP.TG.OUT = saved
     ok("the laptop's zip holds this computer's records of Stage 18 and nothing else")
+
+
+# ------------------------------------------------------------------------------------------------ Part C
+import stage18_partc as PC               # noqa: E402
+
+_PC_A = [6000.0, 7000.0, 8000.0, 6500.0]
+_PC_B = [7500.0, 6800.0, 7200.0, 9000.0]
+_PC_AK = [6100.0, 7100.0, 7900.0, 6400.0]
+_PC_AR = [7400.0, 6900.0, 7000.0, 8800.0]
+_PC_AC = [6000.0, 7000.0, 8000.0, 6500.0]
+_PC_MU, _PC_SIGMA = math.log(7000.0), 0.25
+
+
+def _pc_g(e, mu=_PC_MU, sigma=_PC_SIGMA):
+    """P(D >= e) for a log-normal D, by the plain formula."""
+    if e <= 0.0:
+        return 1.0
+    if e == float("inf"):
+        return 0.0
+    return 0.5 * math.erfc((math.log(e) - mu) / (sigma * math.sqrt(2.0)))
+
+
+def test_partc_margin_shares_are_stage17s_over_the_margins_variance():
+    """Part C item 2: the margin ln D - ln EX has the variance sigma^2 + V, V the variance of ln EX over the pool of A
+    and B; the delivered heat owns sigma^2 of it, first-order and total alike, and each group of the model's inputs
+    owns Stage 17's estimate for ln EX, taken over the margin's variance. Worked here by the plain formulas on four
+    rows. A row whose threshold is 0 J or was never found has no logarithm: it is left out of all five samples and
+    counted.
+    Catches: the shares of ln EX left over their own variance; the spread taken for its square; the shares taken on EX
+    in joules; a row without a logarithm entering, or left out and not counted."""
+    A, B, AK, AR, AC = _PC_A, _PC_B, _PC_AK, _PC_AR, _PC_AC
+    sigma = 0.3
+    la, lb = [math.log(x) for x in A], [math.log(x) for x in B]
+    lab = [[math.log(x) for x in S] for S in (AK, AR, AC)]
+    pool = la + lb
+    m = sum(pool) / 8.0
+    V = sum((x - m) ** 2 for x in pool) / 7.0
+    c = (sum(pool) + sum(sum(S) for S in lab)) / 20.0
+    VM = sigma ** 2 + V
+    first = [sum((lb[i] - c) * (S[i] - la[i]) for i in range(4)) / 4.0 / VM for S in lab]
+    total = [sum((la[i] - S[i]) ** 2 for i in range(4)) / 4.0 / (2.0 * VM) for S in lab]
+    out = PC.margin_shares(A, B, [AK, AR, AC], sigma)
+    assert abs(out["variance_of_ln_EX"] - V) < 1e-14 and abs(out["variance_of_the_margin"] - VM) < 1e-14
+    assert abs(out["D"] - sigma ** 2 / VM) < 1e-14
+    assert max(abs(a - b) for a, b in zip(out["first_order"], first)) < 1e-14, (out["first_order"], first)
+    assert max(abs(a - b) for a, b in zip(out["total"], total)) < 1e-14, (out["total"], total)
+    assert out["total"][2] == 0.0 and out["draws_used"] == 4 and out["draws_left_out"] == 0
+    assert abs(out["D"] - 0.850980) < 5e-7 and abs(out["first_order"][1] - 0.192992) < 5e-7, out
+    # no spread: Stage 17's shares of ln EX as they are, and nothing for the delivered heat
+    z = PC.margin_shares(A, B, [AK, AR, AC], 0.0)
+    assert z["D"] == 0.0 and abs(z["first_order"][1] - first[1] * VM / V) < 1e-13
+    # a threshold of 0 J and one never found: both rows are left out of all five samples, and counted
+    A2, B2 = A + [0.0, 7000.0], B + [7000.0, 7100.0]
+    AB2 = [AK + [6900.0, 7000.0], AR + [7000.0, float("inf")], AC + [7000.0, 7000.0]]
+    out2 = PC.margin_shares(A2, B2, AB2, sigma)
+    assert out2["draws_used"] == 4 and out2["draws_left_out"] == 2
+    assert abs(out2["D"] - out["D"]) < 1e-14 and out2["first_order"] == out["first_order"]
+    ok("the margin's shares: Stage 17's for ln EX over sigma^2 + V, sigma^2 for the delivered heat")
+
+
+def test_partc_outcome_shares_by_hand():
+    """Part C item 3: the outcome is 1 where D >= EX. With D integrated out, g = P(D >= EX) at a draw of the model's
+    inputs, P its mean over the pool and P (1 - P) the outcome's variance. A group's first-order share is Stage 17's
+    estimator on g over the outcome's variance; its total share is half the mean of |g(A) - g(A with the group from
+    B)|, the chance that the outcome changes when the group alone is drawn again; the delivered heat's first-order
+    share is the variance of the pool's distribution function at D, (mean over pairs of min(g_i, g_j) - P^2), and its
+    total share the mean of g (1 - g), each over P (1 - P). A threshold of 0 J has g = 1 and one above every energy
+    g = 0, and both rows enter. Worked here on four rows by the plain formulas.
+    Catches: a share taken over the variance of g; a group's total share from squared differences; the delivered
+    heat's first-order share from products in place of minima, or its total share as 1 less its first-order one; P
+    over A alone; a row at 0 J or above every energy left out."""
+    A, B, AK, AR, AC = _PC_A, _PC_B, _PC_AK, _PC_AR, _PC_AC
+    gA, gB = [_pc_g(e) for e in A], [_pc_g(e) for e in B]
+    gAB = [[_pc_g(e) for e in S] for S in (AK, AR, AC)]
+    pool = gA + gB
+    P = sum(pool) / 8.0
+    VY = P * (1.0 - P)
+    c = (sum(pool) + sum(sum(S) for S in gAB)) / 20.0
+    first = [sum((gB[i] - c) * (S[i] - gA[i]) for i in range(4)) / 4.0 / VY for S in gAB]
+    total = [sum(abs(gA[i] - S[i]) for i in range(4)) / 4.0 / (2.0 * VY) for S in gAB]
+    d_first = (sum(min(a, b) for a in pool for b in pool) / 64.0 - P * P) / VY
+    d_total = sum(g * (1.0 - g) for g in pool) / 8.0 / VY
+    out = PC.outcome_shares(A, B, [AK, AR, AC], _PC_MU, _PC_SIGMA)
+    assert abs(out["P"] - P) < 1e-14 and abs(out["variance_of_the_outcome"] - VY) < 1e-14
+    assert max(abs(a - b) for a, b in zip(out["first_order"], first)) < 1e-13, (out["first_order"], first)
+    assert max(abs(a - b) for a, b in zip(out["total"], total)) < 1e-13, (out["total"], total)
+    assert abs(out["D_first_order"] - d_first) < 1e-13 and abs(out["D_total"] - d_total) < 1e-13, out
+    assert out["total"][2] == 0.0 and out["draws_used"] == 4 and out["draws_left_out"] == 0
+    assert abs(P - 0.461799) < 5e-7 and abs(d_first - 0.614868) < 5e-7 and abs(d_total - 0.884278) < 5e-7, \
+        (P, d_first, d_total)
+    assert abs(total[1] - 0.493920) < 5e-7 and abs(first[1] - 0.166442) < 5e-7, (total, first)
+    # four values of g set by hand: 0.2, 0.4, 0.6, 0.8
+    q = [0.2, 0.4, 0.6, 0.8]
+    e = [math.exp(_PC_MU - _PC_SIGMA * x) for x in (-0.8416212335729143, -0.2533471031357997, 0.2533471031357997,
+                                                    0.8416212335729143)]
+    o = PC.outcome_shares(e[:2], e[2:], [e[:2], e[:2], e[:2]], _PC_MU, _PC_SIGMA)
+    assert abs(o["P"] - 0.5) < 1e-12 and abs(o["D_first_order"] - 0.5) < 1e-11 and abs(o["D_total"] - 0.8) < 1e-11, o
+    assert q == [round(_pc_g(x), 12) for x in e]
+    # a threshold of 0 J (g = 1) and one above every energy (g = 0) enter; a failed search does not, and is counted
+    o2 = PC.outcome_shares([0.0, 7000.0, float("nan")], [float("inf"), 7000.0, 7000.0],
+                           [[0.0, 7000.0, 7000.0]] * 3, _PC_MU, _PC_SIGMA)
+    assert o2["draws_used"] == 2 and o2["draws_left_out"] == 1 and abs(o2["P"] - 0.5) < 1e-14, o2
+    assert abs(o2["D_total"] - 0.5) < 1e-14 and abs(o2["D_first_order"] - 0.25) < 1e-14, o2
+    ok("the outcome's shares by hand: groups by Stage 17's estimator and by the chance of a change, D by minima")
+
+
+def test_partc_no_spread_and_one_threshold_are_the_two_ends():
+    """Two ends that need no arithmetic. With every threshold the same, the outcome is the delivered heat's alone:
+    its first-order and total shares are 1 and every group's are 0. With no spread in the delivered heat, the outcome
+    is the model's inputs' alone: the delivered heat's shares are 0, and a group's total share is half the fraction of
+    rows whose outcome changes when the group is drawn again.
+    Catches: the delivered heat's shares not reaching 1 or 0 at the ends; the total share scaled wrongly; a
+    delivered heat with no spread taken to leave nothing when it is known."""
+    e = [7300.0] * 4
+    o = PC.outcome_shares(e, e, [e, e, e], _PC_MU, _PC_SIGMA)
+    assert abs(o["D_first_order"] - 1.0) < 1e-12 and abs(o["D_total"] - 1.0) < 1e-12, o
+    assert o["first_order"] == [0.0, 0.0, 0.0] and o["total"] == [0.0, 0.0, 0.0]
+    A, B = [6000.0, 8000.0, 6500.0, 7500.0], [7200.0, 6800.0, 6900.0, 7100.0]
+    AK = [7100.0, 8000.0, 6500.0, 6900.0]          # rows 0 and 3 change sides of 7,000 J
+    o = PC.outcome_shares(A, B, [AK, A, A], _PC_MU, 0.0)
+    assert o["P"] == 0.5 and o["D_first_order"] == 0.0 and o["D_total"] == 0.0, o
+    assert abs(o["total"][0] - (2.0 / 4.0) / (2.0 * 0.25)) < 1e-14 and o["total"][1:] == [0.0, 0.0], o
+    # with no spread there is nothing to know: all of the outcome's variance is left, whatever the reach
+    assert PC.left_when_known(A + B, _PC_MU, 0.0, 1000.0) == 1.0
+    ok("the outcome's shares at the two ends: one threshold, and no spread")
+
+
+def _pc_left_by_hand(e, mu, sigma, half, factor, n=401, nj=21):
+    """The share of the outcome's variance left when D is known to within `half`, by plain sums over a grid of ln D:
+    for each true D, the readings it can give, even within reach; for each reading, the mean q of the pool's
+    distribution function over the D that could have given it; then the mean of q (1 - q) over the readings, over
+    P (1 - P)."""
+    xs = [mu - 8.0 * sigma + 16.0 * sigma * k / (n - 1) for k in range(n)]
+    ds = [math.exp(x) for x in xs]
+    w = [math.exp(-0.5 * ((x - mu) / sigma) ** 2) for x in xs]
+    F = [sum(1.0 for t in e if t <= d) / len(e) for d in ds]
+    P = sum(a * b for a, b in zip(w, F)) / sum(w)
+    reach = math.log(half) if factor else half
+    pos = xs if factor else ds
+    num = den = 0.0
+    for k in range(n):
+        for j in range(nj):
+            m = pos[k] + (-1.0 + 2.0 * j / (nj - 1)) * reach
+            a = b = 0.0
+            for i in range(n):                       # the D that this reading allows
+                if abs(pos[i] - m) <= reach * (1.0 + 1e-9):
+                    a += w[i]
+                    b += w[i] * F[i]
+            q = b / a
+            wt = w[k] * (0.5 if j in (0, nj - 1) else 1.0)
+            num += wt * q * (1.0 - q)
+            den += wt
+    return (num / den) / (P * (1.0 - P))
+
+
+def test_partc_what_knowing_the_delivered_heat_leaves():
+    """Part C item 4: D known to within h means a reading m with D even about it, |D - m| <= h in joules or
+    |ln D - ln m| <= ln f for a factor f; what D could have been is its distribution cut to that reach. The share
+    left is the mean over the readings of q (1 - q), q the chance of propagation given the reading, over P (1 - P).
+    Held here to plain sums over a grid, to the two ends (D known exactly leaves 1 less its first-order share;
+    D known to nothing leaves everything) and to its order (the wider the reach, the more is left). A threshold of
+    0 J and one above every energy enter, and with them the share left still meets the two ends.
+    Catches: the reach taken as a whole width; a factor's reach taken in joules; the share left over the variance
+    of g; the reading's weight left out; the thresholds inside a reading's reach counted as below it; a threshold of
+    0 J or above every energy left out."""
+    e = _PC_A + _PC_B
+    mu, sigma = _PC_MU, _PC_SIGMA
+    o = PC.outcome_shares(_PC_A, _PC_B, [_PC_AK, _PC_AR, _PC_AC], mu, sigma)
+    for half, factor in ((1000.0, False), (1.5, True)):
+        got = PC.left_when_known(e, mu, sigma, half, factor=factor)
+        want = _pc_left_by_hand(e, mu, sigma, half, factor)
+        assert abs(got - want) < 5e-3, (half, factor, got, want)
+    one = PC.left_when_known(e, mu, sigma, 1000.0)
+    two = PC.left_when_known(e, mu, sigma, 2000.0)
+    fac = PC.left_when_known(e, mu, sigma, 1.5, factor=True)
+    # the plain sums on a grid of 801 points and 41 readings, worked once beside the code: 0.4717, 0.6155, 0.7158
+    assert abs(one - 0.4717) < 0.004 and abs(two - 0.6155) < 0.004 and abs(fac - 0.7158) < 0.004, (one, two, fac)
+    known = 1.0 - o["D_first_order"]
+    assert known - 1e-3 < PC.left_when_known(e, mu, sigma, 0.5) < one < two < 1.0
+    assert abs(PC.left_when_known(e, mu, sigma, 0.5) - known) < 1e-3
+    assert abs(PC.left_when_known(e, mu, sigma, 1.0 + 1e-9, factor=True) - known) < 1e-3
+    assert abs(PC.left_when_known(e, mu, sigma, 1.0e7) - 1.0) < 2e-4
+    assert abs(PC.left_when_known(e, mu, sigma, 1.0e60, factor=True) - 1.0) < 2e-3
+    # a threshold of 0 J and one above every energy: the two ends are still met, and a failed search is not counted
+    e2 = e + [0.0, float("inf")]
+    o2 = PC.outcome_shares(e2[:5], e2[5:], [e2[:5]] * 3, mu, sigma)
+    assert abs(PC.left_when_known(e2, mu, sigma, 1.0e-3) - (1.0 - o2["D_first_order"])) < 1e-3
+    assert abs(PC.left_when_known(e2, mu, sigma, 1.0e9) - 1.0) < 1e-4
+    assert abs(PC.left_when_known(e2 + [float("nan")], mu, sigma, 1000.0) - PC.left_when_known(e2, mu, sigma, 1000.0)) \
+        < 1e-14
+    want2 = _pc_left_by_hand(e2, mu, sigma, 1000.0, False)
+    assert abs(PC.left_when_known(e2, mu, sigma, 1000.0) - want2) < 5e-3, want2
+    ok("what knowing the delivered heat leaves of the outcome's variance: plain sums, the two ends and the order")
+
+
+def test_partc_pair_puts_the_four_items_together():
+    """Part C for one test at one (mu, sigma): the probability, the outcome's shares, the margin's shares and what is
+    left at the three registered reaches (1 kJ, 2 kJ, a factor of 1.5), each from its own function on Stage 17's five
+    samples. The pool of item 4 is A and B, without a row whose search failed in any of the five samples.
+    Catches: the groups' samples taken in another order than K, R, C; item 4's pool taken from A alone, or with the
+    rows of a failed search; a reach of 2 kJ read as 1 kJ, or the factor read in joules."""
+    S = {"A": _PC_A + [7000.0], "B": _PC_B + [7300.0], "AK": _PC_AK + [float("nan")], "AR": _PC_AR + [7000.0],
+         "AC": _PC_AC + [7000.0]}
+    p = PC.pair(S, _PC_MU, _PC_SIGMA)
+    o = PC.outcome_shares(_PC_A, _PC_B, [_PC_AK, _PC_AR, _PC_AC], _PC_MU, _PC_SIGMA)
+    m = PC.margin_shares(_PC_A, _PC_B, [_PC_AK, _PC_AR, _PC_AC], _PC_SIGMA)
+    assert p["P"] == o["P"] and p["mu"] == _PC_MU and p["sigma"] == _PC_SIGMA
+    assert p["outcome"]["first_order"] == o["first_order"] and p["outcome"]["total"] == o["total"]
+    assert p["outcome"]["draws_left_out"] == 1 and p["margin"]["draws_left_out"] == 1
+    assert p["margin"]["first_order"] == m["first_order"] and p["margin"]["D"] == m["D"]
+    assert o["total"][0] != o["total"][1] and o["total"][2] == 0.0          # K, R and C are told apart
+    pool = _PC_A + _PC_B
+    assert list(p["left"]) == ["within_1_kJ", "within_2_kJ", "within_a_factor_of_1.5"]
+    assert p["left"]["within_1_kJ"] == PC.left_when_known(pool, _PC_MU, _PC_SIGMA, 1000.0)
+    assert p["left"]["within_2_kJ"] == PC.left_when_known(pool, _PC_MU, _PC_SIGMA, 2000.0)
+    assert p["left"]["within_a_factor_of_1.5"] == PC.left_when_known(pool, _PC_MU, _PC_SIGMA, 1.5, factor=True)
+    assert len({round(v, 6) for v in p["left"].values()}) == 3
+    ok("Part C for one test: the four items together, on the pool of A and B")
+
+
+# ------------------------------------------------------------------------------------------------ the predictions' basis
+def test_basis_need_is_the_threshold_read_from_the_recorded_runs():
+    """What Stage 17's records already fix for the predictions: over the first n rows of the sample that Stage 18
+    takes, the need is the threshold where the lowest run that runs away, the threshold bracket's upper end, already
+    comes no later than the measured time plus 10 s (D190 (1)), read from the recorded runs by the search's own rule.
+    Four stand-in records, no file read.
+    Catches: any early run counted as a need at the threshold; a row beyond the joint draws read; a search without a
+    bracket not counted apart; the 10 s allowed twice."""
+    import stage18_predictions_basis as BASIS
+    t_m = 300.0
+    rec = lambda hi_t, status="bracket": {
+        "status": status, "E_J": 7050.0, "lo_J": 7000.0, "hi_J": 7100.0,
+        "runs": [[8000.0, True, 200.0, 900.0, 1.0, False], [7000.0, False, None, 180.0, 1.0, False],
+                 [7100.0, True, hi_t, 900.0, 1.0, False]]}
+    a = {(SR.MODEL, RUN.PT, "A", 0): rec(305.0),                # the threshold's run is early: the need is the threshold
+         (SR.MODEL, RUN.PT, "A", 1): rec(315.0),                # it is late, and a higher run is early: it is not
+         (SR.MODEL, RUN.PT, "A", 2): rec(305.0, "zero"),        # no bracket
+         (SR.MODEL, RUN.PT, "A", 3): rec(305.0)}                # beyond the three rows asked for
+    saved = BASIS.RUN17.thresholds
+    BASIS.RUN17.thresholds = lambda part: a
+    try:
+        out = BASIS.at_joint_draws(RUN.PT, 3, {RUN.PT: {"t_m_s": t_m}})
+    finally:
+        BASIS.RUN17.thresholds = saved
+    assert out["sample"] == "A" and out["rows"] == 3 and out["with_a_bracket"] == 2, out
+    assert out["need_is_the_threshold"] == 1 and out["other_statuses"] == {"zero": 1}, out
+    assert out["median_J"] == 7050.0 and out["measured_time_s"] == t_m
+    ok("the predictions' basis: the need is the threshold where the threshold's own run is early")
+
+
+def test_basis_standin_ranks_with_the_threshold_as_assumed():
+    """The predictions' stand-in for a cheap threshold, before any cheap model is run at a draw: ln X = ln EX + s z,
+    with z one standard normal draw a threshold from the given stream and s the scatter at which Spearman's rank
+    correlation of X with EX is the assumed one, found with z held. It is an assumed relation and no model.
+    Catches: a scatter that is not solved for; the noise drawn again at each trial, so that the result is not the
+    stream's; the noise added in joules; a rank correlation of one that does not return EX itself."""
+    import stage18_predictions_basis as BASIS
+    from scipy.stats import spearmanr
+    EX = np.exp(np.random.default_rng(5).normal(8.8, 0.15, 500))
+    X, s = BASIS.standin_cheap(EX, 0.90, np.random.default_rng([1, 2]))
+    assert X.shape == EX.shape and np.all(X > 0)
+    assert abs(spearmanr(X, EX)[0] - 0.90) <= 0.002, spearmanr(X, EX)[0]
+    z = np.random.default_rng([1, 2]).standard_normal(500)
+    assert np.allclose(np.log(X) - np.log(EX), s * z, rtol=0, atol=1e-12)
+    X2, s2 = BASIS.standin_cheap(EX, 0.97, np.random.default_rng([1, 2]))
+    assert abs(spearmanr(X2, EX)[0] - 0.97) <= 0.002 and 0.0 < s2 < s, (s2, s)
+    X1, s1 = BASIS.standin_cheap(EX, 1.0, np.random.default_rng([1, 2]))
+    assert s1 == 0.0 and np.array_equal(X1, EX)
+    ok("the predictions' basis: the stand-in ranks with the threshold as assumed, by one draw of noise in the logarithm")
+
+
+def test_basis_standin_gain_is_stage17s_item1_at_150_for_the_5_per_cent_quantile():
+    """The stand-in's gain is Stage 17's Part B item 1, unchanged, with the stand-in as the low-fidelity value and
+    EX as the high: the optimal way's gain over random choice at N = 150 for the 5 % quantile. A made-up item1
+    records what it is handed and returns one row a way and level.
+    Catches: EX handed as the low-fidelity value and the stand-in as the high; another way's row read (the tail
+    way's); another level's (1 %); another size."""
+    import stage18_predictions_basis as BASIS
+    EX = np.exp(np.random.default_rng(6).normal(8.8, 0.15, 200))
+    seen = {}
+
+    def item1(X, Y, n_reps, sizes):
+        seen.update(X=np.array(X), Y=np.array(Y), n_reps=n_reps, sizes=tuple(sizes))
+        rows = {}
+        for N in sizes:
+            for w, way in enumerate(("random", "uniform", "optimal", "tail")):
+                for j, p in enumerate((0.01, 0.05, 0.5)):
+                    rows[(way, N, p)] = {"rmse_q": 100.0 + 10 * w + j, "gain_q": 1.0 + 0.1 * w + 0.01 * j}
+        return {"rows": rows, "fit_k": 1, "fit_monotone": True}
+
+    out = BASIS.standin_gain(EX, 0.95, np.random.default_rng([3, 4]), n_reps=7, item1=item1)
+    X, s = BASIS.standin_cheap(EX, 0.95, np.random.default_rng([3, 4]))
+    assert np.array_equal(seen["X"], X) and np.array_equal(seen["Y"], EX)
+    assert seen["n_reps"] == 7 and seen["sizes"] == (150,)
+    assert out["gain_optimal_150_q05"] == 1.0 + 0.1 * 2 + 0.01 * 1                 # the optimal way, the 5 % level
+    assert out["rmse_random_J"] == 101.0 and out["rmse_optimal_J"] == 121.0
+    assert out["assumed_rank_correlation"] == 0.95 and out["scatter_ln"] == s and out["n_reps"] == 7
+    ok("the predictions' basis: the stand-in's gain is Stage 17's item 1 at N = 150 for the 5 % quantile")
+
+
+def test_basis_standin_spread_is_the_gain_at_separate_draws_of_the_noise():
+    """The stand-in's gain differs from one draw of the noise to the next, so it is made at several, each from its own
+    stream, and reported as the gains in the streams' order with their median, least and greatest and the number
+    above one. A made-up item1 returns a given gain at each call and records the low-fidelity values it is handed.
+    Catches: one stream used for every draw of the noise; the median replaced by the mean; the count taken at or
+    above one; the gains sorted."""
+    import stage18_predictions_basis as BASIS
+    EX = np.exp(np.random.default_rng(7).normal(8.8, 0.15, 200))
+    given = iter([1.2, 0.6, 1.0, 0.9, 2.5])
+    seen = []
+
+    def item1(X, Y, n_reps, sizes):
+        seen.append(np.array(X))
+        g = next(given)
+        rows = {(way, 150, 0.05): {"rmse_q": 100.0 / (g if way == "optimal" else 1.0), "gain_q": g}
+                for way in ("random", "optimal")}
+        return {"rows": rows, "fit_k": 0, "fit_monotone": True}
+
+    out = BASIS.standin_spread(EX, 0.9, [np.random.default_rng([9, m]) for m in range(5)], n_reps=3, item1=item1)
+    assert out["gains"] == [1.2, 0.6, 1.0, 0.9, 2.5]
+    assert out["median"] == 1.0 and out["least"] == 0.6 and out["greatest"] == 2.5 and out["above_one"] == 2
+    assert out["assumed_rank_correlation"] == 0.9 and out["n_reps"] == 3 and out["draws_of_the_noise"] == 5
+    assert len(seen) == 5
+    for m in range(5):
+        X, _s = BASIS.standin_cheap(EX, 0.9, np.random.default_rng([9, m]))
+        assert np.array_equal(seen[m], X), m
+    ok("the predictions' basis: the stand-in's gain over separate draws of the noise, with its median and its range")
+
+
+# ------------------------------------------------------------------------------------------------ the kinetics' summary (Part B item 4)
+def test_tign_of_the_mean_kinetics_is_stage13s():
+    """A joint draw's kinetics are summarised by Stage 13's ignition temperature with the trigger at the neighbour's
+    own temperature, in Celsius (D132; D140 (1)'s 218.43 C over the 200 draws). At the posterior mean it is the value
+    Stage 13 recorded. Catches: the trigger taken at room temperature (230.38 C), kelvin left as kelvin."""
+    import csv
+    import stage18_tign as TG
+    rows = list(csv.DictReader(open(os.path.join(HERE, "..", "results", "stage13_tign.csv"))))
+    ref = [float(r["T_ign_C"]) for r in rows
+           if r["kinetics"] == "mean" and r["connection"] == "parallel" and r["trigger"] == "own"]
+    assert len(ref) == 1 and abs(ref[0] - 218.48365462527232) < 1e-12
+    assert abs(TG.tign_C(MD.kinetics("mean")) - ref[0]) < 1e-9, TG.tign_C(MD.kinetics("mean"))
+    ok("the kinetics' summary at the posterior mean is Stage 13's ignition temperature")
+
+
+def test_tign_table_takes_each_joint_draws_kinetics_in_order_and_once():
+    """The table has one row for each of the first n joint draws, in their order, with the draw's own three indices,
+    and makes each distinct set of kinetics once. Catches: a draw beyond n taken, another draw's kinetics given to a
+    row, the same kinetics made again for every row."""
+    import stage18_tign as TG
+    D = {"draws": [{"i": 0, "kin": [5, 6, 7]}, {"i": 1, "kin": [8, 9, 10]}, {"i": 2, "kin": [5, 6, 7]},
+                   {"i": 3, "kin": [11, 12, 13]}]}
+    calls = []
+
+    class _Kin:
+        def __init__(self, key):
+            self.key = key
+    saved = TG.tign_C
+    TG.tign_C = lambda kin: 200.0 + kin.key[0]
+    try:
+        rows = TG.table(D, 3, kinetics=lambda kin: (calls.append(tuple(kin)), _Kin(tuple(kin)))[1])
+    finally:
+        TG.tign_C = saved
+    assert rows == [{"i": 0, "kin": [5, 6, 7], "T_ign_C": 205.0}, {"i": 1, "kin": [8, 9, 10], "T_ign_C": 208.0},
+                    {"i": 2, "kin": [5, 6, 7], "T_ign_C": 205.0}], rows
+    assert calls == [(5, 6, 7), (8, 9, 10)], calls
+    ok("the kinetics' summary has a row for each joint draw, in order, each set of kinetics made once")
+
+
+def test_tign_file_is_written_once_and_a_failure_does_not_stop_the_runs():
+    """The window writes the summary before the parts start, once: a file already there is left as it is, and a
+    failure is shown and recorded in the file's place without stopping the runs. Catches: the summary made again at
+    every start, a failure of the summary taken for a failure of the check."""
+    import stage18_tign as TG
+    tmp = tempfile.mkdtemp(prefix="s18tign_")
+    saved = (TG.OUT, TG.table, LP.RUN.read_design)
+    made = []
+    try:
+        TG.OUT = os.path.join(tmp, "stage18_tign.json")
+        LP.RUN.read_design = lambda path=None: {"draws": []}
+        TG.table = lambda D, n, kinetics=None: (made.append(n), [{"i": 0, "kin": [1, 2, 3], "T_ign_C": 218.0}])[1]
+        assert LP.kinetics_summary(7) is True and made == [7]
+        out = json.load(open(TG.OUT))
+        assert out["n"] == 7 and out["rows"] == [{"i": 0, "kin": [1, 2, 3], "T_ign_C": 218.0}], out
+        assert LP.kinetics_summary(7) is True and made == [7]            # not made again
+        os.remove(TG.OUT)
+
+        def broken(D, n, kinetics=None):
+            raise RuntimeError("no kinetics")
+        TG.table = broken
+        assert LP.kinetics_summary(7) is False and not os.path.exists(TG.OUT)
+        assert "no kinetics" in open(TG.OUT + ".failed.txt").read()
+    finally:
+        TG.OUT, TG.table, LP.RUN.read_design = saved
+    ok("the kinetics' summary is written once, and its failure does not stop the runs")
+
+
+# ------------------------------------------------------------------------------------------------ V4, the independent read (the gate's part)
+def test_recheck_imports_nothing_of_the_stage():
+    """V4 is code separate from the code that made the numbers (the brief): `src/stage18_recheck.py` imports only the
+    standard library, no module of this stage or of the archive, and neither numpy nor scipy.
+    Catches: an import of any other module, at the top or inside a function."""
+    import ast
+    tree = ast.parse(open(os.path.join(HERE, "stage18_recheck.py")).read())
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            names.add((node.module or "").split(".")[0])
+    assert names <= {"argparse", "csv", "json", "math", "os", "statistics", "sys"}, names
+    ok("V4 imports nothing of the stage")
+
+
+def _gate_rows(arm, mu_hat, sigma_hat, mu_iv, sigma_iv, np_med, np_iv):
+    return [{"part": "gate", "arm": arm, "sigma": "0.5", "mu": "2.0", "set": str(i), "n_brackets": "9",
+             "status": "fit", "two_sided": "True", "mu_hat": repr(mu_hat[i]), "sigma_hat": repr(sigma_hat[i]),
+             "mu_lo": repr(mu_iv[i][0]), "mu_hi": repr(mu_iv[i][1]), "sigma_lo": repr(sigma_iv[i][0]),
+             "sigma_hi": repr(sigma_iv[i][1]), "np_ln_median": repr(np_med[i]), "np_lo": repr(np_iv[i][0]),
+             "np_hi": repr(np_iv[i][1])} for i in range(len(mu_hat))]
+
+
+def test_recheck_gate_lines_by_hand():
+    """The gate's lines read again from a table of sets, on four made-up sets an arm with a true mu of 2 and sigma of
+    0.5. Held to nine: the fitted mu 1.94, 2.14, 1.74 and 1.94 (bias -0.06, standard deviation 0.1633, so the bias is
+    above a quarter and below a half of it); the fitted sigma 0.44, 0.64, 0.24 and 0.44 (the same, below a half);
+    mu's and sigma's intervals hold the truth in all four; the nonparametric median 2.0, 2.4, 1.6, 2.0 with three of
+    its four intervals, given in joules, holding exp(2). As drawn: three of four intervals of mu hold the truth.
+    By D217 (5): fitted, mu's coverage on the sets with nine (no upper limit), the bias of sigma and the
+    nonparametric bias pass; sigma's coverage (1.0, above 0.99), the bias of mu, the nonparametric coverage (0.75)
+    and mu's coverage as drawn (0.75) fail. By D212 (8), attempt 1's rule, mu's coverage of 1.0 fails and there is no
+    line for the sets as drawn. With the sets held to nine handed in as the sets as drawn, mu's coverage as drawn is
+    1.0 and fails by its upper limit.
+    Catches: the upper limit kept on the sets with nine; no upper limit on the sets as drawn; the sets as drawn read
+    from the sets held to nine; the bias of mu allowed a half; the bias taken with its sign; the standard deviation
+    with n in place of n - 1; the nonparametric interval compared in joules."""
+    import stage18_recheck as RC
+    e2 = math.exp(2.0)
+    reg = _gate_rows("registered", [1.94, 2.14, 1.74, 1.94], [0.44, 0.64, 0.24, 0.44],
+                     [(1.5, 2.5)] * 4, [(0.2, 0.9)] * 4, [2.0, 2.4, 1.6, 2.0],
+                     [(e2 - 1, e2 + 1), (e2 - 0.5, e2 + 3), (e2 - 3, e2 + 0.5), (e2 + 0.1, e2 + 1)])
+    unc = _gate_rows("unconditional", [2.0] * 4, [0.5] * 4, [(1.5, 2.5), (1.5, 2.5), (1.5, 2.5), (2.1, 2.5)],
+                     [(0.2, 0.9)] * 4, [2.0] * 4, [(e2 - 1, e2 + 1)] * 4)
+    out = RC.gate_lines(reg, unc, "D217 (5)")
+    assert abs(out["bias_mu"] + 0.06) < 1e-12 and abs(out["sd_mu"] - math.sqrt(0.08 / 3)) < 1e-12, out
+    assert abs(out["bias_sigma"] + 0.06) < 1e-12 and abs(out["sd_sigma"] - math.sqrt(0.08 / 3)) < 1e-12
+    assert out["fitted"] == 1.0 and out["cover_mu"] == 1.0 and out["cover_sigma"] == 1.0
+    assert out["cover_mu_as_drawn"] == 0.75 and out["np_cover"] == 0.75
+    assert abs(out["np_bias"]) < 1e-12 and abs(out["np_sd"] - math.sqrt(0.32 / 3)) < 1e-12
+    assert out["lines"] == {"fitted": True, "cover_mu": True, "cover_mu_as_drawn": False, "cover_sigma": False,
+                            "bias_mu": False, "bias_sigma": True, "np_cover": False, "np_bias": True}, out["lines"]
+    assert out["passes"] is False
+    first = RC.gate_lines(reg, unc, "D212 (8)")
+    assert first["lines"] == {"fitted": True, "cover_mu": False, "cover_sigma": False, "bias_mu": False,
+                              "bias_sigma": True, "np_cover": False, "np_bias": True}, first["lines"]
+    same = RC.gate_lines(reg, [dict(r, arm="unconditional") for r in reg], "D217 (5)")
+    assert same["cover_mu_as_drawn"] == 1.0 and same["lines"]["cover_mu_as_drawn"] is False
+    assert same["lines"]["cover_mu"] is True
+    ok("V4: the gate's lines by hand on made-up sets, by each attempt's rule")
+
+
+def test_recheck_gate_reads_the_two_attempts_as_recorded():
+    """The independent read of the gate's two attempts from their tables of sets: attempt 1, by D212 (8), fails mu's
+    coverage at spreads of 0.25 and 0.5 and passes every other line; attempt 2, by D217 (5), passes all eight lines
+    at all three spreads; and every number read again is the record's.
+    Catches: an attempt read by the other's rule; the record's own verdict copied in place of the lines read again."""
+    import stage18_recheck as RC
+    res = os.path.join(HERE, "..", "results")
+    one = RC.gate(1, res)
+    assert one["rule"] == "D212 (8)" and one["passes"] is False and one["agrees_with_the_record"] is True
+    failed = sorted((s, k) for s, v in one["spreads"].items() for k, okk in v["lines"].items() if not okk)
+    assert failed == [("0.25", "cover_mu"), ("0.5", "cover_mu")], failed
+    two = RC.gate(2, res)
+    assert two["rule"] == "D217 (5)" and two["passes"] is True and two["agrees_with_the_record"] is True
+    assert all(len(v["lines"]) == 8 and all(v["lines"].values()) for v in two["spreads"].values())
+    assert two["largest_difference_from_the_record"] < 1e-12
+    tmp = tempfile.mkdtemp(prefix="s18rc_")
+    import shutil
+    for f in ("stage18_gate_attempt2.json", "stage18_gate_sets_attempt2.csv"):
+        shutil.copy(os.path.join(res, f), tmp)
+    rec = json.load(open(os.path.join(tmp, "stage18_gate_attempt2.json")))
+    rec["passes"] = False                                             # a record that says the gate failed
+    rec["spreads"]["0.1"]["verdict"]["lines"]["cover_sigma"] = False
+    json.dump(rec, open(os.path.join(tmp, "stage18_gate_attempt2.json"), "w"))
+    other = RC.gate(2, tmp)
+    assert other["passes"] is True and other["agrees_with_the_record"] is False
+    ok("V4: the gate's two attempts read again from their tables of sets, each by its own rule")
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

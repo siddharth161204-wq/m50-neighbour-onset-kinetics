@@ -1,13 +1,13 @@
 {
  "what": "Each defect a Stage 18 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_tests": 71,
- "n_tests_with_a_mutation": 71,
+ "n_tests": 86,
+ "n_tests_with_a_mutation": 86,
  "tests_with_neither_a_mutation_nor_a_reason": [],
  "not_mutated": [],
- "n_mutations": 382,
- "n_made": 382,
- "n_caught": 382,
+ "n_mutations": 452,
+ "n_made": 452,
+ "n_caught": 452,
  "by_module": {
   "stage18_search.py": {
    "n_mutations": 36,
@@ -50,13 +50,33 @@
    "n_caught": 24
   },
   "stage18_laptop.py": {
-   "n_mutations": 76,
-   "n_made": 76,
-   "n_caught": 76
+   "n_mutations": 80,
+   "n_made": 80,
+   "n_caught": 80
+  },
+  "stage18_partc.py": {
+   "n_mutations": 34,
+   "n_made": 34,
+   "n_caught": 34
+  },
+  "stage18_predictions_basis.py": {
+   "n_mutations": 16,
+   "n_made": 16,
+   "n_caught": 16
+  },
+  "stage18_tign.py": {
+   "n_mutations": 5,
+   "n_made": 5,
+   "n_caught": 5
+  },
+  "stage18_recheck.py": {
+   "n_mutations": 11,
+   "n_made": 11,
+   "n_caught": 11
   }
  },
  "survived": [],
- "wall_s": 402.3,
+ "wall_s": 519.3,
  "mutations": [
   {
    "module": "stage18_search.py",
@@ -288,7 +308,7 @@
    "test": "test_search_failed_runs_are_recorded_in_either_part",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_1byu2lhb/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
+   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_zja7vvnh/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
   },
   {
    "module": "stage18_search.py",
@@ -328,7 +348,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_u7lt7osq/src/stage17_models.py\", line 249, in search\\n    r = "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_atr3dz7d/src/stage17_models.py\", line 249, in search\\n    r = "
   },
   {
    "module": "stage18_search.py",
@@ -336,7 +356,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_9wcom7mk/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_kyck8lrb/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_search.py",
@@ -456,7 +476,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_djjr5r7f/src/stage17_models.py\", line 249, in search\\n    r "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_fkj_jw30/src/stage17_models.py\", line 249, in search\\n    r "
   },
   {
    "module": "stage18_run.py",
@@ -464,7 +484,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut__2ucmmh4/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_c2kuys61/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_run.py",
@@ -2200,7 +2220,7 @@
    "test": "test_cheap_coarse_run_at_the_base_steps_is_stage17s_run",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 0.7847802639007568, 'base_steps': 400}"
+   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 0.8877818584442139, 'base_steps': 400}"
   },
   {
    "module": "stage18_cheap.py",
@@ -3080,7 +3100,7 @@
    "test": "test_laptop_zip_holds_this_computers_records_only",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ['results/stage18_laptop_check.json', 'results/stage18_laptop_workers.json', 'results/stage18_logs/laptop_x_A_w01.log', 'results/stage18_runs/parta/runs_w01.jsonl', 'results/stage18_runs/parta/srch_w01.jsonl', 'results/stage18_runs/partd/warm_up_w2.json']"
+   "failure": "AssertionError: ['results/stage18_laptop_check.json', 'results/stage18_laptop_workers.json', 'results/stage18_logs/laptop_x_A_w01.log', 'results/stage18_runs/parta/runs_w01.jsonl', 'results/stage18_runs/parta/srch_w01.jsonl', 'results/stage18_runs/partd/warm_up_w2.json', 'results/stage18_tign.json']"
   },
   {
    "module": "stage18_laptop.py",
@@ -3112,7 +3132,567 @@
    "test": "test_laptop_zip_holds_this_computers_records_only",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ['laptop_x_A_w01.log', 'runs_w01.jsonl', 'runs_w2.jsonl', 'srch_w01.jsonl', 'srch_w2.jsonl', 'stage18_laptop_check.json', 'stage18_laptop_workers.json', 'warm_up_w2.json']"
+   "failure": "AssertionError: ['laptop_x_A_w01.log', 'runs_w01.jsonl', 'runs_w2.jsonl', 'srch_w01.jsonl', 'srch_w2.jsonl', 'stage18_laptop_check.json', 'stage18_laptop_workers.json', 'stage18_tign.json', 'warm_up_w2.json']"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the first-order shares of ln EX left over their own variance",
+   "test": "test_partc_margin_shares_are_stage17s_over_the_margins_variance",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([-0.05650329385129275, 1.2950741562313197, 0.0], [-0.008420130349511489, 0.19299216849995782, 0.0])"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the total shares of ln EX left over their own variance",
+   "test": "test_partc_margin_shares_are_stage17s_over_the_margins_variance",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([0.006924198730955782, 1.2198169347307866, 0.0], [0.0010318452590394572, 0.18177732469909416, 0.0])"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the spread taken for its square in the margin's variance",
+   "test": "test_partc_margin_shares_are_stage17s_over_the_margins_variance",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the spread taken for its square in the delivered heat's share",
+   "test": "test_partc_margin_shares_are_stage17s_over_the_margins_variance",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the shares taken on EX in joules",
+   "test": "test_partc_margin_shares_are_stage17s_over_the_margins_variance",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "a threshold of 0 J entering the margin as 1 J",
+   "test": "test_partc_margin_shares_are_stage17s_over_the_margins_variance",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the rows without a logarithm left out and not counted",
+   "test": "test_partc_margin_shares_are_stage17s_over_the_margins_variance",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the outcome's shares taken over the variance of g",
+   "test": "test_partc_outcome_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "a group's total share of the outcome from squared differences",
+   "test": "test_partc_outcome_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([0.000939128006663902, 0.16815854097312824, 0.0], [0.04322595591834723, 0.493920434651903, 0.0])"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the delivered heat's first-order share from products in place of minima",
+   "test": "test_partc_outcome_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'P': 0.46179935919671383, 'variance_of_the_outcome': 0.24854071104221834, 'draws_used': 4, 'draws_left_out': 0, 'first_order': [-0.007570860099002919, 0.1664424973367663, 0.0], 'total': [0.04322595591834723, 0.493920434651903, 0.0], 'D_first_order': 0.11572193209844346, 'D_total': 0"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the delivered heat's total share taken as 1 less its first-order one",
+   "test": "test_partc_outcome_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'P': 0.46179935919671383, 'variance_of_the_outcome': 0.24854071104221834, 'draws_used': 4, 'draws_left_out': 0, 'first_order': [-0.007570860099002919, 0.1664424973367663, 0.0], 'total': [0.04322595591834723, 0.493920434651903, 0.0], 'D_first_order': 0.6148684650775729, 'D_total': 0."
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "P and the delivered heat's shares over A alone",
+   "test": "test_partc_outcome_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "a row at 0 J or above every energy left out of the outcome",
+   "test": "test_partc_outcome_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'P': 0.5, 'variance_of_the_outcome': 0.25, 'draws_used': 1, 'draws_left_out': 2, 'first_order': [0.0, 0.0, 0.0], 'total': [0.0, 0.0, 0.0], 'D_first_order': 1.0, 'D_total': 1.0}"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "a draw left out of the pairs with itself",
+   "test": "test_partc_outcome_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'P': 0.46179935919671383, 'variance_of_the_outcome': 0.24854071104221834, 'draws_used': 4, 'draws_left_out': 0, 'first_order': [-0.007570860099002919, 0.1664424973367663, 0.0], 'total': [0.04322595591834723, 0.493920434651903, 0.0], 'D_first_order': 0.559849674374369, 'D_total': 0.8"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the first-order estimator not centred",
+   "test": "test_partc_outcome_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([-0.009399135128771142, -0.08902966998128267, 0.0], [-0.007570860099002918, 0.16644249733676628, 0.0])"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the centre taken from the pool alone",
+   "test": "test_partc_outcome_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([-0.007639168970383294, 0.15689742608957744, 0.0], [-0.007570860099002918, 0.16644249733676628, 0.0])"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the chance that D lies below the threshold taken for the chance that it lies above",
+   "test": "test_partc_outcome_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "a failed search left out of the outcome and not counted",
+   "test": "test_partc_outcome_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'P': 0.5, 'variance_of_the_outcome': 0.25, 'draws_used': 2, 'draws_left_out': 0, 'first_order': [0.0, 0.0, 0.0], 'total': [0.0, 0.0, 0.0], 'D_first_order': 0.25, 'D_total': 0.5}"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "a group's total share not halved",
+   "test": "test_partc_no_spread_and_one_threshold_are_the_two_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'P': 0.5, 'variance_of_the_outcome': 0.25, 'draws_used': 4, 'draws_left_out': 0, 'first_order': [0.0, 0.0, 0.0], 'total': [2.0, 0.0, 0.0], 'D_first_order': 0.0, 'D_total': 0.0}"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the delivered heat's total share not taken over the outcome's variance",
+   "test": "test_partc_no_spread_and_one_threshold_are_the_two_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'P': 0.43334796963295136, 'variance_of_the_outcome': 0.24555750684795, 'draws_used': 4, 'draws_left_out': 0, 'first_order': [0.0, 0.0, 0.0], 'total': [0.0, 0.0, 0.0], 'D_first_order': 0.9999999999999999, 'D_total': 0.24555750684795}"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "a delivered heat with no spread taken to leave nothing when it is known",
+   "test": "test_partc_no_spread_and_one_threshold_are_the_two_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the reach taken as a whole width",
+   "test": "test_partc_what_knowing_the_delivered_heat_leaves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1000.0, False, 0.4133930120551468, 0.4743942815963539)"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "a factor's reach taken as it is, not as its logarithm",
+   "test": "test_partc_what_knowing_the_delivered_heat_leaves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1.5, True, 0.9223349376534253, 0.7185873098694485)"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the share left taken over the variance of g",
+   "test": "test_partc_what_knowing_the_delivered_heat_leaves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1000.0, False, 4.0920702980442885, 0.4743942815963539)"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the reading's weight left out",
+   "test": "test_partc_what_knowing_the_delivered_heat_leaves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1000.0, False, 1.278041662262344, 0.4743942815963539)"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the thresholds inside a reading's reach counted as below it",
+   "test": "test_partc_what_knowing_the_delivered_heat_leaves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1000.0, False, 0.38637205299502214, 0.4743942815963539)"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "a threshold of 0 J or above every energy left out of what knowing D leaves",
+   "test": "test_partc_what_knowing_the_delivered_heat_leaves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the readings summed without their own spacing",
+   "test": "test_partc_what_knowing_the_delivered_heat_leaves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1000.0, False, 4.04951463059933, 0.4743942815963539)"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the readings laid only between the thresholds, D's tails unread",
+   "test": "test_partc_what_knowing_the_delivered_heat_leaves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1000.0, False, 0.5848396859626652, 0.4743942815963539)"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the groups' samples taken in another order than K, R, C",
+   "test": "test_partc_pair_puts_the_four_items_together",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "item 4's pool taken from A alone",
+   "test": "test_partc_pair_puts_the_four_items_together",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "item 4's pool with the rows of a failed search",
+   "test": "test_partc_pair_puts_the_four_items_together",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "a reach of 2 kJ read as 1 kJ",
+   "test": "test_partc_pair_puts_the_four_items_together",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partc.py",
+   "defect": "the factor read in joules",
+   "test": "test_partc_pair_puts_the_four_items_together",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "any early run counted as a need at the threshold",
+   "test": "test_basis_need_is_the_threshold_read_from_the_recorded_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'sample': 'A', 'rows': 3, 'with_a_bracket': 2, 'other_statuses': {'zero': 1}, 'median_J': 7050.0, 'sd_ln': 0.0, 'need_is_the_threshold': 2, 'measured_time_s': 300.0}"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "a row beyond the joint draws read",
+   "test": "test_basis_need_is_the_threshold_read_from_the_recorded_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'sample': 'A', 'rows': 3, 'with_a_bracket': 3, 'other_statuses': {'zero': 1}, 'median_J': 7050.0, 'sd_ln': 0.0, 'need_is_the_threshold': 2, 'measured_time_s': 300.0}"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "a search without a bracket not counted apart",
+   "test": "test_basis_need_is_the_threshold_read_from_the_recorded_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'sample': 'A', 'rows': 3, 'with_a_bracket': 2, 'other_statuses': {}, 'median_J': 7050.0, 'sd_ln': 0.0, 'need_is_the_threshold': 1, 'measured_time_s': 300.0}"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "the 10 s after the measured time allowed twice",
+   "test": "test_basis_need_is_the_threshold_read_from_the_recorded_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'sample': 'A', 'rows': 3, 'with_a_bracket': 2, 'other_statuses': {'zero': 1}, 'median_J': 7050.0, 'sd_ln': 0.0, 'need_is_the_threshold': 2, 'measured_time_s': 300.0}"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "a scatter that is not solved for",
+   "test": "test_basis_standin_ranks_with_the_threshold_as_assumed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 1.0"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "the noise drawn again at each trial",
+   "test": "test_basis_standin_ranks_with_the_threshold_as_assumed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.8970290281161125"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "the noise added in joules",
+   "test": "test_basis_standin_ranks_with_the_threshold_as_assumed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "a rank correlation of one that does not return EX itself",
+   "test": "test_basis_standin_ranks_with_the_threshold_as_assumed",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "EX handed as the low-fidelity value and the stand-in as the high",
+   "test": "test_basis_standin_gain_is_stage17s_item1_at_150_for_the_5_per_cent_quantile",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "the tail way's row read",
+   "test": "test_basis_standin_gain_is_stage17s_item1_at_150_for_the_5_per_cent_quantile",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "the 1 % level's row read",
+   "test": "test_basis_standin_gain_is_stage17s_item1_at_150_for_the_5_per_cent_quantile",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "another size",
+   "test": "test_basis_standin_gain_is_stage17s_item1_at_150_for_the_5_per_cent_quantile",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: ('random', 150, 0.05)"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "one stream used for every draw of the noise",
+   "test": "test_basis_standin_spread_is_the_gain_at_separate_draws_of_the_noise",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 1"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "the median replaced by the mean",
+   "test": "test_basis_standin_spread_is_the_gain_at_separate_draws_of_the_noise",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "the count taken at or above one",
+   "test": "test_basis_standin_spread_is_the_gain_at_separate_draws_of_the_noise",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_predictions_basis.py",
+   "defect": "the gains sorted",
+   "test": "test_basis_standin_spread_is_the_gain_at_separate_draws_of_the_noise",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_tign.py",
+   "defect": "the trigger taken at room temperature",
+   "test": "test_tign_of_the_mean_kinetics_is_stage13s",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 230.37858795093626"
+  },
+  {
+   "module": "stage18_tign.py",
+   "defect": "kelvin left as kelvin",
+   "test": "test_tign_of_the_mean_kinetics_is_stage13s",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 491.6336546252723"
+  },
+  {
+   "module": "stage18_tign.py",
+   "defect": "the draws beyond n taken",
+   "test": "test_tign_table_takes_each_joint_draws_kinetics_in_order_and_once",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [{'i': 0, 'kin': [5, 6, 7], 'T_ign_C': 205.0}, {'i': 1, 'kin': [8, 9, 10], 'T_ign_C': 208.0}, {'i': 2, 'kin': [5, 6, 7], 'T_ign_C': 205.0}, {'i': 3, 'kin': [11, 12, 13], 'T_ign_C': 211.0}]"
+  },
+  {
+   "module": "stage18_tign.py",
+   "defect": "the same kinetics made again for every row",
+   "test": "test_tign_table_takes_each_joint_draws_kinetics_in_order_and_once",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [(5, 6, 7), (8, 9, 10), (5, 6, 7)]"
+  },
+  {
+   "module": "stage18_tign.py",
+   "defect": "the first draw's kinetics given to every row",
+   "test": "test_tign_table_takes_each_joint_draws_kinetics_in_order_and_once",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [{'i': 0, 'kin': [5, 6, 7], 'T_ign_C': 205.0}, {'i': 1, 'kin': [8, 9, 10], 'T_ign_C': 205.0}, {'i': 2, 'kin': [5, 6, 7], 'T_ign_C': 205.0}]"
+  },
+  {
+   "module": "stage18_laptop.py",
+   "defect": "the summary made again at every start",
+   "test": "test_tign_file_is_written_once_and_a_failure_does_not_stop_the_runs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_laptop.py",
+   "defect": "a failure of the summary stops the window",
+   "test": "test_tign_file_is_written_once_and_a_failure_does_not_stop_the_runs",
+   "made": true,
+   "caught": true,
+   "failure": "RuntimeError: no kinetics"
+  },
+  {
+   "module": "stage18_laptop.py",
+   "defect": "a failure of the summary not recorded",
+   "test": "test_tign_file_is_written_once_and_a_failure_does_not_stop_the_runs",
+   "made": true,
+   "caught": true,
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s18tign_gh0l20_n/stage18_tign.json.failed.txt'"
+  },
+  {
+   "module": "stage18_laptop.py",
+   "defect": "the kinetics' summary left out of the zip",
+   "test": "test_laptop_zip_holds_this_computers_records_only",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ['results/stage18_laptop_check.json', 'results/stage18_laptop_workers.json', 'results/stage18_logs/laptop_x_A_w01.log', 'results/stage18_runs/parta/runs_w01.jsonl', 'results/stage18_runs/parta/srch_w01.jsonl', 'results/stage18_runs/partd/runs_w2.jsonl', 'results/stage18_runs/partd/sr"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "an import of a module of the stage",
+   "test": "test_recheck_imports_nothing_of_the_stage",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'os', 'stage18_gate', 'sys', 'math', 'argparse', 'json', 'csv', 'statistics'}"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the upper limit kept on the sets with nine",
+   "test": "test_recheck_gate_lines_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'fitted': True, 'cover_mu': False, 'cover_sigma': False, 'bias_mu': False, 'bias_sigma': True, 'np_cover': False, 'np_bias': True, 'cover_mu_as_drawn': False}"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "no upper limit on the sets as drawn",
+   "test": "test_recheck_gate_lines_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the sets as drawn read from the sets held to nine",
+   "test": "test_recheck_gate_lines_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the bias of mu allowed a half",
+   "test": "test_recheck_gate_lines_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'fitted': True, 'cover_mu': True, 'cover_sigma': False, 'bias_mu': True, 'bias_sigma': True, 'np_cover': False, 'np_bias': True, 'cover_mu_as_drawn': False}"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the bias taken with its sign",
+   "test": "test_recheck_gate_lines_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'fitted': True, 'cover_mu': True, 'cover_sigma': False, 'bias_mu': True, 'bias_sigma': True, 'np_cover': False, 'np_bias': True, 'cover_mu_as_drawn': False}"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the standard deviation with n in place of n - 1",
+   "test": "test_recheck_gate_lines_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'n': 4, 'fitted': 1.0, 'cover_mu': 1.0, 'cover_sigma': 1.0, 'bias_mu': -0.06000000000000005, 'sd_mu': 0.14142135623730956, 'bias_sigma': -0.06, 'sd_sigma': 0.16329931618554522, 'np_cover': 0.75, 'np_bias': 0.0, 'np_sd': 0.3265986323710903, 'cover_mu_as_drawn': 0.75, 'lines': {'fitte"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the nonparametric interval compared in joules",
+   "test": "test_recheck_gate_lines_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "attempt 1 read by the later rule",
+   "test": "test_recheck_gate_reads_the_two_attempts_as_recorded",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "attempt 2 read by the first rule",
+   "test": "test_recheck_gate_reads_the_two_attempts_as_recorded",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the record's own verdict copied in place of the lines read again",
+   "test": "test_recheck_gate_reads_the_two_attempts_as_recorded",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
   }
  ]
 }
