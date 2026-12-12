@@ -3577,6 +3577,1776 @@ def test_partb_nominal_file_holds_the_nominal_draw_and_reads_back():
     ok("Part B: the nominal draw's file holds the nominal draw and reads back")
 
 
+# ------------------------------------------------------------------------------------------------ the merge
+def _mg_zip(path, members, links=()):
+    """A zip at path holding members ({name: bytes}), the names in `links` marked as symbolic links."""
+    import zipfile
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in members.items():
+            info = zipfile.ZipInfo(name)
+            info.external_attr = ((0o120777 if name in links else 0o100644) << 16)
+            z.writestr(info, data)
+    return path
+
+
+_MG_GOOD = {"results/stage18_runs/parta/srch_w1.jsonl": b'{"i": 0}\n',
+            "results/stage18_runs/parta/runs_w12.jsonl": b'{"E_run_J": 8000.0}\n{"E_run_J": 9000.0}\n',
+            "results/stage18_runs/partd/srch_w3.jsonl": b'{"i": 1}\n',
+            "results/stage18_runs/partd/runs_w3.jsonl": b'{"E_run_J": 7000.0}\n',
+            "results/stage18_runs/partd/warm_up_w3.json": b'{"worker": 3}',
+            "results/stage18_logs/laptop_20261212T140000Z_A_w01.log": b"a log\n",
+            "results/stage18_laptop_workers.json": b"{}", "results/stage18_laptop_check.json": b'{"passed": true}',
+            "results/stage18_tign.json": b'{"rows": []}'}
+
+
+def _mg_tree(root):
+    out = {}
+    for d, _, files in os.walk(root):
+        for f in files:
+            out[os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/")] = open(os.path.join(d, f), "rb").read()
+    return out
+
+
+def test_merge_brings_the_laptops_files_in_and_compares_each_with_its_source():
+    """The laptop's zip is brought in as Stage 17's was (D207 (1)): every name checked, the files extracted into a
+    new, empty directory, copied into the repository where none is already there, and each compared afterwards with
+    what the zip holds. On a made-up zip of the nine kinds of file the window sends: every file is in the repository
+    byte for byte and in the extraction directory, the record names each with its size and SHA-256 and the zip with
+    its own, and nothing else is written. Catches: a file left out of the copy, a file copied but not compared, the
+    record's hash taken from somewhere other than the bytes."""
+    import hashlib
+    import stage18_merge as MG
+    tmp = tempfile.mkdtemp(prefix="s18merge_")
+    z = _mg_zip(os.path.join(tmp, "laptop.zip"), _MG_GOOD)
+    repo, into = os.path.join(tmp, "repo"), os.path.join(tmp, "extracted")
+    os.makedirs(os.path.join(repo, "results"))
+    open(os.path.join(repo, "results", "stage18_design.json"), "w").write("the design\n")
+    rec = MG.merge(z, repo, into)
+    got = _mg_tree(repo)
+    assert {k: v for k, v in got.items() if k != "results/stage18_design.json"} == _MG_GOOD, sorted(got)
+    assert got["results/stage18_design.json"] == b"the design\n"
+    assert _mg_tree(into) == _MG_GOOD
+    assert [f["name"] for f in rec["files"]] == sorted(_MG_GOOD), rec["files"]
+    for f in rec["files"]:
+        data = _MG_GOOD[f["name"]]
+        assert f["bytes"] == len(data) and f["sha256"] == hashlib.sha256(data).hexdigest(), f
+    assert rec["zip"]["sha256"] == hashlib.sha256(open(z, "rb").read()).hexdigest()
+    assert rec["zip"]["bytes"] == os.path.getsize(z) and rec["zip"]["name"] == "laptop.zip", rec["zip"]
+    # a copy that does not read back as the zip's bytes is an error, not a merge
+    saved = MG._write
+    try:
+        MG._write = lambda path, data: saved(path, data[:-1] if path.endswith("stage18_tign.json") and
+                                             os.sep + "repo2" + os.sep in path else data)
+        try:
+            MG.merge(z, os.path.join(tmp, "repo2"), os.path.join(tmp, "extracted2"))
+        except RuntimeError as e:
+            assert "stage18_tign.json" in str(e), e
+        else:
+            raise AssertionError("a copy that differs from its source was accepted")
+    finally:
+        MG._write = saved
+    ok("the merge brings the laptop's files in and compares each with its source")
+
+
+def test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files():
+    """Every name in the zip is checked before anything is written: none absolute, none leading out of its
+    directory, no link, none twice, and none but the files the window sends (Part A's and Part D's searches and
+    runs, Part D's warm-ups, the logs, the lock, the check and the ignition temperatures). One bad name refuses the
+    whole zip and leaves the repository and the extraction directory untouched. Catches: a path that climbs out, an
+    absolute path, a link, a file of the repository's own (the design, the code, Part A0's records, the predictions)
+    replaced or added through the zip, a name checked only after another file was written."""
+    import stage18_merge as MG
+    bad = ["/etc/passwd", "../outside.jsonl", "results/../../outside.jsonl", "C:/Users/x/results/stage18_tign.json",
+           "results\\stage18_runs\\parta\\srch_w1.jsonl", "results/stage18_design.json",
+           "results/stage18_runs/a0/srch_w1.jsonl", "src/stage18_fit.py", "predictions_stage18.md",
+           "results/stage18_runs/parta/srch_w1.jsonl.exe", "results/stage18_runs/parta/sub/srch_w1.jsonl",
+           "results/stage18_runs/partd/", "manuscript/registry.csv", "results/stage18_scorecard.json",
+           "results/stage18_runs/parta/thr_w1.jsonl", "results/stage18_logs/notes.txt"]
+    for name in bad:
+        tmp = tempfile.mkdtemp(prefix="s18merge_")
+        z = _mg_zip(os.path.join(tmp, "laptop.zip"), dict(_MG_GOOD, **{name: b"x\n"}))
+        repo, into = os.path.join(tmp, "repo"), os.path.join(tmp, "extracted")
+        try:
+            MG.merge(z, repo, into)
+        except ValueError as e:
+            assert repr(name) in str(e), (name, e)
+        else:
+            raise AssertionError("a zip holding %r was merged" % name)
+        assert not os.path.exists(repo) and not os.path.exists(into), name
+    tmp = tempfile.mkdtemp(prefix="s18merge_")
+    link = "results/stage18_laptop_check.json"
+    z = _mg_zip(os.path.join(tmp, "laptop.zip"), _MG_GOOD, links=(link,))
+    try:
+        MG.merge(z, os.path.join(tmp, "repo"), os.path.join(tmp, "extracted"))
+    except ValueError as e:
+        assert link in str(e) and "link" in str(e), e
+    else:
+        raise AssertionError("a zip holding a link was merged")
+    assert not os.path.exists(os.path.join(tmp, "repo"))
+    # the same name twice (a zip may hold it so; the second would replace the first)
+    import zipfile
+    z = os.path.join(tmp, "twice.zip")
+    with zipfile.ZipFile(z, "w") as zf:
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            zf.writestr("results/stage18_tign.json", b"one")
+            zf.writestr("results/stage18_tign.json", b"two")
+    try:
+        MG.merge(z, os.path.join(tmp, "repo"), os.path.join(tmp, "extracted"))
+    except ValueError as e:
+        assert "twice" in str(e), e
+    else:
+        raise AssertionError("a zip holding a name twice was merged")
+    assert MG.problems([]) == ["the zip holds no file"]
+    # a zip whose files would unpack to more than the limit is refused before anything is written
+    saved = MG.MAX_BYTES
+    try:
+        MG.MAX_BYTES = sum(len(v) for v in _MG_GOOD.values()) - 1
+        z = _mg_zip(os.path.join(tmp, "large.zip"), _MG_GOOD)
+        try:
+            MG.merge(z, os.path.join(tmp, "repo"), os.path.join(tmp, "extracted"))
+        except ValueError as e:
+            assert "more than" in str(e), e
+        else:
+            raise AssertionError("a zip larger than the limit was merged")
+        assert not os.path.exists(os.path.join(tmp, "repo"))
+    finally:
+        MG.MAX_BYTES = saved
+    ok("the merge refuses a zip with a name that is not one of the laptop's files")
+
+
+def test_merge_replaces_nothing_and_extracts_only_into_an_empty_directory():
+    """No file of the zip may be in the repository already, and the extraction directory must be new or empty: where
+    either fails nothing is written at all. Catches: a record already in the repository replaced by the zip's, the
+    files before the one already there copied in before the refusal, an extraction on top of an earlier one."""
+    import stage18_merge as MG
+    tmp = tempfile.mkdtemp(prefix="s18merge_")
+    z = _mg_zip(os.path.join(tmp, "laptop.zip"), _MG_GOOD)
+    repo, into = os.path.join(tmp, "repo"), os.path.join(tmp, "extracted")
+    there = os.path.join(repo, "results", "stage18_tign.json")
+    os.makedirs(os.path.dirname(there))
+    open(there, "w").write("already here\n")
+    try:
+        MG.merge(z, repo, into)
+    except FileExistsError as e:
+        assert "stage18_tign.json" in str(e), e
+    else:
+        raise AssertionError("a file already in the repository was replaced")
+    assert _mg_tree(repo) == {"results/stage18_tign.json": b"already here\n"} and not os.path.exists(into)
+    os.remove(there)
+    os.makedirs(into)
+    open(os.path.join(into, "left_over.txt"), "w").write("x")
+    try:
+        MG.merge(z, repo, into)
+    except FileExistsError as e:
+        assert "empty" in str(e), e
+    else:
+        raise AssertionError("the zip was extracted into a directory that held a file")
+    assert _mg_tree(repo) == {} and _mg_tree(into) == {"left_over.txt": b"x"}
+    os.remove(os.path.join(into, "left_over.txt"))
+    rec = MG.merge(z, repo, into)                      # an empty directory that exists is taken
+    assert len(rec["files"]) == len(_MG_GOOD) and _mg_tree(repo) == _MG_GOOD
+    ok("the merge replaces nothing and extracts only into an empty directory")
+
+
+# ------------------------------------------------------------------------------------------------ the analysis
+def _an_design(n, tests):
+    """A made-up design of n joint draws: K, R and each test's own contact."""
+    return {"draws": [{"i": i, "kin": [3 + i, 40 + i, 400 + i], "k_r": 1.0 + 0.1 * i, "k_z": 25.0 + i,
+                       "c_roll": 900.0 + 7.0 * i, "h_c": {t: 700.0 + 50.0 * i + 13.0 * k for k, t in enumerate(tests)}}
+                      for i in range(n)]}
+
+
+def _an_search(design, i, t, rec, hour=1):
+    return dict(rec, i=i, test=t, draw=RUN.draw_of(design, i, t), finished_utc="2026-12-13T%02d:00:00Z" % hour)
+
+
+def _an_run(i, t, hour, host="vm", wall=3600.0):
+    return {"label": "partA_%d" % i, "test": t, "machine": {"host": host}, "out": {"wall_s": wall},
+            "finished_utc": "2026-12-13T%02d:00:00Z" % hour}
+
+
+def test_analysis_joint_draws_are_those_the_count_keeps_each_at_the_designs_draw():
+    """The joint draws that enter Stage 18's statistics are those the count keeps (`stage18_run.count`: from the
+    design's first onward, complete with all their tests no later than the run that took the cost past the limit),
+    and each of their records must be at the design's draw, compared by value as Stage 17's were (D207 (2)): the
+    same kinetic columns, every other value within a relative 1e-12. Made-up records of three joint draws of two
+    tests, one hour a run: under a limit never passed all three are kept; under 3.5 hours two are kept and the two
+    searches of the third are counted beside them, not dropped silently; a record whose conductivity differs from
+    the design's by one part in 1e9, or whose kinetic column differs, is refused by name; one that differs in the
+    last bit is taken. Catches: a joint draw kept past the limit, records read without their draws being compared,
+    the draws compared by the hash of their values, a search beyond the kept draws passed over without a count."""
+    import stage18_analysis as AN
+    tests = [_PB1, _PB2]
+    des = _an_design(3, tests)
+    S = {(i, t): _an_search(des, i, t, _pb_rec(_pb_thr(5000.0 + i)), hour=1 + 2 * i + k)
+         for i in range(3) for k, t in enumerate(tests)}
+    runs = [_an_run(i, t, 1 + 2 * i + k) for i in range(3) for k, t in enumerate(tests)]
+    J = AN.joint_draws(S, runs, des, 3, tests, limit_h=200.0)
+    assert J["kept_n"] == 3 and J["asked_n"] == 3 and J["searches_beyond_the_kept"] == 0, J["count"]
+    assert [d[_PB2]["threshold"]["E_J"] for d in J["D"]] == [5000.0, 5001.0, 5002.0]
+    assert J["count"]["passed_at"] is None and abs(J["count"]["counted_h"] - 6.0) < 1e-12
+    J = AN.joint_draws(S, runs, des, 3, tests, limit_h=3.5)
+    assert J["kept_n"] == 2 and len(J["D"]) == 2 and J["searches_beyond_the_kept"] == 2, J["count"]
+    assert J["searches_recorded"] == 6
+    off = dict(S)
+    off[(1, _PB2)] = dict(S[(1, _PB2)], draw=dict(S[(1, _PB2)]["draw"], k_r=1.1 * (1.0 + 1e-9)))
+    try:
+        AN.joint_draws(off, runs, des, 3, tests, limit_h=200.0)
+    except RuntimeError as e:
+        assert "joint draw 1" in str(e) and _PB2 in str(e), e
+    else:
+        raise AssertionError("a record that is not at the design's draw was taken")
+    off[(1, _PB2)] = dict(S[(1, _PB2)], draw=dict(S[(1, _PB2)]["draw"], kin=[4, 41, 402]))
+    try:
+        AN.joint_draws(off, runs, des, 3, tests, limit_h=200.0)
+    except RuntimeError as e:
+        assert "joint draw 1" in str(e), e
+    else:
+        raise AssertionError("a record at other kinetics was taken")
+    bit = dict(S)
+    bit[(1, _PB2)] = dict(S[(1, _PB2)], draw=dict(S[(1, _PB2)]["draw"], k_r=float(np.nextafter(1.1, 2.0))))
+    assert AN.joint_draws(bit, runs, des, 3, tests, limit_h=200.0)["kept_n"] == 3
+    # a record beyond the kept draws is not compared: it enters nothing
+    far = dict(S)
+    far[(2, _PB1)] = dict(S[(2, _PB1)], draw=dict(S[(2, _PB1)]["draw"], k_z=99.0))
+    assert AN.joint_draws(far, runs, des, 3, tests, limit_h=3.5)["kept_n"] == 2
+    ok("the analysis takes the joint draws the count keeps, each at the design's draw")
+
+
+def test_analysis_counts_of_p10_over_part_as_searches_by_hand():
+    """P10's counts over Part A: the searches of the kept joint draws that failed (the threshold's part or the
+    need's, a search counted once), those that ended without a threshold's bracket (zero, above or failed) over all
+    of them, and, over the propagated tests' searches, those that ended without a need's bracket (not monotone,
+    unfinished, zero, above or failed). Four made-up joint draws of three tests, two of which propagated: one
+    threshold at zero and one failed among twelve; of the eight searches of the propagated tests one need is not
+    monotone, one failed after a bracketed threshold, and one failed with its threshold: three without a need's
+    bracket, two failed searches in all. Catches: a failed need not counted as a failed search, a failed search
+    counted twice, the needs' fraction taken over all the searches, a threshold at zero counted as bracketed."""
+    import stage18_analysis as AN
+    order = [_PB1, _PB2, _PB3]
+    D = [_pb_three() for _ in range(4)]
+    D[0][_PB3] = _pb_rec(_pb_thr(0.0, "zero"))
+    D[1][_PB1] = {"propagated": True, "threshold": _pb_thr(0.0, "failed"), "need": {"status": "failed"}}
+    D[2][_PB2] = {"propagated": True, "threshold": _pb_thr(4890.0), "need": {"status": "not_monotone"}}
+    D[3][_PB2] = {"propagated": True, "threshold": _pb_thr(4890.0), "need": {"status": "failed"}}
+    c = AN.p10_part_a(D, order)
+    assert c["searches"] == 12 and c["failed"] == 2 and c["without_a_thresholds_bracket"] == 2, c
+    assert c["searches_of_propagated_tests"] == 8 and c["without_a_needs_bracket"] == 3, c
+    assert abs(c["fraction_without_a_thresholds_bracket"] - 2 / 12) < 1e-15
+    assert abs(c["fraction_without_a_needs_bracket"] - 3 / 8) < 1e-15
+    assert c["endings"]["threshold"] == {"bracket": 10, "zero": 1, "failed": 1}, c["endings"]
+    assert c["endings"]["need"] == {"bracket": 5, "failed": 2, "not_monotone": 1}, c["endings"]
+    ok("the analysis counts P10's searches of Part A by hand")
+
+
+def test_analysis_inputs_of_the_joint_draws_are_the_designs_and_the_laptops_table():
+    """What Part B item 4 weighs, over the joint draws that enter and in their order: k_r, k_z and c_roll of the
+    design, the ignition temperature of each draw's kinetics from the laptop's table, and each test's own contact in
+    the logarithm. The table's rows must be the design's draws, one each in order with the same three kinetic
+    indices; a draw whose kinetics have no ignition temperature keeps a gap (None). Without the table the ignition
+    temperature is absent and said to be. Catches: the table's rows taken out of order or at other kinetics, the
+    contact not in the logarithm or another test's, more draws taken than entered."""
+    import stage18_analysis as AN
+    tests = [_PB1, _PB2]
+    des = _an_design(4, tests)
+    tign = {"rows": [{"i": i, "kin": [3 + i, 40 + i, 400 + i], "T_ign_C": [210.0, None, 221.5, 230.0][i]}
+                     for i in range(4)]}
+    out = AN.inputs_of(des, 3, tign, tests)
+    assert out["inputs"]["k_r"] == [1.0, 1.1, 1.2] and out["inputs"]["k_z"] == [25.0, 26.0, 27.0], out["inputs"]
+    assert out["inputs"]["c_roll"] == [900.0, 907.0, 914.0] and out["inputs"]["T_ign_C"] == [210.0, None, 221.5]
+    assert out["lnh"][_PB1] == [math.log(700.0), math.log(750.0), math.log(800.0)], out["lnh"]
+    assert out["lnh"][_PB2] == [math.log(713.0), math.log(763.0), math.log(813.0)] and list(out["lnh"]) == tests
+    assert out["ignition_temperature"] == "the laptop's table" and out["draws"] == 3
+    for bad in ([dict(tign["rows"][0], kin=[3, 40, 401])] + tign["rows"][1:],
+                [tign["rows"][1], tign["rows"][0]] + tign["rows"][2:], tign["rows"][:2]):
+        try:
+            AN.inputs_of(des, 3, {"rows": bad}, tests)
+        except RuntimeError as e:
+            assert "ignition" in str(e), e
+        else:
+            raise AssertionError("a table that is not the design's draws was taken")
+    none = AN.inputs_of(des, 3, None, tests)
+    assert sorted(none["inputs"]) == ["c_roll", "k_r", "k_z"] and "not" in none["ignition_temperature"], none
+    ok("the analysis takes item 4's inputs from the design and the laptop's table")
+
+
+def test_analysis_item4_moves_an_input_with_a_gap_over_the_draws_that_have_it():
+    """Part B item 4 as the file holds it: `stage18_partb.item4` on the inputs with a value at every draw, and, for
+    an input with a gap, the same function over the draws that have it, the gaps counted. By hand, with the weights
+    1, 1, 2 and, contradicted, 0 of the weights' own test: k_r 1, 2, 3, 4 moves by -0.193649 as there; an ignition
+    temperature 10, none, 30, 40 has, over its three draws, the unweighted mean 26.667 and standard deviation
+    15.275 and the weighted mean (10 + 60)/3 = 23.333: a move of -0.218218; under the raw likelihood's weights 3,
+    1, 1, 0 its weighted mean is (30 + 30)/4 = 15: a move of -0.763763; the effective number and the contacts are
+    those of all four draws. Catches: a gap entered as zero, the gap's draw dropped from the other inputs too, the
+    gaps not counted, the raw weights' move of the input with a gap taken from the registered weights."""
+    import stage18_analysis as AN
+    D = [_pb_draw("fit", 5000.0, 0.2, lw=0.0, i=0), _pb_draw("fit", 5100.0, 0.2, lw=0.0, i=1),
+         _pb_draw("fit", 5200.0, 0.2, lw=math.log(2.0), i=2), _pb_draw("contradicted", i=3, by=["x"])]
+    for d, raw in zip(D, (math.log(3.0), 0.0, 0.0, None)):
+        d["fit"]["loglik"] = raw
+    inp = {"inputs": {"k_r": [1.0, 2.0, 3.0, 4.0], "T_ign_C": [10.0, None, 30.0, 40.0]},
+           "lnh": {"M50_PT_Exp1": [0.0, 0.0, 1.0, 5.0], "M50_PT_Exp2": [4.0, 3.0, 2.0, 1.0]}}
+    out = AN.item4(D, inp)
+    assert abs(out["ess_fraction"] - 2.0 / 3.0) < 1e-12 and out["completed"] == 4, out
+    assert abs(out["moves"]["k_r"] + 0.25 / 1.2909944487) < 1e-9, out["moves"]
+    sd = float(np.std([10.0, 30.0, 40.0], ddof=1))
+    assert abs(out["moves"]["T_ign_C"] - (70.0 / 3.0 - 80.0 / 3.0) / sd) < 1e-12, out["moves"]
+    assert abs(out["moves"]["T_ign_C"] + 0.218218) < 5e-7
+    assert out["without_a_value"] == {"k_r": 0, "T_ign_C": 1}, out["without_a_value"]
+    assert abs(out["raw"]["moves"]["T_ign_C"] - (15.0 - 80.0 / 3.0) / sd) < 1e-9, out["raw"]["moves"]
+    assert abs(out["raw"]["moves"]["T_ign_C"] + 0.763763) < 5e-7 and abs(out["raw"]["ess"] - 25.0 / 11.0) < 1e-12
+    assert abs(out["raw"]["moves"]["k_r"] + 0.9 / 1.2909944487) < 1e-9, out["raw"]["moves"]
+    assert out["largest_contact_move"]["test"] == "M50_PT_Exp1"
+    whole = AN.item4(D, {"inputs": {"k_r": [1.0, 2.0, 3.0, 4.0]}, "lnh": inp["lnh"]})
+    assert whole["moves"] == {"k_r": out["moves"]["k_r"]} and whole["without_a_value"] == {"k_r": 0}
+    ok("the analysis moves an input with a gap over the draws that have it")
+
+
+def _an_set(n):
+    """n made-up joint draws of the nominal set's five tests, the fits differing from draw to draw, with the
+    nominal draw's records, the archive and a design."""
+    PT1, PT2, PT4, ST3 = "M50_PT_Exp1", "M50_PT_Exp2", "M50_PT_Exp4", "M50_ST_Exp3"
+    order, nominal, arch = _pb_nominal_set()
+    D = []
+    for i in range(n):
+        f, g = 1.0 + 0.02 * i, 250.0 * (i % 2)
+        D.append({PT1: _pb_rec(_pb_thr(5040.0 * f + 300.0 * (i % 3))), PT2: _pb_rec(_pb_thr(5020.0 * f)),
+                  PT4: _pb_rec(_pb_thr(4800.0 * f), _pb_need(5000.0 * f, 5100.0 * f)),
+                  _PB1: _pb_rec(_pb_thr(4960.0), _pb_need(4900.0 + g, 5030.0 + g)),
+                  ST3: _pb_rec(_pb_thr(4990.0 * f), _pb_need(5010.0 * f, 5090.0 * f))})
+    des = _an_design(n, order)
+    for i, d in enumerate(des["draws"]):       # each test's contact its own: no column a combination of the others
+        d["h_c"] = {t: 400.0 + 137.0 * (((3 + k) * i + 5 * k) % 11) + 29.0 * k for k, t in enumerate(order)}
+        d.update(k_r=1.0 + 0.1 * ((3 * i) % 8), k_z=25.0 + ((5 * i + 1) % 8), c_roll=900.0 + 7.0 * ((7 * i + 2) % 8))
+    return order, D, nominal, arch, des
+
+
+def test_analysis_part_b_is_each_items_function_on_the_joint_draws_in_order():
+    """Part B's file is put together from the functions that make each item, on the joint draws in the design's
+    order: each draw's record by `stage18_partb.one` with the three-dimensional ratios of the nominal draw (Part
+    A0's searches, not a joint draw's); item 1 and the combined interval over them; the replicates from the
+    registered stream; the curve at item 1's central values; leave-one-out against the archive's outcomes; the
+    weights against the design's inputs and contacts, each draw's own; the sensitivities against item 1's median
+    and spread, (h) on the contacts with a row a draw and a column a test, and (i) at the nominal draw. Over a
+    pool of workers the draws' records are those of one process, in the same order. Eight made-up joint draws of
+    five tests. Catches: the ratios taken from a joint draw, the draws out of order or one draw's record under
+    another's number, the contacts given to (h) with rows and columns exchanged or to the weights shifted by a
+    draw, the sensitivities' moves taken against another median, the outcomes not the archive's, the replicates
+    from another stream or another number of them."""
+    import stage18_analysis as AN
+    order, D, nominal, arch, des = _an_set(8)
+    tign = {"rows": [{"i": i, "kin": des["draws"][i]["kin"], "T_ign_C": 200.0 + 3.0 * i * i} for i in range(8)]}
+    out = AN.part_b(D, order, arch, nominal, des, tign, n_replicates=12, workers=4)
+    ratios = PA.item2(arch, nominal, order)
+    assert out["ratios"] == ratios and ratios != PA.item2(arch, D[3], order)
+    want = out["draws"]
+    assert [d["i"] for d in want] == list(range(8))
+    assert want[5] == PB.one(D[5], order, arch, ratios, i=5), "joint draw 5's record is not its own"
+    assert AN.per_draw(D[2:3], order, arch, ratios, workers=1) == [dict(want[2], i=0)], "one process, another record"
+    assert len({d["fit"]["mu"] for d in want}) > 4, "the made-up draws' fits do not differ"
+    i1 = PB.item1(want)
+    assert out["item1"] == i1 and out["n"] == 8 and out["tests"] == order and i1["with_an_estimate"] == 8
+    assert out["combined"] == PB.combined(want)
+    reps = PB.replicates(want, 12)
+    assert out["replicates"] == reps and reps["stream"] == [20261212, 2] and reps["n"] == 12
+    assert out["item2"] == PB.item2(want, reps, i1["mu_star"], i1["sigma_star"])
+    assert out["item2"]["curve"] == PB.curve(math.log(i1["median_J"]), i1["sigma"], PB.ENERGIES_J)
+    assert out["item3"] == PB.item3(want, order, [arch[t]["propagated"] for t in order])
+    assert out["item3"]["outcomes"] == [False, False, True, True, True]
+    inputs = {"T_ign_C": [200.0 + 3.0 * i * i for i in range(8)], "k_r": [1.0 + 0.1 * ((3 * i) % 8) for i in range(8)],
+              "k_z": [25.0 + ((5 * i + 1) % 8) for i in range(8)],
+              "c_roll": [900.0 + 7.0 * ((7 * i + 2) % 8) for i in range(8)]}
+    lnh = {t: [math.log(400.0 + 137.0 * (((3 + k) * i + 5 * k) % 11) + 29.0 * k) for i in range(8)]
+           for k, t in enumerate(order)}
+    i4 = PB.item4(want, inputs, lnh)
+    assert out["item4"]["moves"] == i4["moves"] and out["item4"]["contact_moves"] == i4["contact_moves"]
+    assert out["item4"]["ess_fraction"] == i4["ess_fraction"] and out["item4"]["raw"] == i4["raw"]
+    assert len({round(v, 9) for v in i4["moves"].values()}) == 4, i4["moves"]
+    assert len({round(v, 9) for v in i4["contact_moves"].values()}) == 5, i4["contact_moves"]
+    assert out["item4"]["ignition_temperature"] == "the laptop's table"
+    assert out["item4"]["without_a_value"] == {"T_ign_C": 0, "k_r": 0, "k_z": 0, "c_roll": 0}
+    med = PB.scales(arch, ratios, order)["ejected_median_J"]
+    i5 = PB.item5(want, i1["median_J"], i1["sigma"], med)
+    for k in i5:
+        assert out["item5"][k] == i5[k], k
+    L = [[math.log(400.0 + 137.0 * (((3 + k) * i + 5 * k) % 11) + 29.0 * k) for k in range(5)] for i in range(8)]
+    h = PB.sensitivity_h(want, L, order)
+    assert out["item5"]["h"] == h and h["move"] is not None and h["draws"] == 8, h
+    assert out["item5"]["i"] == PB.sensitivity_i(arch, nominal, order)
+    assert out["item5"]["i"]["tests"] == ["M50_PT_Exp4", "M50_ST_Exp3"] and out["ejected_median_J"] == med
+    ok("the analysis puts Part B together from each item's function on the joint draws in order")
+
+
+def test_analysis_part_a_file_is_the_kept_draws_two_items_and_the_counts():
+    """Part A's file from the laptop's lines: the searches keyed by joint draw and test, a line that repeats an
+    earlier one's ends counted and one that says otherwise refused; the joint draws the count keeps; item 1 over
+    them by `stage18_parta.item1`, item 2 from the nominal draw's searches (Part A0's, not a joint draw's) by
+    `stage18_parta.item2`, and P10's counts. Three made-up joint draws of two tests with one line twice. Catches:
+    a repeated line counted as another search, a line that contradicts an earlier one taken silently, item 2 taken
+    from a joint draw, item 1 over the draws asked for in place of those kept."""
+    import stage18_analysis as AN
+    tests = [_PB1, _PB2]
+    des = _an_design(3, tests)
+    recs = {(i, t): _pb_rec(_pb_thr(5000.0 + 40.0 * i + 7.0 * k), _pb_need(5100.0 + 50.0 * i, 5200.0 + 50.0 * i))
+            if t == _PB1 else _pb_rec(_pb_thr(5000.0 + 40.0 * i + 7.0 * k))
+            for i in range(3) for k, t in enumerate(tests)}
+    lines = [_an_search(des, i, t, recs[(i, t)], hour=1 + 2 * i + k) for i in range(3) for k, t in enumerate(tests)]
+    runs = [_an_run(i, t, 1 + 2 * i + k) for i in range(3) for k, t in enumerate(tests)]
+    arch = {_PB1: _pa_archive(True, d3_need=1.02 * 5150.0), _PB2: _pa_archive(False)}
+    nominal = {_PB1: _pb_rec(_pb_thr(4800.0), _pb_need(5100.0, 5200.0)), _PB2: _pb_rec(_pb_thr(5020.0))}
+    out, D = AN.part_a(lines + [dict(lines[2])], runs, des, 3, arch, nominal, tests, limit_h=3.5)
+    assert out["asked_n"] == 3 and out["kept_n"] == 2 and len(D) == 2, out["count"]
+    assert out["searches_recorded"] == 6 and out["repeated_lines"] == 1 and out["searches_beyond_the_kept"] == 2
+    assert out["item1"] == PA.item1(D, tests) and out["item1"]["tests"][_PB1]["need"]["n"] == 2, out["item1"]
+    assert out["item2"] == PA.item2(arch, nominal, tests) != PA.item2(arch, D[1], tests)
+    assert abs(out["item2"]["tests"][_PB1]["ratio"] - 1.02) < 1e-12, out["item2"]
+    assert out["p10"] == AN.p10_part_a(D, tests) and out["p10"]["searches"] == 4 and out["tests"] == tests
+    other = dict(lines[2], threshold=_pb_thr(5999.0))
+    try:
+        AN.part_a(lines + [other], runs, des, 3, arch, nominal, tests, limit_h=3.5)
+    except RuntimeError as e:
+        assert "two lines" in str(e) and _PB1 in str(e), e
+    else:
+        raise AssertionError("a line that contradicts an earlier one was taken")
+    ok("the analysis makes Part A's file from the kept draws, the two items and the counts")
+
+
+def _an_samples(seed, n=40):
+    """Made-up thresholds of one test at Stage 17's five samples, n rows, about 7 kJ."""
+    rng = np.random.default_rng(seed)
+    k, r, c = (rng.normal(0.0, 0.08, 2 * n).reshape(2, n) for _ in range(3))
+    f = lambda a, b, d: 7000.0 * np.exp(a + 1.4 * b + 0.6 * d + 0.5 * a * b)
+    return {"A": f(k[0], r[0], c[0]), "B": f(k[1], r[1], c[1]), "AK": f(k[1], r[0], c[0]),
+            "AR": f(k[0], r[1], c[0]), "AC": f(k[0], r[0], c[1])}
+
+
+def test_analysis_part_c_intervals_are_the_replicates_with_one_bootstrap_of_the_rows_each():
+    """Part C: each pair's items at the central values by `stage18_partc.pair`, and each statistic's interval the
+    2.5 and 97.5 percentiles over Part B's replicates, each replicate with its own (mu_b, sigma_b) and one
+    bootstrap of the rows from the stream [20261212, 3]: the same rows in all five samples and in both pairs, the
+    replicates in order. Two made-up pairs of 40 rows and five replicates, the recipe followed by hand. Catches:
+    the rows drawn apart for each sample or each pair, another stream, the rows not resampled, the replicates'
+    values not used, other percentiles, the central values taken from a replicate."""
+    import stage18_analysis as AN
+    S = {"M50_PT_Exp4": _an_samples(1), "M50_ST_Exp3": _an_samples(2)}
+    S["M50_ST_Exp3"] = {k: 1.4 * v for k, v in S["M50_ST_Exp3"].items()}
+    reps = {"mu": [8.60, 8.66, 8.70, 8.55, 8.63], "sigma": [0.22, 0.30, 0.26, 0.35, 0.18]}
+    out = AN.part_c(S, 8.64, 0.26, reps)
+    rng = np.random.default_rng([20261212, 3])
+    rows = [rng.integers(0, 40, size=40) for _ in range(5)]
+    for t in S:
+        c = PC.pair(S[t], 8.64, 0.26)
+        assert out[t]["central"] == c and out[t]["replicates"] == 5 and out[t]["rows"] == 40
+        st = out[t]["statistics"]
+        assert st["P"]["value"] == c["P"] and st["margin.D"]["value"] == c["margin"]["D"]
+        assert st["margin.first_order.R"]["value"] == c["margin"]["first_order"][1]
+        assert st["margin.total.C"]["value"] == c["margin"]["total"][2]
+        assert st["outcome.first_order.K"]["value"] == c["outcome"]["first_order"][0]
+        assert st["outcome.total.R"]["value"] == c["outcome"]["total"][1]
+        assert st["outcome.D_first_order"]["value"] == c["outcome"]["D_first_order"]
+        assert st["outcome.D_total"]["value"] == c["outcome"]["D_total"]
+        assert st["left.within_1_kJ"]["value"] == c["left"]["within_1_kJ"]
+        assert len(st) == 1 + 1 + 6 + 2 + 6 + 3, sorted(st)
+        b = [PC.pair({k: np.asarray(v)[rows[j]] for k, v in S[t].items()}, reps["mu"][j], reps["sigma"][j])
+             for j in range(5)]
+        for name, get in (("P", lambda x: x["P"]), ("margin.D", lambda x: x["margin"]["D"]),
+                          ("margin.total.K", lambda x: x["margin"]["total"][0]),
+                          ("outcome.first_order.C", lambda x: x["outcome"]["first_order"][2]),
+                          ("left.within_a_factor_of_1.5", lambda x: x["left"]["within_a_factor_of_1.5"])):
+            lo, hi = np.percentile([get(x) for x in b], [2.5, 97.5])
+            assert st[name]["interval"] == [float(lo), float(hi)], (t, name, st[name], lo, hi)
+            assert st[name]["not_a_number"] == 0 and lo < hi
+    assert out["M50_PT_Exp4"]["statistics"]["P"]["interval"] != out["M50_ST_Exp3"]["statistics"]["P"]["interval"]
+    ok("the analysis takes Part C's intervals over the replicates, one bootstrap of the rows each")
+
+
+def test_analysis_dependence_of_the_fitted_median_on_the_threshold_by_hand():
+    """Beside Part C's independence: over the joint draws with an estimate, Spearman's rank correlation of mu_j
+    with ln EX of a test at the same draw, and the standard deviation of mu_j - ln EX beside that of ln EX. Five
+    made-up draws with an estimate, mu 8.0, 8.2, 8.1, 8.4, 8.3 against thresholds exp(9.0), exp(9.3), exp(9.1),
+    exp(9.2), exp(9.4): ranks 1 3 2 5 4 against 1 4 2 3 5, sum of squared differences 6, rho = 1 - 36/120 = 0.7;
+    a sixth draw, contradicted, enters nothing. A threshold above every energy is ranked highest and one of zero
+    lowest, and both are left out of the standard deviations and counted; a failed one is left out of both.
+    Catches: a draw without an estimate entered, Pearson's correlation in place of the ranks, the standard
+    deviation of ln EX with the divisor n, a threshold above entered as a number."""
+    import stage18_analysis as AN
+    mu = [8.0, 8.2, 8.1, 8.4, 8.3]
+    ex = [math.exp(x) for x in (9.0, 9.3, 9.1, 9.2, 9.4)]
+    D = [dict(_pb_draw("fit", math.exp(m), 0.2, i=i), EX_J={"T": e, "U": 2.0 * e}) for i, (m, e) in enumerate(zip(mu, ex))]
+    D.append(dict(_pb_draw("contradicted", i=5, by=["x"]), EX_J={"T": math.exp(12.0), "U": 1.0}))
+    out = AN.dependence(D, ["T"])
+    assert list(out) == ["T"] and out["T"]["draws"] == 5 and abs(out["T"]["rank_correlation"] - 0.7) < 1e-12, out
+    d = [m - math.log(e) for m, e in zip(mu, ex)]
+    assert abs(out["T"]["sd_of_mu_less_ln_EX"] - float(np.std(d, ddof=1))) < 1e-12
+    assert abs(out["T"]["sd_of_ln_EX"] - float(np.std([9.0, 9.3, 9.1, 9.2, 9.4], ddof=1))) < 1e-12
+    assert abs(out["T"]["sd_of_ln_EX"] - 0.158113883) < 1e-8 and out["T"]["without_a_bracket"] == 0
+    D[1]["EX_J"]["T"] = math.inf
+    D[4]["EX_J"]["T"] = None
+    D.append(dict(_pb_draw("fit", math.exp(7.9), 0.2, i=6), EX_J={"T": 0.0}))
+    out = AN.dependence(D, ["T"])["T"]         # five ranked: mu 8.0 8.2 8.1 8.4 7.9 against 9.0 inf 9.1 9.2 zero
+    # ranks of mu: 2 4 3 5 1; of EX: 2 5 3 4 1; d^2 = 0 1 0 1 0; rho = 1 - 12/120 = 0.9
+    assert out["draws"] == 5 and abs(out["rank_correlation"] - 0.9) < 1e-12, out
+    assert out["without_a_bracket"] == 2 and out["failed"] == 1 and out["draws_in_the_standard_deviations"] == 3
+    assert abs(out["sd_of_ln_EX"] - float(np.std([9.0, 9.1, 9.2], ddof=1))) < 1e-12
+    ok("the analysis reads how the fitted median goes with the threshold at the same draw, by hand")
+
+
+# ------------------------------------------------------------------------------------------------ the analysis of Part D
+import stage17_analysis as SA17            # noqa: E402
+import stage17_parta as PA17               # noqa: E402
+import stage17_partb as PB17               # noqa: E402
+import stage17_shares as SH17              # noqa: E402
+
+_AD_TESTS = ("M50_PT_Exp4", "M50_ST_Exp3")
+_AD_SAMPLES = ("A", "B", "AK", "AR", "AC")
+_AD_HOSTS = {"vm": 1.0, "LAPTOP-L491N5O5": 1.40}
+
+
+def _ad_part17(n=3):
+    """A made-up Part A of Stage 17, n rows a sample in its two tests: each unit's draw, its EX and its E2."""
+    out = {}
+    for a, t in enumerate(_AD_TESTS):
+        S = {}
+        for b, s in enumerate(_AD_SAMPLES):
+            S[s] = {"draws": [{"kin": [a, b, i], "k_r": 1.0 + 0.1 * i + 0.01 * b, "h_c": 500.0 + 10.0 * i + b + 100.0 * a}
+                              for i in range(n)],
+                    "EX": np.array([6000.0 + 1000.0 * a + 100.0 * b + 10.0 * i for i in range(n)]),
+                    "EX_status": ["bracket"] * n,
+                    "E2": np.array([4000.0 + 10.0 * i for i in range(n)]), "E2_status": ["bracket"] * n,
+                    "complete": True}
+        out[t] = {"test": t, "n": n, "samples": S}
+    return out
+
+
+def _ad_line(P, model, t, s, i, status="bracket", E=5000.0):
+    e = E if status == "bracket" else (0.0 if status == "zero" else None)
+    return {"model": model, "test": t, "sample": s, "i": i, "draw": dict(P[t]["samples"][s]["draws"][i]),
+            "draw_key": "%s-%s-%d" % (t, s, i), "status": status, "E_J": e,
+            "lo_J": None if e is None else e - 10.0, "hi_J": None if e is None else e + 10.0, "n_runs": 2}
+
+
+def _ad_all(P, endings=None):
+    """Every unit's line of both models, each ending a bracket but those named in endings {(model, test, sample, row):
+    status}."""
+    endings = endings or {}
+    return [_ad_line(P, m, t, s, i, endings.get((m, t, s, i), "bracket"), 5000.0 + 7.0 * i)
+            for m in ("E1", "E1c") for t in _AD_TESTS for s in _AD_SAMPLES for i in range(P[t]["n"])]
+
+
+def test_analysis_cheap_thresholds_are_part_ds_records_each_at_stage_17s_draw():
+    """Part D's thresholds as arrays by model, test and sample in Stage 17's order: each record at its own row, a
+    unit not yet searched not a number with no status, an ending without a value not a number; each record's draw
+    must be the draw of Stage 17's unit, compared by value. A line that repeats an earlier one is counted; one that
+    says otherwise, a record at another draw and a record of what is not one of Part D's units are errors.
+    Catches: a record put at another row, a record whose draw is not Stage 17's taken, an ending without a value
+    entered as a number, a second line that says otherwise passed over, a model that is not one of the two taken,
+    the searches expected counted for one model."""
+    import stage18_analysis as AN
+    P = _ad_part17(3)
+    T, U = _AD_TESTS
+    L = [_ad_line(P, "E1", T, "A", 0, E=5100.0), _ad_line(P, "E1", T, "A", 2, E=5300.0),
+         _ad_line(P, "E1c", U, "AR", 1, "above"), _ad_line(P, "E1c", U, "AK", 0, "zero"),
+         _ad_line(P, "E1", U, "B", 1, "failed")]
+    L.append(dict(L[0]))                                  # the same line twice
+    C = AN.cheap_thresholds(L, P)
+    V = C["values"]
+    assert sorted(V) == ["E1", "E1c"] and sorted(V["E1"]) == sorted(_AD_TESTS) and list(V["E1"][T]) == list(_AD_SAMPLES)
+    a = V["E1"][T]["A"]
+    assert a["status"] == ["bracket", None, "bracket"] and a["E"][0] == 5100.0 and math.isnan(a["E"][1]), a
+    assert a["E"][2] == 5300.0 and V["E1c"][T]["A"]["status"] == [None] * 3
+    r = V["E1c"][U]["AR"]
+    assert r["status"] == [None, "above", None] and math.isnan(r["E"][1])
+    assert V["E1c"][U]["AK"]["status"][0] == "zero" and V["E1"][U]["B"]["status"][1] == "failed"
+    assert math.isnan(V["E1"][U]["B"]["E"][1])
+    assert C["recorded"] == 5 and C["repeated_lines"] == 1 and C["expected"] == 60 and C["complete"] is False, C
+    full = AN.cheap_thresholds(_ad_all(P), P)
+    assert full["recorded"] == 60 and full["complete"] is True and full["values"]["E1c"][U]["AC"]["E"][2] == 5014.0
+    bad = _ad_line(P, "E1", T, "B", 1)
+    bad["draw"]["k_r"] *= 1.001
+    for lines, word in (([bad], "draw"), ([L[0], dict(L[0], E_J=5200.0)], "different"),
+                        ([dict(L[0], model="E2")], "unit"), ([dict(L[0], test="M50_PP_Exp1")], "unit"),
+                        ([dict(L[0], sample="AB")], "unit"), ([dict(L[0], i=3)], "unit")):
+        try:
+            AN.cheap_thresholds(lines, P)
+        except RuntimeError as e:
+            assert word in str(e), e
+        else:
+            raise AssertionError("taken: %s" % word)
+    ok("the analysis reads Part D's thresholds at Stage 17's draws and refuses a record that is not one of them")
+
+
+def test_analysis_counts_of_p10_over_part_ds_searches_by_hand():
+    """P10's count over Part D: the searches that failed, and those that ended without a bracket (a zero, an above
+    and a failed one alike) as a fraction of the searches expected, which is given only where every one is
+    recorded. Forty made-up searches with one failed, two at zero and one above: 1 failed, 4 without a bracket,
+    0.1; with one bracket's line missing the fraction over the expected is not given, and 4/39 of the recorded is.
+    Catches: a failed search not counted among those without a bracket, the fraction given of an incomplete
+    part, a zero counted as a bracket."""
+    import stage18_analysis as AN
+    P = _ad_part17(2)
+    T, U = _AD_TESTS
+    E = {("E1", T, "A", 0): "failed", ("E1", U, "AK", 1): "zero", ("E1c", T, "B", 0): "zero", ("E1c", U, "AC", 1): "above"}
+    L = _ad_all(P, E)
+    out = AN.p10_part_d(AN.cheap_thresholds(L, P))
+    assert out["searches_expected"] == 40 and out["searches"] == 40 and out["complete"] is True, out
+    assert out["failed"] == 1 and out["without_a_bracket"] == 4 and abs(out["fraction_without_a_bracket"] - 0.1) < 1e-15
+    assert out["endings"]["E1"][T] == {"failed": 1, "bracket": 9} and out["endings"]["E1c"][U] == {"bracket": 9, "above": 1}
+    assert out["endings"]["E1"][U] == {"bracket": 9, "zero": 1}
+    less = [r for r in L if not (r["model"] == "E1" and r["test"] == T and r["sample"] == "B" and r["i"] == 1)]
+    out = AN.p10_part_d(AN.cheap_thresholds(less, P))
+    assert out["searches"] == 39 and out["complete"] is False and out["fraction_without_a_bracket"] is None
+    assert out["without_a_bracket"] == 4 and abs(out["fraction_of_the_recorded_without_a_bracket"] - 4 / 39) < 1e-15
+    ok("the analysis counts Part D's failed searches and those without a bracket, by hand")
+
+
+def _ad_run(model, t, key, wall, host="LAPTOP-L491N5O5"):
+    return {"model": model, "test": t, "draw_key": key, "out": {"wall_s": wall}, "machine": {"host": host}}
+
+
+def test_analysis_cost_of_one_threshold_is_its_runs_seconds_over_the_pool_on_the_vms_count():
+    """Part D item 1: a search's time is the sum of its runs' wall times in the run logs, each divided by its
+    machine's ratio (the laptop's 1.40, D203 (5)); the cost of one threshold is the mean over the pool's searches,
+    A's and B's, whatever their ending, and EX's is the same mean from Stage 17's logs. By hand: a cheap model's
+    two pool searches of 7 + 14 and 2.8 laptop seconds are 15 and 2 s, mean 8.5 s; EX's two of 280 laptop seconds
+    with 100 on this machine, and of 140 laptop seconds, are 300 and 100 s, mean 200 s; the share is 0.0425.
+    Catches: the laptop's seconds counted whole, a search outside the pool entered, a run of another model or test
+    summed in, a search without a run in the logs passed over, a machine without a ratio counted as this one."""
+    import stage18_analysis as AN
+    T, U = _AD_TESTS
+    runs18 = [_ad_run("E1", T, "k0", 7.0), _ad_run("E1", T, "k0", 14.0), _ad_run("E1", T, "k1", 2.8),
+              _ad_run("E1", T, "k9", 140.0), _ad_run("E1c", T, "k0", 70.0), _ad_run("E1", U, "k0", 700.0)]
+    sec = AN.search_seconds(runs18, _AD_HOSTS)
+    assert abs(sec[("E1", T, "k0")]["s"] - 15.0) < 1e-12 and sec[("E1", T, "k0")]["runs"] == 2, sec
+    assert abs(sec[("E1", T, "k1")]["s"] - 2.0) < 1e-12 and abs(sec[("E1c", T, "k0")]["s"] - 50.0) < 1e-12
+    S = {("E1", T, "A", 0): {"draw_key": "k0", "n_runs": 2}, ("E1", T, "B", 0): {"draw_key": "k1", "n_runs": 1},
+         ("E1", T, "AK", 0): {"draw_key": "k9", "n_runs": 1}, ("E1c", T, "A", 0): {"draw_key": "k0", "n_runs": 3},
+         ("E1", U, "A", 0): {"draw_key": "k0", "n_runs": 1}}
+    c = AN.pool_cost(S, sec, "E1", T)
+    assert c["searches"] == 2 and abs(c["mean_s"] - 8.5) < 1e-12, c
+    assert c["searches_whose_runs_are_not_as_many_as_recorded"] == 0 and len(c) == 3
+    c = AN.pool_cost(S, sec, "E1c", T)
+    assert c["searches"] == 1 and abs(c["mean_s"] - 50.0) < 1e-12 and c["searches_whose_runs_are_not_as_many_as_recorded"] == 1
+    runs17 = [_ad_run("section", T, "x0", 280.0), _ad_run("section", T, "x0", 100.0, "vm"),
+              _ad_run("section", T, "x1", 140.0), _ad_run("lumped", T, "x1", 1400.0)]
+    thr17 = {("section", T, "A", 0): {"draw_key": "x0", "n_runs": 2}, ("section", T, "B", 0): {"draw_key": "x1", "n_runs": 1},
+             ("section", T, "AC", 0): {"draw_key": "x7", "n_runs": 1}, ("lumped", T, "A", 0): {"draw_key": "x1", "n_runs": 1}}
+    sec17 = AN.search_seconds(runs17, _AD_HOSTS)
+    out = AN.item1_d(S, sec, thr17, sec17, ["E1"], [T], {"E1": {T: 9.67}, "EX": {T: 327.97}})
+    row = out["E1"][T]
+    assert abs(row["cheap"]["mean_s"] - 8.5) < 1e-12 and abs(row["EX"]["mean_s"] - 200.0) < 1e-12, row
+    assert row["EX"]["searches"] == 2 and abs(row["share_of_EX"] - 0.0425) < 1e-15
+    assert row["nominal"] == {"cheap_s": 9.67, "EX_s": 327.97, "share_of_EX": 9.67 / 327.97}
+    try:
+        AN.search_seconds([_ad_run("E1", T, "k0", 7.0, "another")], _AD_HOSTS)
+    except RuntimeError as e:
+        assert "another" in str(e)
+    else:
+        raise AssertionError("a machine without a ratio was counted")
+    try:
+        AN.pool_cost({("E1", T, "A", 0): {"draw_key": "k5", "n_runs": 1}}, sec, "E1", T)
+    except RuntimeError as e:
+        assert "no run" in str(e)
+    else:
+        raise AssertionError("a search without a run in the logs was passed over")
+    ok("the analysis costs one threshold as its runs' seconds on this machine's count, over the pool, by hand")
+
+
+def test_analysis_item2_of_part_d_is_stage_17s_ranks_and_shares_on_the_cheap_threshold():
+    """Part D item 2 for one model in one test: Spearman's rank correlation of the cheap threshold with EX over the
+    pool (A's rows then B's) and with E3 over the random draws that have one, an above ranked highest and a failed
+    search left out; and the shares of K, R and C by Stage 17's estimator on the samples A, B, AK, AR, AC, with
+    intervals from the stream [20261212, 4]. By hand: cheap 1 3 2 | 5 4 above against EX 10 30 20 | 40 50 60 has
+    ranks differing by one in two places, rho = 1 - 12/210; against E3 100, 50, 70 at pool positions 0, 2 and 5
+    (position 3's E3 failed) rho = 1 - 36/24 = -0.5 over three draws. A threshold that only R moves gives K and C
+    no share at all. Catches: B's rows before A's, a failed E3 ranked, the samples of K and R exchanged, another
+    stream for the intervals, a zero left out of the shares unsaid."""
+    import stage18_analysis as AN
+    st = lambda *a: list(a)
+    cheap = {"A": {"E": np.array([1.0, 3.0, 2.0]), "status": st("bracket", "bracket", "bracket")},
+             "B": {"E": np.array([5.0, 4.0, np.nan]), "status": st("bracket", "bracket", "above")}}
+    ex = {"A": {"EX": np.array([10.0, 30.0, 20.0]), "EX_status": ["bracket"] * 3},
+          "B": {"EX": np.array([40.0, 50.0, 60.0]), "EX_status": ["bracket"] * 3}}
+    E3 = np.array([100.0, 1.0, 50.0, np.nan, 2.0, 70.0])
+    s3 = ["bracket", None, "bracket", "failed", None, "bracket"]
+    r = AN.ranks_d(cheap, ex, E3, s3, [0, 2, 3, 5])
+    assert abs(r["with_EX"]["rho"] - (1.0 - 12.0 / 210.0)) < 1e-12 and r["with_EX"]["draws"] == 6, r
+    assert abs(r["with_E3"]["rho"] + 0.5) < 1e-12 and r["with_E3"]["draws"] == 3, r
+    assert AN.ranks_d(cheap, ex, None, None, None)["with_E3"] is None
+    rng = np.random.default_rng(11)
+    n = 40
+    yA, yB = rng.normal(5000.0, 400.0, n), rng.normal(5000.0, 400.0, n)
+    S = {"A": yA, "B": yB, "AK": yA + rng.normal(0.0, 30.0, n), "AR": 0.8 * yB + 0.2 * yA, "AC": yA + rng.normal(0.0, 60.0, n)}
+    cheap = {s: {"E": v.copy(), "status": ["bracket"] * n} for s, v in S.items()}
+    cheap["AK"]["status"][3] = "above"
+    cheap["AK"]["E"][3] = np.nan
+    cheap["B"]["status"][7] = "failed"
+    cheap["B"]["E"][7] = np.nan
+    out = AN.shares_d(cheap, n_boot=40)
+    keep = np.ones(n, dtype=bool)
+    keep[[3, 7]] = False
+    ref = SH17.shares_from_outputs(yA[keep], yB[keep], [S["AK"][keep], S["AR"][keep], S["AC"][keep]], n_boot=40,
+                                   seed=[20261212, 4])
+    for k in ("first_order", "total", "first_order_interval", "total_interval", "variance"):
+        assert np.allclose(out["shares"][k], ref[k], rtol=0, atol=1e-12), k
+    assert out["shares"]["draws_used"] == n - 2 and out["shares"]["draws_left_out"] == 2
+    assert out["endings"] == {"bracket": 5 * n - 2, "above": 1, "failed": 1} and out["zeros"] == 0
+    assert out["shares_without_the_zeros"] is None
+    assert int(np.argmax(out["shares"]["first_order"])) == 1 and out["largest_first_order"] == "R"
+    only_r = {"A": yA, "B": yB, "AK": yA, "AR": yB, "AC": yA}
+    o = AN.shares_d({s: {"E": v.copy(), "status": ["bracket"] * n} for s, v in only_r.items()}, n_boot=0)
+    assert o["shares"]["first_order"][0] == 0.0 and o["shares"]["first_order"][2] == 0.0
+    assert o["shares"]["first_order"][1] > 0.5 and o["largest_first_order"] == "R"
+    cheap["A"]["status"][5] = "zero"                      # a zero enters as 0 J in Stage 17's code
+    cheap["A"]["E"][5] = np.nan
+    out = AN.shares_d(cheap, n_boot=0)
+    a0 = yA.copy()
+    a0[5] = 0.0
+    ref0 = SH17.shares_from_outputs(a0[keep], yB[keep], [S["AK"][keep], S["AR"][keep], S["AC"][keep]])
+    keep[5] = False
+    ref1 = SH17.shares_from_outputs(yA[keep], yB[keep], [S["AK"][keep], S["AR"][keep], S["AC"][keep]])
+    assert out["zeros"] == 1 and np.allclose(out["shares"]["first_order"], ref0["first_order"], rtol=0, atol=1e-12)
+    assert np.allclose(out["shares_without_the_zeros"]["first_order"], ref1["first_order"], rtol=0, atol=1e-12)
+    assert out["shares_without_the_zeros"]["draws_used"] == n - 3 and out["shares"]["draws_used"] == n - 2
+    ok("the analysis ranks a cheap threshold with EX and E3 and shares its variance by Stage 17's estimator")
+
+
+def test_analysis_item3_of_part_d_is_stage_17s_item_1_with_the_cheap_threshold_low_and_ex_high():
+    """Part D item 3: Stage 17's Part B item 1 with the cheap threshold as the low-fidelity value and EX as the high
+    one, over the pool's draws at which both ended in a value (a zero as 0 J), the others counted; the gain is the
+    random way's root mean square error of the 5 % quantile over the optimal way's at N = 150. Catches: EX given
+    as the low-fidelity value, a draw whose cheap search ended above entered, a zero left out, the gain of another
+    quantile or way reported."""
+    import stage18_analysis as AN
+    rng = np.random.default_rng(3)
+    M = 400
+    EX = rng.lognormal(math.log(7000.0), 0.25, M)
+    cheap = 0.8 * EX + rng.normal(0.0, 150.0, M)
+    sc, sx = ["bracket"] * M, ["bracket"] * M
+    sc[4], sc[9], sx[11] = "above", "zero", "failed"
+    c2, e2 = cheap.copy(), EX.copy()
+    c2[4], c2[9], e2[11] = np.nan, np.nan, np.nan
+    out = AN.item3_d(c2, sc, e2, sx, n_reps=3, sizes=(150,))
+    keep = [j for j in range(M) if j not in (4, 11)]
+    X = cheap.copy()
+    X[9] = 0.0
+    ref = PB17.item1(X[keep], EX[keep], n_reps=3, sizes=(150,))
+    assert out["M"] == M - 2 and out["left_out"] == 2 and out["n_reps"] == 3 and out["sizes"] == [150], out["M"]
+    assert out["gain_q_optimal_150_0.05"] == ref["rows"][("optimal", 150, 0.05)]["gain_q"]
+    assert out["rows"]["optimal|150|0.05"] == ref["rows"][("optimal", 150, 0.05)]
+    assert out["rows"]["random|150|0.05"]["rmse_q"] == ref["rows"][("random", 150, 0.05)]["rmse_q"]
+    swapped = PB17.item1(EX[keep], X[keep], n_reps=3, sizes=(150,))
+    assert swapped["rows"][("optimal", 150, 0.05)]["gain_q"] != out["gain_q_optimal_150_0.05"]
+    assert out["gain_q_optimal_150_0.05"] != ref["rows"][("optimal", 150, 0.5)]["gain_q"]
+    assert out["gain_q_optimal_150_0.05"] != ref["rows"][("tail", 150, 0.05)]["gain_q"]
+    ok("the analysis repeats Stage 17's item 1 with a cheap threshold as the low-fidelity value")
+
+
+def test_analysis_fits_of_part_d_are_stage_17s_with_the_cheap_threshold_in_place_of_ex():
+    """Part D item 4's fits: the rank correlation of the cheap threshold with E3 and the spread of E3 left about
+    the paper's piecewise linear fit on the cheap threshold, over the random draws whose three searches ended in a
+    value, by Stage 17's own function with the cheap threshold where EX stood. Where E3 is twice the cheap
+    threshold exactly the correlation is 1 and nothing is left. Catches: EX left in its place, the draws outside
+    the random set entered, the count of the draws left out lost."""
+    import stage18_analysis as AN
+    rng = np.random.default_rng(8)
+    M = 80
+    cheap = rng.normal(5500.0, 500.0, M)
+    EXv = cheap * 1.2 + rng.normal(0.0, 200.0, M)
+    E2 = rng.normal(4000.0, 300.0, M)
+    E3 = np.full(M, np.nan)
+    s3 = [None] * M
+    pos = list(range(0, M, 2))
+    for j in pos:
+        E3[j], s3[j] = 1.1 * cheap[j] + rng.normal(0.0, 80.0), "bracket"
+    s3[6], E3[6] = "failed", np.nan
+    sc, s2 = ["bracket"] * M, ["bracket"] * M
+    sc[10], cheap[10] = "above", np.nan
+    out = AN.fits_d(E3, s3, cheap, sc, E2, s2, pos)
+    ref = SA17.part_c_statistics(E3, s3, cheap, sc, E2, s2, pos, [])["random"]
+    assert out["rank_correlation_with_E3"] == ref["spearman_E3_EX"] and out["residual_sd_J"] == ref["residual_sd_on_EX"]
+    assert out["fit_draws"] == len(pos) - 2 and out["fit_left_out"] == 2 and out["fit"] == ref["fit_on_EX"], out
+    assert out["rank_correlation_with_E3"]["draws"] == len(pos) - 1
+    other = SA17.part_c_statistics(E3, s3, EXv, ["bracket"] * M, E2, s2, pos, [])["random"]
+    assert other["residual_sd_on_EX"] != out["residual_sd_J"]
+    E3b = np.where(np.isnan(E3), np.nan, 2.0 * np.nan_to_num(cheap))
+    E3b[10] = 1.0e6                                       # the draw whose cheap search ended above: highest in both
+    o = AN.fits_d(E3b, s3, cheap, sc, E2, s2, pos)
+    assert abs(o["rank_correlation_with_E3"]["rho"] - 1.0) < 1e-12 and o["residual_sd_J"] < 1e-6
+    ok("the analysis fits E3 on a cheap threshold with Stage 17's own function")
+
+
+import stage17_partc_costs as C17X         # noqa: E402
+import stage17_mf as MF17                  # noqa: E402
+
+
+def test_analysis_nominal_costs_are_d215s_to_the_hundredth_of_a_second():
+    """The costs of one threshold at a draw as D215 (4) states them, formed from the files: a cheap model's search
+    at the nominal draw plus Stage 17's history at the nominal contact, one kinetic draw and the cross-section's
+    build, to the hundredth of a second; EX's and E3's are Stage 17's. These are the costs the predictions' counts
+    were formed with. Catches: the search's time alone, the costs unrounded, another test's history added."""
+    import stage18_analysis as AN
+    c = AN.nominal_costs()
+    T, U = _AD_TESTS
+    assert c["E1"] == {T: 9.67, U: 9.06} and c["E1c"] == {T: 7.68, U: 7.99}, c
+    assert c["EX"] == {T: 327.97, U: 347.79} and c["E3"] == {T: 4071.98, U: 4642.24}, c
+    ok("the analysis takes D215's costs of one threshold from the files, to the hundredth of a second")
+
+
+def test_analysis_counts_of_the_plans_with_a_cheap_model_are_the_predictions():
+    """What each plan with a cheap model buys, by Stage 17's own counting with the cheap threshold's cost in the
+    place of the low-fidelity model's: "all", the cheap threshold at all 50,000 draws and E3 with the rest; "half",
+    half the budget each. The predictions fix them: with half, 44 runs of E3 at 100 core-hours and 88 at 200 beside
+    18,614 and 37,228 thresholds of E1 or 23,437 and 46,875 of E1c; with all, not computable at 100, and 58 runs of
+    E3 for E1 and 82 for E1c at 200; nothing with a cheap model computable at 50; brute force 44, 88 and 176 runs.
+    Catches: the two plans exchanged, E3's cost taken for the cheap one's, the draws paid for not all 50,000."""
+    import stage18_analysis as AN
+    n = {(b, m): AN.counts_d(b, cost, 4071.98, 50000, 50000) for b in (50, 100, 200)
+         for m, cost in (("E1", 9.67), ("E1c", 7.68))}
+    assert [n[(b, "E1")]["brute"]["E3"] for b in (50, 100, 200)] == [44, 88, 176]
+    for m in ("E1", "E1c"):
+        assert not n[(50, m)]["all"]["computable"] and not n[(50, m)]["half"]["computable"], m
+        assert not n[(100, m)]["all"]["computable"] and n[(100, m)]["half"]["computable"], m
+        assert n[(200, m)]["all"]["computable"] and n[(200, m)]["half"]["computable"], m
+        assert n[(100, m)]["half"]["E3"] == 44 and n[(200, m)]["half"]["E3"] == 88
+        assert n[(200, m)]["all"]["cheap"] == 50000 and sorted(n[(200, m)]["all"]) == sorted(n[(200, m)]["half"])
+    assert n[(100, "E1")]["half"]["cheap"] == 18614 and n[(200, "E1")]["half"]["cheap"] == 37228
+    assert n[(100, "E1c")]["half"]["cheap"] == 23437 and n[(200, "E1c")]["half"]["cheap"] == 46875
+    assert n[(200, "E1")]["all"]["E3"] == 58 and n[(200, "E1c")]["all"]["E3"] == 82
+    assert n[(200, "E1c")]["all"]["N"] == [67] and n[(200, "E1c")]["all"]["r"] == [11]
+    assert n[(100, "E1c")]["half"]["N"] == [23437, 29] and n[(100, "E1c")]["half"]["r"] == [None, 5]
+    ok("the analysis counts what each plan with a cheap model buys as the predictions fixed it")
+
+
+def test_analysis_relation_of_a_cheap_threshold_is_the_papers_fit_on_ex_over_the_pool():
+    """m_c and its spread: the paper's piecewise linear fit of the cheap threshold on EX over the pool's draws at
+    which both ended in a value (a zero as 0 J), the residual standard deviation with the divisor n - 1, the
+    others counted. A cheap threshold of 0.8 EX + 100 exactly is carried to 5,700 J at 7,000 J with no spread.
+    Catches: EX fitted on the cheap threshold, a draw whose cheap search ended above entered, the divisor n."""
+    import stage18_analysis as AN
+    rng = np.random.default_rng(4)
+    M = 120
+    EX = rng.lognormal(math.log(7000.0), 0.2, M)
+    sx, sc = ["bracket"] * M, ["bracket"] * M
+    cheap = 0.8 * EX + 100.0
+    cheap[5], sc[5] = np.nan, "above"
+    R = AN.cheap_relation(EX, sx, cheap, sc)
+    assert R["draws"] == M - 1 and R["left_out"] == 1 and R["s"] < 1e-6, R
+    assert abs(float(C17X.relation(R, 7000.0)[0]) - 5700.0) < 1e-6
+    noisy = 0.8 * EX + 100.0 + rng.normal(0.0, 150.0, M)
+    noisy[5] = np.nan
+    R = AN.cheap_relation(EX, sx, noisy, sc)
+    keep = [j for j in range(M) if j != 5]
+    f = MF17.fit_plr(EX[keep], noisy[keep])
+    res = noisy[keep] - MF17.plr_eval(f, EX[keep])
+    assert abs(R["s"] - float(np.std(res, ddof=1))) < 1e-9 and abs(R["s"] - float(np.std(res))) > 1e-3
+    assert np.allclose(R["knots"], f["knots"]) and np.allclose(R["values"], f["values"]) and R["k"] == f["k"]
+    ok("the analysis fits a cheap threshold on EX over the pool as the paper fits its mean function")
+
+
+def _ad_plan_inputs(M=3000):
+    rng = np.random.default_rng(1)
+    X = rng.lognormal(math.log(4500.0), 0.3, M)
+    d, rel = C17X._load_rel()
+    relc = {"E1": {"knots": [3000.0, 12000.0], "values": [2400.0, 9600.0], "s": 400.0},
+            "E1c": {"knots": [3000.0, 12000.0], "values": [3100.0, 12100.0], "s": 150.0}}
+    return X, rel, relc
+
+
+def test_analysis_one_repetition_of_a_plan_is_stage_17s_functions_on_the_registered_stream():
+    """One repetition of a plan of Part D item 4: from the stream [20261212, 5, budget, repetition, plan] (brute 0,
+    E1 all 1, E1 half 2, E1c all 3, E1c half 4) the truth first, as Stage 17 draws it; then, for a plan with a
+    cheap model, the cheap value c* = m_c(EX*) + e_c at every draw; then the plan by Stage 17's function: "all"
+    by `plan_lumped` on c* with its tabulated density, "half" by `plan_section` with c* in EX's place. Brute force
+    draws no cheap value. Catches: another stream, the cheap value drawn before the truth, the cheap value formed
+    on E2 and not on EX*, its noise left out, the other model's relation, the two plans exchanged."""
+    import stage18_analysis as AN
+    X, rel, relc = _ad_plan_inputs()
+    assert AN.PLANS_D == ("brute", "E1|all", "E1|half", "E1c|all", "E1c|half")
+    c_all, c_half, c_brute = {"N": [25], "r": [4]}, {"N": [400, 25], "r": [None, 4]}, {"N": [30], "r": [None]}
+
+    def by_hand(plan, budget, k):
+        rng = np.random.default_rng([20261212, 5, budget, k, AN.PLANS_D.index(plan)])
+        t = C17X.truth(X, rel, rng)
+        if plan == "brute":
+            return C17X.plan_brute(t, 30, rng)[0], t["target"]
+        m = relc[plan.split("|")[0]]
+        cs = C17X.relation(m, t["EX"]) + rng.normal(0.0, m["s"], X.size)
+        if plan.endswith("all"):
+            return C17X.plan_lumped(cs, C17X.tabulated_kde(cs), t, 25, 4, rng)[0], t["target"]
+        return C17X.plan_section({"EX": cs, "E3": t["E3"]}, 400, 25, 4, rng)[0], t["target"]
+
+    seen = []
+    for plan, c in (("brute", c_brute), ("E1|all", c_all), ("E1c|all", c_all), ("E1|half", c_half), ("E1c|half", c_half)):
+        out = AN.one_d(plan, X, rel, relc, c, 200, 7)
+        q, target = by_hand(plan, 200, 7)
+        assert out["estimate_J"] == q and out["target_J"] == target, (plan, out, q, target)
+        assert set(out) == {"estimate_J", "target_J", "converged"}
+        seen.append((out["estimate_J"], out["target_J"]))
+    assert len(set(seen)) == 5 and len(set(t for _, t in seen)) == 5      # each plan its own stream and truth
+    again = AN.one_d("E1c|half", X, rel, relc, c_half, 200, 7)
+    assert (again["estimate_J"], again["target_J"]) == seen[4]
+    other = AN.one_d("E1c|half", X, rel, relc, c_half, 100, 7)
+    assert other["target_J"] != seen[4][1]
+    import stage17_partc_costs as C17          # given Stage 17's stream, its brute force is Stage 17's repetition
+    here = AN.one_d("brute", X, rel, relc, c_brute, 200, 7, stream=(C17.SEED, C17.STREAM))
+    there = C17.one("brute", X, None, rel, c_brute, 200, 7)
+    assert (here["estimate_J"], here["target_J"]) == (there["estimate_J"], there["target_J"]), (here, there)
+    assert here["target_J"] != seen[0][1]
+    ok("the analysis makes one repetition of each plan from its registered stream with Stage 17's functions")
+
+
+def test_analysis_rows_of_the_plans_and_brute_forces_agreement_with_stage_17_by_hand():
+    """The plans' rows: each computable plan's error over its repetitions as Stage 17 summarises it, and its ratio
+    to brute force's error at the same budget in the same harness; a plan with a repetition missing gets no error.
+    Brute force must repeat Stage 17's error within the repetitions' spread: the two root mean square errors
+    differ by at most 2.4 times the root of the sum of their squared standard errors, each sd(d^2) / (2 rmse
+    sqrt(n)); three budgets are compared, and at 2.4 a harness that is right fails one of the three by chance
+    about one time in twenty, where at 2 it would about one time in eight.
+    By hand: differences 1, -1, 2, -2 give rmse sqrt(2.5) and a standard error sqrt(3) / (4 sqrt(2.5)) = 0.27386.
+    Catches: the ratio to another budget's brute force, a missing repetition passed over, the standard error
+    without the root of n, two standard errors allowed where 2.4 are."""
+    import stage18_analysis as AN
+    rep = lambda b, plan, k, d: ((b, plan, k), {"estimate_J": 5000.0 + d, "target_J": 5000.0, "converged": True})
+    done = dict([rep(100, "brute", k, d) for k, d in enumerate((1.0, -1.0, 2.0, -2.0))]
+                + [rep(200, "brute", k, d) for k, d in enumerate((10.0, -10.0, 10.0, -10.0))]
+                + [rep(100, "E1c|half", k, d) for k, d in enumerate((3.0, -3.0, 3.0, -3.0))]
+                + [rep(200, "E1c|half", k, d) for k, d in enumerate((5.0, -5.0, 5.0))])
+    counts = {b: {"brute": {"computable": True, "E3": 88}, "E1c|half": {"computable": True, "E3": 44},
+                  "E1c|all": {"computable": False, "E3": 0}} for b in (100, 200)}
+    rows = AN.plan_rows(done, counts, budgets=(100, 200), plans=("brute", "E1c|all", "E1c|half"), n_reps=4)
+    assert abs(rows["100|brute"]["rmse_J"] - math.sqrt(2.5)) < 1e-12 and rows["100|brute"]["n_used"] == 4
+    assert abs(rows["100|E1c|half"]["over_brute"] - 3.0 / math.sqrt(2.5)) < 1e-12 and rows["100|E1c|half"]["E3"] == 44
+    assert "rmse_J" not in rows["100|E1c|all"] and rows["100|E1c|all"]["computable"] is False
+    assert rows["200|E1c|half"]["repetitions_missing"] == 1 and "rmse_J" not in rows["200|E1c|half"]
+    assert abs(rows["200|brute"]["rmse_J"] - 10.0) < 1e-12 and abs(rows["100|brute"]["over_brute"] - 1.0) < 1e-15
+    e = AN.rmse_and_its_error([5001.0, 4999.0, 5002.0, 4998.0], [5000.0] * 4)
+    assert abs(e["rmse_J"] - math.sqrt(2.5)) < 1e-12 and abs(e["se_J"] - 0.2738612788) < 1e-9 and e["n"] == 4, e
+    d17 = dict([rep(100, "brute", k, d) for k, d in enumerate((1.5, -1.5, 2.5, -2.5))]
+               + [rep(200, "brute", k, d) for k, d in enumerate((13.0, -13.0, 13.0, -13.0))])
+    A = AN.brute_agreement(done, d17, budgets=(100, 200), n_reps=4)
+    r17 = math.sqrt((2 * 1.5 ** 2 + 2 * 2.5 ** 2) / 4)
+    se17 = float(np.std([2.25, 2.25, 6.25, 6.25], ddof=1)) / (2 * r17 * 2)
+    a = A["100"]
+    assert abs(a["stage17_rmse_J"] - r17) < 1e-12 and abs(a["allowed_J"] - 2.4 * math.sqrt(0.2738612788 ** 2 + se17 ** 2)) < 1e-9
+    assert abs(a["difference_J"] - (math.sqrt(2.5) - r17)) < 1e-12 and a["agrees"] is True, a
+    assert A["200"]["agrees"] is False and A["200"]["allowed_J"] == 0.0 and A["agrees"] is False
+    assert AN.ALLOWED_SE == 2.4 and A["allowed_standard_errors"] == 2.4
+    ok("the analysis rows the plans' errors against brute force's and checks brute force against Stage 17's")
+
+
+def test_analysis_harness_given_stage_17s_stream_repeats_its_recorded_brute_force_to_the_last_digit():
+    """Beside the comparison of errors, which two streams leave to chance, an exact one: this harness's own
+    repetition of brute force (`one_d`), on the population, the relations and the counts this harness loads, given
+    Stage 17's stream in place of its own, must give each recorded repetition of Stage 17's brute force to the
+    last digit, estimate and target. On a made-up population and relation: the records made by Stage 17's
+    function are repeated; a record whose estimate differs in its last digit, another population, or another
+    count of runs is told; and the check is of this harness's function, so that function altered is told too.
+    Catches: a tolerance in place of equality, the target left uncompared, a repetition missing from the records
+    passed over, Stage 17's function checked in place of this harness's."""
+    import stage18_analysis as AN
+    import stage17_partc_costs as C17
+    rng = np.random.default_rng(3)
+    X = np.exp(rng.normal(8.0, 0.3, 400))
+    line = lambda a, b: {"knots": np.array([0.0, 1e6]), "values": np.array([a, a + b * 1e6])}
+    rel = {"m_X": line(100.0, 0.9), "s_X": 150.0, "m_3": line(-200.0, 1.1), "s_3": 120.0}
+    counts = {b: {"brute": {"N": [n], "r": [None], "computable": True}} for b, n in ((50, 12), (100, 25))}
+    done = {(b, "brute", k): C17.one("brute", X, None, rel, counts[b]["brute"], b, k) for b in (50, 100) for k in range(3)}
+    e = AN.brute_exact(X, rel, counts, done, budgets=(50, 100), n_reps=3)
+    assert e == {"repetitions": 6, "same": 6, "first_difference": None, "agrees": True}, e
+    other = dict(done)
+    other[(100, "brute", 1)] = dict(done[(100, "brute", 1)], estimate_J=float(np.nextafter(done[(100, "brute", 1)]["estimate_J"], 1e9)))
+    e = AN.brute_exact(X, rel, counts, other, budgets=(50, 100), n_reps=3)
+    assert e["same"] == 5 and e["agrees"] is False and e["first_difference"]["budget_h"] == 100 and e["first_difference"]["k"] == 1, e
+    other = dict(done)
+    other[(50, "brute", 2)] = dict(done[(50, "brute", 2)], target_J=done[(50, "brute", 2)]["target_J"] + 1e-9)
+    assert AN.brute_exact(X, rel, counts, other, budgets=(50, 100), n_reps=3)["same"] == 5
+    assert AN.brute_exact(X * 1.0001, rel, counts, done, budgets=(50, 100), n_reps=3)["same"] == 0
+    real = AN.one_d
+    AN.one_d = lambda *a, **k: dict(real(*a, **k), estimate_J=0.0)
+    try:                                       # the repetition this harness makes is the one that is checked
+        assert AN.brute_exact(X, rel, counts, done, budgets=(50, 100), n_reps=3)["same"] == 0
+    finally:
+        AN.one_d = real
+    fewer = {b: {"brute": dict(counts[b]["brute"], N=[counts[b]["brute"]["N"][0] - 1])} for b in counts}
+    assert AN.brute_exact(X, rel, fewer, done, budgets=(50, 100), n_reps=3)["agrees"] is False
+    short = {k: v for k, v in done.items() if k != (50, "brute", 0)}
+    try:
+        AN.brute_exact(X, rel, counts, short, budgets=(50, 100), n_reps=3)
+    except RuntimeError as err:
+        assert "not recorded" in str(err), err
+    else:
+        raise AssertionError("a repetition of Stage 17's brute force that is not recorded was passed over")
+    ok("the harness, given Stage 17's stream, repeats Stage 17's recorded brute force to the last digit")
+
+
+def test_analysis_plans_worker_records_each_repetition_once_and_resumes():
+    """The plans' worker computes the repetitions of its share (position modulo the number of workers) that are not
+    yet recorded, writes each as a line as it ends, and a second start computes nothing again; the recorded
+    repetitions are read back by (budget, plan, repetition). Catches: a recorded repetition computed again, two
+    workers taking the same repetition, a plan that is not computable started."""
+    import stage18_analysis as AN
+    X, rel, relc = _ad_plan_inputs(800)
+    counts = {100: {"brute": {"computable": True, "N": [20], "r": [None]},
+                    "E1|half": {"computable": True, "N": [200, 20], "r": [None, 3]},
+                    "E1|all": {"computable": False, "N": [-15], "r": [0]}}}
+    units = AN.plan_units(counts, budgets=(100,), plans=("brute", "E1|all", "E1|half"), n_reps=2)
+    assert units == [(100, "brute", 0), (100, "brute", 1), (100, "E1|half", 0), (100, "E1|half", 1)], units
+    import shutil
+    d = tempfile.mkdtemp()
+    try:
+        made1 = AN.plans_work(d, units, X, rel, relc, counts, 1, 2)
+        made2 = AN.plans_work(d, units, X, rel, relc, counts, 2, 2)
+        assert made1 == [(100, "brute", 0), (100, "E1|half", 0)] and made2 == [(100, "brute", 1), (100, "E1|half", 1)]
+        assert AN.plans_work(d, units, X, rel, relc, counts, 1, 2) == []
+        done = AN.plans_recorded(d)
+        assert sorted(done) == sorted(units)
+        ref = AN.one_d("E1|half", X, rel, relc, counts[100]["E1|half"], 100, 1)
+        got = done[(100, "E1|half", 1)]
+        assert got["estimate_J"] == ref["estimate_J"] and got["target_J"] == ref["target_J"] and got["worker"] == 2
+        assert sorted(os.listdir(d)) == ["w1.jsonl", "w2.jsonl"]
+    finally:
+        shutil.rmtree(d)
+    ok("the analysis's plans worker records each repetition once and resumes from its records")
+
+
+def _ad_same(a, b):
+    """Whether two results say the same once written as the results' files write them."""
+    J = SA17._jsonable
+    return json.dumps(J(a), sort_keys=True) == json.dumps(J(b), sort_keys=True)
+
+
+def _ad_part_d_inputs(n=60, seed=5, drop=(), endings=None):
+    """Made-up records for the whole of Part D: Stage 17's Part A with n rows a sample, both models' search lines
+    (but those in drop; each a bracket but those in endings) with two runs each, EX's records and runs, and E3 at
+    every third pool position of M50_PT_Exp4."""
+    endings = endings or {}
+    rng = np.random.default_rng(seed)
+    T, U = _AD_TESTS
+    P = {}
+    for a, t in enumerate(_AD_TESTS):
+        S = {}
+        for b, s in enumerate(_AD_SAMPLES):
+            S[s] = {"draws": [{"kin": [a, b, i], "k_r": float(rng.uniform(0.5, 1.5)), "h_c": float(rng.uniform(100.0, 1000.0))}
+                              for i in range(n)],
+                    "EX": rng.lognormal(math.log(7000.0 + 2500.0 * a), 0.2, n), "EX_status": ["bracket"] * n,
+                    "E2": rng.lognormal(math.log(4500.0), 0.2, n), "E2_status": ["bracket"] * n, "complete": True}
+        P[t] = {"test": t, "n": n, "samples": S}
+    L, runs18, thr17, runs17 = [], [], {}, []
+    for t in _AD_TESTS:
+        for s in _AD_SAMPLES:
+            for i in range(n):
+                ex = float(P[t]["samples"][s]["EX"][i])
+                for m, f, sd, wall in (("E1", 0.8, 300.0, 12.0), ("E1c", 0.95, 80.0, 10.0)):
+                    if (m, t, s, i) in drop:
+                        continue
+                    ln = _ad_line(P, m, t, s, i, endings.get((m, t, s, i), "bracket"), f * ex + float(rng.normal(0.0, sd)))
+                    L.append(ln)
+                    runs18 += [_ad_run(m, t, ln["draw_key"], wall + 0.01 * i), _ad_run(m, t, ln["draw_key"], wall)]
+                key = "x-%s-%s-%d" % (t, s, i)
+                thr17[("section", t, s, i)] = {"draw_key": key, "n_runs": 1}
+                runs17.append(_ad_run("section", t, key, 400.0 + i + (50.0 if t == U else 0.0)))
+    pool_ex = np.r_[P[T]["samples"]["A"]["EX"], P[T]["samples"]["B"]["EX"]]
+    E3, s3 = np.full(2 * n, np.nan), [None] * (2 * n)
+    pos = list(range(0, 2 * n, 3))
+    for j in pos:
+        E3[j], s3[j] = 1.1 * pool_ex[j] + float(rng.normal(0.0, 60.0)), "bracket"
+    nominal = {"E1": {T: 9.67, U: 9.06}, "E1c": {T: 7.68, U: 7.99}, "EX": {T: 327.97, U: 347.79},
+               "E3": {T: 4071.98, U: 4642.24}}
+    return {"P": P, "L": L, "runs18": runs18, "thr17": thr17, "runs17": runs17, "E3": E3, "s3": s3, "pos": pos,
+            "nominal": nominal}
+
+
+def test_analysis_counts_of_every_plan_at_every_budget_are_from_the_strong_triggers_costs():
+    """What each of the five plans buys at each of the three budgets, by `counts_d` at the costs of M50_PT_Exp4,
+    the test whose E3 the plans are for: brute force and, for each cheap model, "all" and "half". With D215's
+    costs and Stage 17's 50,000 draws they are the predictions' counts, and the repetitions to make are 200 of each
+    of the nine plans that can be computed. Catches: the weak trigger's costs taken, E1's cost given to E1c, the
+    plans' two ways exchanged, a plan that cannot be computed given repetitions."""
+    import stage18_analysis as AN
+    T, U = _AD_TESTS
+    c = AN.plan_counts(AN.nominal_costs(), 50000)
+    assert sorted(c) == [50, 100, 200] and list(c[50]) == list(AN.PLANS_D), c[50]
+    assert [c[b]["brute"]["E3"] for b in (50, 100, 200)] == [44, 88, 176]
+    assert [p for p in AN.PLANS_D if c[50][p]["computable"]] == ["brute"]
+    assert [p for p in AN.PLANS_D if c[100][p]["computable"]] == ["brute", "E1|half", "E1c|half"]
+    assert all(c[200][p]["computable"] for p in AN.PLANS_D)
+    assert c[100]["E1|half"]["cheap"] == 18614 and c[100]["E1c|half"]["cheap"] == 23437
+    assert c[200]["E1|all"]["E3"] == 58 and c[200]["E1c|all"]["E3"] == 82 and c[200]["E1|half"]["E3"] == 88
+    assert c[200]["E1|all"]["cheap"] == 50000 and c[200]["E1c|half"]["cheap"] == 46875
+    units = AN.plan_units(c)
+    assert len(units) == 9 * 200 and units[0] == (50, "brute", 0) and units[-1] == (200, "E1c|half", 199)
+    other = {"E1": {T: 7.68, U: 9.67}, "E1c": {T: 9.67, U: 7.68}, "E3": {T: 4071.98, U: 4071.98}}
+    assert AN.plan_counts(other, 50000)[100]["E1|half"]["cheap"] == 23437
+    weak = dict(AN.nominal_costs())
+    weak["E3"] = {T: weak["E3"][U], U: weak["E3"][T]}
+    assert AN.plan_counts(weak, 50000)[200]["brute"]["E3"] == 155
+    ok("the analysis counts every plan at every budget at the strong trigger's costs, as the predictions fixed them")
+
+
+def test_analysis_part_d_is_each_items_function_on_the_right_model_test_and_pool():
+    """Part D's file from the records: the searches' count; item 1 for both models in both tests; item 2's ranks,
+    with E3 in M50_PT_Exp4 alone, and its shares from the five samples, the stream of the shares' intervals begun
+    again for each model and test; item 3 over the pool, A's rows then B's; item 4's fits and relations in
+    M50_PT_Exp4 with the pool's E2 and EX, and every plan's counts. What a missing search leaves without its
+    inputs is not computed and says why: the shares need all five samples of the model in the test, the rest its
+    pool. Catches: one model's thresholds given to the other, the weak trigger's thresholds in item 4, E3 ranked
+    in the weak trigger's test, the pool taken as A alone or B first, the shares computed with a sample missing,
+    an item computed over a pool with a search missing."""
+    import stage18_analysis as AN
+    T, U = _AD_TESTS
+    I = _ad_part_d_inputs()
+    P, n = I["P"], 60
+    hosts = _AD_HOSTS
+    C = AN.cheap_thresholds(I["L"], P)
+    sec18, sec17 = AN.search_seconds(I["runs18"], hosts), AN.search_seconds(I["runs17"], hosts)
+    kw = dict(n_reps=2, sizes=(40,), n_boot=10)
+    out = AN.part_d(C, sec18, P, I["thr17"], sec17, I["E3"], I["s3"], I["pos"], I["nominal"], 50000, **kw)
+    assert out["complete"] is True and out["models"] == ["E1", "E1c"] and out["tests"] == [T, U], out["tests"]
+    assert _ad_same(out["searches"], AN.p10_part_d(C)) and out["repeated_lines"] == 0
+    assert _ad_same(out["item1"], AN.item1_d(C["records"], sec18, I["thr17"], sec17, ["E1", "E1c"], [T, U], I["nominal"]))
+    V = C["values"]
+    pool = lambda d, k: np.r_[d["A"][k], d["B"][k]]
+    for m in ("E1", "E1c"):
+        for t in (T, U):
+            ex = P[t]["samples"]
+            pt = t == T
+            ranks = AN.ranks_d(V[m][t], ex, I["E3"] if pt else None, I["s3"] if pt else None, I["pos"] if pt else None)
+            assert _ad_same(out["item2"][m][t]["ranks"], ranks), (m, t)
+            assert (out["item2"][m][t]["ranks"]["with_E3"] is None) == (not pt)
+            assert _ad_same(out["item2"][m][t]["shares"], AN.shares_d(V[m][t], n_boot=10)), (m, t)
+            st = ["bracket"] * (2 * n)
+            i3 = AN.item3_d(pool(V[m][t], "E"), st, pool(ex, "EX"), st, n_reps=2, sizes=(40,))
+            assert _ad_same(out["item3"][m][t], i3), (m, t)
+            assert out["item3"][m][t]["M"] == 2 * n
+        st = ["bracket"] * (2 * n)
+        ex = P[T]["samples"]
+        fits = AN.fits_d(I["E3"], I["s3"], pool(V[m][T], "E"), st, pool(ex, "E2"), st, I["pos"])
+        assert _ad_same(out["item4"]["fits"][m], fits), m
+        assert _ad_same(out["item4"]["relations"][m], AN.cheap_relation(pool(ex, "EX"), st, pool(V[m][T], "E"), st)), m
+    assert out["item4"]["test"] == T and out["item4"]["population"] == 50000
+    assert _ad_same(out["item4"]["counts"], AN.plan_counts(I["nominal"], 50000))
+    assert out["item4"]["costs_s"] == {"E1": 9.67, "E1c": 7.68, "E3": 4071.98}
+    assert not _ad_same(out["item2"]["E1"][T]["ranks"], out["item2"]["E1c"][T]["ranks"])
+    assert not _ad_same(out["item3"]["E1"][T]["rows"], out["item3"]["E1"][U]["rows"])
+    assert out["item4"]["relations"]["E1"]["s"] > 2.0 * out["item4"]["relations"]["E1c"]["s"]
+    assert out["not_computed"] == {}
+    assert out["pool_endings"] == {m: {t: {"bracket": 2 * n} for t in (T, U)} for m in ("E1", "E1c")}
+    # a zero in a pool enters as 0 J as Stage 17 took it, is counted, and the shares without it stand beside
+    I1 = _ad_part_d_inputs(endings={("E1", T, "A", 4): "zero", ("E1", T, "AR", 2): "above"})
+    o1 = AN.part_d(AN.cheap_thresholds(I1["L"], I1["P"]), sec18, I1["P"], I1["thr17"], sec17, I1["E3"], I1["s3"],
+                   I1["pos"], I1["nominal"], 50000, **kw)
+    assert o1["pool_endings"]["E1"][T] == {"bracket": 2 * n - 1, "zero": 1} and o1["pool_endings"]["E1c"][T] == {"bracket": 2 * n}
+    assert o1["item3"]["E1"][T]["M"] == 2 * n and o1["item4"]["relations"]["E1"]["draws"] == 2 * n
+    assert o1["item2"]["E1"][T]["shares"]["zeros"] == 1 and o1["item2"]["E1"][T]["shares"]["shares_without_the_zeros"] is not None
+    assert o1["item2"]["E1"][T]["shares"]["endings"] == {"bracket": 5 * n - 2, "zero": 1, "above": 1}
+    assert o1["complete"] is True and o1["not_computed"] == {}
+    # a sample of one model in one test with a search missing: its shares are not computed, the rest is
+    I2 = _ad_part_d_inputs(drop={("E1c", U, "AK", 7)})
+    C2 = AN.cheap_thresholds(I2["L"], I2["P"])
+    o2 = AN.part_d(C2, AN.search_seconds(I2["runs18"], hosts), I2["P"], I2["thr17"], sec17, I2["E3"], I2["s3"],
+                   I2["pos"], I2["nominal"], 50000, **kw)
+    assert o2["complete"] is False and o2["item2"]["E1c"][U]["shares"] is None
+    assert o2["item2"]["E1c"][U]["ranks"] is not None and o2["item3"]["E1c"][U] is not None
+    assert o2["item2"]["E1"][U]["shares"] is not None and o2["item2"]["E1c"][T]["shares"] is not None
+    assert list(o2["not_computed"]) == ["E1c|%s|shares" % U] and "five samples" in o2["not_computed"]["E1c|%s|shares" % U]
+    # a pool search missing: nothing over that pool is computed, and item 1 is over the searches recorded
+    I3 = _ad_part_d_inputs(drop={("E1", T, "B", 3)})
+    C3 = AN.cheap_thresholds(I3["L"], I3["P"])
+    o3 = AN.part_d(C3, AN.search_seconds(I3["runs18"], hosts), I3["P"], I3["thr17"], sec17, I3["E3"], I3["s3"],
+                   I3["pos"], I3["nominal"], 50000, **kw)
+    assert o3["item2"]["E1"][T] == {"ranks": None, "shares": None} and o3["item3"]["E1"][T] is None
+    assert o3["item4"]["fits"]["E1"] is None and o3["item4"]["relations"]["E1"] is None
+    assert o3["item4"]["fits"]["E1c"] is not None and o3["item3"]["E1"][U] is not None
+    assert o3["item1"]["E1"][T]["cheap"]["searches"] == 2 * n - 1
+    assert sorted(o3["not_computed"]) == sorted(["E1|%s|shares" % T, "E1|%s|pool" % T]), o3["not_computed"]
+    assert "pool" in o3["not_computed"]["E1|%s|pool" % T]
+    ok("the analysis assembles Part D from each item's function on the right model, test and pool")
+
+
+import copy as _copy
+
+
+_SC_FIVE = ("M50_PP_Exp1", "M50_PP_Exp2", "M50_SP_Exp1", "M50_SP_Exp2", "M50_SP_Exp3")
+
+
+def _sc_files():
+    """Made-up results' files in which every prediction holds, each statistic at a value chosen by hand."""
+    T, U = _AD_TESTS
+    need = {t: {"fraction": 0.01} for t in _SC_FIVE}
+    need.update({"M50_PP_Exp4": {"fraction": 0.08}, "M50_ST_Exp4": {"fraction": 0.15}, T: {"fraction": 0.14},
+                 U: {"fraction": 0.99}})
+    A = {"asked_n": 100, "kept_n": 100,
+         "item1": {"draws": 100, "tests": {t: {"propagated": True, "need": v} for t, v in need.items()}},
+         "p10": {"searches": 1600, "failed": 0, "without_a_thresholds_bracket": 16,
+                 "fraction_without_a_thresholds_bracket": 0.01, "searches_of_propagated_tests": 900,
+                 "without_a_needs_bracket": 45, "fraction_without_a_needs_bracket": 0.05}}
+    B = {"n": 100,
+         "item1": {"median_J": 5500.0, "sigma": 0.28, "with_an_estimate": 100, "contradicted": [],
+                   "ratio_of_ends": {"tests": 1.4, "inputs": 1.7}, "width_of_sigma": {"tests": 0.27, "inputs": 0.10},
+                   "np_median_over_M": 1.05},
+         "item3": {"difference_log": -0.2, "loo": {"log": -0.95, "brier": 0.29},
+                   "comparator": {"log": -0.7499, "brier": 0.2778}, "in_sample_expected": 6.7, "observed": 9},
+         "item4": {"ess_fraction": 0.55, "moves": {"T_ign_C": 0.3, "k_r": -0.2, "k_z": 0.1, "c_roll": 0.0}},
+         "item5": {"a": {"move": 0.03}, "b": {"move": 0.08}, "c": {"move": -0.03, "fall_of_sigma": 0.25},
+                   "d": {"move": 0.01}, "e": {"move": 0.05, "sigma_over_S": 2.0, "median_share": 0.041},
+                   "f": {"move": 0.005}, "f_connection": {"move": 0.007}, "g": {"parallel_over_series": 1.15},
+                   "h": {"move": -0.04}, "i": {"median_higher_by": 0.1204, "spread_ratio": 1.989}}}
+    st = lambda d, p, left: {"margin.D": {"value": d, "interval": [d - 0.1, d + 0.1]}, "P": {"value": p},
+                             "left.within_1_kJ": {"value": left}}
+    C = {"pairs": {T: {"statistics": st(0.77, 0.24, 0.54)}, U: {"statistics": st(0.80, 0.05, 0.60)}},
+         "dependence": {T: {"rank_correlation": 0.8}, U: {"rank_correlation": 0.7}}}
+    rows = {"50|brute": {"computable": True, "rmse_J": 300.0, "over_brute": 1.0}}
+    for p in ("E1|all", "E1|half", "E1c|all", "E1c|half"):
+        rows["50|" + p] = {"computable": False}
+    rows.update({"100|brute": {"computable": True, "rmse_J": 225.0, "over_brute": 1.0, "repetitions_missing": 0},
+                 "100|E1|all": {"computable": False}, "100|E1c|all": {"computable": False},
+                 "100|E1|half": {"computable": True, "rmse_J": 292.5, "over_brute": 1.3, "repetitions_missing": 0},
+                 "100|E1c|half": {"computable": True, "rmse_J": 247.5, "over_brute": 1.1, "repetitions_missing": 0},
+                 "200|brute": {"computable": True, "rmse_J": 155.0, "over_brute": 1.0, "repetitions_missing": 0},
+                 "200|E1|all": {"computable": True, "rmse_J": 217.0, "over_brute": 1.4, "repetitions_missing": 0},
+                 "200|E1|half": {"computable": True, "rmse_J": 186.0, "over_brute": 1.2, "repetitions_missing": 0},
+                 "200|E1c|all": {"computable": True, "rmse_J": 155.0, "over_brute": 1.0, "repetitions_missing": 0},
+                 "200|E1c|half": {"computable": True, "rmse_J": 162.75, "over_brute": 1.05, "repetitions_missing": 0}})
+    both = lambda f: {m: {t: f(m, t) for t in (T, U)} for m in ("E1", "E1c")}
+    D = {"complete": True, "models": ["E1", "E1c"], "tests": [T, U],
+         "searches": {"searches_expected": 5000, "searches": 5000, "complete": True, "failed": 0,
+                      "without_a_bracket": 50, "fraction_without_a_bracket": 0.01},
+         "not_computed": {},
+         "item1": both(lambda m, t: {"share_of_EX": 0.03, "cheap": {"searches": 500},
+                                     "nominal": {"share_of_EX": 0.028}}),
+         "item2": both(lambda m, t: {"ranks": {"with_EX": {"rho": 0.90 if m == "E1c" else 0.80, "draws": 500}},
+                                     "shares": {"largest_first_order": "R", "zeros": 0,
+                                                "shares_without_the_zeros": None}}),
+         "item3": both(lambda m, t: {"gain_q_optimal_150_0.05": 0.7}),
+         "plans": {"rows": rows, "brute": {"agrees": True}, "brute_exact": {"agrees": True}}}
+    return A, B, C, D
+
+
+def _sc(A, B, C, D):
+    import stage18_analysis as AN
+    return AN.scorecard(A, B, C, D)
+
+
+def test_scorecard_scores_the_fit_by_the_predictions_ranges_their_ends_included():
+    """P1, P1b, P1c, P3, P4 and P11 by their registered rules from Part B's file: the median between 4.6 and 6.6 kJ
+    and the spread between 0.18 and 0.45; the inputs' interval of the median the wider by the ratio of its ends and
+    the tests' interval of the spread the wider by its width (D223); the nonparametric median within 0.85 to 1.20
+    of M; the leave-one-out log score at most 0.1 above the comparator's; the effective number of draws between
+    0.20 and 0.90 of n with each of the four inputs moved by at most half its standard deviation; the in-sample
+    count between 5.5 and 8.5. A range's own ends are in it. A statistic that is not there leaves its prediction
+    not scored, with the reason, unless a part that is there already fails a rule that asks all. Catches: an end left out of its range, the two intervals of P1b exchanged, P3's
+    difference taken the other way, a move's sign deciding P4, a missing statistic scored as a failure or as a
+    pass."""
+    A, B, C, D = _sc_files()
+    s = _sc(A, B, C, D)
+    for k in ("P1", "P1b", "P1c", "P3", "P4", "P11"):
+        assert s[k]["holds"] is True and "not_scored" not in s[k], (k, s[k])
+    assert s["P1"]["statistics"] == {"median_J": 5500.0, "sigma": 0.28} and s["P1"]["parts"] == {"median": True, "sigma": True}
+    assert s["joint_draws"] == {"asked": 100, "kept": 100, "with_an_estimate": 100}
+
+    def after(path, value, key):
+        b = _copy.deepcopy(B)
+        d = b
+        for p in path[:-1]:
+            d = d[p]
+        d[path[-1]] = value
+        return _sc(A, b, C, D)[key]
+
+    assert after(("item1", "median_J"), 6600.0, "P1")["holds"] is True
+    assert after(("item1", "median_J"), 4600.0, "P1")["holds"] is True
+    assert after(("item1", "median_J"), 6600.5, "P1")["holds"] is False
+    assert after(("item1", "median_J"), 4599.5, "P1")["parts"] == {"median": False, "sigma": True}
+    assert after(("item1", "sigma"), 0.45, "P1")["holds"] is True and after(("item1", "sigma"), 0.18, "P1")["holds"] is True
+    assert after(("item1", "sigma"), 0.451, "P1")["holds"] is False and after(("item1", "sigma"), 0.179, "P1")["holds"] is False
+    e = after(("item1", "sigma"), None, "P1")
+    assert e["holds"] is None and "sigma" in e["not_scored"], e
+    b = _copy.deepcopy(B)
+    b["item1"].update(sigma=None, median_J=7000.0)      # the median out of its range decides P1 without the spread
+    e = _sc(A, b, C, D)["P1"]
+    assert e["holds"] is False and e["parts"] == {"median": False, "sigma": None} and "not_scored" not in e, e
+    assert after(("item1", "ratio_of_ends"), {"tests": 1.7, "inputs": 1.4}, "P1b")["parts"] == {"median": False, "sigma": True}
+    assert after(("item1", "ratio_of_ends"), {"tests": 1.5, "inputs": 1.5}, "P1b")["holds"] is False
+    assert after(("item1", "width_of_sigma"), {"tests": 0.10, "inputs": 0.27}, "P1b")["parts"] == {"median": True, "sigma": False}
+    assert after(("item1", "np_median_over_M"), 0.85, "P1c")["holds"] is True
+    assert after(("item1", "np_median_over_M"), 1.20, "P1c")["holds"] is True
+    assert after(("item1", "np_median_over_M"), 1.21, "P1c")["holds"] is False
+    assert after(("item1", "np_median_over_M"), 0.84, "P1c")["holds"] is False
+    assert after(("item3", "difference_log"), 0.1, "P3")["holds"] is True
+    assert after(("item3", "difference_log"), 0.1001, "P3")["holds"] is False
+    assert after(("item3", "difference_log"), None, "P3")["holds"] is None
+    assert s["P3"]["statistics"]["loo_log"] == -0.95 and s["P3"]["statistics"]["comparator_log"] == -0.7499
+    assert after(("item4", "ess_fraction"), 0.20, "P4")["holds"] is True and after(("item4", "ess_fraction"), 0.90, "P4")["holds"] is True
+    assert after(("item4", "ess_fraction"), 0.19, "P4")["holds"] is False and after(("item4", "ess_fraction"), 0.91, "P4")["holds"] is False
+    assert after(("item4", "moves", "k_r"), -0.5, "P4")["holds"] is True
+    assert after(("item4", "moves", "k_r"), -0.51, "P4")["parts"]["k_r"] is False
+    assert after(("item4", "moves", "c_roll"), 0.51, "P4")["holds"] is False
+    e = after(("item4", "moves", "T_ign_C"), None, "P4")
+    assert e["holds"] is None and "T_ign_C" in e["not_scored"] and e["parts"]["k_r"] is True, e
+    assert sorted(s["P4"]["parts"]) == ["T_ign_C", "c_roll", "ess_fraction", "k_r", "k_z"]
+    assert after(("item3", "in_sample_expected"), 5.5, "P11")["holds"] is True
+    assert after(("item3", "in_sample_expected"), 8.5, "P11")["holds"] is True
+    assert after(("item3", "in_sample_expected"), 5.49, "P11")["holds"] is False
+    assert after(("item3", "in_sample_expected"), 8.51, "P11")["holds"] is False
+    assert after(("item3", "in_sample_expected"), float("nan"), "P11")["holds"] is None
+    ok("the scorecard scores the fit's predictions by their ranges, the ends included, and leaves a missing one unscored")
+
+
+def test_scorecard_scores_how_often_the_need_is_the_threshold_test_by_test():
+    """P2 from Part A item 1's fractions: at most 5 % in M50_PP_Exp1, M50_PP_Exp2, M50_SP_Exp1, M50_SP_Exp2 and
+    M50_SP_Exp3, at most 25 % in M50_PP_Exp4 and 3 to 40 % in M50_ST_Exp4; all seven must be in their ranges, and
+    Stage 17's two tests are reported beside and not scored. Catches: M50_ST_Exp4 without its lower end, the five
+    given M50_PP_Exp4's range, one of Stage 17's two tests scored, a test without a fraction passed."""
+    A, B, C, D = _sc_files()
+    T, U = _AD_TESTS
+    s = _sc(A, B, C, D)["P2"]
+    assert s["holds"] is True and sorted(s["parts"]) == sorted(_SC_FIVE + ("M50_PP_Exp4", "M50_ST_Exp4")), s
+    assert s["beside"] == {T: 0.14, U: 0.99}
+
+    def after(t, f):
+        a = _copy.deepcopy(A)
+        a["item1"]["tests"][t]["need"]["fraction"] = f
+        return _sc(a, B, C, D)["P2"]
+
+    assert after("M50_SP_Exp2", 0.05)["holds"] is True and after("M50_SP_Exp2", 0.06)["holds"] is False
+    assert after("M50_PP_Exp4", 0.25)["holds"] is True and after("M50_PP_Exp4", 0.26)["holds"] is False
+    assert after("M50_ST_Exp4", 0.03)["holds"] is True and after("M50_ST_Exp4", 0.40)["holds"] is True
+    assert after("M50_ST_Exp4", 0.02)["holds"] is False and after("M50_ST_Exp4", 0.41)["holds"] is False
+    assert after(U, 0.0)["holds"] is True and after(T, 1.0)["holds"] is True
+    e = after("M50_PP_Exp1", None)
+    assert e["holds"] is None and "M50_PP_Exp1" in e["not_scored"]
+    ok("the scorecard scores the seven fractions of P2 each in its own range and leaves Stage 17's two unscored")
+
+
+def test_scorecard_scores_each_sensitivity_by_its_own_range():
+    """P5, one by one, from Part B item 5: (a) the median rises by 0 to 10 %; (b) by 3 to 18 %; (c) moves by -10 to
+    +2 % and the spread falls by more than 15 %; (d) -2 to +5 %; (e) the spread at least 1.5 times S and the
+    median share times 140.28 kJ within 20 % of M; (f) within 3 % either way; (g) the parallel median 0.95 to
+    1.45 times the series one; (h) -12 to 0 %; (i) the median 5 to 25 % higher and the spread at least 1.4 times.
+    Catches: a fall of exactly 15 % passed, (e)'s spread compared the other way, (f) passed on its sign, (h)
+    passed above zero, (i) scored on the median alone."""
+    A, B, C, D = _sc_files()
+    s = _sc(A, B, C, D)
+    for x in "abcdefghi":
+        assert s["P5" + x]["holds"] is True, (x, s["P5" + x])
+    assert s["P5f"]["beside"] == {"move_with_the_connections_mean_ratio": 0.007}
+
+    def after(name, key, value):
+        b = _copy.deepcopy(B)
+        b["item5"][name][key] = value
+        return _sc(A, b, C, D)["P5" + name]["holds"]
+
+    cases = {("a", "move"): [(0.0, True), (0.10, True), (-0.001, False), (0.101, False)],
+             ("b", "move"): [(0.03, True), (0.18, True), (0.029, False), (0.181, False)],
+             ("c", "move"): [(-0.10, True), (0.02, True), (-0.101, False), (0.021, False)],
+             ("c", "fall_of_sigma"): [(0.151, True), (0.15, False), (-0.3, False), (None, None)],
+             ("d", "move"): [(-0.02, True), (0.05, True), (-0.021, False), (0.051, False)],
+             ("e", "move"): [(0.20, True), (-0.20, True), (0.201, False), (-0.201, False)],
+             ("e", "sigma_over_S"): [(1.5, True), (1.49, False), (None, None)],
+             ("f", "move"): [(0.03, True), (-0.03, True), (0.031, False), (-0.031, False)],
+             ("g", "parallel_over_series"): [(0.95, True), (1.45, True), (0.94, False), (1.46, False), (None, None)],
+             ("h", "move"): [(-0.12, True), (0.0, True), (-0.121, False), (0.001, False)],
+             ("i", "median_higher_by"): [(0.05, True), (0.25, True), (0.049, False), (0.251, False)],
+             ("i", "spread_ratio"): [(1.4, True), (1.39, False), (None, None)]}
+    for (name, key), rows in cases.items():
+        for value, holds in rows:
+            assert after(name, key, value) is holds, (name, key, value)
+    ok("the scorecard scores the nine sensitivities one by one, each by its own range")
+
+
+def test_scorecard_scores_whose_uncertainty_propagation_is_from_part_cs_central_values():
+    """P6, P6b, P6c and P7 from Part C's file at the central values: the delivered heat's share of the margin's
+    variance above one half in both pairs; the probability of propagation 0.08 to 0.50 for the pair like
+    M50_PT_Exp4 and 0.005 to 0.20 for the pair like M50_ST_Exp3; the rank correlation of mu_j with ln EX at least
+    0.5 in both tests; the share left within 1 kJ 0.35 to 0.75 and 0.35 to 0.85. Catches: a share of exactly one
+    half passed, the two pairs' ranges exchanged, one pair deciding for both, the interval's end scored in place
+    of the value."""
+    A, B, C, D = _sc_files()
+    T, U = _AD_TESTS
+    s = _sc(A, B, C, D)
+    for k in ("P6", "P6b", "P6c", "P7"):
+        assert s[k]["holds"] is True and sorted(s[k]["parts"]) == sorted([T, U]), (k, s[k])
+    assert s["P6"]["statistics"][T] == 0.77 and s["P6"]["beside"]["intervals"][U] == [0.80 - 0.1, 0.80 + 0.1]
+
+    def after(t, name, value, key):
+        c = _copy.deepcopy(C)
+        if name == "rank":
+            c["dependence"][t]["rank_correlation"] = value
+        else:
+            c["pairs"][t]["statistics"][name]["value"] = value
+        return _sc(A, B, c, D)[key]["holds"]
+
+    assert after(T, "margin.D", 0.5, "P6") is False and after(U, "margin.D", 0.5, "P6") is False
+    assert after(T, "margin.D", 0.501, "P6") is True and after(U, "margin.D", None, "P6") is None
+    assert after(T, "P", 0.08, "P6b") is True and after(T, "P", 0.50, "P6b") is True
+    assert after(T, "P", 0.079, "P6b") is False and after(T, "P", 0.51, "P6b") is False
+    assert after(U, "P", 0.005, "P6b") is True and after(U, "P", 0.20, "P6b") is True
+    assert after(U, "P", 0.004, "P6b") is False and after(U, "P", 0.21, "P6b") is False
+    assert after(T, "rank", 0.5, "P6c") is True and after(T, "rank", 0.49, "P6c") is False
+    assert after(U, "rank", 0.49, "P6c") is False and after(U, "rank", None, "P6c") is None
+    assert after(T, "left.within_1_kJ", 0.35, "P7") is True and after(T, "left.within_1_kJ", 0.75, "P7") is True
+    assert after(T, "left.within_1_kJ", 0.76, "P7") is False and after(T, "left.within_1_kJ", 0.34, "P7") is False
+    assert after(U, "left.within_1_kJ", 0.85, "P7") is True and after(U, "left.within_1_kJ", 0.86, "P7") is False
+    assert after(U, "left.within_1_kJ", 0.34, "P7") is False
+    ok("the scorecard scores Part C's four predictions at the central values, pair by pair")
+
+
+def test_scorecard_scores_the_cheap_models_four_statements_apart():
+    """P8 from Part D's items 1 to 3, the four statements apart: (a) each model's threshold costs less than a
+    twentieth of EX's in both tests; (b) the rank correlation with EX is at least 0.90 for E1c and 0.80 for E1 in
+    both tests; (c) R has the largest first-order share of each cheap threshold in both tests; (d) at least
+    three of the four gains are below 1. A statement is scored where its statistics are computed: where a test's
+    samples beyond the pool are not all searched the shares are not there and (c) alone is not scored; where its
+    pool is not, (b), (c) and (d) are not, and (a) is scored on the searches recorded. Where a zero occurs the
+    shares' reading without the zeros stands beside (c), with the verdict it would give. Catches: a twentieth
+    itself passed, E1's bar given to E1c, one model or one test deciding, (d) asking all four or passing on two,
+    a gain of exactly 1 counted as below, a statistic that is not there scored, a statement that can be scored
+    left unscored because another cannot."""
+    A, B, C, D = _sc_files()
+    T, U = _AD_TESTS
+    s = _sc(A, B, C, D)
+    for x in "abcd":
+        assert s["P8" + x]["holds"] is True and len(s["P8" + x]["parts"]) == 4, (x, s["P8" + x])
+    assert s["P8d"]["statistics"] == {"E1|" + T: 0.7, "E1|" + U: 0.7, "E1c|" + T: 0.7, "E1c|" + U: 0.7}
+    assert s["P8d"]["beside"] == {"gains_below_one": 4}
+    four = lambda v: {"E1|" + T: v, "E1|" + U: v, "E1c|" + T: v, "E1c|" + U: v}
+    assert s["P8a"]["statistics"] == four(0.03)
+    assert s["P8a"]["beside"] == {"nominal_share_of_EX": four(0.028), "searches": four(500)}
+
+    def after(change, key):
+        d = _copy.deepcopy(D)
+        change(d)
+        return _sc(A, B, C, d)[key]
+
+    def put(item, m, t, *path):
+        def change(d):
+            x = d[item][m][t]
+            for p in path[:-2]:
+                x = x[p]
+            x[path[-2]] = path[-1]
+        return change
+
+    assert after(put("item1", "E1", U, "share_of_EX", 0.05), "P8a")["holds"] is False
+    assert after(put("item1", "E1c", T, "share_of_EX", 0.0499), "P8a")["holds"] is True
+    assert after(put("item2", "E1c", U, "ranks", "with_EX", "rho", 0.89), "P8b")["holds"] is False
+    assert after(put("item2", "E1", T, "ranks", "with_EX", "rho", 0.79), "P8b")["holds"] is False
+    assert after(put("item2", "E1", T, "ranks", "with_EX", "rho", 0.89), "P8b")["holds"] is True
+    assert after(put("item2", "E1c", T, "shares", "largest_first_order", "K"), "P8c")["parts"] == {
+        "E1|" + T: True, "E1|" + U: True, "E1c|" + T: False, "E1c|" + U: True}
+    assert after(put("item2", "E1", U, "shares", "largest_first_order", "C"), "P8c")["holds"] is False
+    e = after(put("item2", "E1", T, "shares", "shares_without_the_zeros", {"first_order": [0.5, 0.3, 0.1]}), "P8c")
+    assert e["holds"] is True and e["beside"]["without_the_zeros"] == {"E1|" + T: "K"}, e
+    assert e["beside"]["holds_without_the_zeros"] is False
+    assert "beside" not in s["P8c"]
+    assert after(put("item3", "E1", T, "gain_q_optimal_150_0.05", 1.3), "P8d")["holds"] is True
+    assert after(put("item3", "E1", T, "gain_q_optimal_150_0.05", 1.0), "P8d")["beside"] == {"gains_below_one": 3}
+
+    def two(d):
+        d["item3"]["E1"][T]["gain_q_optimal_150_0.05"] = 1.3
+        d["item3"]["E1c"][U]["gain_q_optimal_150_0.05"] = 1.0
+    e = after(two, "P8d")
+    assert e["holds"] is False and e["beside"] == {"gains_below_one": 2} and e["parts"]["E1c|" + U] is False, e
+
+    def beyond_the_pool(d):                    # the weak trigger's samples AK, AR and AC not all searched
+        d["complete"] = False
+        d["searches"].update(searches=4400, complete=False, fraction_without_a_bracket=None)
+        for m in ("E1", "E1c"):
+            d["item2"][m][U]["shares"] = None
+            d["not_computed"]["%s|%s|shares" % (m, U)] = "the shares need all five samples"
+    for x in "abd":
+        assert after(beyond_the_pool, "P8" + x)["holds"] is True, x
+    e = after(beyond_the_pool, "P8c")
+    assert e["holds"] is None and "the shares need all five samples" in e["not_scored"], e
+    assert e["parts"] == {"E1|" + T: True, "E1|" + U: None, "E1c|" + T: True, "E1c|" + U: None}
+
+    def in_the_pool(d):                        # the weak trigger's pool not all searched
+        beyond_the_pool(d)
+        for m in ("E1", "E1c"):
+            d["item2"][m][U]["ranks"] = None
+            d["item3"][m][U] = None
+            d["item1"][m][U]["cheap"]["searches"] = 120
+            d["not_computed"]["%s|%s|pool" % (m, U)] = "a search of the pool is not recorded"
+    e = after(in_the_pool, "P8a")              # a cost over a part of the pool is not the pool's: beside, unscored
+    assert e["holds"] is None and "a search of the pool is not recorded" in e["not_scored"], e
+    assert e["parts"] == {"E1|" + T: True, "E1|" + U: None, "E1c|" + T: True, "E1c|" + U: None}, e
+    assert e["statistics"]["E1|" + U] == 0.03 and e["beside"]["searches"]["E1|" + U] == 120, e
+
+    def a_part_of_the_pool_costs_more(d):      # what a part of the pool gives decides nothing, whichever way
+        in_the_pool(d)
+        d["item1"]["E1"][U]["share_of_EX"] = 0.2
+    assert after(a_part_of_the_pool_costs_more, "P8a")["holds"] is None
+
+    def the_whole_pool_costs_more(d):          # the strong trigger's pool is whole, and its cost decides
+        in_the_pool(d)
+        d["item1"]["E1"][T]["share_of_EX"] = 0.06
+    assert after(the_whole_pool_costs_more, "P8a")["holds"] is False
+    for x in "bd":
+        e = after(in_the_pool, "P8" + x)
+        assert e["holds"] is None and "a search of the pool is not recorded" in e["not_scored"], (x, e)
+        assert e["parts"]["E1|" + T] is True and e["parts"]["E1c|" + U] is None
+
+    def one_fails(d):                          # what is there already decides the statement
+        in_the_pool(d)
+        d["item2"]["E1"][T]["ranks"]["with_EX"]["rho"] = 0.5
+        d["item2"]["E1c"][T]["shares"]["largest_first_order"] = "K"
+        d["item3"]["E1"][T]["gain_q_optimal_150_0.05"] = 1.2
+    assert after(one_fails, "P8b")["holds"] is False and after(one_fails, "P8c")["holds"] is False
+    e = after(one_fails, "P8d")                # one above 1, one below and two not there: three may yet be below
+    assert e["holds"] is None and e["beside"] == {"gains_below_one": 1}, e
+
+    def two_fail(d):
+        one_fails(d)
+        d["item3"]["E1c"][T]["gain_q_optimal_150_0.05"] = 1.0
+    assert after(two_fail, "P8d")["holds"] is False        # two at or above 1: three of the four cannot be below
+    e = after(lambda d: d["item3"]["E1"].update({T: None}), "P8d")
+    assert e["holds"] is True and e["beside"] == {"gains_below_one": 3}    # three below 1 decide it without the fourth
+    ok("the scorecard scores the cheap models' four statements apart, and none where Part D is not complete")
+
+
+def test_scorecard_scores_the_plans_against_brute_force_in_the_same_harness():
+    """P9 from the plans' rows, each plan's error over brute force's at the same budget in this harness: (i) at
+    50 core-hours no plan with a cheap model can be computed; (ii) at 100 none has an error below 0.90 of brute
+    force's; (iii) at 200 the better plan with E1c lies between 0.80 and 1.10; (iv) both plans with E1, where
+    they can be computed, are above brute force at 100 and at 200; all four must be true. Whether E1c's better
+    plan at 200 falls below brute force is reported beside and not scored. Where this harness, given Stage 17's
+    stream, does not repeat Stage 17's recorded brute force to the last digit, where either check of the harness
+    is not made, or where a repetition is missing, P9 is not scored. Where the harness is Stage 17's to the last
+    digit and brute force's errors on the two streams still differ by more than is allowed, the difference is
+    the streams': P9 is scored, and the failure of the predictions' sentence is said beside it. Catches: (ii) failing a plan that only
+    ties at 0.90, (iii) taking E1c's worse plan or E1's, (iv) passing a tie, the harness's failed check passed
+    over, a plan with repetitions missing scored, the harness's inputs differing from Stage 17's passed over, a
+    check that was not made taken as passed."""
+    A, B, C, D = _sc_files()
+    s = _sc(A, B, C, D)["P9"]
+    assert s["holds"] is True and s["parts"] == {"i": True, "ii": True, "iii": True, "iv": True}, s
+    assert s["beside"] == {"E1c_better_plan_at_200_over_brute": 1.0, "E1c_better_plan_at_200": "E1c|all",
+                           "below_brute_force": False}
+
+    def after(change):
+        d = _copy.deepcopy(D)
+        change(d["plans"])
+        return _sc(A, B, C, d)["P9"]
+
+    def row(key, **kw):
+        return lambda p: p["rows"][key].update(kw)
+
+    assert after(row("50|E1c|half", computable=True))["parts"]["i"] is False
+    assert after(row("100|E1c|half", over_brute=0.90))["holds"] is True
+    e = after(row("100|E1c|half", over_brute=0.89))
+    assert e["holds"] is False and e["parts"] == {"i": True, "ii": False, "iii": True, "iv": True}, e
+    assert after(row("100|E1|half", over_brute=0.95))["parts"] == {"i": True, "ii": True, "iii": True, "iv": False}
+    assert after(row("100|E1|half", over_brute=1.0))["parts"]["iv"] is False
+    assert after(row("200|E1|all", over_brute=0.99))["parts"]["iv"] is False
+    e = after(row("200|E1c|half", over_brute=0.80))
+    assert e["holds"] is True and e["beside"] == {"E1c_better_plan_at_200_over_brute": 0.80,
+                                                  "E1c_better_plan_at_200": "E1c|half", "below_brute_force": True}
+    assert after(row("200|E1c|half", over_brute=0.79))["parts"]["iii"] is False
+    assert after(row("200|E1c|all", over_brute=1.10))["parts"]["iii"] is True          # the better one is 1.05
+    both = lambda p: (p["rows"]["200|E1c|all"].update(over_brute=1.12), p["rows"]["200|E1c|half"].update(over_brute=1.11))
+    assert after(both)["parts"]["iii"] is False
+    assert after(row("200|E1|half", over_brute=0.5))["parts"]["iii"] is True           # E1's plan is not E1c's
+    e = after(lambda p: p["brute"].update(agrees=False))            # the harness is Stage 17's to the last digit:
+    assert e["holds"] is True and "not_scored" not in e, e           # the streams' difference is scored, and said
+    assert "strike" in e["beside"]["brute_force"] and "within the repetitions' spread" in e["beside"]["brute_force"], e
+    assert e["beside"]["below_brute_force"] is False
+    assert "brute_force" not in _sc(A, B, C, D)["P9"]["beside"]
+    e = after(lambda p: p.pop("brute"))                             # the comparison of errors not made
+    assert e["holds"] is None and "not made" in e["not_scored"], e
+    e = after(lambda p: (p["brute"].update(agrees=False), p["brute_exact"].update(agrees=False)))
+    assert e["holds"] is None and "to the last digit" in e["not_scored"], e
+    e = after(lambda p: p["brute_exact"].update(agrees=False))      # the harness's inputs are not Stage 17's
+    assert e["holds"] is None and "to the last digit" in e["not_scored"] and "gate" in e["not_scored"], e
+    assert e["parts"] == {"i": True, "ii": None, "iii": None, "iv": None}
+    e = after(lambda p: p.pop("brute_exact"))                       # the check not made is not a check passed
+    assert e["holds"] is None and "not made" in e["not_scored"], e
+
+    def missing(p):
+        p["rows"]["200|E1c|all"].pop("over_brute")
+        p["rows"]["200|E1c|all"]["repetitions_missing"] = 4
+    e = after(missing)
+    assert e["holds"] is None and e["parts"]["iii"] is None and "iii" in e["not_scored"], e
+    d = _copy.deepcopy(D)
+    d["plans"] = None
+    e = _sc(A, B, C, d)["P9"]
+    assert e["holds"] is None and "plans" in e["not_scored"], e
+    d = _copy.deepcopy(D)                      # the plans need the strong trigger's pool alone: where they are made
+    d["complete"] = False                      # P9 is scored though Part D is not complete
+    d["searches"].update(searches=3100, complete=False, fraction_without_a_bracket=None)
+    assert _sc(A, B, C, d)["P9"]["holds"] is True
+    e = after(lambda p: (p["brute_exact"].update(agrees=False), p["rows"]["50|E1|half"].update(computable=True)))
+    assert e["holds"] is False and e["parts"] == {"i": False, "ii": None, "iii": None, "iv": None}, e
+    ok("the scorecard scores the plans against brute force in the same harness, and not where the harness is not Stage 17's")
+
+
+def test_scorecard_counts_the_searches_that_ended_without_what_they_were_made_for():
+    """P10's five counts: no search fails, in Part A or in Part D; at most 1 % of Part A's searches end without a
+    threshold's bracket; at most 5 % of the propagated tests' searches without a need's bracket; at most two
+    joint draws contradict a test; at most 1 % of Part D's 5,000 searches end without a bracket. All five must
+    be as stated; where Part D is not complete its fraction is not there and P10 is not scored. Catches: Part D's
+    failed searches left out of the first count, a third contradicted draw passed, a fraction's end left out,
+    P10 scored without Part D."""
+    A, B, C, D = _sc_files()
+    s = _sc(A, B, C, D)["P10"]
+    assert s["holds"] is True and sorted(s["parts"]) == ["contradicted_draws", "no_search_fails", "part_a_needs",
+                                                         "part_a_thresholds", "part_d"], s
+    assert s["statistics"]["failed"] == {"part_a": 0, "part_d": 0} and s["statistics"]["contradicted_draws"] == 0
+
+    def after(a=None, b=None, d=None):
+        a2, b2, d2 = _copy.deepcopy(A), _copy.deepcopy(B), _copy.deepcopy(D)
+        a2["p10"].update(a or {})
+        b2["item1"].update(b or {})
+        d2["searches"].update(d or {})
+        return _sc(a2, b2, C, d2)["P10"]
+
+    assert after(a={"failed": 1})["parts"]["no_search_fails"] is False
+    assert after(d={"failed": 1})["parts"]["no_search_fails"] is False
+    assert after(a={"fraction_without_a_thresholds_bracket": 0.0101})["parts"]["part_a_thresholds"] is False
+    assert after(a={"fraction_without_a_needs_bracket": 0.0501})["parts"]["part_a_needs"] is False
+    two = [{"i": 3, "tests": ["x"]}, {"i": 9, "tests": ["y"]}]
+    assert after(b={"contradicted": two})["holds"] is True
+    assert after(b={"contradicted": two + [{"i": 11, "tests": ["x"]}]})["parts"]["contradicted_draws"] is False
+    assert after(d={"fraction_without_a_bracket": 0.0101})["parts"]["part_d"] is False
+    e = after(d={"fraction_without_a_bracket": None, "complete": False, "searches": 4000})
+    assert e["holds"] is None and e["parts"]["part_d"] is None and "part_d" in e["not_scored"], e
+    ok("the scorecard counts P10's five kinds of ending and leaves it unscored without the whole of Part D")
+
+
+def test_scorecard_says_which_file_is_not_made_and_scores_what_the_others_allow():
+    """A prediction whose part's file is not made is not scored and says which file; the others are scored as
+    ever. Catches: a missing file read as a failure, a missing file stopping the whole scorecard, the reason
+    naming another part."""
+    A, B, C, D = _sc_files()
+    s = _sc(A, None, None, None)
+    assert s["P2"]["holds"] is True
+    for k in ("P1", "P1b", "P1c", "P3", "P4", "P5a", "P5i", "P11"):
+        assert s[k]["holds"] is None and "Part B" in s[k]["not_scored"], (k, s[k])
+    for k in ("P6", "P6b", "P6c", "P7"):
+        assert s[k]["holds"] is None and "Part C" in s[k]["not_scored"], (k, s[k])
+    for k in ("P8a", "P8b", "P8c", "P8d", "P9"):
+        assert s[k]["holds"] is None and "Part D" in s[k]["not_scored"], (k, s[k])
+    assert s["P10"]["holds"] is None and s["P10"]["parts"]["part_a_thresholds"] is True
+    s = _sc(None, B, C, D)
+    assert s["P2"]["holds"] is None and "Part A" in s["P2"]["not_scored"] and s["P1"]["holds"] is True
+    assert s["joint_draws"] == {"asked": None, "kept": None, "with_an_estimate": 100}
+    keys = ["P1", "P1b", "P1c", "P2", "P3", "P4"] + ["P5" + x for x in "abcdefghi"] + [
+        "P6", "P6b", "P6c", "P7", "P8a", "P8b", "P8c", "P8d", "P9", "P10", "P11"]
+    assert [k for k in s if k.startswith("P")] == keys
+    assert len(keys) == 26
+    assert s["counts"] == {"scored": 24, "hold": 24, "do_not_hold": 0, "not_scored": 2}, s["counts"]
+    a = _copy.deepcopy(A)
+    a["p10"]["failed"] = 1                     # a failed search decides P10 whatever else is not there
+    s = _sc(a, None, None, None)
+    assert s["P10"]["holds"] is False and s["P10"]["parts"]["no_search_fails"] is False
+    assert s["counts"] == {"scored": 2, "hold": 1, "do_not_hold": 1, "not_scored": 24}, s["counts"]
+    ok("the scorecard leaves unscored, with the file's name, what a file not yet made would decide")
+
+
+
+# ------------------------------------------------------------------------------------------------ the files' writers
+def test_analysis_samples_of_part_c_are_stage_17s_five_of_ex_as_the_pair_takes_them():
+    """Catches: E2 handed to Part C where EX belongs; a zero entered as not a number or an above as a number; a
+    failed search entered as a value; a sample left out or one test's samples given to the other; a search of
+    Stage 17 that is not recorded passed over in silence."""
+    import stage18_analysis as AN
+    P = _ad_part17(n=4)
+    T, U = _AD_TESTS
+    P[T]["samples"]["AK"]["EX_status"][1] = "zero"
+    P[T]["samples"]["AK"]["EX"][1] = 123.0
+    P[T]["samples"]["AR"]["EX_status"][2] = "above"
+    P[T]["samples"]["AR"]["EX"][2] = float("nan")
+    P[U]["samples"]["B"]["EX_status"][0] = "failed"
+    S = AN.samples_c(P)
+    assert list(S) == [T, U] and all(list(S[t]) == list(_AD_SAMPLES) for t in S)
+    for t in (T, U):
+        for s in _AD_SAMPLES:
+            want = np.array(P[t]["samples"][s]["EX"], dtype=float)
+            if (t, s) == (T, "AK"):
+                want[1] = 0.0
+            if (t, s) == (T, "AR"):
+                want[2] = np.inf
+            if (t, s) == (U, "B"):
+                want[0] = np.nan
+            assert np.array_equal(S[t][s], want, equal_nan=True), (t, s)
+    assert not np.array_equal(S[T]["A"], P[T]["samples"]["A"]["E2"])
+    P[U]["samples"]["AC"]["EX_status"][3] = None
+    try:
+        AN.samples_c(P)
+        raise AssertionError("a search of Stage 17 that is not recorded was passed over")
+    except RuntimeError as e:
+        assert "AC" in str(e) and U in str(e)
+    ok("the samples of Part C are Stage 17's five of EX: a zero 0 J, an above infinite, a failed search not a number")
+
+
+def test_registry_rows_are_the_predictions_own_words_with_the_scorecards_verdicts():
+    """Catches: a statement or an expectation that is not the predictions' own words; a row's verdict taken from
+    another prediction's entry; a prediction not scored given a verdict, or a failed one called held; a failed
+    prediction called foreseen; the columns not the registry's; a row left out or out of order; a source that names
+    another line."""
+    import csv as _csv
+    import stage18_analysis as AN
+    lines = open(os.path.join(os.path.dirname(HERE), "predictions_stage18.md")).read().split("\n")
+    card = _sc(*_sc_files())
+    rows = AN.registry_rows(card, lines)
+    header = next(_csv.reader(open(os.path.join(os.path.dirname(HERE), "results", "stage17_registry_rows.csv"))))
+    assert list(AN.REGISTRY_COLUMNS) == header
+    assert all(list(r) == header for r in rows)
+    labels = [r["prediction"] for r in rows]
+    assert labels == (["P1", "P1b", "P1c", "P2", "P3", "P4"] + ["P5(%s)" % x for x in "abcdefghi"]
+                      + ["P6", "P6b", "P6c", "P7"] + ["P8(%s)" % x for x in "abcd"] + ["P9", "P10", "P11"])
+    assert len(rows) == 26 == sum(1 for k in card if k.startswith("P"))
+    assert all(r["stage"] == "18" and r["verdict"] == "held" and r["foreseen"] == "" and r["foreseen_basis"] == ""
+               and r["in_table_s2"] == "no" and r["expectation_in_table_s2"] == ""
+               and r["not_listed_because"] == "Stage 18 was made after the manuscript, and neither document reports it"
+               for r in rows)
+    by = {r["prediction"]: r for r in rows}
+    for r in rows:                                   # every statement is the words of the line its source names
+        name, n = r["source"].split(":")
+        assert name == "predictions_stage18.md"
+        line = lines[int(n) - 1]
+        assert line.startswith(r["prediction"].split("(")[0].rstrip("bc") + ". "), r["prediction"]
+    assert by["P1"]["source"] == "predictions_stage18.md:54" and by["P11"]["source"] == "predictions_stage18.md:74"
+    assert by["P5(c)"]["source"] == "predictions_stage18.md:62"
+    assert by["P5(c)"]["statement"] == ("The median under the registered sensitivities. (c) The two weak triggers left "
+                                        "out: it moves by -10 to +2 % (expected -3 %), and the spread falls by more "
+                                        "than 15 % (expected to about 0.20).")
+    assert by["P5(c)"]["expectation"] == "expected -3 %; expected to about 0.20"
+    assert by["P1c"]["statement"] == ("the nonparametric median over the joint draws lies within a factor of 0.85 to "
+                                      "1.20 of M.")
+    assert by["P1c"]["expectation"] == "none recorded"
+    assert by["P3"]["statement"] == ("Leave-one-out does not beat one probability for every test by more than 0.1 in "
+                                     "the mean log score.")
+    assert by["P8(d)"]["statement"].startswith("Each cheap model of Part D. (d) The gain of the optimal proposal")
+    assert by["P8(b)"]["expectation"] == "correlations near 0.97 (E1c) and 0.90 (E1)"
+    assert by["P10"]["expectation"] == "none of any kind"
+    # the verdicts are each prediction's own
+    card2 = _copy.deepcopy(card)
+    card2["P5c"]["holds"] = False
+    card2["P9"]["holds"] = None
+    card2["P8b"]["holds"] = False
+    by2 = {r["prediction"]: r for r in AN.registry_rows(card2, lines)}
+    assert (by2["P5(c)"]["verdict"], by2["P5(c)"]["foreseen"]) == ("failed", "no")
+    assert (by2["P8(b)"]["verdict"], by2["P8(b)"]["foreseen"]) == ("failed", "no")
+    assert (by2["P9"]["verdict"], by2["P9"]["foreseen"]) == ("not scored", "")
+    assert all(r["verdict"] == "held" and r["foreseen"] == "" for p, r in by2.items()
+               if p not in ("P5(c)", "P8(b)", "P9"))
+    # words that are not the file's are refused
+    other = list(lines)
+    other[61] = other[61].replace("it moves by -10 to +2 %", "it moves by -12 to +2 %")
+    try:
+        AN.registry_rows(card, other)
+        raise AssertionError("a statement that is not the predictions' own words was written")
+    except RuntimeError as e:
+        assert "P5(c)" in str(e)
+    del card2["P7"]
+    try:
+        AN.registry_rows(card2, lines)
+        raise AssertionError("a prediction without an entry in the scorecard was given a row")
+    except RuntimeError as e:
+        assert "P7" in str(e)
+    ok("the registry's rows are the predictions' own words, line by line, with the scorecard's verdicts")
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
 
 if __name__ == "__main__":
