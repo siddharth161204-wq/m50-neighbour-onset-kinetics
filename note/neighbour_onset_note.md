@@ -1,7 +1,7 @@
 # Onset kinetics on a resolved neighbour cell: where a whole-cell threshold and a local one disagree
 
 ::: byline
-Siddharth Satte, Independent researcher, Pune, India, 18 November 2026. A pre-registered study: predictions commits b09ef1d (Stages 1, 2) and 2657aee (Stage 3), each public before its kinetics ran on an archived history. [doi.org/10.5281/zenodo.23279455](https://doi.org/10.5281/zenodo.23279455){.nobr}; [github.com/siddharth161204-wq/m50-neighbour-onset-kinetics](https://github.com/siddharth161204-wq/m50-neighbour-onset-kinetics){.nobr}.
+Siddharth Satte, Independent researcher, Pune, India, 12 December 2026. A pre-registered study: predictions commits b09ef1d (Stages 1, 2) and 2657aee (Stage 3), each public before its kinetics ran on an archived history. [doi.org/10.5281/zenodo.23279455](https://doi.org/10.5281/zenodo.23279455){.nobr}; [github.com/siddharth161204-wq/m50-neighbour-onset-kinetics](https://github.com/siddharth161204-wq/m50-neighbour-onset-kinetics){.nobr}.
 :::
 
 <div class="headline">
@@ -158,7 +158,7 @@ Figure 1. (a) First time each history self-heats at 0.15 K/min, 30 s release, 33
 5. So the whole-cell clock's agreement with the measured times belongs to the lumped cell, and the reactive cross-section, not the lumped cell, stands for the resolved cell's own runaway: three of the four new thresholds within 5 % of its value, the fourth 5 to 15 % above it.
 6. Scorecard: P1 to P7 held; P8 (the 240 s run at 6.2 kJ runs away) failed, as the cross-section had stated. Through Stage 15: 98 predictions, 42 failed.
 
-## Stage 17 (branch `stage17`, not released)
+## Stage 17 (v1.14)
 
 1. The heat the neighbour needs as a distribution over its uncertain inputs, not at one draw (predictions fa15be1; DECISIONS.md D196 to D210): over the kinetics (K), the roll's conductivities and specific heat (R) and the contact between the cans (C), the least energy delivered to the facing half in 21.39 s at which, within 900 s, the lumped twin reaches 255.7 C (E2), the reactive cross-section runs away (EX) and the three-dimensional cell runs away (E3), each by A2's search; M50_PT_Exp4 is the primary test and M50_ST_Exp3 the second.
 2. Over the pool of 500 draws the 5 % quantile of E2 is 1,648.1 J in PT-Exp4 and 10,218.75 J in ST-Exp3, and of EX 5,291.7 and 7,312.5 J, 25.1 and 28.9 % below the nominal EX; 5 of PT-Exp4's 1,250 lumped searches end at zero.
