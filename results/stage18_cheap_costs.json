@@ -1,0 +1,60 @@
+{
+ "code_sha256": "561c4252cd7ebb2b9d57943a86bf03b74bb2205fec320f3152884207511e9938",
+ "finished_utc": "2026-12-12T10:28:21Z",
+ "load_average_at_end": [
+  0.521484375,
+  0.6826171875,
+  1.3056640625
+ ],
+ "load_average_at_start": [
+  0.1396484375,
+  0.6416015625,
+  1.3193359375
+ ],
+ "machine": {
+  "cores": 4,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "host": "vm",
+  "python": "3.13.18"
+ },
+ "models": {
+  "E1": {
+   "M50_PT_Exp4": {
+    "E_J": 5729.166666666666,
+    "hi_J": 5750.0,
+    "lo_J": 5708.333333333333,
+    "n_runs": 8,
+    "status": "bracket",
+    "wall_s": 9.483700513839722
+   },
+   "M50_ST_Exp3": {
+    "E_J": 9281.25,
+    "hi_J": 9312.5,
+    "lo_J": 9250.0,
+    "n_runs": 8,
+    "status": "bracket",
+    "wall_s": 8.892381191253662
+   }
+  },
+  "E1c": {
+   "M50_PT_Exp4": {
+    "E_J": 7104.166666666666,
+    "hi_J": 7125.0,
+    "lo_J": 7083.333333333333,
+    "n_runs": 8,
+    "status": "bracket",
+    "wall_s": 7.485874891281128
+   },
+   "M50_ST_Exp3": {
+    "E_J": 10718.75,
+    "hi_J": 10750.0,
+    "lo_J": 10687.5,
+    "n_runs": 8,
+    "status": "bracket",
+    "wall_s": 7.823370695114136
+   }
+  }
+ },
+ "started_utc": "2026-12-12T10:27:47Z",
+ "what": "Stage 18, Part A0.7: the time of one threshold of each cheap model at the nominal draw"
+}
