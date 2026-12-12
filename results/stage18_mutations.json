@@ -1,13 +1,13 @@
 {
  "what": "Each defect a Stage 18 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_tests": 86,
- "n_tests_with_a_mutation": 86,
+ "n_tests": 106,
+ "n_tests_with_a_mutation": 106,
  "tests_with_neither_a_mutation_nor_a_reason": [],
  "not_mutated": [],
- "n_mutations": 452,
- "n_made": 452,
- "n_caught": 452,
+ "n_mutations": 608,
+ "n_made": 608,
+ "n_caught": 608,
  "by_module": {
   "stage18_search.py": {
    "n_mutations": 36,
@@ -73,10 +73,20 @@
    "n_mutations": 11,
    "n_made": 11,
    "n_caught": 11
+  },
+  "stage18_partb.py": {
+   "n_mutations": 126,
+   "n_made": 126,
+   "n_caught": 126
+  },
+  "stage18_parta.py": {
+   "n_mutations": 30,
+   "n_made": 30,
+   "n_caught": 30
   }
  },
  "survived": [],
- "wall_s": 519.3,
+ "wall_s": 731.3,
  "mutations": [
   {
    "module": "stage18_search.py",
@@ -308,7 +318,7 @@
    "test": "test_search_failed_runs_are_recorded_in_either_part",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_zja7vvnh/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
+   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_zlvtdpcm/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
   },
   {
    "module": "stage18_search.py",
@@ -348,7 +358,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_atr3dz7d/src/stage17_models.py\", line 249, in search\\n    r = "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_7ntiiasi/src/stage17_models.py\", line 249, in search\\n    r = "
   },
   {
    "module": "stage18_search.py",
@@ -356,7 +366,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_kyck8lrb/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_3ewcoekt/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_search.py",
@@ -476,7 +486,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_fkj_jw30/src/stage17_models.py\", line 249, in search\\n    r "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_chgd8pcd/src/stage17_models.py\", line 249, in search\\n    r "
   },
   {
    "module": "stage18_run.py",
@@ -484,7 +494,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_c2kuys61/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_ilc_s3cq/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_run.py",
@@ -2220,7 +2230,7 @@
    "test": "test_cheap_coarse_run_at_the_base_steps_is_stage17s_run",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 0.8877818584442139, 'base_steps': 400}"
+   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 1.4503507614135742, 'base_steps': 400}"
   },
   {
    "module": "stage18_cheap.py",
@@ -3596,7 +3606,7 @@
    "test": "test_tign_file_is_written_once_and_a_failure_does_not_stop_the_runs",
    "made": true,
    "caught": true,
-   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s18tign_gh0l20_n/stage18_tign.json.failed.txt'"
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s18tign_q5p8wo54/stage18_tign.json.failed.txt'"
   },
   {
    "module": "stage18_laptop.py",
@@ -3612,7 +3622,7 @@
    "test": "test_recheck_imports_nothing_of_the_stage",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'os', 'stage18_gate', 'sys', 'math', 'argparse', 'json', 'csv', 'statistics'}"
+   "failure": "AssertionError: {'os', 'stage18_gate', 'sys', 'math', 'json', 'statistics', 'csv', 'argparse'}"
   },
   {
    "module": "stage18_recheck.py",
@@ -3690,6 +3700,1254 @@
    "module": "stage18_recheck.py",
    "defect": "the record's own verdict copied in place of the lines read again",
    "test": "test_recheck_gate_reads_the_two_attempts_as_recorded",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "(a) and (c) leaving out each other's two tests",
+   "test": "test_partb_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PT_Exp2', 'M50_PT_Exp4', 'M50_SP_Exp4'], 'lo': [0.0, 7100.0, 0.0], 'hi': [6000.0, 7200.0, 7000.0], 'kind': ['upper', 'interval', 'upper'], 'says_nothing': [], 'left_out': [], 'impossible': []}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "(b) and (d) entered as an upper bound at the threshold",
+   "test": "test_partb_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PT_Exp1', 'M50_PT_Exp2', 'M50_PT_Exp4', 'M50_ST_Exp3', 'M50_SP_Exp4'], 'lo': [0.0, 0.0, 7100.0, 9950.0, 0.0], 'hi': [10000.0, 6000.0, 7200.0, 10050.0, 7000.0], 'kind': ['upper', 'upper', 'interval', 'interval', 'upper'], 'says_nothing': [], 'left_out': [], 'impossible"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "(b) and (d) entered at the threshold's bracket's end and not its midpoint",
+   "test": "test_partb_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PT_Exp1', 'M50_PT_Exp2', 'M50_PT_Exp4', 'M50_ST_Exp3', 'M50_SP_Exp4'], 'lo': [0.0, 6029.999999999999, 7100.0, 9950.0, 7034.999999999999], 'hi': [10000.0, inf, 7200.0, 10050.0, inf], 'kind': ['upper', 'lower', 'interval', 'interval', 'lower'], 'says_nothing': [], 'left"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "(b) still contradicted by a threshold of zero",
+   "test": "test_partb_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PT_Exp1', 'M50_PT_Exp4', 'M50_ST_Exp3', 'M50_SP_Exp4'], 'lo': [0.0, 7100.0, 9950.0, 7000.0], 'hi': [10000.0, 7200.0, 10050.0, inf], 'kind': ['upper', 'interval', 'interval', 'lower'], 'says_nothing': [], 'left_out': [], 'impossible': ['M50_PT_Exp2']}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "(b) with a threshold above the ceiling saying nothing",
+   "test": "test_partb_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PT_Exp1', 'M50_PT_Exp2', 'M50_PT_Exp4', 'M50_ST_Exp3', 'M50_SP_Exp4'], 'lo': [0.0, 6000.0, 7100.0, 9950.0, 0.0], 'hi': [10000.0, inf, 7200.0, 10050.0, inf], 'kind': ['upper', 'lower', 'interval', 'interval', 'none'], 'says_nothing': ['M50_SP_Exp4'], 'left_out': [], 'i"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "(d) applied to a need that is not its threshold",
+   "test": "test_partb_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PT_Exp1', 'M50_PT_Exp2', 'M50_PT_Exp4', 'M50_ST_Exp3', 'M50_SP_Exp4'], 'lo': [0.0, 0.0, 7000.0, 10000.0, 0.0], 'hi': [10000.0, 6000.0, inf, inf, 7000.0], 'kind': ['upper', 'upper', 'lower', 'lower', 'upper'], 'says_nothing': [], 'left_out': [], 'impossible': []}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "(d) changing the two tests of (b) as well",
+   "test": "test_partb_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PT_Exp1', 'M50_PT_Exp2', 'M50_PT_Exp4', 'M50_ST_Exp3', 'M50_SP_Exp4'], 'lo': [0.0, 6000.0, 7100.0, 10000.0, 7000.0], 'hi': [10000.0, inf, 7200.0, inf, inf], 'kind': ['upper', 'lower', 'interval', 'lower', 'lower'], 'says_nothing': [], 'left_out': [], 'impossible': []}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a factor applied to the lower end only",
+   "test": "test_partb_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PT_Exp1', 'M50_PT_Exp2', 'M50_PT_Exp4', 'M50_ST_Exp3', 'M50_SP_Exp4'], 'lo': [0.0, 0.0, 14200.0, 9950.0, 0.0], 'hi': [10000.0, 6000.0, 7200.0, 10050.0, 7000.0], 'kind': ['upper', 'upper', 'interval', 'interval', 'upper'], 'says_nothing': [], 'left_out': [], 'impossibl"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "one test's factor applied to every test",
+   "test": "test_partb_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PT_Exp1', 'M50_PT_Exp2', 'M50_PT_Exp4', 'M50_ST_Exp3', 'M50_SP_Exp4'], 'lo': [0.0, 0.0, 14200.0, 19900.0, 0.0], 'hi': [20000.0, 12000.0, 14400.0, 20100.0, 14000.0], 'kind': ['upper', 'upper', 'interval', 'interval', 'upper'], 'says_nothing': [], 'left_out': [], 'impos"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "an unregistered change taken as the registered statements",
+   "test": "test_partb_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a change that is not registered was accepted"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a contradicted draw fitted without the test that contradicts it",
+   "test": "test_partb_fit_at_a_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'zero_sigma', 'mu': 8.522168356842823, 'sigma': 0.0, 'median_J': 5024.937810560451, 'loglik': 0.0, 'log_weight': 7.4234102507302655, 'n_statements': 2, 'left_out': [], 'contradicted_by': ['M50_PP_Exp3'], 'says_nothing': [], 'sigma_at_upper_end': False, 'interval_mu': {'lo'"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a draw with a failed search dropped whole",
+   "test": "test_partb_fit_at_a_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'contradicted', 'mu': None, 'sigma': None, 'median_J': None, 'loglik': None, 'log_weight': None, 'n_statements': 2, 'left_out': ['M50_PP_Exp2'], 'contradicted_by': [], 'says_nothing': []}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a failed search entered as a test that says nothing, and not counted as left out",
+   "test": "test_partb_fit_at_a_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'zero_sigma', 'mu': 8.527094505064328, 'sigma': 0.0, 'median_J': 5049.752469181043, 'loglik': 0.0, 'log_weight': 3.921940658358165, 'n_statements': 2, 'left_out': [], 'contradicted_by': [], 'says_nothing': ['M50_PP_Exp2'], 'sigma_at_upper_end': False, 'interval_mu': {'lo':"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the brackets' widths left in the weight",
+   "test": "test_partb_fit_at_a_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a width taken out of the weight for an upper bound",
+   "test": "test_partb_fit_at_a_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the intervals and the nonparametric estimate made for every sensitivity's fit",
+   "test": "test_partb_fit_at_a_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a test that says nothing counted among the statements",
+   "test": "test_partb_fit_at_a_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'zero_sigma', 'mu': 8.522168356842823, 'sigma': 0.0, 'median_J': 5024.937810560451, 'loglik': 0.0, 'log_weight': 7.4234102507302655, 'n_statements': 3, 'left_out': [], 'contradicted_by': [], 'says_nothing': ['M50_PP_Exp3'], 'sigma_at_upper_end': False, 'interval_mu': {'lo'"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the nonparametric median taken at its cell's upper end",
+   "test": "test_partb_fit_at_a_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': 5050.0, 'bound': None, 'cell': [5000.0, 5050.0], 'interval_J': [4900.0, 6000.0], 'cells': [[5000.0, 5050.0]], 'mass': [1.0], 'loglik': 0.0}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the sensitivities (a) to (d) fitted on the registered statements",
+   "test": "test_partb_at_a_draw_the_fit_under_each_sensitivity_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('a', 5014.99750747695, 5019.990039830756)"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a scaled sensitivity fitted without its factors",
+   "test": "test_partb_at_a_draw_the_fit_under_each_sensitivity_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('e', 5014.99750747695, 5019.990039830756)"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a group fitted with the tests outside it",
+   "test": "test_partb_at_a_draw_the_fit_under_each_sensitivity_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('g_parallel', 5014.99750747695, 5009.99001995014)"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the registered fit made under a change",
+   "test": "test_partb_at_a_draw_the_fit_under_each_sensitivity_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the need kept as a propagated test's threshold",
+   "test": "test_partb_at_a_draw_the_fit_under_each_sensitivity_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'M50_PT_Exp1': 5040.0, 'M50_PT_Exp2': 5020.0, 'M50_PT_Exp4': 5050.0, 'M50_PP_Exp1': 4965.0, 'M50_ST_Exp3': 5050.0}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a draw whose likelihood has no maximum entering the medians",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: '<' not supported between instances of 'NoneType' and 'float'"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the mean of the medians in place of their median",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the mean of the spreads in place of their median",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'draws': 7, 'with_an_estimate': 5, 'without_spread': 1, 'sigma_at_the_upper_end': 0, 'contradicted': [{'i': 1, 'tests': ['M50_ST_Exp1']}], 'without_a_maximum': [4], 'with_a_test_left_out': [], 'median_J': 5400.0, 'median_share': 0.07036632840877624, 'sigma': 0.22999999999999998, 'mu"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the tests' interval of the median as percentiles of the ends, not their medians",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': [4009.9999999999995, 7430.000000000001], 'sigma': [0.12, 0.6]}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the tests' interval of the spread as percentiles of the ends, not their medians",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': [4200.0, 6699.9999999999945], 'sigma': [0.010000000000000002, 4.569999999999999]}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the inputs' interval of the median as the range of the estimates",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': [5000.0, 6000.0], 'sigma': [0.020000000000000004, 0.39]}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the fits without spread left out of the inputs' interval of the spread",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': [5020.0, 5960.0], 'sigma': [0.20375000000000001, 0.3925]}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the share taken of the tests' median fitted ejected energy, not the calorimetry's",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the fits without spread left out of S",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'draws': 7, 'with_an_estimate': 5, 'without_spread': 1, 'sigma_at_the_upper_end': 0, 'contradicted': [{'i': 1, 'tests': ['M50_ST_Exp1']}], 'without_a_maximum': [4], 'with_a_test_left_out': [], 'median_J': 5400.0, 'median_share': 0.07036632840877624, 'sigma': 0.275, 'mu_star': 8.5941"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the nonparametric medians' mean in place of their median",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the fitted median over the nonparametric one",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the two intervals' ratios of ends exchanged",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the spread's intervals compared by a ratio of ends",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a contradicted draw counted as a draw without a maximum",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'draws': 7, 'with_an_estimate': 5, 'without_spread': 1, 'sigma_at_the_upper_end': 0, 'contradicted': [{'i': 1, 'tests': ['M50_ST_Exp1']}], 'without_a_maximum': [1, 4], 'with_a_test_left_out': [], 'median_J': 5400.0, 'median_share': 0.07036632840877624, 'sigma': 0.25, 'mu_star': 8.59"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the fits without spread not counted",
+   "test": "test_partb_item1_medians_and_the_two_intervals_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'draws': 7, 'with_an_estimate': 5, 'without_spread': 0, 'sigma_at_the_upper_end': 0, 'contradicted': [{'i': 1, 'tests': ['M50_ST_Exp1']}], 'without_a_maximum': [4], 'with_a_test_left_out': [], 'median_J': 5400.0, 'median_share': 0.07036632840877624, 'sigma': 0.25, 'mu_star': 8.59415"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "one draw's curve of mu in place of the mixture",
+   "test": "test_partb_combined_interval_is_the_mixtures",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (2.080207256514984, 0.012509387091960322)"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the mean of the draws' own interval ends in place of the mixture's points",
+   "test": "test_partb_combined_interval_is_the_mixtures",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (5.080207255939635, 0.49116901786342415)"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "one draw's curve of sigma in place of the mixture",
+   "test": "test_partb_combined_interval_is_the_mixtures",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.8295688472571783, 0.09967885428636596)"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a contradicted draw given a curve in the mixture",
+   "test": "test_partb_combined_interval_is_the_mixtures",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'loglik'"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the levels taken at 5 and 95 %",
+   "test": "test_partb_combined_interval_is_the_mixtures",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'mu': [8.400706625318175, 10.599293377069198], 'median_J': [4450.210268170172, 40106.48725204601], 'sigma': [0.6866061591426842, 2.2961106296861544], 'draws': 1}, {'lo': 8.080207256595571, 'hi': 10.91979274394379, 'one_sided': None})"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the combined interval of the median left in the logarithm",
+   "test": "test_partb_combined_interval_is_the_mixtures",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "mu drawn from the profile over sigma, not at the replicate's sigma",
+   "test": "test_partb_replicates_follow_each_draws_confidence_curves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, 8.238387467251217, np.float64(0.1059272669537451))"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "u used for mu as well as sigma",
+   "test": "test_partb_replicates_follow_each_draws_confidence_curves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, 8.557127490109574, np.float64(0.1059272669537451))"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a contradicted draw picked for a replicate",
+   "test": "test_partb_replicates_follow_each_draws_confidence_curves",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'loglik'"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the stream's uniforms taken in the other order",
+   "test": "test_partb_replicates_follow_each_draws_confidence_curves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the replicates drawn from one stream whatever stream is asked for",
+   "test": "test_partb_replicates_follow_each_draws_confidence_curves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the half of a curve held at no spread not held at zero",
+   "test": "test_partb_replicates_follow_each_draws_confidence_curves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (1e-05, 8.517199935973515)"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "mu's curve taken at a spread of at least one",
+   "test": "test_partb_replicates_follow_each_draws_confidence_curves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, 7.912459798724758, np.float64(0.1059272669537451))"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the root of the fall of the log-likelihood, not of twice it",
+   "test": "test_partb_replicates_follow_each_draws_confidence_curves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0, 8.201596948910543, np.float64(0.1059272669537451))"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a replicate's draw recorded by its place among the estimates, not its index",
+   "test": "test_partb_replicates_follow_each_draws_confidence_curves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [1, 2, 1, 1, 2, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 2, 0, 0, 2, 1, 1, 0, 2, 2, 1, 2, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1]"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "P(D <= E) in place of P(D >= E)",
+   "test": "test_partb_curve_and_its_bands_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.5, 0.8413447460685429, 0.575588480994145, 0.7001140390090859]"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the band's percentiles taken over the energies",
+   "test": "test_partb_curve_and_its_bands_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ([0.0, 0.0, 0.07500000000000001], [0.9249999999999998, 1.0, 1.0])"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the central curve taken as the replicates' median",
+   "test": "test_partb_curve_and_its_bands_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [1.0, 0.0, 1.0, 0.0]"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a nonparametric cell counted by its lower end",
+   "test": "test_partb_curve_and_its_bands_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.875, 0.875, 0.875, 0.625, 0.625, 0.125, 0.125, 0.125, 0.0]"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the inputs' band taken over the replicates",
+   "test": "test_partb_curve_and_its_bands_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [[1.0, 0.0, 0.05, 0.0], [1.0, 0.0, 1.0, 0.95]]"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the nonparametric curve as the draws' mean",
+   "test": "test_partb_curve_and_its_bands_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'energies_J': [5000.0, 8243.606353500641, 5500.0, 6500.0], 'curve': [1.0, 0.0, 0.0, 0.0], 'band': [[1.0, 0.0, 0.05, 0.0], [1.0, 0.0, 1.0, 0.95]], 'inputs_band': [[1.0, 0.0, 0.0, 0.0], [1.0, 0.0, 0.95, 0.95]], 'np_curve': [0.6666666666666666, 0.0, 0.3333333333333333, 0.33333333333333"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the nonparametric curve as the mass at or below E",
+   "test": "test_partb_curve_and_its_bands_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.0, 0.125, 0.125, 0.125, 0.375, 0.375, 0.875, 1.0, 1.0]"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the test left out kept in its own fit, the scores then being in sample",
+   "test": "test_partb_leave_one_out_at_a_draw_and_over_the_draws",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the need in place of the threshold as the energy to exceed",
+   "test": "test_partb_leave_one_out_at_a_draw_and_over_the_draws",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'M50_PP_Exp1': {'status': 'zero_sigma', 'p': 0.0, 'EX_J': 5050.0, 'median_J': 4974.43464124316, 'sigma': 0.0}, 'M50_PP_Exp2': {'status': 'zero_sigma', 'p': 1.0, 'EX_J': 4975.0, 'median_J': 5049.752469181043, 'sigma': 0.0}, 'M50_PP_Exp3': {'status': 'zero_sigma', 'p': 0.0, 'EX_J': 60"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a draw contradicted by another test averaged in as no chance",
+   "test": "test_partb_leave_one_out_at_a_draw_and_over_the_draws",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PP_Exp1', 'M50_PP_Exp2', 'M50_PP_Exp3'], 'outcomes': [True, True, False], 'p': [0.3333333333333333, 0.6666666666666666, 0.3333333333333333], 'draws_used': [3, 3, 3], 'draws': 3, 'comparator_p': [0.5, 0.5, 0.8333333333333334], 'comparator': {'log': -1.0593512767826485,"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the comparator's scores written as the model's",
+   "test": "test_partb_leave_one_out_at_a_draw_and_over_the_draws",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the difference of the log scores taken the other way",
+   "test": "test_partb_leave_one_out_at_a_draw_and_over_the_draws",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the in-sample count averaged over all the draws",
+   "test": "test_partb_leave_one_out_at_a_draw_and_over_the_draws",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the in-sample count as the propagations observed",
+   "test": "test_partb_leave_one_out_at_a_draw_and_over_the_draws",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ({'expected': 2.0, 'tests': 3}, {'expected': 2.0, 'tests': 3})"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a test whose search failed given a probability",
+   "test": "test_partb_leave_one_out_at_a_draw_and_over_the_draws",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: '<=' not supported between instances of 'NoneType' and 'int'"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a sum over fewer tests averaged in with the sums over all of them",
+   "test": "test_partb_in_sample_count_leaves_out_a_draw_with_a_failed_search",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PP_Exp1', 'M50_PP_Exp2', 'M50_PP_Exp3'], 'outcomes': [True, True, False], 'p': [0.6666666666666666, 1.0, 0.0], 'draws_used': [3, 3, 2], 'draws': 3, 'comparator_p': [0.5, 0.5, 0.8333333333333334], 'comparator': {'log': -1.0593512767826485, 'brier': 0.3981481481481482, "
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a failed search counted as a certain propagation",
+   "test": "test_partb_in_sample_count_leaves_out_a_draw_with_a_failed_search",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'i': 2, 'fit': {'status': 'zero_sigma', 'mu': 8.522168356842823, 'sigma': 0.0, 'median_J': 5024.937810560451, 'loglik': 0.0, 'log_weight': 7.4234102507302655, 'n_statements': 2, 'left_out': ['M50_PP_Exp3'], 'contradicted_by': [], 'says_nothing': [], 'sigma_at_upper_end': False, 'int"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the contradicted draw given a weight",
+   "test": "test_partb_weights_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'completed': 4, 'entered': 4, 'contradicted': 1, 'left_out': [], 'without_a_maximum': [], 'ess': 3.6, 'ess_fraction': 0.9, 'moves': {'k_r': 0.25819888974716126}, 'contact_moves': {'M50_PT_Exp1': 0.21004201260420147, 'M50_PT_Exp2': -0.25819888974716126}, 'largest_contact_move': {'tes"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the effective number as a fraction of the draws that enter, not of the completed",
+   "test": "test_partb_weights_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the move left in the input's units",
+   "test": "test_partb_weights_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'k_r': -0.25}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the spread with n in place of n - 1",
+   "test": "test_partb_weights_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'k_r': -0.22360679774997896}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the unweighted mean taken over the draws that enter, not the completed",
+   "test": "test_partb_weights_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the raw likelihood used as the registered weight",
+   "test": "test_partb_weights_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'completed': 4, 'entered': 4, 'contradicted': 1, 'left_out': [], 'without_a_maximum': [], 'ess': 2.272727272727272, 'ess_fraction': 0.568181818181818, 'moves': {'k_r': -0.697137002317335}, 'contact_moves': {'M50_PT_Exp1': -0.5461092327709238, 'M50_PT_Exp2': 0.6971370023173353}, 'lar"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the registered weight written as the raw likelihood's",
+   "test": "test_partb_weights_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a draw with a test left out weighted",
+   "test": "test_partb_weights_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'completed': 4, 'entered': 4, 'contradicted': 1, 'left_out': [1], 'without_a_maximum': [], 'ess': 2.6666666666666665, 'ess_fraction': 0.6666666666666666, 'moves': {'k_r': -0.19364916731037085}, 'contact_moves': {'M50_PT_Exp1': -0.42008402520840293, 'M50_PT_Exp2': 0.19364916731037085"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the effective number as the weights' sum over the largest",
+   "test": "test_partb_weights_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'completed': 4, 'entered': 4, 'contradicted': 1, 'left_out': [], 'without_a_maximum': [], 'ess': 2.0, 'ess_fraction': 0.5, 'moves': {'k_r': -0.19364916731037085}, 'contact_moves': {'M50_PT_Exp1': -0.42008402520840293, 'M50_PT_Exp2': 0.19364916731037085}, 'largest_contact_move': {'te"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the largest contact's move taken with its sign",
+   "test": "test_partb_weights_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the draws left out of the weights not named",
+   "test": "test_partb_weights_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'completed': 4, 'entered': 3, 'contradicted': 1, 'left_out': [], 'without_a_maximum': [], 'ess': 1.8, 'ess_fraction': 0.45, 'moves': {'k_r': -0.12909944487358044}, 'contact_moves': {'M50_PT_Exp1': -0.35007002100700246, 'M50_PT_Exp2': 0.12909944487358044}, 'largest_contact_move': {'t"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a sensitivity's median taken over the registered fit's draws",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: '<' not supported between instances of 'NoneType' and 'float'"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a sensitivity's median taken as a mean",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the move as a difference in joules",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "(c)'s spread over S in place of its fall",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "(e)'s share taken of the calorimetry's median, not the tests' median fitted ejected energy",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "S over (e)'s spread",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the series median over the parallel one",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the parallel and series groups exchanged",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'draws': [3, 4], 'parallel_J': 5500.0, 'series_J': 6300.0, 'parallel_sigma': 0.2, 'series_sigma': 0.2, 'parallel_over_series': 0.873015873015873}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the slopes' sum replaced by their mean",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the shift taken with the wrong sign",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the shift taken from the logarithm of the range's middle",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the regression through the origin",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['t1', 't2'], 'draws': 20, 'shift': 0.6256151221612409, 'slopes': [0.7935307613136597, 0.18697863234580975], 'sum_of_slopes': 0.9805093936594695, 'intercept': 0.0, 'rank': 2, 'residual_sd': 0.6495502427402907, 'move': 0.8467392273251859, 'exact': {'ess': 7.423356262507517, "
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the contacts' rows not matched to the draws with an estimate",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['t1', 't2'], 'draws': 20, 'shift': 0.6256151221612409, 'slopes': [0.0021640345504536666, -0.12832153620994738], 'sum_of_slopes': -0.12615750165949371, 'intercept': 7.517211989767555, 'rank': 3, 'residual_sd': 0.3288935075660946, 'move': -0.07589173178536923, 'exact': {'ess"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the regression made with fewer draws than coefficients",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['t1', 't2'], 'draws': 3, 'shift': 0.6256151221612409, 'slopes': [0.10000000000000159, -0.3000000000000008], 'sum_of_slopes': -0.19999999999999923, 'intercept': 7.999999999999998, 'rank': 3, 'residual_sd': inf, 'move': -0.11761165941777918, 'exact': {'ess': 1.25551744733453"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the exact weights as one over the product of the conductances",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the weights cumulated out of the medians' order",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the exact weighting's move taken from the mean of the medians",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the thresholds of the tests that did not propagate entered in both fits",
+   "test": "test_partb_sensitivity_i_at_the_nominal_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the pulse's needs fitted with the needs under 240 s",
+   "test": "test_partb_sensitivity_i_at_the_nominal_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PP_Exp1', 'M50_PP_Exp2'], 'pulse': {'status': 'fit', 'mu': 8.500000126190614, 'sigma': 0.5000008515485653, 'median_J': 4914.769460496868, 'loglik': -32.30147963752672}, 'over_240_s': {'status': 'fit', 'mu': 8.999999866297832, 'sigma': 0.9354237986448863, 'median_J': 8"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the medians' ratio taken the other way",
+   "test": "test_partb_sensitivity_i_at_the_nominal_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PP_Exp1', 'M50_PP_Exp2'], 'pulse': {'status': 'fit', 'mu': 8.500000126190614, 'sigma': 0.5000008515485653, 'median_J': 4914.769460496868, 'loglik': -32.30147963752672}, 'over_240_s': {'status': 'fit', 'mu': 9.49999016753395, 'sigma': 0.9999927839025547, 'median_J': 13"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the spreads' ratio taken the other way",
+   "test": "test_partb_sensitivity_i_at_the_nominal_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PP_Exp1', 'M50_PP_Exp2'], 'pulse': {'status': 'fit', 'mu': 8.500000126190614, 'sigma': 0.5000008515485653, 'median_J': 4914.769460496868, 'loglik': -32.30147963752672}, 'over_240_s': {'status': 'fit', 'mu': 9.49999016753395, 'sigma': 0.9999927839025547, 'median_J': 13"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the pulse's needs read as the needs under 240 s",
+   "test": "test_partb_sensitivity_i_at_the_nominal_draw_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'tests': ['M50_PP_Exp1', 'M50_PP_Exp2'], 'pulse': {'status': 'fit', 'mu': 8.500000126190614, 'sigma': 0.5000008515485653, 'median_J': 4914.769460496868, 'loglik': -32.30147963752672}, 'over_240_s': {'status': 'fit', 'mu': 8.500000126190614, 'sigma': 0.5000008515485653, 'median_J': 4"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the percentile's position counted from one",
+   "test": "test_parta_percentile_by_the_linear_rule_carries_an_infinite_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a percentile between two infinite values that is not a number",
+   "test": "test_parta_percentile_by_the_linear_rule_carries_an_infinite_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a position on a finite value below an infinite one read as infinite",
+   "test": "test_parta_percentile_by_the_linear_rule_carries_an_infinite_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the percentile taken of values that are not sorted",
+   "test": "test_parta_percentile_by_the_linear_rule_carries_an_infinite_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "an infinite value dropped from the percentile",
+   "test": "test_parta_percentile_by_the_linear_rule_carries_an_infinite_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the nearest rank in place of the linear rule",
+   "test": "test_parta_percentile_by_the_linear_rule_carries_an_infinite_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the percentile of no values read as zero",
+   "test": "test_parta_percentile_by_the_linear_rule_carries_an_infinite_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a joint draw without its searches passed over in silence",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a joint draw without its searches was passed over"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a threshold of zero left out of the percentiles",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': 4800.0, 'lo_J': 4050.0, 'hi_J': inf, 'n': 6, 'failed': 1, 'zero': 1, 'above': 1}"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a threshold above the ceiling left out of the percentiles",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': 4500.0, 'lo_J': 500.0, 'hi_J': 5875.0, 'n': 6, 'failed': 1, 'zero': 1, 'above': 1}"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a failed search entering the thresholds' percentiles",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': 4500.0, 'lo_J': 0.0, 'hi_J': inf, 'n': 8, 'failed': 1, 'zero': 1, 'above': 1}"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the fraction need-is-threshold taken over all the draws",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': 5000.0, 'lo_J': 4620.0, 'hi_J': 5190.0, 'n': 3, 'at_threshold': 2, 'fraction': 0.25, 'other': {'zero': 1, 'above': 1, 'failed': 1, 'not_monotone': 1, 'unfinished': 1}}"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a need's bracket at the threshold not counted as a bracket",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': 5200.0, 'lo_J': 5200.0, 'hi_J': 5200.0, 'n': 1, 'at_threshold': 0, 'fraction': 0.0, 'other': {'zero': 1, 'above': 1, 'failed': 1, 'not_monotone': 1, 'unfinished': 1}}"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "an ending of the need other than a bracket dropped without a count",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'zero': 0, 'above': 0, 'failed': 0, 'not_monotone': 0, 'unfinished': 0}"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "every need's bracket counted as the threshold's",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': 5000.0, 'lo_J': 4620.0, 'hi_J': 5190.0, 'n': 3, 'at_threshold': 3, 'fraction': 1.0, 'other': {'zero': 1, 'above': 1, 'failed': 1, 'not_monotone': 1, 'unfinished': 1}}"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a threshold's upper end in place of its midpoint",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': 4622.999999999999, 'lo_J': 602.9999999999999, 'hi_J': inf, 'n': 7, 'failed': 1, 'zero': 1, 'above': 1}"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a need's upper end in place of its midpoint",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': 5050.0, 'lo_J': 4666.2, 'hi_J': 5241.9, 'n': 3, 'at_threshold': 2, 'fraction': 0.6666666666666666, 'other': {'zero': 1, 'above': 1, 'failed': 1, 'not_monotone': 1, 'unfinished': 1}}"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the 5 and 95 percentiles in place of the 2.5 and 97.5",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': 4600.0, 'lo_J': 1200.0, 'hi_J': inf, 'n': 7, 'failed': 1, 'zero': 1, 'above': 1}"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the mean over the draws in place of the median",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'median_J': inf, 'lo_J': 600.0, 'hi_J': inf, 'n': 7, 'failed': 1, 'zero': 1, 'above': 1}"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a test recorded as propagated at one draw and not at another summarised",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: 'NoneType' object is not subscriptable"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "an unknown ending of a threshold's search counted as failed",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a record that cannot be read was summarised"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "an unknown ending of a need's search dropped",
+   "test": "test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a record that cannot be read was summarised"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the threshold's ratio taken where the need's is registered",
+   "test": "test_parta_item2_three_dimensional_ratio_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the cross-section's value over the three-dimensional one",
+   "test": "test_parta_item2_three_dimensional_ratio_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the need's ratio taken against the threshold's midpoint",
+   "test": "test_parta_item2_three_dimensional_ratio_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a test without a three-dimensional value given a ratio of one in Part A's table",
+   "test": "test_parta_item2_three_dimensional_ratio_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the tests with a ratio listed as those without",
+   "test": "test_parta_item2_three_dimensional_ratio_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "the ratio kept to two decimals",
+   "test": "test_parta_item2_on_the_archive_gives_the_predictions_ten_ratios",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', {'of': 'need', 'd3_J': 7106.6405370287675, 'xs_J': 7125.0, 'ratio': 1.0})"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a propagated test with only a three-dimensional threshold given no ratio",
+   "test": "test_parta_item2_on_the_archive_gives_the_predictions_ten_ratios",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_ST_Exp3', {'of': None, 'ratio': None, 'd3_J': None, 'xs_J': None})"
+  },
+  {
+   "module": "stage18_parta.py",
+   "defect": "a three-dimensional need at its threshold passed over for the threshold's ratio",
+   "test": "test_parta_item2_on_the_archive_gives_the_predictions_ten_ratios",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', {'of': 'threshold', 'd3_J': 7104.166666666666, 'xs_J': 7062.5, 'ratio': 1.0058997050147491})"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the factor of the share of the ejected energy inverted",
+   "test": "test_partb_scales_and_groups_of_the_sensitivities_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'t1': 0.25, 't2': 0.5, 't3': 1.0, 't4': 2.0, 't5': 4.0}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the mean of the ejected energies in place of their median",
+   "test": "test_partb_scales_and_groups_of_the_sensitivities_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a test without a ratio taking the other connection's mean",
+   "test": "test_partb_scales_and_groups_of_the_sensitivities_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'t1': 1.1, 't2': 0.848528137423857, 't3': 0.9, 't4': 0.8, 't5': 1.1}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the arithmetic mean of a connection's ratios in place of the geometric",
+   "test": "test_partb_scales_and_groups_of_the_sensitivities_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'t1': 1.1, 't2': 1.1, 't3': 0.9, 't4': 0.8, 't5': 0.8500000000000001}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the three-dimensional ratio inverted in the sensitivity",
+   "test": "test_partb_scales_and_groups_of_the_sensitivities_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'t1': 0.9090909090909091, 't2': 1.0, 't3': 1.1111111111111112, 't4': 1.25, 't5': 1.0}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the connection's mean not given to the tests without a ratio",
+   "test": "test_partb_scales_and_groups_of_the_sensitivities_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'t1': 1.1, 't2': 1.0, 't3': 0.9, 't4': 0.8, 't5': 1.0}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the parallel group holding the series tests",
+   "test": "test_partb_scales_and_groups_of_the_sensitivities_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the series group holding every test",
+   "test": "test_partb_scales_and_groups_of_the_sensitivities_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a connection without a ratio given a mean of one",
+   "test": "test_partb_scales_and_groups_of_the_sensitivities_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a connection without a ratio was given a mean"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the fall of the spread from a registered spread of zero given a number",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the spread over a registered spread of zero given a number",
+   "test": "test_partb_sensitivities_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the factors of the ejected energy used under the three-dimensional ratio's name",
+   "test": "test_partb_one_draw_with_the_scales_and_groups_of_the_archive_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('f', 5019.990039830762, 5012.489381534888)"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the connection's reading of the three-dimensional ratio left out",
+   "test": "test_partb_one_draw_with_the_scales_and_groups_of_the_archive_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the parallel and series groups left out of a draw",
+   "test": "test_partb_one_draw_with_the_scales_and_groups_of_the_archive_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "a draw's number lost",
+   "test": "test_partb_one_draw_with_the_scales_and_groups_of_the_archive_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the outcomes at the nominal draw read the wrong way round",
+   "test": "test_partb_nominal_draw_is_one_draw_under_every_item_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the nominal draw's moves taken against the ejected energy",
+   "test": "test_partb_nominal_draw_is_one_draw_under_every_item_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'draws': 1, 'median_J': 5019.990039830762, 'sigma': 0.0, 'move': -0.9498000996016924}"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "sensitivity (i) left out of the nominal draw",
+   "test": "test_partb_nominal_draw_is_one_draw_under_every_item_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: 'NoneType' object is not subscriptable"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the nominal draw filed as joint draw 0",
+   "test": "test_partb_nominal_draw_is_one_draw_under_every_item_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the three-dimensional ratios left out of the nominal draw's record",
+   "test": "test_partb_nominal_draw_is_one_draw_under_every_item_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the nominal draw's file left empty",
+   "test": "test_partb_nominal_file_holds_the_nominal_draw_and_reads_back",
+   "made": true,
+   "caught": true,
+   "failure": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "every test's statement at the nominal draw read from the first test's search",
+   "test": "test_partb_nominal_file_holds_the_nominal_draw_and_reads_back",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'"
+  },
+  {
+   "module": "stage18_partb.py",
+   "defect": "the tests listed out of their order in the nominal draw's file",
+   "test": "test_partb_nominal_file_holds_the_nominal_draw_and_reads_back",
    "made": true,
    "caught": true,
    "failure": "AssertionError"

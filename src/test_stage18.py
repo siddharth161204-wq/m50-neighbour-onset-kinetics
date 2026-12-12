@@ -2703,6 +2703,880 @@ def test_recheck_gate_reads_the_two_attempts_as_recorded():
     ok("V4: the gate's two attempts read again from their tables of sets, each by its own rule")
 
 
+# ------------------------------------------------------------------------------------------------ Part B over the joint draws
+import stage18_partb as PB               # noqa: E402
+
+_PB1, _PB2, _PB3 = "M50_PP_Exp1", "M50_PP_Exp2", "M50_PP_Exp3"
+
+
+def _pb_thr(E, status="bracket"):
+    """A threshold's record: a bracket 1 % wide about E, or one of the other ends of A2's search."""
+    if status == "zero":
+        return {"status": "zero", "lo_J": 0.0, "hi_J": 0.0, "E_J": 0.0}
+    if status == "above":
+        return {"status": "above", "lo_J": E, "hi_J": None, "E_J": None}
+    if status == "failed":
+        return {"status": "failed", "lo_J": None, "hi_J": None, "E_J": None}
+    return {"status": "bracket", "lo_J": 0.995 * E, "hi_J": 1.005 * E, "E_J": E}
+
+
+def _pb_need(lo, hi, at_threshold=False):
+    return {"status": "bracket", "lo_J": lo, "hi_J": hi, "E_J": 0.5 * (lo + hi), "at_threshold": at_threshold}
+
+
+def _pb_rec(thr, need=None):
+    return {"propagated": need is not None, "threshold": thr, "need": need}
+
+
+def _pb_three(thr1=4800.0, thr3=6000.0):
+    """Three tests whose statements one energy fits: two that propagated, with needs in (5000, 5100] and
+    (4900, 5050], and one that did not, with its threshold at thr3."""
+    return {_PB1: _pb_rec(_pb_thr(thr1), _pb_need(5000.0, 5100.0)),
+            _PB2: _pb_rec(_pb_thr(4890.0), _pb_need(4900.0, 5050.0)),
+            _PB3: _pb_rec(_pb_thr(thr3))}
+
+
+def test_partb_statements_under_each_registered_change():
+    """Part B item 5, the statements each registered sensitivity changes, on five tests by hand. Registered: the
+    table of the method note. (a) the two tests classed as not propagated whose neighbour read 808 and 626 C are left
+    out; (b) the same two say that D lies at or above their threshold's midpoint; (c) the two weak triggers are left
+    out; (d) a propagated test whose need is its threshold says that D lies at or above the threshold's midpoint;
+    (e) and (f) multiply a test's energies by a factor of its own. Under (b) a threshold of zero says nothing and
+    contradicts nothing, one above the ceiling says that D lies above the last energy run, and a failed search still
+    leaves the test out.
+    Catches: (a) or (c) leaving the wrong two tests out; (b) entered as an upper bound or at the bracket's end; (b)
+    still contradicted by a threshold of zero; (d) applied to a need that is not its threshold or to the bracket's
+    end; a factor applied to another test or to one end only."""
+    PT1, PT2, PT4, ST3, SP4 = "M50_PT_Exp1", "M50_PT_Exp2", "M50_PT_Exp4", "M50_ST_Exp3", "M50_SP_Exp4"
+    order = [PT1, PT2, PT4, ST3, SP4]
+    recs = {PT1: _pb_rec(_pb_thr(10000.0)), PT2: _pb_rec(_pb_thr(6000.0)),
+            PT4: _pb_rec(_pb_thr(7000.0), _pb_need(7100.0, 7200.0)),
+            ST3: _pb_rec(_pb_thr(10000.0), _pb_need(9950.0, 10050.0, at_threshold=True)),
+            SP4: _pb_rec(_pb_thr(7000.0))}
+    inf = math.inf
+    s = PB.statements(recs, order)
+    assert s == FIT.observations(recs, order), s
+    assert (s["tests"], s["lo"], s["hi"]) == (order, [0.0, 0.0, 7100.0, 9950.0, 0.0],
+                                              [10000.0, 6000.0, 7200.0, 10050.0, 7000.0]), s
+    a = PB.statements(recs, order, change="a")
+    assert (a["tests"], a["lo"], a["hi"]) == ([PT1, PT4, ST3], [0.0, 7100.0, 9950.0], [10000.0, 7200.0, 10050.0]), a
+    b = PB.statements(recs, order, change="b")
+    assert (b["tests"], b["lo"], b["hi"]) == (order, [0.0, 6000.0, 7100.0, 9950.0, 7000.0],
+                                              [10000.0, inf, 7200.0, 10050.0, inf]), b
+    assert b["kind"] == ["upper", "lower", "interval", "interval", "lower"], b
+    c = PB.statements(recs, order, change="c")
+    assert (c["tests"], c["lo"], c["hi"]) == ([PT2, PT4, SP4], [0.0, 7100.0, 0.0], [6000.0, 7200.0, 7000.0]), c
+    d = PB.statements(recs, order, change="d")
+    assert (d["tests"], d["lo"], d["hi"]) == (order, [0.0, 0.0, 7100.0, 10000.0, 0.0],
+                                              [10000.0, 6000.0, 7200.0, inf, 7000.0]), d
+    assert d["kind"] == ["upper", "upper", "interval", "lower", "upper"], d
+    f = PB.statements(recs, order, scale={PT4: 2.0, PT1: 0.5})
+    assert (f["lo"], f["hi"]) == ([0.0, 0.0, 14200.0, 9950.0, 0.0], [5000.0, 6000.0, 14400.0, 10050.0, 7000.0]), f
+    # the other ends of a search in the two tests of (a) and (b)
+    z = dict(recs, **{PT2: _pb_rec(_pb_thr(0.0, "zero"))})
+    assert PB.statements(z, order)["impossible"] == [PT2]
+    assert PB.statements(z, order, change="a")["impossible"] == []
+    bz = PB.statements(z, order, change="b")
+    assert bz["impossible"] == [] and bz["says_nothing"] == [PT2] and bz["tests"] == order, bz
+    ab = dict(recs, **{SP4: _pb_rec(_pb_thr(759375.0, "above"))})
+    assert PB.statements(ab, order)["says_nothing"] == [SP4]
+    bb = PB.statements(ab, order, change="b")
+    assert bb["says_nothing"] == [] and (bb["lo"][4], bb["hi"][4], bb["kind"][4]) == (759375.0, inf, "lower"), bb
+    fl = dict(recs, **{PT2: _pb_rec(_pb_thr(0.0, "failed"))})
+    assert PB.statements(fl, order, change="b")["left_out"] == [PT2]
+    try:
+        PB.statements(recs, order, change="x")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("a change that is not registered was accepted")
+    ok("Part B: the statements under each registered change")
+
+
+def test_partb_fit_at_a_draw_by_hand():
+    """Part B at one joint draw. Three tests that one energy fits: the fit has no spread and its median is the
+    middle, in the logarithm, of the energies every statement allows, (5000, 5050]; the nonparametric median is the
+    same cell's middle. A test that did not propagate with a threshold of zero contradicts the draw: no estimate,
+    the test named, the weight zero. A failed search leaves its test out and the draw keeps the others. Two needs
+    at e^8 and e^9: mu = 8.5 and sigma = 0.5, and the weight of item 4 is the likelihood with each bracket as a
+    density, -ln(2 pi sigma^2) - 1 whatever the brackets' width, while an upper bound enters as its probability.
+    Catches: a contradicted draw fitted without its test; a failed test entered or the whole draw dropped; the
+    brackets' widths left in the weight, or a width taken out for a one-sided statement."""
+    order = [_PB1, _PB2, _PB3]
+    recs = _pb_three()
+    f = PB.fit(PB.statements(recs, order))
+    assert f["status"] == "zero_sigma" and f["sigma"] == 0.0, f
+    assert abs(f["mu"] - 0.5 * (math.log(5000.0) + math.log(5050.0))) < 1e-12
+    assert abs(f["median_J"] - math.sqrt(5000.0 * 5050.0)) < 1e-9
+    assert abs(f["log_weight"] + math.log(math.log(5100.0 / 5000.0)) + math.log(math.log(5050.0 / 4900.0))) < 1e-12
+    assert f["interval_sigma"]["lo"] == 0.0 and f["interval_sigma"]["one_sided"] == "from_zero", f
+    assert abs(f["np"]["median_J"] - math.sqrt(5000.0 * 5050.0)) < 1e-9 and f["np"]["bound"] is None, f["np"]
+    assert f["left_out"] == [] and f["contradicted_by"] == [] and f["n_statements"] == 3
+    c = PB.fit(PB.statements(dict(recs, **{_PB3: _pb_rec(_pb_thr(0.0, "zero"))}), order))
+    assert c["status"] == "contradicted" and c["contradicted_by"] == [_PB3], c
+    assert c["mu"] is None and c["median_J"] is None and c["log_weight"] is None
+    lo_ = PB.fit(PB.statements(dict(recs, **{_PB2: _pb_rec(_pb_thr(0.0, "failed"))}), order))
+    assert lo_["left_out"] == [_PB2] and lo_["status"] == "zero_sigma" and lo_["n_statements"] == 2, lo_
+    assert abs(lo_["median_J"] - math.sqrt(5000.0 * 5100.0)) < 1e-9
+    # a test whose threshold lies above the ceiling says nothing: it stays among the tests and is no statement
+    ab = PB.fit(PB.statements(dict(recs, **{_PB3: _pb_rec(_pb_thr(759375.0, "above"))}), order))
+    assert ab["says_nothing"] == [_PB3] and ab["n_statements"] == 2 and ab["left_out"] == [], ab
+    assert ab["status"] == "zero_sigma" and abs(ab["median_J"] - math.sqrt(5000.0 * 5050.0)) < 1e-9
+    for rel in (1e-7, 1e-5):
+        lo, hi = _narrow([math.exp(8.0), math.exp(9.0)], rel)
+        r = {_PB1: _pb_rec(_pb_thr(2000.0), _pb_need(lo[0], hi[0])),
+             _PB2: _pb_rec(_pb_thr(2000.0), _pb_need(lo[1], hi[1]))}
+        g = PB.fit(PB.statements(r, [_PB1, _PB2]))
+        assert g["status"] == "fit" and abs(g["mu"] - 8.5) < 1e-5 and abs(g["sigma"] - 0.5) < 1e-5, g
+        assert abs(g["log_weight"] - (-math.log(2.0 * math.pi * 0.25) - 1.0)) < 1e-4, g["log_weight"]
+        # a bracket's width in ln energy is ln((1 + rel)/(1 - rel)) = 2 atanh(rel); about a width of 2e-7 the
+        # difference of two logarithms holds it to some 3e-9 of itself, so the widths are checked to 1e-7
+        assert abs(g["loglik"] - g["log_weight"] - 2.0 * math.log(2.0 * math.atanh(rel))) < 1e-7
+        assert g["interval_mu"]["lo"] < 8.5 < g["interval_mu"]["hi"] and g["interval_sigma"]["hi"] > 0.5
+    # an upper bound enters the weight as its probability: only the two brackets' widths are taken out
+    r3 = dict(r, **{_PB3: _pb_rec(_pb_thr(math.exp(8.6)))})
+    s3 = PB.statements(r3, order)
+    g3 = PB.fit(s3)
+    top = FIT.mle(s3["lo"], s3["hi"])
+    assert abs(g3["log_weight"] - top["loglik"] + 2.0 * math.log(2.0 * math.atanh(rel))) < 1e-7
+    assert g3["log_weight"] < g["log_weight"] - 0.1          # the bound at e^8.6 costs the draw some likelihood
+    short = PB.fit(s3, full=False)
+    assert "interval_mu" not in short and "np" not in short and abs(short["mu"] - g3["mu"]) < 1e-12
+    ok("Part B: the fit at one joint draw, its contradictions, its left-out tests and its weight")
+
+
+def _pb_draw(status, median=None, sigma=None, mu_iv=None, sg_iv=None, np_med=None, lw=None, i=0, by=None):
+    """One joint draw's fit as `at_draw` records it, with made-up numbers."""
+    f = {"status": status, "mu": None if median is None else math.log(median), "sigma": sigma, "median_J": median,
+         "loglik": lw, "log_weight": lw, "left_out": [], "contradicted_by": by or [], "says_nothing": []}
+    if mu_iv is not None:
+        f["interval_mu"] = {"lo": math.log(mu_iv[0]), "hi": math.log(mu_iv[1]), "one_sided": None}
+        f["interval_sigma"] = {"lo": sg_iv[0], "hi": sg_iv[1], "one_sided": None}
+        f["np"] = {"median_J": np_med, "bound": None}
+    return {"i": i, "fit": f}
+
+
+def _pb_five():
+    return [_pb_draw("fit", 5000.0, 0.20, (4000.0, 6500.0), (0.10, 0.5), 5100.0, i=0),
+            _pb_draw("contradicted", i=1, by=["M50_ST_Exp1"]),
+            _pb_draw("fit", 5200.0, 0.25, (4100.0, 6600.0), (0.12, 0.6), 5300.0, i=2),
+            _pb_draw("fit", 5400.0, 0.30, (4200.0, 6700.0), (0.15, 0.7), 5350.0, i=3),
+            _pb_draw("one_sided_data", i=4),
+            _pb_draw("zero_sigma", 5600.0, 0.0, (4300.0, 6800.0), (0.0, 0.3), 5700.0, i=5),
+            _pb_draw("fit", 6000.0, 0.40, (4400.0, 7500.0), (0.20, 5.0), 5900.0, i=6)]
+
+
+def test_partb_item1_medians_and_the_two_intervals_by_hand():
+    """Part B item 1 on seven joint draws with made-up fits, by hand. Five have an estimate (one of them without
+    spread), one is contradicted and one has no maximum. M is the median of the five medians, 5400 J, 7.0366 % of
+    76,741.25 J; S is the median of the five spreads with the fit without spread entering at zero, 0.25. The sixteen
+    tests' interval is the median of the lower ends and that of the upper ends: 4200 to 6700 J and 0.12 to 0.6. The
+    inputs' is the 2.5 and 97.5 percentiles of the point estimates: 5020 to 5960 J and 0.02 to 0.39. The
+    nonparametric median over the draws is 5350 J, 0.99074 of M. The contradicted draw is counted and named.
+    Catches: a draw without an estimate entering a median; the mean in place of the median; the percentiles of the
+    ends in place of their medians; the share taken of the wrong energy; the fit without spread left out of S."""
+    out = PB.item1(_pb_five())
+    assert out["draws"] == 7 and out["with_an_estimate"] == 5 and out["without_spread"] == 1, out
+    assert out["contradicted"] == [{"i": 1, "tests": ["M50_ST_Exp1"]}] and out["without_a_maximum"] == [4], out
+    assert out["median_J"] == 5400.0 and abs(out["median_share"] - 5400.0 / 76741.25) < 1e-15
+    assert abs(out["median_share"] - 0.070366) < 5e-7 and out["sigma"] == 0.25, out
+    t, n = out["tests_interval"], out["inputs_interval"]
+    assert max(abs(a - b) for a, b in zip(t["median_J"], (4200.0, 6700.0))) < 1e-9, t
+    assert max(abs(a - b) for a, b in zip(t["sigma"], (0.12, 0.6))) < 1e-12, t
+    assert max(abs(a - b) for a, b in zip(n["median_J"], (5020.0, 5960.0))) < 1e-9, n
+    assert max(abs(a - b) for a, b in zip(n["sigma"], (0.02, 0.39))) < 1e-12, n
+    assert out["np_median_J"] == 5350.0 and abs(out["np_median_over_M"] - 0.990741) < 5e-7
+    assert abs(out["ratio_of_ends"]["tests"] - 6700.0 / 4200.0) < 1e-12
+    assert abs(out["ratio_of_ends"]["inputs"] - 5960.0 / 5020.0) < 1e-12
+    assert abs(out["width_of_sigma"]["tests"] - 0.48) < 1e-12 and abs(out["width_of_sigma"]["inputs"] - 0.37) < 1e-12
+    assert abs(out["mu_star"] - math.log(5400.0)) < 1e-15 and out["sigma_star"] == 0.25
+    none = PB.item1([_pb_draw("contradicted", i=0, by=["M50_ST_Exp1"])])
+    assert none["with_an_estimate"] == 0 and none["median_J"] is None and none["sigma"] is None
+    ok("Part B item 1: the medians, the tests' interval and the inputs', by hand")
+
+
+def _pb_real(values, i=0, rel=1e-7):
+    """A joint draw whose statements are narrow brackets about the given energies, fitted."""
+    lo, hi = _narrow(values, rel)
+    s = {"tests": ["t%d" % k for k in range(len(lo))], "lo": lo, "hi": hi, "kind": ["interval"] * len(lo),
+         "says_nothing": [], "left_out": [], "impossible": []}
+    return {"i": i, "fit": PB.fit(s), "statements": s}
+
+
+def test_partb_combined_interval_is_the_mixtures():
+    """The rule that combines the two intervals (the predictions, Part B item 1): the 2.5 % and 97.5 % points of the
+    equal-weight mixture of the draws' confidence curves. With one draw they are that draw's own profile interval.
+    With two draws whose estimates lie far apart (ln D = 2, 3, 4, 5 and 8, 9, 10, 11) the lower point is where the
+    lower draw's curve reads 0.05 less what the other's reads, the two curves' mean being 0.025 there, and the upper
+    point likewise; it lies inside the lower draw's own interval, and the same holds for sigma with unequal spreads.
+    A contradicted draw has no curve and no part.
+    Catches: the curves' mean replaced by one draw's curve or by the mean of the intervals' ends; a contradicted
+    draw counted in the mean; the level taken at 0.05."""
+    one = _pb_real(EXACT)
+    s = one["statements"]
+    c = PB.combined([one])
+    iv_mu, iv_sg = one["fit"]["interval_mu"], one["fit"]["interval_sigma"]
+    assert abs(c["mu"][0] - iv_mu["lo"]) < 1e-6 and abs(c["mu"][1] - iv_mu["hi"]) < 1e-6, (c, iv_mu)
+    assert abs(c["sigma"][0] - iv_sg["lo"]) < 1e-6 and abs(c["sigma"][1] - iv_sg["hi"]) < 1e-6, (c, iv_sg)
+    assert abs(c["median_J"][0] - math.exp(iv_mu["lo"])) < 1e-3
+    low = _pb_real([math.exp(2.0), math.exp(3.0), math.exp(4.0), math.exp(5.0)], i=1)
+    wide = _pb_real([math.exp(8.0), math.exp(9.5), math.exp(10.5), math.exp(12.0)], i=2)
+    two = PB.combined([low, one])
+    for x, level in zip(two["mu"], (0.025, 0.975)):
+        mean = 0.5 * sum(FIT.confidence_mu(d["statements"]["lo"], d["statements"]["hi"], x, d["fit"])
+                         for d in (low, one))
+        assert abs(mean - level) < 1e-6, (x, mean)
+    assert low["fit"]["interval_mu"]["lo"] < two["mu"][0] < 3.5 and 9.5 < two["mu"][1] < iv_mu["hi"], two
+    assert abs(FIT.confidence_mu(low["statements"]["lo"], low["statements"]["hi"], two["mu"][0], low["fit"])
+               - 0.05) < 1e-3
+    tw = PB.combined([one, wide])
+    for x, level in zip(tw["sigma"], (0.025, 0.975)):
+        mean = 0.5 * sum(FIT.confidence_sigma(d["statements"]["lo"], d["statements"]["hi"], x, d["fit"])
+                         for d in (one, wide))
+        assert abs(mean - level) < 1e-6, (x, mean)
+    assert tw["sigma"][0] > iv_sg["lo"] and tw["sigma"][1] > iv_sg["hi"], (tw, iv_sg)
+    bad = {"i": 3, "fit": {"status": "contradicted", "contradicted_by": ["x"]}, "statements": s}
+    assert PB.combined([low, bad, one]) == two
+    assert PB.combined([bad]) == {"mu": None, "median_J": None, "sigma": None, "draws": 0}
+    ok("Part B item 1: the combined interval is the mixture's 2.5 and 97.5 % points")
+
+
+def _pb_conditional(lo, hi, x, sigma):
+    """The confidence curve of mu at one sigma, by the plain formula: the fall of the log-likelihood at that sigma
+    from its largest value over mu, found here on a grid refined four times."""
+    a, b = FIT.MU_LO, FIT.MU_HI
+    for _ in range(5):
+        grid = np.linspace(a, b, 401)
+        v = [FIT.loglik(m, sigma, lo, hi) for m in grid]
+        k = int(np.argmax(v))
+        a, b = grid[max(k - 1, 0)], grid[min(k + 1, 400)]
+    top, at = max(v), grid[k]
+    r = math.sqrt(2.0 * max(top - FIT.loglik(x, sigma, lo, hi), 0.0))
+    return 0.5 * (1.0 + math.erf((r if x >= at else -r) / math.sqrt(2.0)))
+
+
+def test_partb_replicates_follow_each_draws_confidence_curves():
+    """The replicates of Part B item 2: from the stream [20261212, 2], n draws with an estimate picked at random,
+    then n uniforms u, then n uniforms v; a replicate's sigma is the u-th quantile of its draw's confidence curve of
+    sigma, and its mu the v-th quantile of that draw's confidence curve of mu at that sigma. Checked by reading the
+    curves back at the replicate: they give u and v. A draw whose fit has no spread holds half its curve at zero, so
+    a u up to one half gives no spread and a median inside the energies that every statement allows. A contradicted
+    draw is never picked. The same stream gives the same replicates.
+    Catches: mu drawn from the profile over sigma and not at the replicate's sigma; u used for both; a contradicted
+    draw picked; the stream's order changed; the zero-spread half not held at zero."""
+    # brackets 2 % wide, as a search's are: about brackets of 2e-7 the likelihood's rounding (some 5e-9, from the
+    # difference of two nearly equal probabilities) makes the curve step by 4e-5 at the estimate, and a u that close
+    # to one half cannot be read back
+    a = _pb_real(EXACT, i=0, rel=1e-2)
+    bad = {"i": 1, "fit": {"status": "contradicted", "contradicted_by": ["x"]}, "statements": a["statements"]}
+    b = _pb_real([math.exp(8.2), math.exp(8.4), math.exp(9.3)], i=2, rel=1e-2)
+    three = _pb_three()
+    order = [_PB1, _PB2, _PB3]
+    s0 = PB.statements(three, order)
+    z = {"i": 3, "fit": PB.fit(s0), "statements": s0}
+    D = [a, bad, b, z]
+    n = 40                                                   # the stream's first 40 hold all three cases
+    R = PB.replicates(D, n=n)
+    assert R == PB.replicates(D, n=n)
+    rng = np.random.default_rng([20261212, 2])
+    pick = rng.integers(0, 3, size=n)
+    u, v = rng.random(n), rng.random(n)
+    est = [a, b, z]
+    assert R["draw"] == [est[k]["i"] for k in pick] and 1 not in R["draw"], R["draw"]
+    assert max(abs(x - y) for x, y in zip(R["u"], u)) == 0.0 and max(abs(x - y) for x, y in zip(R["v"], v)) == 0.0
+    seen = set()
+    for k in range(n):
+        d = est[pick[k]]
+        lo, hi = d["statements"]["lo"], d["statements"]["hi"]
+        sg, mu = R["sigma"][k], R["mu"][k]
+        if d is z and u[k] <= 0.5:
+            assert sg == 0.0 and math.log(5000.0) - 1e-3 < mu < math.log(5050.0) + 1e-3, (sg, mu)
+            seen.add("zero")
+            continue
+        assert 0.0 < sg <= FIT.SIGMA_MAX
+        if sg < FIT.SIGMA_MAX:
+            assert abs(FIT.confidence_sigma(lo, hi, sg, d["fit"]) - u[k]) < 1e-6, (k, sg, u[k])
+        else:                                                # the curve does not reach u inside the range
+            assert FIT.confidence_sigma(lo, hi, sg, d["fit"]) < u[k]
+        assert abs(_pb_conditional(lo, hi, mu, sg) - v[k]) < 1e-5, (k, mu, v[k])
+        seen.add("spread" if d is z else "fit")
+    assert seen == {"zero", "spread", "fit"}, seen
+    other = PB.replicates(D, n=n, stream=(20261212, 9))
+    assert other["draw"] != R["draw"] or other["u"] != R["u"]
+    ok("Part B item 2: each replicate lies on its draw's confidence curves at the stream's u and v")
+
+
+def test_partb_curve_and_its_bands_by_hand():
+    """Part B item 2 by hand. The curve is P(D >= E) at the central values; with a median of 5000 J and a spread of
+    0.5 it is 0.5 at 5000 J and Phi(-1) at 5000 e^0.5 J. The band is the 2.5 and 97.5 percentiles over the
+    replicates energy by energy: three replicates without spread at 5000, 6000 and 7000 J give (0.05, 1) at 5500 J
+    and (0, 0.95) at 6500 J. The inputs' band is the same over the joint draws' own fits. The nonparametric curve
+    at a draw is the mass of the cells whose value (the middle in the logarithm; the upper end of a cell from zero,
+    the lower end of a cell without an upper end) lies at or above E, and the curve reported is its median over the
+    draws.
+    Catches: P(D <= E); the band's percentiles taken over the energies; the central curve taken as the replicates'
+    median; a nonparametric cell counted by its lower end."""
+    E = [5000.0, 5000.0 * math.exp(0.5), 5500.0, 6500.0]
+    c = PB.curve(math.log(5000.0), 0.5, E)
+    assert abs(c[0] - 0.5) < 1e-12 and abs(c[1] - 0.158655253931) < 1e-10, c
+    reps = {"mu": [math.log(5000.0), math.log(6000.0), math.log(7000.0)], "sigma": [0.0, 0.0, 0.0]}
+    lo, hi = PB.band(reps["mu"], reps["sigma"], E)
+    assert abs(lo[2] - 0.05) < 1e-12 and hi[2] == 1.0 and lo[3] == 0.0 and abs(hi[3] - 0.95) < 1e-12, (lo, hi)
+    assert lo[0] == 1.0 and hi[0] == 1.0
+    est = {"cells": [[0.0, 3000.0], [4000.0, 5000.0], [6000.0, 7000.0], [8000.0, math.inf]],
+           "mass": [0.125, 0.25, 0.5, 0.125]}
+    got = PB.np_curve(est, [2999.0, 3000.0, 3001.0, 4472.0, 4473.0, 6480.0, 6481.0, 8000.0, 8001.0])
+    assert got == [1.0, 1.0, 0.875, 0.875, 0.625, 0.625, 0.125, 0.125, 0.0], got
+    # the central values (5200 J), the replicates (5000, 6000, 7000 J) and the draws' own fits (5000, 5200, 7000 J)
+    # all differ, so that none of the three curves can stand in for another
+    D = []
+    for k, (m, sg) in enumerate(((5000.0, 0.0), (5200.0, 0.0), (7000.0, 0.0))):
+        d = _pb_draw("zero_sigma", m, sg, (m, m), (0.0, 0.1), m, i=k)
+        d["fit"]["np"].update(cells=[[m - 100.0, m + 100.0]], mass=[1.0])
+        D.append(d)
+    D.append(_pb_draw("contradicted", i=3, by=["x"]))
+    out = PB.item2(D, reps, math.log(5200.0), 0.0, energies=E)
+    assert out["energies_J"] == E and out["curve"] == [1.0, 0.0, 0.0, 0.0], out["curve"]
+    assert abs(out["band"][0][2] - 0.05) < 1e-12 and out["band"][1][2] == 1.0 and out["band"][0][3] == 0.0
+    assert abs(out["band"][1][3] - 0.95) < 1e-12 and out["band"][0][0] == 1.0, out["band"]
+    assert out["inputs_band"][0] == [1.0, 0.0, 0.0, 0.0], out["inputs_band"]
+    assert out["inputs_band"][1][:2] == [1.0, 0.0] and abs(out["inputs_band"][1][2] - 0.95) < 1e-12
+    assert abs(out["inputs_band"][1][3] - 0.95) < 1e-12 and out["np_curve"] == [1.0, 0.0, 0.0, 0.0], out
+    assert out["replicates"] == 3 and out["draws"] == 3
+    ok("Part B item 2: the curve, its band, the inputs' band and the nonparametric curve, by hand")
+
+
+def test_partb_leave_one_out_at_a_draw_and_over_the_draws():
+    """Part B item 3. At a draw with three tests: leaving out the first, the other two allow (4900, 5050] and their
+    fit without spread has the median 4974.4 J, so the first test's probability is 1 with its threshold at 4800 J
+    and 0 with it at 5200 J; the third test, which did not propagate, has its threshold at 6000 J above the others'
+    median of 5024.9 J and the probability 0. A left-out test's threshold of zero gives 1 and one above the ceiling
+    0; a failed search gives none. Where another test contradicts the draw there is no probability, but the
+    contradicted test itself, left out, has one. Over two draws the first test's probability is the mean, 0.5; the
+    scores are (ln 0.5)/3 and 0.25/3 against the comparator's -1.059351 and 0.398148 for two propagated among
+    three. The in-sample count is the sum over the tests of P(D >= EX) at the draw's own fit, averaged over the
+    draws with an estimate: (2 + 1)/2.
+    Catches: the test left out kept in its own fit; the need in place of the threshold as EX; a draw contradicted
+    by another test averaged in; the scores taken on the in-sample probabilities; the count averaged over all
+    draws."""
+    order = [_PB1, _PB2, _PB3]
+    A, B = _pb_three(), _pb_three(thr1=5200.0)
+    la = PB.loo(A, order)
+    assert [la[t]["p"] for t in order] == [1.0, 1.0, 0.0], la
+    assert abs(la[_PB1]["median_J"] - math.sqrt(4900.0 * 5050.0)) < 1e-9 and la[_PB1]["EX_J"] == 4800.0
+    assert abs(la[_PB3]["median_J"] - math.sqrt(5000.0 * 5050.0)) < 1e-9 and la[_PB3]["EX_J"] == 6000.0
+    lb = PB.loo(B, order)
+    assert [lb[t]["p"] for t in order] == [0.0, 1.0, 0.0], lb
+    z = PB.loo(dict(A, **{_PB3: _pb_rec(_pb_thr(0.0, "zero"))}), order)
+    assert z[_PB1]["p"] is None and z[_PB1]["status"] == "impossible" and z[_PB2]["p"] is None, z
+    assert z[_PB3]["p"] == 1.0 and z[_PB3]["EX_J"] == 0.0, z
+    ab = PB.loo(dict(A, **{_PB3: _pb_rec(_pb_thr(759375.0, "above"))}), order)
+    assert ab[_PB3]["p"] == 0.0 and ab[_PB1]["p"] == 1.0, ab
+    fl = PB.loo(dict(A, **{_PB3: _pb_rec(_pb_thr(0.0, "failed"))}), order)
+    assert fl[_PB3]["p"] is None and fl[_PB3]["status"] == "no_threshold" and fl[_PB1]["p"] == 1.0, fl
+    ia, ib = PB.in_sample(A, order, PB.fit(PB.statements(A, order))), PB.in_sample(B, order, PB.fit(PB.statements(B, order)))
+    assert ia == {"expected": 2.0, "tests": 3} and ib == {"expected": 1.0, "tests": 3}, (ia, ib)
+    bad = dict(A, **{_PB3: _pb_rec(_pb_thr(0.0, "zero"))})
+    D = [PB.at_draw(r, order, i=k) for k, r in enumerate((A, B, bad))]
+    assert D[2]["fit"]["status"] == "contradicted" and D[2]["in_sample"] is None
+    out = PB.item3(D, order, [True, True, False])
+    assert out["p"][:2] == [0.5, 1.0] and abs(out["p"][2] - 1.0 / 3.0) < 1e-15 and out["draws_used"] == [2, 2, 3], out
+    two = PB.item3(D[:2], order, [True, True, False])
+    assert two["p"] == [0.5, 1.0, 0.0] and two["draws_used"] == [2, 2, 2], two
+    assert abs(two["loo"]["log"] - math.log(0.5) / 3.0) < 1e-15 and abs(two["loo"]["brier"] - 0.25 / 3.0) < 1e-15
+    assert abs(two["comparator"]["log"] + 1.059351) < 5e-7 and abs(two["comparator"]["brier"] - 0.398148) < 5e-7
+    assert abs(two["difference_log"] - (math.log(0.5) / 3.0 + 1.0593512)) < 1e-6
+    assert two["in_sample_expected"] == 1.5 and two["observed"] == 2 and out["in_sample_expected"] == 1.5
+    only_b = PB.item3(D[1:2], order, [True, True, False])    # the first test propagated and is given no chance
+    assert only_b["p"] == [0.0, 1.0, 0.0] and only_b["loo"]["log"] == -math.inf
+    assert abs(only_b["loo"]["brier"] - 1.0 / 3.0) < 1e-15
+    ok("Part B item 3: leave-one-out at a draw and over the draws, the scores and the in-sample count")
+
+
+def test_partb_weights_by_hand():
+    """Part B item 4 by hand. Four completed draws with weights 1, 1, 2 and, contradicted, 0: the effective number
+    is 16/6 and its fraction of the four 2/3. An input 1, 2, 3, 4 has the unweighted mean 2.5 and standard deviation
+    1.290994 and the weighted mean 2.25: a move of -0.193649. The raw likelihood's weights stand beside. A draw with
+    a test left out is left out of the weighted analysis and counted; the fraction stays over the completed draws.
+    The largest move among the tests' own contacts is reported with its test.
+    Catches: the contradicted draw given a weight; the fraction taken over the draws that enter; the move left in
+    the input's units; the raw likelihood used as the registered weight; a draw with a test left out weighted."""
+    D = [_pb_draw("fit", 5000.0, 0.2, lw=0.0, i=0), _pb_draw("fit", 5100.0, 0.2, lw=0.0, i=1),
+         _pb_draw("fit", 5200.0, 0.2, lw=math.log(2.0), i=2), _pb_draw("contradicted", i=3, by=["x"])]
+    for d, raw in zip(D, (math.log(3.0), 0.0, 0.0, None)):
+        d["fit"]["loglik"] = raw
+    x = [1.0, 2.0, 3.0, 4.0]
+    lnh = {"M50_PT_Exp1": [0.0, 0.0, 1.0, 5.0], "M50_PT_Exp2": [4.0, 3.0, 2.0, 1.0]}
+    out = PB.item4(D, {"k_r": x}, lnh)
+    assert out["completed"] == 4 and out["entered"] == 4 and out["contradicted"] == 1 and out["left_out"] == []
+    assert abs(out["ess"] - 16.0 / 6.0) < 1e-12 and abs(out["ess_fraction"] - 2.0 / 3.0) < 1e-12, out
+    assert abs(out["moves"]["k_r"] + 0.25 / 1.2909944487) < 1e-9, out["moves"]
+    assert abs(out["raw"]["ess"] - 25.0 / 11.0) < 1e-12 and abs(out["raw"]["moves"]["k_r"] + 0.9 / 1.2909944487) < 1e-9
+    # contacts: PT1's weighted mean 0.5 against 1.5 (sd 2.380476): -0.420084; PT2's 2.75 against 2.5: +0.193649
+    assert out["largest_contact_move"]["test"] == "M50_PT_Exp1"
+    assert abs(out["largest_contact_move"]["move"] + 1.0 / 2.3804761428) < 1e-9, out["largest_contact_move"]
+    D[1]["fit"]["left_out"] = ["M50_PP_Exp1"]
+    two = PB.item4(D, {"k_r": x}, lnh)
+    assert two["entered"] == 3 and two["left_out"] == [1] and two["completed"] == 4, two
+    assert abs(two["ess"] - 9.0 / 5.0) < 1e-12 and abs(two["ess_fraction"] - 0.45) < 1e-12
+    assert abs(two["moves"]["k_r"] - ((1.0 + 6.0) / 3.0 - 2.5) / 1.2909944487) < 1e-9
+    ok("Part B item 4: the weights, the effective number and the moves, by hand")
+
+
+def test_partb_sensitivities_over_the_draws_by_hand():
+    """Part B item 5 over the draws, by hand. A sensitivity's median is taken as M is, over the draws at which its
+    own fit has an estimate, and its move is M_s / M - 1. With M = 5400 J and S = 0.25: (a) medians 5100, 5500,
+    5700 give 5500 J and +1.8519 %; (c) also gives the fall of the spread, 1 - 0.20/0.25; (e) gives the spread over
+    S and the median share, the fitted median over the median ejected energy; (g) the ratio of the parallel median to
+    the series one. (h): where mu is exactly 8 + 0.1 ln h_1 - 0.3 ln h_2 over twenty draws the slopes are recovered,
+    their sum is -0.2 and the median moves by exp(0.6256 x -0.2) - 1, 0.6256 being the mean of ln h_c under a
+    density uniform over 200 to 3,700 W/(m2 K) less that under one uniform in the logarithm; with fewer draws than
+    slopes it is not computed. The exact weights, the product of the contacts, stand beside with their effective
+    number.
+    Catches: the sensitivity's median taken over the registered fit's draws or as a mean; the move as a difference
+    in joules; the slopes' sum replaced by their mean; the shift taken with the wrong sign; a draw without an
+    estimate under the sensitivity entering."""
+    D = []
+    rows = [(5100.0, 0.20, 5000.0, 0.50, 6000.0, 5000.0), (5500.0, 0.10, 5600.0, 0.55, 6600.0, 5500.0),
+            (5700.0, 0.30, 5700.0, 0.60, 6300.0, 6300.0)]
+    for k, (ma, sc, me, se, mp, ms) in enumerate(rows):
+        d = _pb_draw("fit", 5400.0, 0.25, i=k)
+        d["sens"] = {"a": {"status": "fit", "median_J": ma, "sigma": 0.3},
+                     "c": {"status": "fit", "median_J": 5300.0, "sigma": sc},
+                     "e": {"status": "fit", "median_J": me, "sigma": se},
+                     "g_parallel": {"status": "fit", "median_J": mp, "sigma": 0.2},
+                     "g_series": {"status": "fit", "median_J": ms, "sigma": 0.2}}
+        D.append(d)
+    D.append(dict(_pb_draw("fit", 5400.0, 0.25, i=3),
+                  sens={"a": {"status": "contradicted", "median_J": None, "sigma": None},
+                        "c": {"status": "fit", "median_J": 5300.0, "sigma": 0.20},
+                        "e": {"status": "one_sided_data", "median_J": None, "sigma": None},
+                        "g_parallel": {"status": "fit", "median_J": 6300.0, "sigma": 0.2},
+                        "g_series": {"status": "one_sided_data", "median_J": None, "sigma": None}}))
+    out = PB.item5(D, 5400.0, 0.25, ejected_median_J=140000.0)
+    assert out["a"]["median_J"] == 5500.0 and out["a"]["draws"] == 3 and abs(out["a"]["move"] - 100.0 / 5400.0) < 1e-12
+    assert out["c"]["draws"] == 4 and out["c"]["sigma"] == 0.20 and abs(out["c"]["fall_of_sigma"] - 0.2) < 1e-12
+    assert abs(out["c"]["move"] + 100.0 / 5400.0) < 1e-12
+    assert out["e"]["median_J"] == 5600.0 and abs(out["e"]["median_share"] - 0.04) < 1e-15
+    assert abs(out["e"]["sigma_over_S"] - 2.2) < 1e-12 and abs(out["e"]["move"] - 200.0 / 5400.0) < 1e-12
+    assert out["g"]["parallel_J"] == 6300.0 and out["g"]["series_J"] == 5500.0, out["g"]
+    assert abs(out["g"]["parallel_over_series"] - 6300.0 / 5500.0) < 1e-12 and out["g"]["draws"] == [4, 3]
+    assert "b" not in out or out["b"]["draws"] == 0
+    # a registered spread of zero has no fall and no ratio to give: both are left unsaid, never divided by zero
+    z = PB.item5(D, 5400.0, 0.0, ejected_median_J=140000.0)
+    assert z["c"]["fall_of_sigma"] is None and z["e"]["sigma_over_S"] is None and z["e"]["median_J"] == 5600.0
+    shift = (3700.0 * math.log(3700.0) - 200.0 * math.log(200.0)) / 3500.0 - 1.0 \
+        - 0.5 * (math.log(200.0) + math.log(3700.0))
+    assert abs(shift - 0.6256) < 5e-5 and abs(PB.CONTACT_SHIFT - shift) < 1e-12
+    rng = np.random.default_rng(5)
+    lnh = rng.uniform(math.log(200.0), math.log(3700.0), size=(20, 2))
+    H = []
+    for k in range(20):
+        mu = 8.0 + 0.1 * lnh[k, 0] - 0.3 * lnh[k, 1]
+        H.append(_pb_draw("fit", math.exp(mu), 0.25, i=k))
+    H.insert(7, _pb_draw("contradicted", i=99, by=["x"]))
+    L = np.insert(lnh, 7, [5.0, 5.0], axis=0)
+    h = PB.sensitivity_h(H, L, ["t1", "t2"])
+    assert max(abs(a - b) for a, b in zip(h["slopes"], (0.1, -0.3))) < 1e-9 and h["draws"] == 20, h
+    assert abs(h["sum_of_slopes"] + 0.2) < 1e-9 and abs(h["move"] - (math.exp(-0.2 * shift) - 1.0)) < 1e-9
+    w = np.exp(lnh.sum(axis=1))
+    assert abs(h["exact"]["ess"] - w.sum() ** 2 / (w ** 2).sum()) < 1e-9
+    med = sorted((math.exp(8.0 + 0.1 * a - 0.3 * b), x) for (a, b), x in zip(lnh, w))
+    cum, want = 0.0, None
+    for m, x in med:
+        cum += x
+        if cum >= 0.5 * w.sum():
+            want = m
+            break
+    plain = float(np.median([m for m, _ in med]))
+    assert abs(h["exact"]["median_J"] - want) < 1e-9 and abs(h["exact"]["move"] - (want / plain - 1.0)) < 1e-12
+    few = PB.sensitivity_h(H[:3], L[:3], ["t1", "t2"])
+    assert few["move"] is None and few["draws"] == 3 and "fewer" in few["not_computed"], few
+    ok("Part B item 5: each sensitivity's median and move over the draws, and the contact's first-order reading")
+
+
+def test_partb_sensitivity_i_at_the_nominal_draw_by_hand():
+    """Part B item 5 (i), at the nominal draw only: the needs under constant power over 240 s fitted alone, against
+    the same tests' needs under the pulse fitted alone. With two needs at e^8 and e^9 under the pulse and at e^8.5
+    and e^10.5 under 240 s the medians are e^8.5 and e^9.5 and the spreads 0.5 and 1: the median is e - 1 higher
+    and the spread twice as large. A test that did not propagate enters neither fit.
+    Catches: the thresholds of the tests that did not propagate entered; the pulse's needs fitted with them; the
+    ratio taken the other way."""
+    lo8, hi8 = _narrow([math.exp(8.0), math.exp(9.0)])
+    lo2, hi2 = _narrow([math.exp(8.5), math.exp(10.5)])
+    table = {_PB1: {"propagated": True, "xs_240": {"need": {"by_step16s_rule_from_the_archives_runs":
+                                                            {"lo_J": lo2[0], "hi_J": hi2[0]}}}},
+             _PB2: {"propagated": True, "xs_240": {"need": {"by_step16s_rule_from_the_archives_runs":
+                                                            {"lo_J": lo2[1], "hi_J": hi2[1]}}}},
+             _PB3: {"propagated": False, "xs_240": None}}
+    nominal = {_PB1: _pb_rec(_pb_thr(2000.0), _pb_need(lo8[0], hi8[0])),
+               _PB2: _pb_rec(_pb_thr(2000.0), _pb_need(lo8[1], hi8[1])),
+               _PB3: _pb_rec(_pb_thr(3000.0))}
+    out = PB.sensitivity_i(table, nominal, [_PB1, _PB2, _PB3])
+    assert out["tests"] == [_PB1, _PB2] and out["pulse"]["status"] == "fit" and out["over_240_s"]["status"] == "fit"
+    assert abs(out["pulse"]["mu"] - 8.5) < 1e-5 and abs(out["over_240_s"]["mu"] - 9.5) < 1e-5, out
+    assert abs(out["median_higher_by"] - (math.e - 1.0)) < 1e-4 and abs(out["spread_ratio"] - 2.0) < 1e-4, out
+    ok("Part B item 5 (i): the needs under 240 s against the same needs under the pulse, at the nominal draw")
+
+
+def test_partb_in_sample_count_leaves_out_a_draw_with_a_failed_search():
+    """The in-sample count stands against the propagations observed among all the tests, so a draw at which a
+    search failed, whose sum runs over fewer tests, is left out of the count's average and named, though the draw
+    keeps its estimate and its other tests' leave-one-out probabilities. Three draws whose sums are 2, 1 and, over
+    the two tests left at the third, 2: the count is 1.5 over two draws, not 5/3 over three.
+    Catches: a sum over fewer tests averaged in with the sums over all of them."""
+    order = [_PB1, _PB2, _PB3]
+    A, B = _pb_three(), _pb_three(thr1=5200.0)
+    F = dict(A, **{_PB3: _pb_rec(_pb_thr(0.0, "failed"))})
+    D = [PB.at_draw(r, order, i=k) for k, r in enumerate((A, B, F))]
+    assert D[2]["fit"]["status"] == "zero_sigma" and D[2]["in_sample"] == {"expected": 2.0, "tests": 2}, D[2]
+    out = PB.item3(D, order, [True, True, False])
+    assert out["in_sample_expected"] == 1.5 and out["in_sample_draws"] == 2, out
+    assert out["in_sample_left_out"] == [2] and out["draws_used"] == [3, 3, 2], out
+    ok("Part B item 3: a draw with a failed search is left out of the in-sample count and named")
+
+
+def test_partb_at_a_draw_the_fit_under_each_sensitivity_by_hand():
+    """What Part B keeps of one joint draw: the registered fit and its statements, each test's threshold, and the
+    fit made again under each sensitivity, without its intervals. Five tests that one energy fits, so that every
+    fit has no spread and its median is the middle, in the logarithm, of the energies its statements allow:
+    registered (5010, 5020]; (a) without M50_PT_Exp2's bound at 5020, (5010, 5030]; (b) with that test at or above
+    5020, (5020, 5030]; (c) without the two weak triggers, (5000, 5020]; a factor of 1.002 on M50_PT_Exp2 alone,
+    (5010, 5030]; the four parallel tests alone (5000, 5020] and the one series test alone its own bracket,
+    (5010, 5090]. With M50_PP_Exp1's need ending at 5015 and being its threshold, registered (5010, 5015] and (d),
+    which keeps only that the heat reached that threshold, (5010, 5020].
+    Catches: a sensitivity fitted on the registered statements; a scale or a group filed under another's name; a
+    group fitted with the tests outside it; the registered fit made under a change."""
+    PT1, PT2, PT4, ST3 = "M50_PT_Exp1", "M50_PT_Exp2", "M50_PT_Exp4", "M50_ST_Exp3"
+    order = [PT1, PT2, PT4, _PB1, ST3]
+    recs = {PT1: _pb_rec(_pb_thr(5040.0)), PT2: _pb_rec(_pb_thr(5020.0)),
+            PT4: _pb_rec(_pb_thr(4800.0), _pb_need(5000.0, 5100.0)),
+            _PB1: _pb_rec(_pb_thr(4960.0), _pb_need(4900.0, 5030.0, at_threshold=True)),
+            ST3: _pb_rec(_pb_thr(4990.0), _pb_need(5010.0, 5090.0))}
+    mid = lambda a, b: math.sqrt(a * b)
+    d = PB.at_draw(recs, order, i=7, scales={"e": {PT2: 1.002}}, groups={"g_parallel": [PT1, PT2, PT4, _PB1],
+                                                                        "g_series": [ST3]})
+    assert d["i"] == 7 and d["fit"]["status"] == "zero_sigma" and abs(d["fit"]["median_J"] - mid(5010, 5020)) < 1e-9
+    assert d["statements"]["tests"] == order and d["statements"]["hi"] == [5040.0, 5020.0, 5100.0, 5030.0, 5090.0]
+    assert d["EX_J"] == {PT1: 5040.0, PT2: 5020.0, PT4: 4800.0, _PB1: 4960.0, ST3: 4990.0}, d["EX_J"]
+    want = {"a": mid(5010, 5030), "b": mid(5020, 5030), "c": mid(5000, 5020), "d": mid(5010, 5020),
+            "e": mid(5010, 5030), "g_parallel": mid(5000, 5020), "g_series": mid(5010, 5090)}
+    assert sorted(d["sens"]) == sorted(want), sorted(d["sens"])
+    for name, m in want.items():
+        f = d["sens"][name]
+        assert f["status"] == "zero_sigma" and abs(f["median_J"] - m) < 1e-9, (name, f["median_J"], m)
+        assert "interval_mu" not in f and "np" not in f, name
+    assert d["sens"]["g_series"]["n_statements"] == 1 and d["sens"]["a"]["n_statements"] == 4
+    r2 = dict(recs, **{_PB1: _pb_rec(_pb_thr(4960.0), _pb_need(4900.0, 5015.0, at_threshold=True))})
+    d2 = PB.at_draw(r2, order)
+    assert abs(d2["fit"]["median_J"] - mid(5010, 5015)) < 1e-9 and d2["i"] is None
+    assert abs(d2["sens"]["d"]["median_J"] - mid(5010, 5020)) < 1e-9, d2["sens"]["d"]
+    assert sorted(d2["sens"]) == ["a", "b", "c", "d"]
+    ok("Part B: at one joint draw, the fit under each sensitivity by hand")
+
+
+# ------------------------------------------------------------------------------------------------ Part A's summaries
+import stage18_parta as PA               # noqa: E402
+
+_PA_A, _PA_B = "M50_PP_Exp1", "M50_PT_Exp1"
+
+
+def _pa_need(status, E=None, at_threshold=False):
+    if status == "bracket":
+        return {"status": "bracket", "lo_J": 0.99 * E, "hi_J": 1.01 * E, "E_J": E, "at_threshold": at_threshold}
+    return {"status": status, "lo_J": None, "hi_J": None, "E_J": None, "at_threshold": False}
+
+
+def test_parta_percentile_by_the_linear_rule_carries_an_infinite_value():
+    """Part A item 1 gives each test's threshold over the joint draws by its median and its 2.5 and 97.5
+    percentiles, a threshold above the ceiling entering as infinite (the predictions, Part A item 1; D223 (1)). The
+    percentile is the linear rule's: the value at position (n - 1) q / 100 of the sorted values, the two neighbours
+    joined by a line. Where the upper neighbour is infinite and the position lies above the lower one, the percentile
+    is infinite; where the position falls on a finite value it is that value. By hand: of 0, 10, 20, 30, 40 the 2.5
+    percentile lies at position 0.1, 1.0, and the 97.5 at 3.9, 39.0; of 1, 2, infinite the median is 2, the 25th
+    percentile 1.5 and the 97.5 infinite; of 1, 2, 3, infinite the median is 2.5. Over finite values it is numpy's.
+    Catches: a percentile that is not a number beside an infinite value; the nearest rank taken; the position counted
+    from one; an infinite value dropped."""
+    assert PA.percentile([3.0, 1.0, 2.0, 5.0, 4.0], 50.0) == 3.0
+    assert PA.percentile([1.0, 2.0, 3.0, 4.0], 50.0) == 2.5
+    assert abs(PA.percentile([40.0, 10.0, 20.0, 30.0, 0.0], 2.5) - 1.0) < 1e-12
+    assert abs(PA.percentile([0.0, 10.0, 20.0, 30.0, 40.0], 97.5) - 39.0) < 1e-12
+    assert PA.percentile([2.0, math.inf, 1.0], 50.0) == 2.0
+    assert PA.percentile([2.0, math.inf, 1.0], 25.0) == 1.5
+    assert PA.percentile([2.0, math.inf, 1.0], 97.5) == math.inf
+    assert PA.percentile([math.inf, 1.0, math.inf], 50.0) == math.inf
+    assert PA.percentile([1.0, 2.0, 3.0, math.inf], 50.0) == 2.5
+    assert PA.percentile([1.0, 2.0, 3.0, math.inf], 75.0) == math.inf
+    assert PA.percentile([1.0, math.inf, math.inf], 75.0) == math.inf
+    assert PA.percentile([7.0], 2.5) == 7.0 and PA.percentile([7.0], 97.5) == 7.0
+    assert PA.percentile([], 50.0) is None
+    v = [math.exp(0.37 * k % 2.9) for k in range(23)]
+    for q in (2.5, 25.0, 50.0, 61.0, 97.5):
+        assert abs(PA.percentile(v, q) - float(np.percentile(v, q))) < 1e-12, q
+    ok("Part A: the percentile is the linear rule's and carries an infinite value")
+
+
+def test_parta_item1_each_tests_threshold_and_need_over_the_draws_by_hand():
+    """Part A item 1 on eight joint draws of two tests, by hand (the predictions, Part A item 1). The test that
+    propagated has thresholds 4000, 5000, zero, above, failed, 6000, 4400 and 4600 J: seven enter, zero as 0 J and
+    above as infinite, and the failed one is left out and counted. Sorted, 0, 4000, 4400, 4600, 5000, 6000, infinite:
+    the median is 4600 J, the 2.5 percentile lies at position 0.15, 600 J, and the 97.5 at position 5.85, between
+    6000 J and infinite, so it is infinite. Its need ended with a bracket at three draws, 5200 J of its own and 5000
+    and 4600 J at the threshold: the median is 5000 J, the percentiles 4620 and 5190 J, and the need is the threshold
+    in 2 of 3. The five other endings are counted beside: zero, above, failed, not monotone, unfinished. The test
+    that did not propagate has thresholds 5000 to 5700 J in steps of 100: the median 5350 J, the percentiles 5017.5
+    and 5682.5 J, and no need.
+    Catches: a threshold of zero or above left out of the percentiles; a failed search entering; the fraction taken
+    over all the draws and not over those with a need's bracket; a need's bracket at the threshold not counted as a
+    bracket; an ending other than a bracket dropped without a count; a missing search passed over in silence."""
+    thr = [("bracket", 4000.0), ("bracket", 5000.0), ("zero", None), ("above", 9.9e5), ("failed", None),
+           ("bracket", 6000.0), ("bracket", 4400.0), ("bracket", 4600.0)]
+    need = [("bracket", 5200.0, False), ("bracket", 5000.0, True), ("zero", None, False), ("above", None, False),
+            ("failed", None, False), ("not_monotone", None, False), ("unfinished", None, False),
+            ("bracket", 4600.0, True)]
+    S = {}
+    for i in range(8):
+        S[(i, _PA_A)] = _pb_rec(_pb_thr(thr[i][1], thr[i][0]), _pa_need(*need[i]))
+        S[(i, _PA_B)] = _pb_rec(_pb_thr(5000.0 + 100.0 * i))
+    order = [_PA_A, _PA_B]
+    D = PA.draws(S, order, 8)
+    assert len(D) == 8 and D[3][_PA_B]["threshold"]["E_J"] == 5300.0 and sorted(D[0]) == sorted(order)
+    out = PA.item1(D, order)
+    assert out["draws"] == 8 and list(out["tests"]) == order
+    a, b = out["tests"][_PA_A], out["tests"][_PA_B]
+    t = a["threshold"]
+    assert a["propagated"] is True and (t["n"], t["failed"], t["zero"], t["above"]) == (7, 1, 1, 1), t
+    assert t["median_J"] == 4600.0 and abs(t["lo_J"] - 600.0) < 1e-9 and t["hi_J"] == math.inf, t
+    n = a["need"]
+    assert n["n"] == 3 and n["median_J"] == 5000.0 and abs(n["lo_J"] - 4620.0) < 1e-9, n
+    assert abs(n["hi_J"] - 5190.0) < 1e-9 and n["at_threshold"] == 2 and abs(n["fraction"] - 2.0 / 3.0) < 1e-15, n
+    assert n["other"] == {"zero": 1, "above": 1, "failed": 1, "not_monotone": 1, "unfinished": 1}, n["other"]
+    t = b["threshold"]
+    assert b["propagated"] is False and b["need"] is None and (t["n"], t["failed"], t["zero"], t["above"]) == (8, 0, 0, 0)
+    assert t["median_J"] == 5350.0 and abs(t["lo_J"] - 5017.5) < 1e-9 and abs(t["hi_J"] - 5682.5) < 1e-9, t
+    # a propagated test whose need never ended with a bracket has a count of none and no fraction
+    S2 = {(i, _PA_A): _pb_rec(_pb_thr(4000.0), _pa_need("not_monotone")) for i in range(2)}
+    n2 = PA.item1(PA.draws(S2, [_PA_A], 2), [_PA_A])["tests"][_PA_A]["need"]
+    assert n2["n"] == 0 and n2["fraction"] is None and n2["median_J"] is None and n2["other"]["not_monotone"] == 2
+    try:
+        PA.draws(S, order, 9)
+        raise AssertionError("a joint draw without its searches was passed over")
+    except KeyError:
+        pass
+    # a record the summaries cannot read is an error, never a silent count: a test that propagated at one draw and
+    # not at another, and an ending of a search that the search does not have
+    for bad in ({0: _pb_rec(_pb_thr(4000.0), _pa_need("bracket", 4100.0)), 1: _pb_rec(_pb_thr(4000.0))},
+                {0: _pb_rec(dict(_pb_thr(4000.0), status="lost"))},
+                {0: _pb_rec(_pb_thr(4000.0), _pa_need("lost"))}):
+        try:
+            PA.item1([{_PA_A: r} for _, r in sorted(bad.items())], [_PA_A])
+            raise AssertionError("a record that cannot be read was summarised")
+        except ValueError:
+            pass
+    ok("Part A item 1: each test's threshold and need over the draws, by hand")
+
+
+def _pa_archive(prop, d3_need=None, d3_thr=None, E_e=1.0e5, connection="parallel"):
+    return {"propagated": prop, "E_e_J": E_e, "connection": connection,
+            "d3_need": None if d3_need is None else {"E_J": d3_need},
+            "d3_threshold": None if d3_thr is None else {"E_J": d3_thr}}
+
+
+def test_parta_item2_three_dimensional_ratio_by_hand():
+    """Part A item 2 on five made-up tests, by hand (the predictions, Part A item 2; D221 (1)). The ratio is the
+    archive's three-dimensional value over the cross-section's at the nominal draw: for the need where the test
+    propagated and the archive holds a three-dimensional need, 5500 over 5000 J, 1.1, though the archive also holds
+    that test's three-dimensional threshold; for the threshold where the archive holds only a three-dimensional
+    threshold, 6300 over 6000 J in a test that propagated and 7000 over 7000 J in one that did not; and none where
+    the archive holds neither.
+    Catches: the threshold's ratio taken where the need's is registered; the cross-section's value over the
+    three-dimensional one; a test without a three-dimensional value given a ratio; the need's ratio taken against the
+    threshold's midpoint."""
+    T = ["t1", "t2", "t3", "t4", "t5"]
+    arch = {"t1": _pa_archive(True, d3_need=5500.0, d3_thr=4200.0), "t2": _pa_archive(True, d3_thr=6300.0),
+            "t3": _pa_archive(False, d3_thr=7000.0), "t4": _pa_archive(False), "t5": _pa_archive(True)}
+    nom = {"t1": _pb_rec(_pb_thr(4000.0), _pb_need(4950.0, 5050.0)),
+           "t2": _pb_rec(_pb_thr(6000.0), _pb_need(5970.0, 6030.0, at_threshold=True)),
+           "t3": _pb_rec(_pb_thr(7000.0)), "t4": _pb_rec(_pb_thr(8000.0)),
+           "t5": _pb_rec(_pb_thr(3000.0), _pb_need(3500.0, 3600.0))}
+    out = PA.item2(arch, nom, T)
+    r = out["tests"]
+    assert list(r) == T
+    assert r["t1"]["of"] == "need" and abs(r["t1"]["ratio"] - 1.1) < 1e-15 and r["t1"]["d3_J"] == 5500.0
+    assert r["t1"]["xs_J"] == 5000.0
+    assert r["t2"]["of"] == "threshold" and abs(r["t2"]["ratio"] - 1.05) < 1e-15 and r["t2"]["xs_J"] == 6000.0
+    assert r["t3"]["of"] == "threshold" and r["t3"]["ratio"] == 1.0
+    assert r["t4"] == {"of": None, "ratio": None, "d3_J": None, "xs_J": None} and r["t5"]["ratio"] is None
+    assert out["with_a_ratio"] == ["t1", "t2", "t3"] and out["without"] == ["t4", "t5"]
+    ok("Part A item 2: the three-dimensional ratio by hand")
+
+
+def test_parta_item2_on_the_archive_gives_the_predictions_ten_ratios():
+    """Part A item 2 on the archive's records and Part A0's searches at the nominal draw: the ten ratios the
+    predictions state, to their three decimals, and no ratio for the six other tests, none of which propagated.
+    Catches: a ratio that is not the one registered; a ratio given to a test whose three-dimensional value the
+    archive does not hold."""
+    arch = json.load(open(os.path.join(RES_DIR, "stage18_records.json")))["tests"]
+    S = RUN.searches("a0")
+    nom = {t: S[("nominal", t)] for t in IN15.TEST_ORDER}
+    out = PA.item2(arch, nom, IN15.TEST_ORDER)
+    want = {"M50_PP_Exp1": ("need", 0.939), "M50_PP_Exp4": ("need", 0.971), "M50_PP_Exp2": ("need", 0.992),
+            "M50_PT_Exp4": ("need", 0.997), "M50_SP_Exp3": ("need", 1.004), "M50_SP_Exp1": ("need", 1.023),
+            "M50_SP_Exp2": ("need", 1.026), "M50_ST_Exp4": ("need", 1.065), "M50_ST_Exp3": ("threshold", 1.024),
+            "M50_PT_Exp1": ("threshold", 1.000)}
+    for t in IN15.TEST_ORDER:
+        r = out["tests"][t]
+        if t in want:
+            assert r["of"] == want[t][0] and round(r["ratio"], 3) == want[t][1], (t, r)
+        else:
+            assert r["ratio"] is None and not arch[t]["propagated"], (t, r)
+    assert len(out["with_a_ratio"]) == 10 and len(out["without"]) == 6
+    ok("Part A item 2: the archive gives the predictions' ten ratios")
+
+
+def test_partb_scales_and_groups_of_the_sensitivities_by_hand():
+    """What sensitivities (e), (f) and (g) of Part B item 5 take from the records, on five made-up tests by hand
+    (the predictions, Part B item 5; D221 (8)). (e): a test's energies are divided by its own fitted ejected energy
+    and carried back to joules by the median of the tests' ejected energies, so the factor is that median over the
+    test's own: with 100, 200, 400, 800 and 1600 J the median is 400 J and the factors 4, 2, 1, 0.5 and 0.25. (f):
+    the test's ratio of Part A item 2, and 1 where it has none: 1.1, 1, 0.9, 0.8, 1. Beside it, a test without a
+    ratio takes the geometric mean of its connection's ratios: 1.1 for the parallel one and the root of 0.72 for the
+    series one. (g): the parallel tests and the series tests, each in the tests' order.
+    Catches: the factor of (e) inverted; the mean of the ejected energies in place of their median; a test without a
+    ratio taking the other connection's mean, or the arithmetic mean; the ratio inverted; a group holding the other
+    connection's tests."""
+    T = ["t1", "t2", "t3", "t4", "t5"]
+    arch = {"t1": _pa_archive(True, E_e=100.0), "t2": _pa_archive(False, E_e=200.0),
+            "t3": _pa_archive(True, E_e=400.0, connection="series"),
+            "t4": _pa_archive(True, E_e=800.0, connection="series"),
+            "t5": _pa_archive(False, E_e=1600.0, connection="series")}
+    ratios = {"tests": {"t1": {"ratio": 1.1}, "t2": {"ratio": None}, "t3": {"ratio": 0.9}, "t4": {"ratio": 0.8},
+                        "t5": {"ratio": None}}}
+    sc = PB.scales(arch, ratios, T)
+    assert sc["ejected_median_J"] == 400.0
+    assert sc["e"] == {"t1": 4.0, "t2": 2.0, "t3": 1.0, "t4": 0.5, "t5": 0.25}, sc["e"]
+    assert sc["f"] == {"t1": 1.1, "t2": 1.0, "t3": 0.9, "t4": 0.8, "t5": 1.0}, sc["f"]
+    fc = sc["f_connection"]
+    assert fc["t1"] == 1.1 and fc["t3"] == 0.9 and fc["t4"] == 0.8
+    assert abs(fc["t2"] - 1.1) < 1e-15 and abs(fc["t5"] - math.sqrt(0.72)) < 1e-15, fc
+    assert PB.groups(arch, T) == {"g_parallel": ["t1", "t2"], "g_series": ["t3", "t4", "t5"]}
+    # a connection none of whose tests has a ratio has no mean to give, and none is made up
+    try:
+        PB.scales(arch, {"tests": {"t1": {"ratio": 1.1}, "t2": {"ratio": None}, "t3": {"ratio": None},
+                                   "t4": {"ratio": None}, "t5": {"ratio": None}}}, T)
+        raise AssertionError("a connection without a ratio was given a mean")
+    except ValueError:
+        pass
+    # the sixteen tests of the archive: the median of their fitted ejected energies is the predictions' 140,284.4 J,
+    # and the six tests without a ratio take the geometric mean of their connection's five
+    real = json.load(open(os.path.join(RES_DIR, "stage18_records.json")))["tests"]
+    S = RUN.searches("a0")
+    r = PA.item2(real, {t: S[("nominal", t)] for t in IN15.TEST_ORDER}, IN15.TEST_ORDER)
+    sc = PB.scales(real, r, IN15.TEST_ORDER)
+    g = PB.groups(real, IN15.TEST_ORDER)
+    assert abs(sc["ejected_median_J"] - 140284.4) < 0.05, sc["ejected_median_J"]
+    assert len(g["g_parallel"]) == 8 and len(g["g_series"]) == 8
+    assert all(t[4:6] in ("PT", "PP") for t in g["g_parallel"]) and all(t[4:6] in ("ST", "SP") for t in g["g_series"])
+    for name, without in (("g_parallel", ["M50_PT_Exp2", "M50_PT_Exp3", "M50_PP_Exp3"]),
+                          ("g_series", ["M50_ST_Exp1", "M50_ST_Exp2", "M50_SP_Exp4"])):
+        have = [r["tests"][t]["ratio"] for t in g[name] if r["tests"][t]["ratio"] is not None]
+        gm = math.exp(sum(math.log(x) for x in have) / 5.0)
+        assert len(have) == 5 and 0.97 < gm < 1.03
+        for t in without:
+            assert sc["f"][t] == 1.0 and abs(sc["f_connection"][t] - gm) < 1e-14, (t, sc["f_connection"][t], gm)
+    assert abs(sc["e"]["M50_ST_Exp3"] - sc["ejected_median_J"] / 51675.63972430825) < 1e-12
+    ok("Part B item 5: the scales and groups of the sensitivities by hand")
+
+
+def _pb_nominal_set():
+    """Five tests that one energy fits, with an archive that gives two of them a three-dimensional ratio."""
+    PT1, PT2, PT4, ST3 = "M50_PT_Exp1", "M50_PT_Exp2", "M50_PT_Exp4", "M50_ST_Exp3"
+    order = [PT1, PT2, PT4, _PB1, ST3]
+    recs = {PT1: _pb_rec(_pb_thr(5040.0)), PT2: _pb_rec(_pb_thr(5020.0)),
+            PT4: _pb_rec(_pb_thr(4800.0), _pb_need(5000.0, 5100.0)),
+            _PB1: _pb_rec(_pb_thr(4960.0), _pb_need(4900.0, 5030.0)),
+            ST3: _pb_rec(_pb_thr(4990.0), _pb_need(5010.0, 5090.0))}
+    arch = {PT1: _pa_archive(False, d3_thr=1.001 * 5040.0), PT2: _pa_archive(False, E_e=1.0e5 / 1.002),
+            PT4: _pa_archive(True), _PB1: _pa_archive(True),
+            ST3: _pa_archive(True, d3_thr=0.999 * 4990.0, connection="series")}
+    for t in order:
+        arch[t]["xs_240"] = None
+    for t, e in ((PT4, 5200.0), (ST3, 5300.0)):
+        arch[t]["xs_240"] = {"need": {"by_step16s_rule_from_the_archives_runs": {"lo_J": e - 10.0, "hi_J": e + 10.0}}}
+    return order, recs, arch
+
+
+def test_partb_one_draw_with_the_scales_and_groups_of_the_archive_by_hand():
+    """One joint draw fitted under every registered sensitivity, the factors of (e) and (f) and the groups of (g)
+    taken from the archive's table (the predictions, Part B item 5). Five tests that one energy fits, so every fit
+    has no spread and its median is the middle, in the logarithm, of what its statements allow; registered (5010,
+    5020]. (e): M50_PT_Exp2's ejected energy is the median's over 1.002, so its bound alone moves, to 5030.04, past
+    the end of M50_PP_Exp1's need: (5010, 5030]. (f): M50_PT_Exp1's threshold has the ratio 1.001 and M50_ST_Exp3's 0.999, the others none and so
+    1: M50_ST_Exp3's need begins at 5004.99, (5004.99, 5020]. Beside it, the three parallel tests without a ratio
+    take their connection's mean, 1.001: M50_PT_Exp4's need begins at 5005 and M50_PT_Exp2's bound rises to 5025.02,
+    (5005, 5025.02]. (g): the four parallel tests (5000, 5020] and the one series test (5010, 5090].
+    Catches: a factor of one sensitivity used under another's name; the groups left out; the factors of (e) applied
+    in (f)."""
+    order, recs, arch = _pb_nominal_set()
+    ratios = PA.item2(arch, recs, order)
+    assert [ratios["tests"][t]["ratio"] for t in order[1:4]] == [None, None, None]
+    d = PB.one(recs, order, arch, ratios, i=3)
+    mid = lambda a, b: math.sqrt(a * b)
+    want = {"a": mid(5010, 5030), "b": mid(5020, 5030), "c": mid(5000, 5020), "d": mid(5010, 5020),
+            "e": mid(5010, 5030), "f": mid(0.999 * 5010, 5020), "f_connection": mid(5005, 1.001 * 5020),
+            "g_parallel": mid(5000, 5020), "g_series": mid(5010, 5090)}
+    assert d["i"] == 3 and abs(d["fit"]["median_J"] - mid(5010, 5020)) < 1e-9 and sorted(d["sens"]) == sorted(want)
+    for name, m in want.items():
+        assert abs(d["sens"][name]["median_J"] - m) < 1e-9, (name, d["sens"][name]["median_J"], m)
+    ok("Part B: one joint draw under the archive's scales and groups, by hand")
+
+
+def test_partb_nominal_draw_is_one_draw_under_every_item_by_hand():
+    """The fit at the nominal draw, the first outcome after the predictions' push (D221 (14)): Part B's items made
+    on that one draw, each by the function that makes it over the joint draws, and sensitivity (i). On the five
+    tests of the last test, by hand: the median is the middle of (5010, 5020] with no spread; under (a) it moves by
+    the root of 5030/5020 less one; the leave-one-out outcomes are the archive's, two that did not propagate and
+    three that did; (i) fits the two tests the archive holds a need under 240 s for, 5200 and 5300 J against their
+    pulse needs (5000, 5100] and (5010, 5090], whose common part is (5010, 5090]; and the ratios are Part A item 2's.
+    Catches: the items made on another draw's records; the move taken against another median; the outcomes not the
+    archive's; sensitivity (i) left out."""
+    order, recs, arch = _pb_nominal_set()
+    out = PB.nominal(arch, recs, order)
+    mid = lambda a, b: math.sqrt(a * b)
+    M = mid(5010, 5020)
+    assert out["draw"]["i"] == "nominal" and abs(out["item1"]["median_J"] - M) < 1e-9 and out["item1"]["sigma"] == 0.0
+    assert out["item1"]["draws"] == 1 and out["item1"]["with_an_estimate"] == 1
+    assert abs(out["item5"]["a"]["move"] - (math.sqrt(5030.0 / 5020.0) - 1.0)) < 1e-9, out["item5"]["a"]
+    assert abs(out["item5"]["f"]["move"] - (math.sqrt(0.999) - 1.0)) < 1e-9, out["item5"]["f"]
+    assert abs(out["item5"]["e"]["median_share"] - mid(5010, 5030) / 1.0e5) < 1e-12
+    assert out["item3"]["outcomes"] == [False, False, True, True, True] and out["item3"]["draws"] == 1
+    assert out["ratios"]["with_a_ratio"] == ["M50_PT_Exp1", "M50_ST_Exp3"]
+    assert out["i"]["tests"] == ["M50_PT_Exp4", "M50_ST_Exp3"]
+    assert abs(out["i"]["pulse"]["median_J"] - mid(5010, 5090)) < 1e-9 and out["i"]["over_240_s"]["status"] == "fit"
+    assert abs(out["i"]["over_240_s"]["mu"] - 0.5 * (math.log(5200.0) + math.log(5300.0))) < 1e-5, out["i"]
+    assert abs(out["ejected_median_J"] - 1.0e5) < 1e-9
+    ok("Part B: the nominal draw is one draw under every item, by hand")
+
+
+def test_partb_nominal_file_holds_the_nominal_draw_and_reads_back():
+    """The nominal draw's record as a file: `nominal_file` writes what `nominal` gives, with a line saying what it
+    is, and the file read back by the standard reader gives the same numbers, the infinite ends of the statements
+    included (five made-up tests, written to a scratch folder and never to the results).
+    Catches: the file not written; a number changed between the fit and the file; the record of another draw."""
+    order, recs, arch = _pb_nominal_set()
+    want = PB.nominal(arch, recs, order)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "nominal.json")
+        got = PB.nominal_file(path, archive=arch, searches={("nominal", t): recs[t] for t in order}, order=order)
+        back = json.load(open(path))
+    assert got["nominal"]["item1"]["median_J"] == want["item1"]["median_J"]
+    assert back["nominal"]["item1"] == want["item1"] and back["nominal"]["item5"] == want["item5"]
+    assert back["nominal"]["draw"]["statements"]["hi"] == want["draw"]["statements"]["hi"]
+    assert back["nominal"]["draw"]["statements"]["lo"][0] == 0.0 and back["nominal"]["draw"]["i"] == "nominal"
+    assert "nominal draw" in back["what"] and back["tests"] == order
+    ok("Part B: the nominal draw's file holds the nominal draw and reads back")
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
 
 if __name__ == "__main__":
