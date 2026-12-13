@@ -8024,4 +8024,153 @@ def test_recheck_the_command_writes_its_file_and_says_whether_the_two_agree():
             RK.read_parts = read
 
 
+# ------------------------------------------------------------------------------------------------ the figure (D229)
+import stage18_figure as FG               # noqa: E402
+
+FIG_INF = float("inf")
+FIG_PT, FIG_ST = "M50_PT_Exp4", "M50_ST_Exp3"
+
+
+def _fig_b():
+    tests = ["T1", "T2", "T3"]
+    draws = [
+        {"i": 0, "statements": {"tests": ["T1", "T2", "T3"], "lo": [0.0, 4000.0, 6000.0],
+                                "hi": [9000.0, 5000.0, FIG_INF], "kind": ["upper", "interval", "lower"]}},
+        {"i": 1, "statements": {"tests": ["T1", "T2", "T3"], "lo": [0.0, 0.0, 25000.0],
+                                "hi": [30000.0, FIG_INF, FIG_INF], "kind": ["upper", "none", "lower"]}},
+    ]
+    return {"tests": tests, "draws": draws,
+            "item2": {"energies_J": [1000.0, 2000.0, 20000.0], "curve": [1.0, 0.8, 0.0],
+                      "band": [[0.9, 0.6, 0.0], [1.0, 0.9, 0.1]], "inputs_band": [[0.95, 0.7, 0.0], [1.0, 0.85, 0.05]],
+                      "np_curve": [1.0, 0.75, 0.0], "replicates": 2000, "draws": 2},
+            "item3": {"tests": tests, "outcomes": [False, True, True], "p": [0.2, 0.7, 0.9],
+                      "comparator_p": [9.5 / 16, 8.5 / 16, 8.5 / 16], "loo": {"log": -0.5, "brier": 0.2, "n": 3},
+                      "comparator": {"log": -0.75, "brier": 0.28, "n": 3}}}
+
+
+def test_figure_rows_a_cut_at_the_edge_and_counted():
+    """Each joint draw's statement of each test, cut at the panel's right edge: an upper bound from 0 to the
+    threshold, a bracket as it is, a lower bound to the edge; a statement of kind "none" (the test says nothing of D)
+    drawn and counted as nothing. Defects: a statement past the edge drawn past it or not marked as cut; a draw where
+    the test says nothing counted or drawn as saying something; the tests out of Part B's order."""
+    R = FG.rows_a(_fig_b(), 20000.0)
+    assert [r["test"] for r in R] == ["T1", "T2", "T3"]
+    t1, t2, t3 = R
+    assert t1["segments"] == [(0.0, 9000.0, "upper", False), (0.0, 20000.0, "upper", True)]
+    assert t2["segments"] == [(4000.0, 5000.0, "interval", False)]
+    assert t3["segments"] == [(6000.0, 20000.0, "lower", True), (20000.0, 20000.0, "lower", True)]
+    assert (t1["n_saying"], t2["n_saying"], t3["n_saying"]) == (2, 1, 2)
+    assert all(r["n_draws"] == 2 for r in R)
+    assert [r["propagated"] for r in R] == [False, True, True]
+
+
+def test_figure_curve_a_in_kilojoules_with_its_bands():
+    """The curve P(D >= E) at the central values with its band and the inputs' band, energies in kJ. Defects: the
+    energies left in J; the band's ends swapped; the inputs' band taken for the band."""
+    c = FG.curve_a(_fig_b())
+    assert c["E_kJ"] == [1.0, 2.0, 20.0]
+    assert c["curve"] == [1.0, 0.8, 0.0]
+    assert c["band"] == ([0.9, 0.6, 0.0], [1.0, 0.9, 0.1])
+    assert c["inputs_band"] == ([0.95, 0.7, 0.0], [1.0, 0.85, 0.05])
+    assert c["np_curve"] == [1.0, 0.75, 0.0]
+    assert FG.curve_a({"tests": []}) is None
+
+
+def test_figure_points_b_and_scores_as_the_file_gives_them():
+    """Leave-one-out probabilities beside the comparator's, test by test, and the two scores. Defects: the
+    comparator's probability taken for the model's; an outcome read from another test; a score of minus infinity
+    printed as a number."""
+    P = FG.points_b(_fig_b())
+    assert P["points"] == [("T1", 0.2, False, 9.5 / 16), ("T2", 0.7, True, 8.5 / 16), ("T3", 0.9, True, 8.5 / 16)]
+    assert P["text"] == ("leave-one-out: log score -0.500, Brier 0.200\none probability for every test: log score "
+                         "-0.750, Brier 0.280")
+    b = _fig_b()
+    b["item3"]["loo"]["log"] = -FIG_INF
+    assert FG.points_b(b)["text"].startswith("leave-one-out: log score minus infinity, Brier 0.200")
+    assert FG.points_b({"tests": []}) is None
+
+
+def _fig_c():
+    def st(base):
+        s = {"P": {"value": base, "interval": [base / 2, base * 2]},
+             "margin.D": {"value": 0.8, "interval": [0.6, 0.95]}}
+        for k, (f, t) in {"K": (0.03, 0.04), "R": (0.13, 0.12), "C": (0.04, 0.035)}.items():
+            s["margin.first_order." + k] = {"value": f, "interval": [f / 3, f * 2]}
+            s["margin.total." + k] = {"value": t, "interval": [t / 3, t * 2]}
+        return s
+    return {"pairs": {FIG_PT: {"statistics": st(0.19)}, FIG_ST: {"statistics": st(0.04)}}}
+
+
+def test_figure_bars_c_of_the_margin():
+    """The shares of the margin's variance at the central values: D first, then K, R and C, each first-order with its
+    interval and, for K, R and C, the total. Defects: the outcome's shares drawn for the margin's; the total share
+    drawn for the first-order; the groups out of order; a pair read from the other."""
+    B = FG.bars_c(_fig_c())
+    assert [b["pair"] for b in B] == [FIG_PT, FIG_ST]
+    assert [g[0] for g in B[0]["groups"]] == ["D", "K", "R", "C"]
+    assert B[0]["groups"][0] == ("D", 0.8, (0.6, 0.95), None)
+    assert B[0]["groups"][2] == ("R", 0.13, (0.13 / 3, 0.26), 0.12)
+    assert (B[0]["P"], B[1]["P"]) == (0.19, 0.04)
+    c = _fig_c()
+    del c["pairs"][FIG_ST]
+    assert [b["pair"] for b in FG.bars_c(c)] == [FIG_PT]
+    c = _fig_c()
+    del c["pairs"][FIG_PT]
+    assert [b["pair"] for b in FG.bars_c(c)] == [FIG_ST]
+    assert FG.bars_c(None) == []
+
+
+def _fig_rows(opt, rnd, sizes=(50, 100)):
+    rows = {}
+    for N, o, r in zip(sizes, opt, rnd):
+        rows["optimal|%d|0.05" % N] = {"rmse_q": o}
+        rows["random|%d|0.05" % N] = {"rmse_q": r}
+        rows["optimal|%d|0.01" % N] = {"rmse_q": 999.0}
+    return {"sizes": list(sizes), "rows": rows, "n_reps": 500}
+
+
+def test_figure_lines_d_beside_stage17():
+    """The root mean square error of the 5 % quantile of EX against N, the optimal way and random choice, for Stage
+    17's E2 and Part D's E1 and E1c. Random choices equal within 1e-9 at every N are drawn once. Defects: the 1 %
+    quantile's error drawn; Stage 17's lines left out; random choices that differ drawn as one; a missing model
+    breaking the panel."""
+    B17 = {FIG_PT: _fig_rows([110.0, 90.0], [100.0, 80.0]), FIG_ST: _fig_rows([240.0, 200.0], [190.0, 150.0])}
+    D = {"item3": {"E1": {FIG_PT: _fig_rows([120.0, 95.0], [100.0, 80.0]),
+                          FIG_ST: _fig_rows([250.0, 210.0], [190.0, 150.0])},
+                   "E1c": {FIG_PT: _fig_rows([105.0, 85.0], [100.0, 80.0 * (1 + 1e-12)]), FIG_ST: None}}}
+    L = FG.lines_d(D, B17)
+    pt = L[FIG_PT]
+    assert [s[0] for s in pt["optimal"]] == ["E2", "E1", "E1c"]
+    assert pt["optimal"][0] == ("E2", [50, 100], [110.0, 90.0])
+    assert pt["optimal"][2] == ("E1c", [50, 100], [105.0, 85.0])
+    assert pt["random"] == [("all", [50, 100], [100.0, 80.0])]
+    st = L[FIG_ST]
+    assert [s[0] for s in st["optimal"]] == ["E2", "E1"]
+    assert st["random"] == [("all", [50, 100], [190.0, 150.0])]
+    D["item3"]["E1"][FIG_PT] = _fig_rows([120.0, 95.0], [101.0, 80.0])
+    assert [r[0] for r in FG.lines_d(D, B17)[FIG_PT]["random"]] == ["E2", "E1", "E1c"]
+    assert FG.lines_d(None, None) == {FIG_PT: None, FIG_ST: None}
+
+
+def test_figure_draws_from_files_and_says_what_is_missing():
+    """The figure is drawn from the results files of a folder alone, to the folder asked for, with a panel whose
+    file does not exist saying so. Defects: a figure written beside the files read, not where asked; a missing file
+    stopping the figure or not said; a panel whose file is missing drawn empty instead of saying so."""
+    with tempfile.TemporaryDirectory() as res, tempfile.TemporaryDirectory() as out, \
+            tempfile.TemporaryDirectory() as out2:
+        made = FG.draw(res, out)
+        assert sorted(os.listdir(out)) == ["stage18_figure.pdf", "stage18_figure.png"]
+        assert made["missing"] == ["stage18_partB.json", "stage18_partC.json", "stage18_partD.json",
+                                   "stage17_partB1.json"]
+        assert made["panels_not_drawn"] == ["a", "b", "c", "d", "e"]
+        json.dump(_fig_b(), open(os.path.join(res, "stage18_partB.json"), "w"))
+        json.dump(_fig_c(), open(os.path.join(res, "stage18_partC.json"), "w"))
+        made = FG.draw(res, out2)
+        assert made["missing"] == ["stage18_partD.json", "stage17_partB1.json"]
+        assert made["panels_not_drawn"] == ["d", "e"]
+        assert sorted(os.listdir(out2)) == ["stage18_figure.pdf", "stage18_figure.png"]
+        assert sorted(os.listdir(res)) == ["stage18_partB.json", "stage18_partC.json"]
+        assert os.path.getsize(os.path.join(out2, "stage18_figure.png")) > 10000
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

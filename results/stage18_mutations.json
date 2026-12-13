@@ -1,13 +1,13 @@
 {
  "what": "Each defect a Stage 18 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_tests": 226,
- "n_tests_with_a_mutation": 226,
+ "n_tests": 232,
+ "n_tests_with_a_mutation": 232,
  "tests_with_neither_a_mutation_nor_a_reason": [],
  "not_mutated": [],
- "n_mutations": 1199,
- "n_made": 1199,
- "n_caught": 1199,
+ "n_mutations": 1232,
+ "n_made": 1232,
+ "n_caught": 1232,
  "by_module": {
   "stage18_search.py": {
    "n_mutations": 36,
@@ -93,10 +93,15 @@
    "n_mutations": 363,
    "n_made": 363,
    "n_caught": 363
+  },
+  "stage18_figure.py": {
+   "n_mutations": 33,
+   "n_made": 33,
+   "n_caught": 33
   }
  },
  "survived": [],
- "wall_s": 2576.0,
+ "wall_s": 2920.8,
  "mutations": [
   {
    "module": "stage18_search.py",
@@ -328,7 +333,7 @@
    "test": "test_search_failed_runs_are_recorded_in_either_part",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_oyfg_hew/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
+   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_kbnnxrgt/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
   },
   {
    "module": "stage18_search.py",
@@ -368,7 +373,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_wfk77bqg/src/stage17_models.py\", line 249, in search\\n    r = "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_jp34x3rv/src/stage17_models.py\", line 249, in search\\n    r = "
   },
   {
    "module": "stage18_search.py",
@@ -376,7 +381,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_2v61sn5m/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_f3l4q24j/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_search.py",
@@ -496,7 +501,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_6ewmnwg1/src/stage17_models.py\", line 249, in search\\n    r "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_g64u0e9v/src/stage17_models.py\", line 249, in search\\n    r "
   },
   {
    "module": "stage18_run.py",
@@ -504,7 +509,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_fm4herih/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_yhpzo0x6/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_run.py",
@@ -2240,7 +2245,7 @@
    "test": "test_cheap_coarse_run_at_the_base_steps_is_stage17s_run",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 0.627655029296875, 'base_steps': 400}"
+   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 0.7056922912597656, 'base_steps': 400}"
   },
   {
    "module": "stage18_cheap.py",
@@ -3616,7 +3621,7 @@
    "test": "test_tign_file_is_written_once_and_a_failure_does_not_stop_the_runs",
    "made": true,
    "caught": true,
-   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s18tign_eniomko2/stage18_tign.json.failed.txt'"
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s18tign_mmomynat/stage18_tign.json.failed.txt'"
   },
   {
    "module": "stage18_laptop.py",
@@ -3632,7 +3637,7 @@
    "test": "test_recheck_imports_nothing_of_the_stage",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'argparse', 'sys', 'statistics', 'json', 'os', 'stage18_gate', 'csv', 'math'}"
+   "failure": "AssertionError: {'math', 'sys', 'statistics', 'json', 'csv', 'argparse', 'stage18_gate', 'os'}"
   },
   {
    "module": "stage18_recheck.py",
@@ -5016,7 +5021,7 @@
    "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
    "made": true,
    "caught": true,
-   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_806nyxl5/repo/../outside.jsonl'"
+   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_rkdno5im/repo/../outside.jsonl'"
   },
   {
    "module": "stage18_merge.py",
@@ -5064,7 +5069,7 @@
    "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
    "made": true,
    "caught": true,
-   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_clo7su7j/extracted/results/stage18_tign.json'"
+   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_6d087l7t/extracted/results/stage18_tign.json'"
   },
   {
    "module": "stage18_merge.py",
@@ -7840,7 +7845,7 @@
    "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
    "made": true,
    "caught": true,
-   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp8mre3gk9/stage18_partC.json'"
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpjixda74o/stage18_partC.json'"
   },
   {
    "module": "stage18_analysis.py",
@@ -9686,6 +9691,270 @@
    "module": "stage18_recheck.py",
    "defect": "a difference from the analysis not counted against agreement",
    "test": "test_recheck_the_command_writes_its_file_and_says_whether_the_two_agree",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a statement past the edge not marked as cut",
+   "test": "test_figure_rows_a_cut_at_the_edge_and_counted",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a statement past the edge drawn past it",
+   "test": "test_figure_rows_a_cut_at_the_edge_and_counted",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a lower bound beyond the edge drawn beyond it",
+   "test": "test_figure_rows_a_cut_at_the_edge_and_counted",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "an upper bound not counted as saying something",
+   "test": "test_figure_rows_a_cut_at_the_edge_and_counted",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the draws counted as the tests",
+   "test": "test_figure_rows_a_cut_at_the_edge_and_counted",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a draw at which the test says nothing drawn and counted as saying something",
+   "test": "test_figure_rows_a_cut_at_the_edge_and_counted",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the tests out of Part B's order",
+   "test": "test_figure_rows_a_cut_at_the_edge_and_counted",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "an outcome read from another test",
+   "test": "test_figure_rows_a_cut_at_the_edge_and_counted",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the energies left in J",
+   "test": "test_figure_curve_a_in_kilojoules_with_its_bands",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the band's ends swapped",
+   "test": "test_figure_curve_a_in_kilojoules_with_its_bands",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the inputs' band taken for the band",
+   "test": "test_figure_curve_a_in_kilojoules_with_its_bands",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the curve taken for the nonparametric curve",
+   "test": "test_figure_curve_a_in_kilojoules_with_its_bands",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a missing item 2 drawn as an empty curve",
+   "test": "test_figure_curve_a_in_kilojoules_with_its_bands",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'curve'"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the comparator's probability taken for the model's",
+   "test": "test_figure_points_b_and_scores_as_the_file_gives_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "an outcome read from another test",
+   "test": "test_figure_points_b_and_scores_as_the_file_gives_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a score of minus infinity printed as a number",
+   "test": "test_figure_points_b_and_scores_as_the_file_gives_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the model's score printed for the comparator's",
+   "test": "test_figure_points_b_and_scores_as_the_file_gives_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the total share drawn for the first-order",
+   "test": "test_figure_bars_c_of_the_margin",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the groups out of order",
+   "test": "test_figure_bars_c_of_the_margin",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a pair read from the other",
+   "test": "test_figure_bars_c_of_the_margin",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a missing first pair dropping the second",
+   "test": "test_figure_bars_c_of_the_margin",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a total drawn for D",
+   "test": "test_figure_bars_c_of_the_margin",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the probability's upper end printed for it",
+   "test": "test_figure_bars_c_of_the_margin",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the 1 % quantile's error drawn",
+   "test": "test_figure_lines_d_beside_stage17",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'random|50|0.01'"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "Stage 17's lines left out",
+   "test": "test_figure_lines_d_beside_stage17",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "random choices that differ drawn as one",
+   "test": "test_figure_lines_d_beside_stage17",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a missing model breaking the panel",
+   "test": "test_figure_lines_d_beside_stage17",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: 'NoneType' object is not subscriptable"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a model's optimal line left out",
+   "test": "test_figure_lines_d_beside_stage17",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'uniform|50|0.05'"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the figure written beside the files read, not where asked",
+   "test": "test_figure_draws_from_files_and_says_what_is_missing",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a missing file not said",
+   "test": "test_figure_draws_from_files_and_says_what_is_missing",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a missing Part B stopping the figure",
+   "test": "test_figure_draws_from_files_and_says_what_is_missing",
+   "made": true,
+   "caught": true,
+   "failure": "AttributeError: 'NoneType' object has no attribute 'get'"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "a panel whose file is missing drawn empty instead of saying so",
+   "test": "test_figure_draws_from_files_and_says_what_is_missing",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_figure.py",
+   "defect": "the panels not drawn not said",
+   "test": "test_figure_draws_from_files_and_says_what_is_missing",
    "made": true,
    "caught": true,
    "failure": "AssertionError"
