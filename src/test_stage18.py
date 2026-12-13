@@ -5751,9 +5751,2277 @@ def test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop
     ok("the files of Part D, its plans and the scorecard are made in order from the laptop's records")
 
 
-TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+# ------------------------------------------------------------------------------------- V4: the independent read of Parts A to D
+# src/stage18_recheck.py `parts`: every registered number and verdict made again from the run records by code separate
+# from the code that made them (the brief; D228). Its tests were written before its code, in scratch, and are moved
+# here with their names prefixed; the helpers of each of the seven groups carry the group's number.
+import contextlib                          # noqa: E402
+import copy                                # noqa: E402
+import csv                                 # noqa: E402
+import shutil                              # noqa: E402
+import stage18_recheck as RK               # noqa: E402
 
-if __name__ == "__main__":
-    for t in TESTS:
-        t()
-    print("%d tests passed" % len(PASSED))
+# --- V4's independent read, its tests 1 of 7 (written before the code they test, in scratch; moved here unchanged but for names)
+
+RK1_INF = math.inf
+RK1_CHI2_95 = 3.841458820694124
+RK1_CHI2_90 = 2.705543454095404
+
+
+def _rk1_thr(status, lo=None, hi=None):
+    E = None if lo is None else 0.5 * (lo + hi)
+    return {"status": status, "lo_J": lo, "hi_J": hi, "E_J": E}
+
+
+def _rk1_need(status, lo=None, hi=None, at_threshold=False):
+    return {"status": status, "lo_J": lo, "hi_J": hi, "E_J": None if lo is None or hi is None else 0.5 * (lo + hi),
+            "at_threshold": at_threshold}
+
+
+def test_recheck_statement_is_the_method_notes_table_row_by_row():
+    """Method note, section 2. Each row of the table by hand."""
+    t = _rk1_thr("bracket", 6000.0, 6050.0)
+    # did not propagate
+    assert RK.statement(False, t, None) == ("upper", 0.0, 6025.0)
+    assert RK.statement(False, _rk1_thr("zero"), None) == ("impossible", None, None)
+    assert RK.statement(False, _rk1_thr("above"), None) == ("none", None, None)
+    assert RK.statement(False, _rk1_thr("failed"), None) == ("left_out", None, None)
+    # propagated
+    assert RK.statement(True, t, _rk1_need("bracket", 7000.0, 7100.0)) == ("interval", 7000.0, 7100.0)
+    assert RK.statement(True, t, _rk1_need("bracket", 6000.0, 6050.0, True)) == ("interval", 6000.0, 6050.0)
+    assert RK.statement(True, _rk1_thr("zero"), _rk1_need("zero")) == ("none", None, None)
+    assert RK.statement(True, t, _rk1_need("above", 950000.0, None)) == ("lower", 950000.0, RK1_INF)
+    assert RK.statement(True, t, _rk1_need("not_monotone")) == ("lower", 6025.0, RK1_INF)
+    assert RK.statement(True, t, _rk1_need("unfinished")) == ("lower", 6025.0, RK1_INF)
+    assert RK.statement(True, _rk1_thr("zero"), _rk1_need("not_monotone")) == ("none", None, None)
+    assert RK.statement(True, _rk1_thr("failed"), None) == ("left_out", None, None)
+    assert RK.statement(True, t, _rk1_need("failed")) == ("left_out", None, None)
+    for bad in (lambda: RK.statement(True, _rk1_thr("odd"), None), lambda: RK.statement(True, t, _rk1_need("odd")),
+                lambda: RK.statement(True, t, None)):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("an ending the rule does not know was passed over")
+
+
+def test_recheck_ln_cdf_and_ln_prob_keep_their_digits():
+    """ln Phi against values known to sixteen digits, far into the tail by the asymptotic series, and the logarithm
+    of a statement's probability on each kind of statement against sums worked by hand."""
+    assert abs(RK.ln_cdf(0.0) - math.log(0.5)) < 1e-15
+    assert abs(RK.ln_cdf(-1.0) - math.log(0.15865525393145707)) < 1e-14
+    assert abs(RK.ln_cdf(1.0) - math.log(0.8413447460685429)) < 1e-15
+    assert abs(RK.ln_cdf(-10.0) - (-53.23128515051247)) < 1e-11
+    assert abs(RK.ln_cdf(-40.0) - (-804.6084420137538)) < 1e-9
+    assert abs(RK.ln_cdf(-1.0e5) - (-0.5e10 - math.log(1.0e5) - 0.5 * math.log(2 * math.pi))) < 1e-3
+    assert RK.ln_cdf(-RK1_INF) == -RK1_INF and RK.ln_cdf(RK1_INF) == 0.0
+    # continuity where the series takes over
+    for z in (-29.999999, -30.0, -30.000001, -37.5, -38.5):
+        a, b = RK.ln_cdf(z), RK.ln_cdf(z - 1e-7)
+        d = (a - b) / 1e-7                      # d ln Phi / dz is about -z
+        assert abs(d / (-z) - 1.0) < 2e-3, (z, d)
+    mu, s = 9.0, 0.5
+    # upper bound, lower bound, bracket about the middle, bracket in each tail
+    assert abs(RK.ln_prob(0.0, math.exp(9.5), mu, s) - math.log(0.8413447460685429)) < 1e-14
+    assert abs(RK.ln_prob(math.exp(9.5), RK1_INF, mu, s) - math.log(0.15865525393145707)) < 1e-13
+    assert abs(RK.ln_prob(math.exp(8.5), math.exp(9.5), mu, s) - math.log(0.6826894921370859)) < 1e-14
+    p = 0.9772498680518208 - 0.8413447460685429          # Phi(2) - Phi(1)
+    assert abs(RK.ln_prob(math.exp(9.5), math.exp(10.0), mu, s) - math.log(p)) < 1e-13
+    assert abs(RK.ln_prob(math.exp(8.0), math.exp(8.5), mu, s) - math.log(p)) < 1e-13
+    # a bracket twenty spreads out on either side: Phi(-20) - Phi(-21) by the tails' logarithms
+    l20, l21 = RK.ln_cdf(-20.0), RK.ln_cdf(-21.0)
+    want = l20 + math.log1p(-math.exp(l21 - l20))
+    assert abs(RK.ln_prob(math.exp(9.0 - 10.5), math.exp(9.0 - 10.0), mu, s) - want) < 1e-10
+    assert abs(RK.ln_prob(math.exp(9.0 + 10.0), math.exp(9.0 + 10.5), mu, s) - want) < 1e-10
+    # a narrow bracket is its width times the density, to first order
+    w = 1e-6
+    got = RK.ln_prob(math.exp(9.25 - w / 2), math.exp(9.25 + w / 2), mu, s)
+    dens = math.exp(-0.5 * 0.25) / math.sqrt(2 * math.pi) * (w / s)
+    assert abs(got - math.log(dens)) < 1e-8, (got, math.log(dens))
+    assert RK.ln_prob(0.0, RK1_INF, mu, s) == 0.0
+    # a bracket far in the upper tail, beyond the last digit erfc keeps, is the mirror of the same in the lower tail
+    assert abs(RK.ln_prob(math.exp(9.0 + 20.0), math.exp(9.0 + 20.25), mu, s)
+               - RK.ln_prob(math.exp(9.0 - 20.25), math.exp(9.0 - 20.0), mu, s)) < 1e-9
+    # a bracket narrower than the difference of two tails can resolve: its width times the density at its middle
+    h = 2.0 ** -40
+    assert abs(RK._terms(0.5 - h, 0.5 + h)[0] - (-0.125 - 0.5 * math.log(2 * math.pi) + math.log(2 * h))) < 1e-12
+
+
+def _rk1_narrow(values, rel=1e-7):
+    return [(v * (1 - rel), v * (1 + rel)) for v in values]
+
+
+RK1_EXACT = [math.exp(8.0), math.exp(9.0), math.exp(10.0), math.exp(11.0)]
+RK1_CENS = [(5000.0, 5100.0), (6000.0, 6100.0), (7000.0, 7150.0), (0.0, 5500.0), (0.0, 8000.0), (6500.0, RK1_INF)]
+
+
+def test_recheck_fit_on_exact_values_and_against_a_grid():
+    """Method note, section 4. On values known exactly the maximum is the mean and the root mean square spread of
+    the logarithms. With bounds it is the largest value of the likelihood on a fine grid, which this test walks."""
+    F = RK.fit(_rk1_narrow(RK1_EXACT))
+    assert F["status"] == "fit"
+    assert abs(F["mu"] - 9.5) < 1e-6 and abs(F["sigma"] - math.sqrt(1.25)) < 1e-6, F
+    F = RK.fit(RK1_CENS)
+    assert F["status"] == "fit"
+    best = (-RK1_INF, None, None)
+    for i in range(-60, 61):
+        for j in range(-60, 61):
+            m, s = F["mu"] + i * 1e-3, F["sigma"] * math.exp(j * 2e-3)
+            ll = RK.loglik(RK1_CENS, m, s)
+            if ll > best[0]:
+                best = (ll, i, j)
+    assert best[1] == 0 and best[2] == 0, best
+    assert abs(best[0] - F["loglik"]) < 1e-12
+    assert 8.6 < F["mu"] < 8.85 and 0.05 < F["sigma"] < 0.4, F
+    # at the maximum both derivatives are zero to the root-finding's tolerance, not merely to the grid's
+    _, d_mu, d_sigma = RK._sums(RK1_CENS, F["mu"], F["sigma"])
+    assert abs(d_mu) < 1e-9 and abs(d_sigma) < 1e-9, (d_mu, d_sigma)
+
+
+def test_recheck_fit_without_spread_one_sided_and_no_information():
+    """Method note, section 4: where one energy lies in every bracket and under every bound the estimate is no
+    spread, the median at the middle in the logarithm of the energies that fit every test. D223 (4): statements all
+    one-sided the same way, or none that informs, have no maximum."""
+    F = RK.fit([(5000.0, 6000.0), (0.0, 7000.0), (5500.0, RK1_INF)])
+    assert F["status"] == "zero_sigma" and F["sigma"] == 0.0 and F["loglik"] == 0.0
+    assert abs(F["mu"] - 0.5 * (math.log(5500.0) + math.log(6000.0))) < 1e-14
+    assert RK.fit([(0.0, 7000.0), (0.0, 5000.0)])["status"] == "one_sided_data"
+    assert RK.fit([(7000.0, RK1_INF)])["status"] == "one_sided_data"
+    assert RK.fit([])["status"] == "no_information"
+    # one bound from above and one from below that leave no energy between them: a fit with a spread
+    F = RK.fit([(0.0, 5000.0), (6000.0, RK1_INF)])
+    assert F["status"] == "fit" and F["sigma"] > 0.0
+    # two brackets that meet at one energy: no energy lies in both, and the likelihood does not rise from the lowest
+    # spread, so the estimate is no spread at the energy where they meet
+    F = RK.fit([(5000.0, 6000.0), (6000.0, 7000.0)])
+    assert F["status"] == "zero_sigma" and F["sigma"] == 0.0 and abs(F["mu"] - math.log(6000.0)) < 1e-4, F
+    assert abs(F["loglik"] - 2 * math.log(0.5)) < 1e-6, F
+
+
+def test_recheck_fit_spread_at_the_upper_end_of_the_range():
+    """Method note, section 4, and D223 (4): the spread is sought up to 5, and a fit that stands there is an
+    estimate at that bound."""
+    F = RK.fit([(0.0, 2.0), (500000.0, RK1_INF), (0.0, 3.0), (400000.0, RK1_INF)])
+    assert F["status"] == "fit" and F["sigma"] == 5.0 and F["sigma_at_upper_end"] is True, F
+    assert RK.fit(RK1_CENS)["sigma_at_upper_end"] is False
+
+
+def _rk1_sigma_end(n, s, level, lo, hi):
+    f = lambda x: n * (math.log(x * x / (s * s)) + s * s / (x * x) - 1.0) - level
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        if (f(lo) > 0) == (f(mid) > 0):
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def test_recheck_profile_intervals_on_exact_values_are_the_closed_forms():
+    """Method note, section 4. On n exact values with mean m and root mean square spread s the profile gives, for
+    mu, m -+ s sqrt(exp(3.841/n) - 1), and for sigma the two roots of n (ln(x^2/s^2) + s^2/x^2 - 1) = 3.841."""
+    S = _rk1_narrow(RK1_EXACT)
+    F = RK.fit(S)
+    n, m, s = 4, 9.5, math.sqrt(1.25)
+    half = s * math.sqrt(math.exp(RK1_CHI2_95 / n) - 1.0)
+    im = RK.interval_mu(S, F)
+    assert im["one_sided"] is None and abs(im["lo"] - (m - half)) < 1e-5 and abs(im["hi"] - (m + half)) < 1e-5, im
+    isg = RK.interval_sigma(S, F)
+    assert isg["one_sided"] is None
+    assert abs(isg["lo"] - _rk1_sigma_end(n, s, RK1_CHI2_95, 0.1, s)) < 1e-5, isg
+    assert abs(isg["hi"] - _rk1_sigma_end(n, s, RK1_CHI2_95, s, 4.9)) < 1e-5, isg
+    # the confidence curves read one half at the estimate and 0.025 and 0.975 at the interval's ends
+    assert abs(RK.conf_mu(S, F, F["mu"]) - 0.5) < 1e-4
+    assert abs(RK.conf_mu(S, F, im["lo"]) - 0.025) < 1e-7 and abs(RK.conf_mu(S, F, im["hi"]) - 0.975) < 1e-7
+    assert abs(RK.conf_sigma(S, F, isg["lo"]) - 0.025) < 1e-7 and abs(RK.conf_sigma(S, F, isg["hi"]) - 0.975) < 1e-7
+    # and the lowest x at which one curve reaches a level is that end: with one draw the combined interval is the
+    # profile interval (method note, section 6)
+    q = RK.mixture_quantile([lambda x: RK.conf_mu(S, F, x)], 0.025, RK.MU_LO, RK.MU_HI)
+    assert abs(q - im["lo"]) < 1e-7
+    q = RK.mixture_quantile([lambda x: RK.conf_sigma(S, F, x)], 0.975, 0.0, RK.SIGMA_MAX)
+    assert abs(q - isg["hi"]) < 1e-7
+
+
+def test_recheck_profile_intervals_one_sided():
+    """Method note, section 4. With the estimate at no spread the interval of sigma runs from zero to the one-sided
+    95 % level, half of 2.706 below the maximum; and where the profile has not fallen far enough at an end of the
+    range the interval runs to that end and its other end is taken at the one-sided level."""
+    S = [(5000.0, 6000.0), (0.0, 7000.0), (5500.0, RK1_INF)]
+    F = RK.fit(S)
+    isg = RK.interval_sigma(S, F)
+    assert isg["lo"] == 0.0 and isg["one_sided"] == "from_zero", isg
+    mu_at, ll = RK.profile_at_sigma(S, isg["hi"])
+    assert abs(ll - (0.0 - 0.5 * RK1_CHI2_90)) < 1e-9, (ll, isg)
+    assert abs(RK.conf_sigma(S, F, 0.0) - 0.5) < 1e-12 and abs(RK.conf_sigma(S, F, isg["hi"]) - 0.95) < 1e-7
+    # the median's interval about a fit without spread: the profile is at its maximum over the energies that fit
+    # every test and falls on either side
+    im = RK.interval_mu(S, F)
+    assert im["one_sided"] is None and im["lo"] < math.log(5500.0) and im["hi"] > math.log(6000.0), im
+    for end in (im["lo"], im["hi"]):
+        assert abs(RK.profile_at_mu(S, end)[1] - (0.0 - 0.5 * RK1_CHI2_95)) < 1e-8
+    # a spread at the range's upper end: the interval runs to 5 and its lower end is at the one-sided level
+    S = [(0.0, 2.0), (500000.0, RK1_INF), (0.0, 3.0), (400000.0, RK1_INF)]
+    F = RK.fit(S)
+    isg = RK.interval_sigma(S, F)
+    assert isg["hi"] == 5.0 and isg["one_sided"] == "to_upper_end", isg
+    assert abs(RK.profile_at_sigma(S, isg["lo"])[1] - (F["loglik"] - 0.5 * RK1_CHI2_90)) < 1e-8
+    # a spread above zero whose profile has not fallen far enough at the lowest spread evaluated: the interval runs
+    # from zero and its upper end is at the one-sided level
+    S = [(5000.0, 6000.0), (6000.01, 7000.0)]
+    F = RK.fit(S)
+    isg = RK.interval_sigma(S, F)
+    assert F["status"] == "fit" and F["sigma"] > 0.01, F
+    assert isg["lo"] == 0.0 and isg["one_sided"] == "from_zero", isg
+    assert abs(RK.profile_at_sigma(S, isg["hi"])[1] - (F["loglik"] - 0.5 * RK1_CHI2_90)) < 1e-9
+
+
+def test_recheck_mixture_of_two_draws_by_hand():
+    """Method note, section 6: the combined interval's end is the lowest x at which the mean of the draws' curves
+    reaches the level. Two draws with exact values, whose curves are known in closed form: the mean of the two is
+    solved here by bisection on the closed forms."""
+    Sa, Sb = _rk1_narrow(RK1_EXACT), _rk1_narrow([math.exp(8.4), math.exp(9.1), math.exp(10.2), math.exp(11.5)])
+    Fa, Fb = RK.fit(Sa), RK.fit(Sb)
+
+    def closed(x, vals):
+        n = len(vals)
+        m = sum(math.log(v) for v in vals) / n
+        s2 = sum((math.log(v) - m) ** 2 for v in vals) / n
+        r = math.sqrt(n * math.log(1.0 + (x - m) ** 2 / s2))
+        return 0.5 * math.erfc(-math.copysign(r, x - m) / math.sqrt(2.0))
+
+    vb = [math.exp(8.4), math.exp(9.1), math.exp(10.2), math.exp(11.5)]
+    for level in (0.025, 0.975):
+        lo, hi = 0.0, 20.0
+        for _ in range(200):
+            mid = 0.5 * (lo + hi)
+            if 0.5 * (closed(mid, RK1_EXACT) + closed(mid, vb)) >= level:
+                hi = mid
+            else:
+                lo = mid
+        q = RK.mixture_quantile([lambda x: RK.conf_mu(Sa, Fa, x), lambda x: RK.conf_mu(Sb, Fb, x)], level,
+                                RK.MU_LO, RK.MU_HI)
+        assert abs(q - hi) < 2e-5, (level, q, hi)
+    # a level the curves do not reach inside the range gives the range's end, and one already reached at the lower
+    # end gives that end
+    assert RK.mixture_quantile([lambda x: 0.3], 0.5, 0.0, 5.0) == 5.0
+    assert RK.mixture_quantile([lambda x: 0.6], 0.5, 0.0, 5.0) == 0.0
+
+
+def test_recheck_npmle_by_hand():
+    """Method note, section 5. (1,2] twice and (3,4]: two cells with masses 2/3 and 1/3, the median in the first.
+    (1,2], (1.5,3], (2.5,4]: the cells (1.5,2] and (2.5,3] with half each, the mass passing one half in the first.
+    A cell that starts at zero gives its upper end, flagged; one with no upper end its lower end, flagged."""
+    cells, mass = RK.npmle([(1.0, 2.0), (1.0, 2.0), (3.0, 4.0)])
+    assert cells == [(1.0, 2.0), (3.0, 4.0)] and abs(mass[0] - 2 / 3) < 1e-9 and abs(mass[1] - 1 / 3) < 1e-9
+    assert RK.np_median(cells, mass) == (math.sqrt(2.0), None, (1.0, 2.0))
+    cells, mass = RK.npmle([(1.0, 2.0), (1.5, 3.0), (2.5, 4.0)])
+    assert cells == [(1.5, 2.0), (2.5, 3.0)] and abs(mass[0] - 0.5) < 1e-9
+    v, bound, cell = RK.np_median(cells, mass)
+    assert abs(v - math.sqrt(3.0)) < 1e-12 and bound is None and cell == (1.5, 2.0)
+    cells, mass = RK.npmle([(0.0, 2.0), (0.0, 2.0), (3.0, 4.0)])
+    assert RK.np_median(cells, mass) == (2.0, "upper", (0.0, 2.0))
+    cells, mass = RK.npmle([(5.0, RK1_INF), (5.0, RK1_INF), (0.0, 3.0)])
+    assert cells == [(0.0, 3.0), (5.0, RK1_INF)] and RK.np_median(cells, mass) == (5.0, "lower", (5.0, RK1_INF))
+    # a case where the iteration has work to do: (1,3], (2,4], (2,4], (0,2.5], (3.5,5]
+    cells, mass = RK.npmle([(1.0, 3.0), (2.0, 4.0), (2.0, 4.0), (0.0, 2.5), (3.5, 5.0)])
+    assert cells == [(2.0, 2.5), (3.5, 4.0)]
+    # likelihood pA * (pA+pB)^2 * pA * pB with pA + pB = 1: pA^2 pB, largest at pA = 2/3
+    assert abs(mass[0] - 2 / 3) < 1e-8 and abs(mass[1] - 1 / 3) < 1e-8, mass
+
+
+# ------------------------------------------------------------------------------------------------ piece 4: replay
+
+
+def _rk1_made_up(kind):
+    """Made-up neighbours, each a function of the delivered energy alone."""
+    def f(E):
+        if kind == "line":                       # event from 7,060 J, its time falling from 300 s there to 100 s
+            if E < 7060.0:
+                return {"event": False, "t_s": None, "peak_C": 200.0, "wall_s": 1.0}
+            t = 100.0 + 200.0 * (8000.0 - E) / 940.0 if E <= 8000.0 else 100.0 * 8000.0 / E
+            return {"event": True, "t_s": t, "peak_C": 255.0, "wall_s": 1.0}
+        if kind == "flat":                       # event from 7,060 J, always at 100 s
+            return {"event": E >= 7060.0, "t_s": 100.0 if E >= 7060.0 else None, "peak_C": 255.0, "wall_s": 1.0}
+        if kind == "always":                     # runs away at any energy, sooner with more of it
+            return {"event": True, "t_s": 500.0 - E / 40.0 if E <= 8000.0 else 300.0 * 8000.0 / E, "peak_C": 255.0,
+                    "wall_s": 1.0}
+        if kind == "never":
+            return {"event": False, "t_s": None, "peak_C": 150.0, "wall_s": 1.0}
+        if kind == "back":                       # early between 5,000 and 7,000 J, late above: not monotone
+            if E < 5000.0:
+                return {"event": False, "t_s": None, "peak_C": 200.0, "wall_s": 1.0}
+            return {"event": True, "t_s": 100.0 if E < 7000.0 else 500.0, "peak_C": 255.0, "wall_s": 1.0}
+        raise ValueError(kind)
+    return f
+
+
+def _rk1_compact(res):
+    return [[r["E_J"], r["event"], r["t_s"], r["peak_C"], r["wall_s"], r["from_record"]] for r in res["runs"]]
+
+
+RK1_CASES = [("line", None, None, "bracket", None), ("line", 200.0, 140000.0, "bracket", "bracket"),
+         ("line", 400.0, 140000.0, "bracket", "bracket"), ("line", 50.0, 140000.0, "bracket", "bracket"),
+         ("flat", 50.0, 140000.0, "bracket", "above"), ("line", 200.0, 1.0e-9, "bracket", "unfinished"),
+         ("always", 400.0, 100000.0, "zero", "bracket"), ("always", 600.0, 100000.0, "zero", "zero"),
+         ("always", None, None, "zero", None), ("never", 200.0, 100000.0, "above", "above"),
+         ("never", None, None, "above", None), ("back", 200.0, 100000.0, "bracket", "not_monotone")]
+
+
+def test_recheck_replay_gives_each_search_its_ending_and_its_brackets():
+    """A2's rule and D190 (1)'s rule, applied afresh to the runs a search recorded, give the threshold's and the
+    need's endings and brackets that the search itself reported: every ending of either, on made-up neighbours."""
+    seen = set()
+    for kind, t_m, E_e, thr_end, need_end in RK1_CASES:
+        res = SR.search(_rk1_made_up(kind), t_m=t_m, E_e=E_e)
+        assert res["threshold"]["status"] == thr_end and (res["need"] or {}).get("status") == need_end, (kind, t_m)
+        got = RK.replay(_rk1_compact(res), t_m, E_e)
+        assert got["faults"] == [], (kind, t_m, got["faults"])
+        assert got["threshold"]["status"] == thr_end
+        for k in ("lo_J", "hi_J"):
+            want = res["threshold"][k] if thr_end in ("bracket", "zero") else None
+            assert got["threshold"][k] == want, (kind, t_m, k, got["threshold"], res["threshold"])
+        if t_m is None:
+            assert got["need"] is None
+            continue
+        assert got["need"]["status"] == need_end, (kind, t_m, got["need"])
+        seen.add(need_end)
+        if need_end == "bracket":
+            for k in ("lo_J", "hi_J", "at_threshold"):
+                assert got["need"][k] == res["need"][k], (kind, t_m, k)
+        if need_end == "above":
+            assert got["need"]["lo_J"] == res["need"]["lo_J"] and got["need"]["hi_J"] is None
+    assert seen == {"bracket", "zero", "above", "unfinished", "not_monotone"}
+    # the three brackets of the need are of three kinds: found above the threshold, the threshold's own, and one
+    # whose lower end is a run that runs away late
+    a = RK.replay(_rk1_compact(SR.search(_rk1_made_up("line"), t_m=200.0, E_e=140000.0)), 200.0, 140000.0)
+    assert a["need"]["at_threshold"] is False and a["need"]["lo_J"] > a["threshold"]["hi_J"]
+    assert a["need"]["hi_J"] - a["need"]["lo_J"] <= 0.00125 * 140000.0
+    b = RK.replay(_rk1_compact(SR.search(_rk1_made_up("line"), t_m=400.0, E_e=140000.0)), 400.0, 140000.0)
+    assert b["need"]["at_threshold"] is True
+    assert (b["need"]["lo_J"], b["need"]["hi_J"]) == (b["threshold"]["lo_J"], b["threshold"]["hi_J"])
+    # the threshold's own bracket closes the need though it is wider than the need's width (D190 (1))
+    c = RK.replay(_rk1_compact(SR.search(_rk1_made_up("line"), t_m=400.0, E_e=10000.0)), 400.0, 10000.0)
+    assert c["threshold"]["hi_J"] - c["threshold"]["lo_J"] > 0.00125 * 10000.0 and c["faults"] == []
+    assert c["need"]["at_threshold"] is True
+    assert (c["need"]["lo_J"], c["need"]["hi_J"]) == (c["threshold"]["lo_J"], c["threshold"]["hi_J"])
+
+
+def test_recheck_replay_early_is_at_or_before_the_measured_time_plus_ten_seconds():
+    """D190 (1), by hand. Runs at 8,000 J (event at 100 s), 5,333.3 J (no event), 6,666.7 J (event at 282.0 s),
+    6,000 J (no event), ... with t_m = 272 s: 282.0 s is early, so the lowest early run is 6,666.7 J; with the same
+    run at 282.01 s it is late and the lowest early run is 8,000 J."""
+    def runs(t):
+        return [[8000.0, True, 100.0, 255.0, 1.0, False], [8000.0 / 1.5, False, None, 200.0, 1.0, False],
+                [0.5 * (8000.0 / 1.5 + 8000.0), True, t, 255.0, 1.0, False]]
+    lo = 8000.0 / 1.5
+    mid = 0.5 * (lo + 8000.0)
+    got = RK.replay(runs(282.0), 272.0, 140000.0)          # the threshold's rule wants a run at (lo + mid)/2 next
+    assert got["threshold"]["status"] == "failed" and got["need"]["status"] == "failed"
+    assert RK.early([mid, True, 282.0], 272.0) is True and RK.early([mid, True, 282.01], 272.0) is False
+    assert RK.early([mid, False, None], 272.0) is False and RK.early([mid, True, None], 272.0) is False
+    assert RK.need_ends(runs(282.0), 272.0) == (lo, mid, True)
+    assert RK.need_ends(runs(282.01), 272.0) == (mid, 8000.0, True)
+    assert RK.need_ends(runs(282.0)[:2], 272.0) == (lo, 8000.0, True)
+    assert RK.need_ends([[8000.0, False, None]], 272.0) == (8000.0, None, True)
+    assert RK.need_ends([[8000.0, True, 5.0]], 272.0) == (None, 8000.0, True)
+    late_above = runs(282.0) + [[9000.0, True, 400.0, 255.0, 1.0, False]]
+    assert RK.need_ends(late_above, 272.0) == (lo, mid, False)
+
+
+def test_recheck_replay_names_a_record_that_does_not_follow_the_rule():
+    """A record whose runs stop before the rule ends is a failed search; one with a run the rule did not ask for, or a
+    run at another energy than the rule's next, is named and its search is failed."""
+    res = SR.search(_rk1_made_up("line"), t_m=200.0, E_e=140000.0)
+    runs = _rk1_compact(res)
+    n_thr = res["threshold"]["n_runs"]
+    assert RK.replay(runs, 200.0, 140000.0)["faults"] == []
+    cut = RK.replay(runs[:n_thr - 1], 200.0, 140000.0)                   # the threshold's last run is missing
+    assert cut["threshold"]["status"] == "failed" and cut["need"]["status"] == "failed" and cut["faults"] == []
+    cut = RK.replay(runs[:-1], 200.0, 140000.0)                          # the need's last run is missing
+    assert cut["threshold"]["status"] == "bracket" and cut["need"]["status"] == "failed" and cut["faults"] == []
+    more = RK.replay(runs + [[9000.0, True, 80.0, 255.0, 1.0, False]], 200.0, 140000.0)
+    assert more["faults"] and "not asked for" in more["faults"][0]
+    moved = [list(r) for r in runs]
+    moved[2][0] *= 1.0001
+    got = RK.replay(moved, 200.0, 140000.0)
+    assert got["faults"] and "energy" in got["faults"][0] and got["threshold"]["status"] == "failed"
+    moved = [list(r) for r in runs]
+    moved[-1][0] += 1.0
+    got = RK.replay(moved, 200.0, 140000.0)
+    assert got["faults"] and got["threshold"]["status"] == "bracket" and got["need"]["status"] == "failed"
+    # a test that did not propagate has no runs beyond the threshold's
+    got = RK.replay(runs, None, None)
+    assert got["need"] is None and got["faults"] and "not asked for" in got["faults"][0]
+
+
+def _rk1_run(t, wall_s, host="LAPTOP-L491N5O5"):
+    return {"finished_utc": t, "out": {"wall_s": wall_s}, "machine": {"host": host}}
+
+
+def test_recheck_kept_counts_the_hours_and_stops_at_a_completed_joint_draw():
+    """D203 (5) as Stage 18 applies it (the runs' section of the predictions; D223 (2)): the runs in the order they
+    ended, the laptop's hours divided by 1.40; no joint draw counts whose searches ended after the run that took the
+    count past the limit; the joint draws kept are the first ones complete in time. By hand: six runs of 1.4 h on the
+    laptop count 1 h each; with a limit of 3.5 h the fourth passes it."""
+    T = ["T1", "T2"]
+    runs = [_rk1_run("2026-12-12T10:0%d:00Z" % k, 1.4 * 3600.0) for k in range(6)]
+    srch = {(0, "T1"): "2026-12-12T10:00:00Z", (0, "T2"): "2026-12-12T10:01:00Z",
+            (1, "T1"): "2026-12-12T10:02:00Z", (1, "T2"): "2026-12-12T10:03:00Z",
+            (2, "T1"): "2026-12-12T10:04:00Z", (2, "T2"): "2026-12-12T10:05:00Z"}
+    got = RK.kept(runs, srch, 3, T, 3.5)
+    assert got["passed_at"] == "2026-12-12T10:03:00Z" and got["kept_n"] == 2 and abs(got["counted_h"] - 6.0) < 1e-12
+    assert RK.kept(runs, srch, 3, T, 2.5)["kept_n"] == 1            # the third run passes; draw 1 ended after it
+    assert RK.kept(runs, srch, 3, T, 6.0)["kept_n"] == 3            # six hours do not pass a limit of six
+    assert RK.kept(runs, srch, 3, T, 6.0)["passed_at"] is None
+    assert RK.kept(runs, srch, 2, T, 100.0)["kept_n"] == 2          # no more than were asked for
+    # this machine's hours count as they are
+    vm = [_rk1_run("2026-12-12T10:0%d:00Z" % k, 1.4 * 3600.0, "vm") for k in range(6)]
+    assert abs(RK.kept(vm, srch, 3, T, 100.0)["counted_h"] - 8.4) < 1e-12
+    # a joint draw with a search missing ends the count there, whatever follows it
+    gap = {k: v for k, v in srch.items() if k != (1, "T2")}
+    assert RK.kept(runs, gap, 3, T, 100.0)["kept_n"] == 1
+    # the runs are taken in the order they ended, not the order they are listed in
+    assert RK.kept(runs[::-1], srch, 3, T, 3.5)["passed_at"] == "2026-12-12T10:03:00Z"
+    try:
+        RK.kept([_rk1_run("2026-12-12T10:00:00Z", 10.0, "elsewhere")], srch, 3, T, 3.5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("a run on a machine with no ratio was counted")
+
+
+# --- V4's independent read, its tests 2 of 7 (written before the code they test, in scratch; moved here unchanged but for names)
+
+RK2_INF = math.inf
+
+
+def RK2_T(status, lo=None, hi=None, late=None):
+    return {"status": status, "lo_J": lo, "hi_J": hi, "late_J": late}
+
+
+def RK2_N(status, lo=None, hi=None, at=False):
+    return {"status": status, "lo_J": lo, "hi_J": hi, "at_threshold": at}
+
+
+def RK2_E(prop, thr, need=None):
+    return {"propagated": prop, "threshold": thr, "need": need}
+
+
+def _rk2_close(a, b, tol=1e-12):
+    return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
+
+
+def test_recheck_percentile_is_the_linear_rule_and_knows_an_infinite_value():
+    """D223 (1): position (n - 1) q / 100 of the sorted values, the neighbours joined by a line; between a finite and
+    an infinite value the percentile is infinite; on a value it is that value."""
+    assert RK.percentile([4.0, 1.0, 3.0, 2.0], 50) == 2.5
+    assert _rk2_close(RK.percentile([1.0, 2.0, 3.0, 4.0], 2.5), 1.075)
+    assert _rk2_close(RK.percentile([1.0, 2.0, 3.0, 4.0], 97.5), 3.925)
+    assert RK.percentile([1.0, 2.0, RK2_INF], 50) == 2.0
+    assert RK.percentile([1.0, 2.0, RK2_INF], 75) == RK2_INF
+    assert RK.percentile([1.0, 2.0, RK2_INF], 25) == 1.5
+    assert RK.percentile([RK2_INF, RK2_INF, 1.0], 50) == RK2_INF
+    assert RK.percentile([1.0, 2.0, 3.0, RK2_INF, RK2_INF], 50) == 3.0
+    assert RK.percentile([1.0, 2.0, 3.0, RK2_INF, RK2_INF], 62.5) == RK2_INF
+    assert RK.percentile([7.0], 97.5) == 7.0
+    assert RK.percentile([], 50) is None
+
+
+def _rk2_five():
+    P = {}
+    xs = [RK2_T("bracket", 100.0, 102.0), RK2_T("bracket", 200.0, 202.0), RK2_T("zero", 0.0, 0.0), RK2_T("above", late=759375.0),
+          RK2_T("failed")]
+    ns = [RK2_N("bracket", 400.0, 404.0), RK2_N("bracket", 300.0, 303.0, True), RK2_N("not_monotone"), RK2_N("above", 900000.0),
+          RK2_N("unfinished")]
+    for i in range(5):
+        P[(i, "X")] = RK2_E(False, xs[i])
+        P[(i, "Y")] = RK2_E(True, RK2_T("bracket", 300.0, 303.0), ns[i])
+    return P
+
+
+def test_recheck_part_a_item_1_by_hand():
+    """Predictions, Part A item 1; D223 (2)."""
+    out = RK.item1_a(_rk2_five(), ["X", "Y"], 5)
+    x = out["tests"]["X"]["threshold"]
+    assert (x["n"], x["failed"], x["zero"], x["above"]) == (4, 1, 1, 1)
+    assert x["median_J"] == 151.0                       # 0, 101, 201, inf: position 1.5
+    assert _rk2_close(x["lo_J"], 7.575)                      # position 0.075 between 0 and 101
+    assert x["hi_J"] == RK2_INF                             # position 2.925 between 201 and inf
+    assert out["tests"]["X"]["need"] is None and out["tests"]["X"]["propagated"] is False
+    y = out["tests"]["Y"]
+    assert y["threshold"]["median_J"] == 301.5 and y["threshold"]["n"] == 5
+    n = y["need"]
+    assert (n["n"], n["at_threshold"], n["fraction"]) == (2, 1, 0.5)
+    assert n["median_J"] == 351.75                      # 301.5 and 402
+    assert n["other"] == {"zero": 0, "above": 1, "failed": 0, "not_monotone": 1, "unfinished": 1}
+    assert out["draws"] == 5
+    # only the first n joint draws enter
+    assert RK.item1_a(_rk2_five(), ["X", "Y"], 2)["tests"]["X"]["threshold"]["median_J"] == 151.0
+    assert RK.item1_a(_rk2_five(), ["X", "Y"], 2)["tests"]["Y"]["need"]["fraction"] == 0.5
+    # no draw with a need's bracket: the fraction is left unsaid, not zero
+    P = {(0, "Y"): RK2_E(True, RK2_T("bracket", 300.0, 303.0), RK2_N("not_monotone"))}
+    n = RK.item1_a(P, ["Y"], 1)["tests"]["Y"]["need"]
+    assert n["fraction"] is None and n["n"] == 0 and n["median_J"] is None
+    # each kind of ending counted as itself: two zeros and one above
+    P = {(i, "Z"): RK2_E(False, t) for i, t in enumerate([RK2_T("zero", 0.0, 0.0), RK2_T("zero", 0.0, 0.0),
+                                                          RK2_T("above", late=759375.0)])}
+    z = RK.item1_a(P, ["Z"], 3)["tests"]["Z"]["threshold"]
+    assert (z["zero"], z["above"], z["failed"], z["n"]) == (2, 1, 0, 3)
+
+
+def test_recheck_part_a_counts_for_p10_by_hand():
+    """D225 (4) (ii) and (iii): searches without a threshold's bracket; propagated tests' without a need's."""
+    c = RK.counts_a(_rk2_five(), ["X", "Y"], 5)
+    assert c["searches"] == 10 and c["without_a_thresholds_bracket"] == 3 and c["failed"] == 1
+    assert c["fraction_without_a_thresholds_bracket"] == 0.3
+    assert c["searches_of_propagated_tests"] == 5 and c["without_a_needs_bracket"] == 3
+    assert c["fraction_without_a_needs_bracket"] == 0.6
+    P = _rk2_five()
+    P[(0, "Y")] = RK2_E(True, RK2_T("failed"), RK2_N("failed"))     # a search that failed in both parts is one failed search
+    c = RK.counts_a(P, ["X", "Y"], 5)
+    assert c["failed"] == 2 and c["without_a_thresholds_bracket"] == 4 and c["without_a_needs_bracket"] == 4
+    # a need that failed after a threshold's bracket is a failed search; a need of zero is not a need's bracket
+    P = _rk2_five()
+    P[(2, "Y")] = RK2_E(True, RK2_T("bracket", 300.0, 303.0), RK2_N("failed"))
+    P[(3, "Y")] = RK2_E(True, RK2_T("bracket", 300.0, 303.0), RK2_N("zero"))
+    c = RK.counts_a(P, ["X", "Y"], 5)
+    assert c["failed"] == 2 and c["without_a_thresholds_bracket"] == 3 and c["without_a_needs_bracket"] == 3
+
+
+def test_recheck_part_a_item_2_ratio_rule():
+    """D223 (3): the need's ratio where the test propagated and the archive holds a three-dimensional need; else the
+    threshold's; else none."""
+    arch = {"A": {"propagated": True, "d3_need": {"E_J": 110.0}, "d3_threshold": {"E_J": 95.0}},
+            "B": {"propagated": True, "d3_need": None, "d3_threshold": {"E_J": 50.0}},
+            "C": {"propagated": False, "d3_need": {"E_J": 1.0}, "d3_threshold": {"E_J": 75.0}},
+            "D": {"propagated": False, "d3_need": None, "d3_threshold": None}}
+    nom = {"A": RK2_E(True, RK2_T("bracket", 90.0, 92.0), RK2_N("bracket", 99.0, 101.0)),
+           "B": RK2_E(True, RK2_T("bracket", 49.0, 51.0), RK2_N("bracket", 60.0, 62.0)),
+           "C": RK2_E(False, RK2_T("bracket", 59.0, 61.0)), "D": RK2_E(False, RK2_T("bracket", 1.0, 2.0))}
+    r = RK.item2_a(arch, nom, ["A", "B", "C", "D"])
+    assert r["tests"]["A"]["of"] == "need" and _rk2_close(r["tests"]["A"]["ratio"], 1.1)
+    assert r["tests"]["B"]["of"] == "threshold" and r["tests"]["B"]["ratio"] == 1.0
+    assert r["tests"]["C"]["of"] == "threshold" and r["tests"]["C"]["ratio"] == 1.25
+    assert r["tests"]["D"]["of"] is None and r["tests"]["D"]["ratio"] is None
+    assert r["with_a_ratio"] == ["A", "B", "C"] and r["without"] == ["D"]
+
+
+RK2_TS = ["M50_PT_Exp1", "M50_PT_Exp2", "M50_ST_Exp3", "M50_SP_Exp4", "M50_PP_Exp1"]
+
+
+def _rk2_draw():
+    return {"M50_PT_Exp1": RK2_E(False, RK2_T("bracket", 10000.0, 10100.0)),
+            "M50_PT_Exp2": RK2_E(False, RK2_T("bracket", 6000.0, 6060.0)),
+            "M50_ST_Exp3": RK2_E(True, RK2_T("bracket", 9000.0, 9090.0), RK2_N("bracket", 9000.0, 9090.0, True)),
+            "M50_SP_Exp4": RK2_E(False, RK2_T("above", late=759375.0)),
+            "M50_PP_Exp1": RK2_E(True, RK2_T("bracket", 4000.0, 4040.0), RK2_N("bracket", 5000.0, 5100.0))}
+
+
+def test_recheck_statements_under_each_registered_change():
+    """Method note, section 2; predictions, Part B item 5 (a) to (d); D223 (9)."""
+    s = RK.statements_at(_rk2_draw(), RK2_TS)
+    assert s["tests"] == RK2_TS and s["kind"] == ["upper", "upper", "interval", "none", "interval"]
+    assert s["S"] == [(0.0, 10050.0), (0.0, 6030.0), (9000.0, 9090.0), (0.0, RK2_INF), (5000.0, 5100.0)]
+    assert s["nothing"] == ["M50_SP_Exp4"] and s["left_out"] == [] and s["impossible"] == []
+    a = RK.statements_at(_rk2_draw(), RK2_TS, change="a")
+    assert a["tests"] == ["M50_PT_Exp1", "M50_ST_Exp3", "M50_PP_Exp1"]
+    b = RK.statements_at(_rk2_draw(), RK2_TS, change="b")
+    assert b["S"][1] == (6030.0, RK2_INF) and b["kind"][1] == "lower"
+    assert b["S"][3] == (759375.0, RK2_INF) and b["kind"][3] == "lower" and b["nothing"] == []
+    c = RK.statements_at(_rk2_draw(), RK2_TS, change="c")
+    assert c["tests"] == ["M50_PT_Exp2", "M50_SP_Exp4", "M50_PP_Exp1"]
+    d = RK.statements_at(_rk2_draw(), RK2_TS, change="d")
+    assert d["S"][2] == (9045.0, RK2_INF) and d["kind"][2] == "lower" and d["S"][4] == (5000.0, 5100.0)
+    e = RK.statements_at(_rk2_draw(), RK2_TS, scale={"M50_PP_Exp1": 2.0, "M50_PT_Exp1": 0.5})
+    assert e["S"][4] == (10000.0, 10200.0) and e["S"][0] == (0.0, 5025.0) and e["S"][1] == (0.0, 6030.0)
+    # a threshold of zero: a contradiction of a test that did not propagate; nothing under (b)
+    D = _rk2_draw()
+    D["M50_PT_Exp2"] = RK2_E(False, RK2_T("zero", 0.0, 0.0))
+    assert RK.statements_at(D, RK2_TS)["impossible"] == ["M50_PT_Exp2"]
+    assert "M50_PT_Exp2" not in RK.statements_at(D, RK2_TS)["tests"]
+    bz = RK.statements_at(D, RK2_TS, change="b")
+    assert bz["impossible"] == [] and bz["kind"][1] == "none" and "M50_PT_Exp2" in bz["nothing"]
+    # a failed search is left out, under (b) too
+    D["M50_PT_Exp2"] = RK2_E(False, RK2_T("failed"))
+    assert RK.statements_at(D, RK2_TS)["left_out"] == ["M50_PT_Exp2"]
+    assert RK.statements_at(D, RK2_TS, change="b")["left_out"] == ["M50_PT_Exp2"]
+    try:
+        RK.statements_at(_rk2_draw(), RK2_TS, change="z")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("an unregistered change was taken")
+
+
+def test_recheck_p_exceed_at_its_ends():
+    """Predictions, Part B item 3: 1 at a threshold of zero, 0 at one above; method note, section 7, for a fit
+    without spread."""
+    mu = math.log(6000.0)
+    assert RK.p_exceed(mu, 0.25, 6000.0) == 0.5
+    assert _rk2_close(RK.p_exceed(mu, 0.25, 6000.0 * math.exp(0.25)), 0.15865525393145707)
+    assert _rk2_close(RK.p_exceed(mu, 0.25, 6000.0 * math.exp(-0.5)), 0.9772498680518208)
+    assert RK.p_exceed(mu, 0.25, 0.0) == 1.0 and RK.p_exceed(mu, 0.25, RK2_INF) == 0.0
+    assert RK.p_exceed(mu, 0.0, 5999.0) == 1.0 and RK.p_exceed(mu, 0.0, 6001.0) == 0.0
+    assert RK.p_exceed(mu, 0.0, math.exp(mu)) == 1.0                 # at or above: D at its median counts
+
+
+def test_recheck_estimate_at_a_draw_its_weight_and_a_contradiction():
+    """Predictions, Part B item 4: each bracket's probability divided by its width in the logarithm; D223 (4), (8)."""
+    D = {"a": RK2_E(True, RK2_T("bracket", 4000.0, 4040.0), RK2_N("bracket", 5000.0, 5100.0)),
+         "b": RK2_E(True, RK2_T("bracket", 4000.0, 4040.0), RK2_N("bracket", 6000.0, 6100.0)),
+         "c": RK2_E(False, RK2_T("bracket", 5450.0, 5550.0)),
+         "d": RK2_E(True, RK2_T("bracket", 6450.0, 6550.0), RK2_N("not_monotone"))}
+    st = RK.statements_at(D, list("abcd"))
+    assert st["kind"] == ["interval", "interval", "upper", "lower"] and st["S"][3] == (6500.0, RK2_INF)
+    est = RK.estimate(st)
+    F = RK.fit(st["S"])
+    assert est["status"] == "fit" and est["mu"] == F["mu"] and est["sigma"] == F["sigma"]
+    w = F["loglik"] - math.log(math.log(5100.0 / 5000.0)) - math.log(math.log(6100.0 / 6000.0))
+    assert _rk2_close(est["log_weight"], w)
+    assert est["interval_mu"]["lo"] < est["mu"] < est["interval_mu"]["hi"]
+    assert est["interval_sigma"]["lo"] < est["sigma"] < est["interval_sigma"]["hi"]
+    assert 5000.0 <= est["np_median_J"] <= 6100.0
+    D["c"] = RK2_E(False, RK2_T("zero", 0.0, 0.0))
+    con = RK.estimate(RK.statements_at(D, list("abcd")))
+    assert con["status"] == "contradicted" and con["mu"] is None and con["log_weight"] is None
+    assert con["contradicted_by"] == ["c"]
+
+
+def test_recheck_leave_one_out_and_the_in_sample_count_at_a_draw():
+    """Predictions, Part B item 3; D223 (7)."""
+    D = {"a": RK2_E(True, RK2_T("bracket", 4000.0, 4040.0), RK2_N("bracket", 5000.0, 5100.0)),
+         "b": RK2_E(True, RK2_T("bracket", 4000.0, 4040.0), RK2_N("bracket", 6000.0, 6100.0)),
+         "c": RK2_E(False, RK2_T("bracket", 5450.0, 5550.0)),
+         "d": RK2_E(True, RK2_T("bracket", 6450.0, 6550.0), RK2_N("bracket", 7000.0, 7150.0)),
+         "e": RK2_E(False, RK2_T("bracket", 7950.0, 8050.0))}
+    ts = list("abcde")
+    L = RK.loo_at(D, ts)
+    for k, t in enumerate(ts):
+        S = [s for j, s in enumerate(RK.statements_at(D, ts)["S"]) if j != k]
+        F = RK.fit(S)
+        ex = 0.5 * (D[t]["threshold"]["lo_J"] + D[t]["threshold"]["hi_J"])
+        assert _rk2_close(L[t], RK.p_exceed(F["mu"], F["sigma"], ex)), t
+    assert 0.0 < L["e"] < L["c"] < 1.0                   # a higher threshold is exceeded less often
+    F = RK.estimate(RK.statements_at(D, ts))
+    exp, n = RK.in_sample_at(D, ts, F)
+    assert n == 5 and _rk2_close(exp, sum(RK.p_exceed(F["mu"], F["sigma"], x) for x in (4020.0, 4020.0, 5500.0, 6500.0,
+                                                                                  8000.0)))
+    # the left-out test's own search failed: no probability for it; it is left out of the others' fits
+    D2 = dict(D)
+    D2["e"] = RK2_E(False, RK2_T("failed"))
+    L2 = RK.loo_at(D2, ts)
+    assert L2["e"] is None and L2["a"] is not None
+    assert RK.in_sample_at(D2, ts, RK.estimate(RK.statements_at(D2, ts)))[1] == 4
+    # another test contradicted: no probability, but the contradicted test has its own, 1 at a threshold of zero
+    D3 = dict(D)
+    D3["c"] = RK2_E(False, RK2_T("zero", 0.0, 0.0))
+    L3 = RK.loo_at(D3, ts)
+    assert L3["a"] is None and L3["e"] is None and L3["c"] == 1.0
+    assert RK.in_sample_at(D3, ts, RK.estimate(RK.statements_at(D3, ts))) is None
+    # a threshold above every energy: probability 0
+    D4 = dict(D)
+    D4["e"] = RK2_E(False, RK2_T("above", late=759375.0))
+    assert RK.loo_at(D4, ts)["e"] == 0.0
+
+
+def _rk2_est(med, sg, mlo, mhi, slo, shi, npm, status="fit"):
+    return {"status": status, "mu": math.log(med), "sigma": sg, "median_J": med,
+            "interval_mu": {"lo": math.log(mlo), "hi": math.log(mhi)}, "interval_sigma": {"lo": slo, "hi": shi},
+            "np_median_J": npm, "left_out": [], "contradicted_by": []}
+
+
+def test_recheck_part_b_item_1_by_hand():
+    """Predictions, Part B item 1; D223 (5)."""
+    Es = [_rk2_est(5000.0, 0.20, 4000.0, 6000.0, 0.10, 0.40, 5100.0),
+          _rk2_est(6000.0, 0.30, 5000.0, 7500.0, 0.20, 0.55, 6200.0),
+          _rk2_est(7000.0, 0.25, 6000.0, 8000.0, 0.15, 0.45, 6900.0),
+          {"status": "contradicted", "left_out": [], "contradicted_by": ["x"]},
+          {"status": "no_information", "left_out": ["y"], "contradicted_by": []}]
+    o = RK.item1_b(Es)
+    assert o["draws"] == 5 and o["with_an_estimate"] == 3
+    assert o["contradicted"] == [3] and o["without_a_maximum"] == [4]
+    assert o["median_J"] == 6000.0 and o["sigma"] == 0.25 and _rk2_close(o["median_share"], 6000.0 / 76741.25)
+    assert [round(x, 9) for x in o["tests_interval"]["median_J"]] == [5000.0, 7500.0]
+    assert o["tests_interval"]["sigma"] == [0.15, 0.45]
+    assert [round(x, 9) for x in o["inputs_interval"]["median_J"]] == [5050.0, 6950.0]
+    assert [round(x, 12) for x in o["inputs_interval"]["sigma"]] == [0.2025, 0.2975]
+    assert _rk2_close(o["ratio_of_ends"]["tests"], 1.5) and _rk2_close(o["ratio_of_ends"]["inputs"], 6950.0 / 5050.0)
+    assert _rk2_close(o["width_of_sigma"]["tests"], 0.30) and _rk2_close(o["width_of_sigma"]["inputs"], 0.095)
+    assert o["np_median_J"] == 6200.0 and _rk2_close(o["np_median_over_M"], 6200.0 / 6000.0)
+    # with an even number of estimates the tests' interval's ends are the medians of the ends in joules
+    two = RK.item1_b(Es[:2])
+    assert [round(x, 9) for x in two["tests_interval"]["median_J"]] == [4500.0, 6750.0]
+    none = RK.item1_b([{"status": "contradicted", "left_out": [], "contradicted_by": ["x"]}])
+    assert none["median_J"] is None and none["with_an_estimate"] == 0
+
+
+def test_recheck_scores_and_the_comparator_by_hand():
+    """Predictions, Part B item 3: (k + 0.5) / (n + 1) from the other fifteen; the mean log score and the Brier
+    score, not clipped."""
+    y = [True] * 9 + [False] * 7
+    cp = RK.comparator(y)
+    assert cp[0] == 8.5 / 16 and cp[15] == 9.5 / 16
+    s = RK.scores(cp, y)
+    assert _rk2_close(s["log"], (9 * math.log(8.5 / 16) + 7 * math.log(6.5 / 16)) / 16)
+    assert round(s["log"], 4) == -0.7499 and round(s["brier"], 4) == 0.2778
+    assert _rk2_close(s["brier"], (9 * (7.5 / 16) ** 2 + 7 * (9.5 / 16) ** 2) / 16)
+    s2 = RK.scores([0.8, 0.3, 1.0], [True, False, False])
+    assert s2["log"] == -RK2_INF and _rk2_close(s2["brier"], (0.04 + 0.09 + 1.0) / 3)
+    s3 = RK.scores([0.8, 0.3, 0.0], [True, False, False])
+    assert _rk2_close(s3["log"], (math.log(0.8) + math.log(0.7) + 0.0) / 3)
+
+
+def test_recheck_weights_effective_number_and_moves_by_hand():
+    """Predictions, Part B item 4; D223 (8)."""
+    lw = [0.0, math.log(2.0), None, 0.0]                 # the third draw is contradicted: weight zero
+    enter = [0, 1, 2, 4]                                 # the fourth completed draw has a test left out
+    x = [1.0, 2.0, 5.0, 6.0, 3.0]
+    o = RK.weighted(lw, enter, 5, {"x": x}, {"t": [0.0, 1.0, 0.0, 0.0, 0.0]})
+    assert _rk2_close(o["ess"], 16.0 / 6.0) and _rk2_close(o["ess_fraction"], 16.0 / 6.0 / 5.0)
+    mean = sum(x) / 5.0
+    sd = math.sqrt(sum((v - mean) ** 2 for v in x) / 4.0)
+    assert _rk2_close(o["moves"]["x"], ((1.0 + 2 * 2.0 + 3.0) / 4.0 - mean) / sd)
+    sdt = math.sqrt((0.8 ** 2 + 4 * 0.2 ** 2) / 4.0)
+    assert _rk2_close(o["contact_moves"]["t"], (0.5 - 0.2) / sdt)
+    assert o["largest_contact_move"] == {"test": "t", "move": o["contact_moves"]["t"]}
+    # the largest contact move is the largest in absolute value
+    # t moves by 0.3 / sqrt(0.2) = 0.6708; u, at -1 on the three weighted draws and 1 on the other two, has the
+    # weighted mean -1, the mean -0.2 and the variance (3 x 0.64 + 2 x 1.44) / 4 = 1.2: a move of -0.7303
+    o2 = RK.weighted(lw, enter, 5, {}, {"t": [0.0, 1.0, 0.0, 0.0, 0.0], "u": [-1.0, -1.0, 1.0, 1.0, -1.0]})
+    assert _rk2_close(o2["contact_moves"]["t"], 0.3 / math.sqrt(0.2))
+    assert _rk2_close(o2["contact_moves"]["u"], -0.8 / math.sqrt(1.2))
+    assert o2["largest_contact_move"] == {"test": "u", "move": o2["contact_moves"]["u"]}
+    # an input with a gap is moved over the draws that have its value
+    o3 = RK.weighted(lw, enter, 5, {"x": [1.0, 2.0, 5.0, None, 3.0]}, {})
+    m3 = (1.0 + 2.0 + 5.0 + 3.0) / 4.0
+    sd3 = math.sqrt(sum((v - m3) ** 2 for v in (1.0, 2.0, 5.0, 3.0)) / 3.0)
+    assert _rk2_close(o3["moves"]["x"], ((1.0 + 2 * 2.0 + 3.0) / 4.0 - m3) / sd3)
+
+
+def test_recheck_least_squares_recovers_exact_slopes_and_the_contact_shift():
+    """Predictions, Part B item 5 (h); D223 (9): ordinary least squares with an intercept; the shift 0.6256."""
+    assert round(RK.CONTACT_SHIFT, 4) == 0.6256
+    X = [[0.0, 1.0], [1.0, 0.0], [2.0, 2.0], [3.0, 1.0], [1.0, 4.0], [5.0, 2.0]]
+    mu = [8.0 + 0.5 * a - 0.2 * b for a, b in X]
+    o = RK.sensitivity_h(mu, X)
+    assert _rk2_close(o["slopes"][0], 0.5, 1e-9) and _rk2_close(o["slopes"][1], -0.2, 1e-9)
+    assert _rk2_close(o["move"], math.exp(RK.CONTACT_SHIFT * 0.3) - 1.0, 1e-9)
+    assert RK.sensitivity_h(mu[:3], X[:3])["move"] is None        # three draws, three coefficients: not computed
+    assert RK.sensitivity_h(mu[:4], X[:4])["move"] is not None
+    # noise: the residuals are orthogonal to each regressor and sum to zero
+    mu2 = [m + e for m, e in zip(mu, (0.01, -0.02, 0.015, 0.0, -0.01, 0.005))]
+    o2 = RK.sensitivity_h(mu2, X)
+    res = [m - o2["intercept"] - o2["slopes"][0] * a - o2["slopes"][1] * b for m, (a, b) in zip(mu2, X)]
+    assert abs(sum(res)) < 1e-10 and abs(sum(r * a for r, (a, b) in zip(res, X))) < 1e-10
+    assert abs(sum(r * b for r, (a, b) in zip(res, X))) < 1e-10
+
+
+def test_recheck_spearman_with_ties_and_infinite_values():
+    """D225 (6), (9): ties share their mean rank; a zero ranks lowest and an above highest."""
+    assert _rk2_close(RK.spearman([1.0, 2.0, 2.0, 4.0], [10.0, 30.0, 20.0, 40.0]), 4.5 / math.sqrt(22.5))
+    assert _rk2_close(RK.spearman([0.0, 5.0, RK2_INF, 7.0], [1.0, 2.0, 4.0, 3.0]), 1.0)
+    assert _rk2_close(RK.spearman([1.0, 2.0, 3.0], [3.0, 2.0, 1.0]), -1.0)
+    assert RK.spearman([1.0, 2.0], [1.0, 2.0]) is None and RK.spearman([1.0, 1.0, 1.0], [1.0, 2.0, 3.0]) is None
+
+
+# --- V4's independent read, its tests 3 of 7 (written before the code they test, in scratch; moved here unchanged but for names)
+
+RK3_INF = math.inf
+RK3_REPO_RES = RES_DIR
+RK3_PROP = ("M50_PT_Exp4", "M50_PP_Exp1", "M50_PP_Exp2", "M50_PP_Exp4", "M50_ST_Exp3", "M50_ST_Exp4", "M50_SP_Exp1",
+        "M50_SP_Exp2", "M50_SP_Exp3")
+
+
+def RK3_T(status, lo=None, hi=None, late=None):
+    return {"status": status, "lo_J": lo, "hi_J": hi, "late_J": late}
+
+
+def RK3_N(status, lo=None, hi=None, at=False):
+    return {"status": status, "lo_J": lo, "hi_J": hi, "at_threshold": at}
+
+
+def RK3_E(prop, thr, need=None):
+    return {"propagated": prop, "threshold": thr, "need": need}
+
+
+def _rk3_close(a, b, tol=1e-12):
+    return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
+
+
+def _rk3_raises(kind, f, *a, **k):
+    try:
+        f(*a, **k)
+    except kind:
+        return True
+    return False
+
+
+def _rk3_draw(k=1.0, at=(), step=450.0):
+    """Sixteen made-up searches: thresholds 4000 J and up in the tests' order, each 1 % wide; a propagated test's need
+    a fifth above its threshold, or the threshold itself for the tests named in `at`."""
+    Pi = {}
+    for j, t in enumerate(RK.TESTS16):
+        lo = k * (4000.0 + step * j)
+        thr = RK3_T("bracket", lo, lo * 1.01, lo)
+        if t in RK3_PROP:
+            nlo = lo if t in at else 1.2 * lo
+            Pi[t] = RK3_E(True, thr, RK3_N("bracket", nlo, nlo * 1.01, t in at))
+        else:
+            Pi[t] = RK3_E(False, thr)
+    return Pi
+
+
+def test_recheck_connection_and_scales_by_hand():
+    """Predictions, item 5 (e), (f), (g); D223 (9)."""
+    assert RK.connection_of("M50_PT_Exp1") == "parallel" and RK.connection_of("M50_PP_Exp3") == "parallel"
+    assert RK.connection_of("M50_ST_Exp2") == "series" and RK.connection_of("M50_SP_Exp4") == "series"
+    assert _rk3_raises(ValueError, RK.connection_of, "M50_XT_Exp1")
+    tests = ["M50_PT_Exp1", "M50_PP_Exp1", "M50_PP_Exp2", "M50_ST_Exp1", "M50_SP_Exp1", "M50_SP_Exp2"]
+    ejected = dict(zip(tests, (100.0, 200.0, 400.0, 800.0, 1600.0, 3200.0)))        # median (400 + 800) / 2 = 600
+    ratios = dict(zip(tests, (0.9, 1.6, None, None, 1.1, None)))
+    sc = RK.scales_of(ejected, ratios, tests)
+    assert sc["ejected_median_J"] == 600.0
+    assert all(_rk3_close(sc["e"][t], 600.0 / ejected[t]) for t in tests)
+    assert [sc["f"][t] for t in tests] == [0.9, 1.6, 1.0, 1.0, 1.1, 1.0]
+    want = [0.9, 1.6, math.sqrt(0.9 * 1.6), 1.1, 1.1, 1.1]                           # the connection's geometric mean
+    assert all(_rk3_close(sc["f_connection"][t], w) for t, w in zip(tests, want))
+    # a connection none of whose tests has a ratio has no mean to give: an error, not a silent 1
+    assert _rk3_raises(ValueError, RK.scales_of, ejected, dict(zip(tests, (0.9, None, None, None, None, None))), tests)
+
+
+def test_recheck_sensitivities_at_a_draw_use_the_registered_statements():
+    """Item 5 (a) to (g) at one joint draw: each is the fit of the statements under its own change."""
+    tests = list(RK.TESTS16)
+    Pi = _rk3_draw(at=("M50_ST_Exp4",))
+    ejected = {t: 100000.0 + 5000.0 * j for j, t in enumerate(tests)}
+    ratios = {t: (1.0 + 0.01 * j if j % 2 else None) for j, t in enumerate(tests)}
+    sc = RK.scales_of(ejected, ratios, tests)
+    s = RK.sensitivities_at(Pi, tests, sc)
+    assert sorted(s) == ["a", "b", "c", "d", "e", "f", "f_connection", "g_parallel", "g_series"]
+    for name in "abcd":
+        want = RK.estimate(RK.statements_at(Pi, tests, change=name), full=False)
+        assert s[name]["status"] == want["status"] and s[name]["mu"] == want["mu"], name
+    assert len({s[n]["mu"] for n in "abcd"}) == 4                    # the four changes are four different fits
+    for name in ("e", "f", "f_connection"):
+        want = RK.estimate(RK.statements_at(Pi, tests, scale=sc[name]), full=False)
+        assert s[name]["mu"] == want["mu"] and s[name]["sigma"] == want["sigma"], name
+    par = [t for t in tests if t[4] == "P"]
+    ser = [t for t in tests if t[4] == "S"]
+    assert len(par) == 8 and len(ser) == 8
+    assert s["g_parallel"]["mu"] == RK.estimate(RK.statements_at(Pi, par), full=False)["mu"]
+    assert s["g_series"]["mu"] == RK.estimate(RK.statements_at(Pi, ser), full=False)["mu"]
+    assert s["g_parallel"]["mu"] != s["g_series"]["mu"]
+    # energies all multiplied by one factor: the median moves by that factor and the spread stays
+    base = RK.estimate(RK.statements_at(Pi, tests), full=False)
+    two = RK.sensitivities_at(Pi, tests, {"e": {t: 2.0 for t in tests}, "f": {}, "f_connection": {}})
+    assert _rk3_close(two["e"]["mu"], base["mu"] + math.log(2.0), 1e-7) and _rk3_close(two["e"]["sigma"], base["sigma"], 1e-6)
+    assert _rk3_close(two["f"]["mu"], base["mu"], 1e-12)
+
+
+def _rk3_est(median=None, sigma=None, status="fit"):
+    return {"status": status, "median_J": median, "sigma": sigma, "mu": None if median is None else math.log(median)}
+
+
+def test_recheck_item_5_over_the_draws_by_hand():
+    """Item 5: each sensitivity's median over the draws at which its own fit has an estimate; the move M_s / M - 1."""
+    names = ("a", "b", "c", "d", "e", "f", "f_connection", "g_parallel", "g_series")
+    rows = [(900.0, 0.1), (1100.0, 0.3), (1300.0, 0.2)]
+    sens = [{n: _rk3_est(m, s) for n in names} for m, s in rows] + [{n: _rk3_est(status="contradicted") for n in names}]
+    for k, sg in enumerate((0.10, 0.15, 0.20)):
+        sens[k]["c"] = _rk3_est(1000.0 + 50.0 * k, sg)                                   # median 1050, spread 0.15
+        sens[k]["e"] = _rk3_est(1400.0, 0.5)
+    sens[0]["g_parallel"], sens[1]["g_parallel"] = _rk3_est(1200.0, 0.2), _rk3_est(1400.0, 0.4)
+    sens[2]["g_parallel"] = _rk3_est(status="one_sided_data")
+    sens[0]["g_series"] = _rk3_est(1000.0, 0.3)
+    sens[1]["g_series"] = sens[2]["g_series"] = _rk3_est(status="no_information")
+    for k in range(3):
+        sens[k]["d"] = _rk3_est(status="one_sided_data")
+    sens[2]["b"] = _rk3_est(1300.0, 0.0, status="zero_sigma")          # an estimate without spread counts
+    o = RK.item5_b(sens, 1000.0, 0.2, 140000.0)
+    assert o["b"]["draws"] == 3 and o["b"]["median_J"] == 1100.0 and _rk3_close(o["b"]["sigma"], 0.1)
+    assert o["a"]["draws"] == 3 and o["a"]["median_J"] == 1100.0 and _rk3_close(o["a"]["move"], 0.1)
+    assert _rk3_close(o["a"]["sigma"], 0.2)
+    assert o["c"]["median_J"] == 1050.0 and _rk3_close(o["c"]["move"], 0.05) and _rk3_close(o["c"]["fall_of_sigma"], 0.25)
+    assert _rk3_close(o["e"]["move"], 0.4) and _rk3_close(o["e"]["median_share"], 0.01) and _rk3_close(o["e"]["sigma_over_S"], 2.5)
+    assert o["d"] == {"draws": 0, "median_J": None, "sigma": None, "move": None}
+    g = o["g"]
+    assert g["draws"] == [2, 1] and g["parallel_J"] == 1300.0 and g["series_J"] == 1000.0
+    assert _rk3_close(g["parallel_over_series"], 1.3)
+    # with no spread at the centre the fall and the ratio of spreads are not said
+    z = RK.item5_b(sens, 1000.0, 0.0, 140000.0)
+    assert z["c"]["fall_of_sigma"] is None and z["e"]["sigma_over_S"] is None and _rk3_close(z["c"]["move"], 0.05)
+
+
+def _rk3_arch(prop, pulse_of=None, k=None):
+    a = {"propagated": prop, "xs_240": None}
+    if k is not None:
+        a["xs_240"] = {"need": {"by_step16s_rule_from_the_archives_runs": {"lo_J": k * pulse_of[0],
+                                                                           "hi_J": k * pulse_of[1]}}}
+    return a
+
+
+def test_recheck_sensitivity_i_takes_the_needs_alone():
+    """Item 5 (i): the propagated tests with a need over 240 s in the archive and a need's bracket in the nominal
+    search; their needs under the pulse fitted alone, and under 240 s fitted alone."""
+    nominal = {"A": RK3_E(True, RK3_T("bracket", 900.0, 909.0, 900.0), RK3_N("bracket", 1000.0, 1010.0)),
+               "B": RK3_E(True, RK3_T("bracket", 1900.0, 1919.0, 1900.0), RK3_N("bracket", 2000.0, 2020.0)),
+               "C": RK3_E(True, RK3_T("bracket", 2900.0, 2929.0, 2900.0), RK3_N("bracket", 3000.0, 3030.0)),
+               "D": RK3_E(True, RK3_T("bracket", 3900.0, 3939.0, 3900.0), RK3_N("above", 900000.0)),
+               "F": RK3_E(False, RK3_T("bracket", 4900.0, 4949.0, 4900.0))}
+    archive = {"A": _rk3_arch(True, (1000.0, 1010.0), 2.0), "B": _rk3_arch(True, (2000.0, 2020.0), 2.0),
+               "C": _rk3_arch(True), "D": _rk3_arch(True, (4000.0, 4040.0), 2.0), "F": _rk3_arch(False)}
+    o = RK.sensitivity_i(archive, nominal, ["A", "B", "C", "D", "F"])
+    assert o["tests"] == ["A", "B"]
+    want = RK.fit([(1000.0, 1010.0), (2000.0, 2020.0)])
+    assert o["pulse"]["mu"] == want["mu"] and o["pulse"]["sigma"] == want["sigma"]
+    assert _rk3_close(o["median_higher_by"], 1.0, 1e-6) and _rk3_close(o["spread_ratio"], 1.0, 1e-5)
+    # the brackets over 240 s are the archive's, not the pulse's: widen B's alone and the spread grows
+    archive["B"] = _rk3_arch(True, (2000.0, 2020.0), 4.0)
+    o2 = RK.sensitivity_i(archive, nominal, ["A", "B", "C", "D", "F"])
+    assert o2["spread_ratio"] > 1.5 and o2["median_higher_by"] > 1.0
+    assert o2["over_240_s"]["mu"] == RK.fit([(2000.0, 2020.0), (8000.0, 8080.0)])["mu"]
+
+
+def test_recheck_curves_of_item_2_by_hand():
+    """Item 2; D223 (6)."""
+    assert len(RK.ENERGIES_J) == 77 and RK.ENERGIES_J[0] == 1000.0 and RK.ENERGIES_J[-1] == 20000.0
+    assert RK.ENERGIES_J[1] == 1250.0
+    c = RK.curve_at(0.0, 1.0, [1.0, math.e, 0.0, RK3_INF])
+    assert _rk3_close(c[0], 0.5) and _rk3_close(c[1], 1.0 - 0.8413447460685429, 1e-12) and c[2] == 1.0 and c[3] == 0.0
+    # the cells' values: the upper end of a cell that starts at zero, the middle in the logarithm, the lower end of
+    # a cell with no upper end: 100, 200 and 400 J with masses 0.2, 0.5 and 0.3
+    cells, mass = [(0.0, 100.0), (100.0, 400.0), (400.0, RK3_INF)], [0.2, 0.5, 0.3]
+    got = RK.np_curve_at(cells, mass, [50.0, 100.0, 150.0, 200.0, 201.0, 400.0, 401.0])
+    assert all(_rk3_close(a, b) for a, b in zip(got, [1.0, 1.0, 0.8, 0.8, 0.3, 0.3, 0.0])), got
+    # a band: the 2.5 and 97.5 percentiles, energy by energy
+    lo, hi = RK.band_of([[0.5, 0.1], [0.8, 0.2], [0.2, 0.6]])
+    assert _rk3_close(lo[0], 0.2 + 0.05 * 0.3) and _rk3_close(hi[0], 0.5 + 0.95 * 0.3)
+    assert _rk3_close(lo[1], 0.1 + 0.05 * 0.1) and _rk3_close(hi[1], 0.2 + 0.95 * 0.4)
+
+
+def test_recheck_combined_interval_of_one_draw_is_its_profile_interval():
+    """Item 1's one rule: the 2.5 % and 97.5 % points of the mean of the draws' confidence curves. With one draw the
+    points are where twice the profile's fall is 1.96 squared, which is the draw's own 95 % interval."""
+    tests = list(RK.TESTS16)
+    st1, st2 = RK.statements_at(_rk3_draw(), tests), RK.statements_at(_rk3_draw(1.5), tests)
+    e1, e2 = RK.estimate(st1), RK.estimate(st2)
+    assert e1["interval_mu"]["one_sided"] is None and e1["interval_sigma"]["one_sided"] is None
+    one = RK.combined_b([(st1["S"], e1)])
+    assert one["draws"] == 1
+    assert _rk3_close(one["mu"][0], e1["interval_mu"]["lo"], 1e-7) and _rk3_close(one["mu"][1], e1["interval_mu"]["hi"], 1e-7)
+    assert _rk3_close(one["sigma"][0], e1["interval_sigma"]["lo"], 1e-6)
+    assert _rk3_close(one["sigma"][1], e1["interval_sigma"]["hi"], 1e-6)
+    assert _rk3_close(one["median_J"][0], math.exp(one["mu"][0])) and _rk3_close(one["median_J"][1], math.exp(one["mu"][1]))
+    two = RK.combined_b([(st1["S"], e1), (st2["S"], e2)])
+    assert two["draws"] == 2
+    assert e1["interval_mu"]["lo"] < two["mu"][0] < e2["interval_mu"]["lo"]
+    assert e1["interval_mu"]["hi"] < two["mu"][1] < e2["interval_mu"]["hi"]
+    assert RK.combined_b([]) is None
+
+
+def test_recheck_a_replicate_is_the_quantiles_of_the_draws_curves():
+    """Item 2's replicates (D223 (6)): sigma_b the u-th quantile of the draw's curve of sigma, mu_b the v-th quantile
+    of its curve of mu at that sigma; a draw without spread holds half of its curve of sigma at zero."""
+    tests = list(RK.TESTS16)
+    st = RK.statements_at(_rk3_draw(), tests)
+    e = RK.estimate(st)
+    mu, sg = RK.replicate_at(st["S"], e, 0.5, 0.5)
+    assert _rk3_close(sg, e["sigma"], 1e-6) and _rk3_close(mu, e["mu"], 1e-6)
+    mu, sg = RK.replicate_at(st["S"], e, 0.975, 0.5)
+    assert _rk3_close(sg, e["interval_sigma"]["hi"], 1e-6)
+    mu, sg = RK.replicate_at(st["S"], e, 0.5, 0.975)
+    top = RK.loglik(st["S"], e["mu"], e["sigma"])
+    assert mu > e["mu"] and _rk3_close(2.0 * (top - RK.loglik(st["S"], mu, sg)), 1.959963984540054 ** 2, 1e-5)
+    flat = [(1000.0, 1010.0)] * 3
+    z = RK.estimate({"tests": ["a", "b", "c"], "S": flat, "kind": ["interval"] * 3, "nothing": [], "left_out": [],
+                     "impossible": []})
+    assert z["status"] == "zero_sigma"
+    mu, sg = RK.replicate_at(flat, z, 0.3, 0.5)
+    assert sg == 0.0 and math.log(1000.0) <= mu <= math.log(1010.0)
+    assert RK.replicate_at(flat, z, 0.5, 0.5)[1] == 0.0 and RK.replicate_at(flat, z, 0.6, 0.5)[1] > 0.0
+
+
+def test_recheck_part_b_puts_the_draws_together():
+    """The parts over the joint draws: only the first n draws enter; a contradicted draw has no estimate, no part in
+    the medians or the mixture, the weight zero, and is named; the leave-one-out probability of a test is its mean
+    over the draws that give one; the in-sample count is the mean over the draws with an estimate."""
+    tests = list(RK.TESTS16)
+    draws = [_rk3_draw(), _rk3_draw(1.1, at=("M50_ST_Exp4",)), _rk3_draw(0.9), _rk3_draw(3.0)]
+    draws[2]["M50_PT_Exp1"] = RK3_E(False, RK3_T("zero", 0.0, 0.0, None))              # contradicts: no propagation at 0 J
+    P = {(i, t): draws[i][t] for i in range(4) for t in tests}
+    ejected = {t: 100000.0 + 5000.0 * j for j, t in enumerate(tests)}
+    ratios = {t: (1.0 + 0.01 * j if j % 2 else None) for j, t in enumerate(tests)}
+    inputs = {"k_r": [1.0, 2.0, 4.0], "T_ign_C": [150.0, None, 170.0]}
+    lnh = {t: [0.1 * j, 0.2, 0.3 + 0.01 * j] for j, t in enumerate(tests)}
+    B = RK.part_b(P, tests, 3, ejected, ratios, inputs, lnh)
+    assert B["n"] == 3 and len(B["draws"]) == 3
+    est = [RK.estimate(RK.statements_at(draws[i], tests)) for i in range(3)]
+    assert [d["est"]["status"] for d in B["draws"]] == ["fit", "fit", "contradicted"]
+    assert B["draws"][2]["est"]["contradicted_by"] == ["M50_PT_Exp1"]
+    i1 = RK.item1_b(est)
+    assert B["item1"]["median_J"] == i1["median_J"] and B["item1"]["contradicted"] == [2]
+    assert _rk3_close(B["item1"]["median_J"], 0.5 * (est[0]["median_J"] + est[1]["median_J"]))
+    c = RK.combined_b([(RK.statements_at(draws[i], tests)["S"], est[i]) for i in range(2)])
+    assert B["combined"]["mu"] == c["mu"] and B["combined"]["draws"] == 2
+    # leave-one-out: PT_Exp1 has a probability at all three draws (its own zero threshold contradicts no other
+    # test: p = 1 there); every other test only at the first two, the third having PT_Exp1 contradicted
+    l0, l1, l2 = (RK.loo_at(draws[i], tests) for i in range(3))
+    assert l2["M50_PT_Exp1"] == 1.0 and l2["M50_PT_Exp2"] is None
+    i3 = B["item3"]
+    k = tests.index("M50_PT_Exp1")
+    assert i3["draws_used"][k] == 3 and _rk3_close(i3["p"][k], (l0["M50_PT_Exp1"] + l1["M50_PT_Exp1"] + 1.0) / 3.0)
+    k = tests.index("M50_SP_Exp2")
+    assert i3["draws_used"][k] == 2 and _rk3_close(i3["p"][k], 0.5 * (l0["M50_SP_Exp2"] + l1["M50_SP_Exp2"]))
+    y = [t in RK3_PROP for t in tests]
+    assert i3["outcomes"] == y and i3["observed"] == 9
+    assert _rk3_close(i3["loo"]["log"], RK.scores(i3["p"], y)["log"])
+    assert _rk3_close(i3["comparator"]["log"], -0.7498880528786827) and _rk3_close(i3["comparator"]["brier"], 0.27783203125)
+    assert _rk3_close(i3["difference_log"], i3["loo"]["log"] - i3["comparator"]["log"])
+    ins = [RK.in_sample_at(draws[i], tests, est[i]) for i in range(2)]
+    assert _rk3_close(i3["in_sample_expected"], 0.5 * (ins[0][0] + ins[1][0])) and i3["in_sample_draws"] == 2
+    # item 4: all three draws enter, the contradicted one with the weight zero
+    w = RK.weighted([est[0]["log_weight"], est[1]["log_weight"], None], [0, 1, 2], 3, inputs, lnh)
+    assert B["item4"]["entered"] == 3 and B["item4"]["contradicted"] == 1
+    assert B["item4"]["ess_fraction"] == w["ess_fraction"] and B["item4"]["moves"] == w["moves"]
+    raw = RK.weighted([est[0]["loglik"], est[1]["loglik"], None], [0, 1, 2], 3, inputs, lnh)
+    assert B["item4"]["raw"]["ess_fraction"] == raw["ess_fraction"] != w["ess_fraction"]
+    # item 5 and (h)
+    sc = RK.scales_of(ejected, ratios, tests)
+    s5 = RK.item5_b([RK.sensitivities_at(draws[i], tests, sc) for i in range(3)], i1["median_J"], i1["sigma"],
+                    sc["ejected_median_J"])
+    assert B["item5"]["a"] == s5["a"] and B["item5"]["e"] == s5["e"] and B["item5"]["g"] == s5["g"]
+    assert B["item5"]["h"]["draws"] == 2 and B["item5"]["h"]["move"] is None       # two draws, seventeen coefficients
+    # item 2: the curve at the central values, and the inputs' band over the two draws' own curves
+    i2 = B["item2"]
+    assert i2["curve"] == RK.curve_at(math.log(i1["median_J"]), i1["sigma"], RK.ENERGIES_J)
+    both = [RK.curve_at(est[i]["mu"], est[i]["sigma"], RK.ENERGIES_J) for i in range(2)]
+    assert i2["inputs_band"] == list(RK.band_of(both))
+    # the contradicted draw first: the draws with an estimate are still the other two, whatever their places
+    order = [draws[2], draws[0], draws[1]]
+    B3 = RK.part_b({(i, t): order[i][t] for i in range(3) for t in tests}, tests, 3, ejected, ratios, inputs, lnh)
+    assert B3["item1"]["contradicted"] == [0] and B3["combined"]["draws"] == 2
+    assert _rk3_close(B3["combined"]["mu"][1], B["combined"]["mu"][1]) and B3["item5"]["h"]["draws"] == 2
+    # a test left out by a failed search: the draw keeps its other tests, and is left out of the weights
+    draws[1]["M50_PP_Exp3"] = RK3_E(False, RK3_T("failed"))
+    P = {(i, t): draws[i][t] for i in range(4) for t in tests}
+    B2 = RK.part_b(P, tests, 3, ejected, ratios, inputs, lnh)
+    assert B2["draws"][1]["est"]["left_out"] == ["M50_PP_Exp3"] and B2["draws"][1]["est"]["status"] == "fit"
+    assert B2["item4"]["entered"] == 2 and B2["item4"]["left_out"] == [1]
+    assert B2["item3"]["in_sample_draws"] == 1 and B2["item3"]["in_sample_left_out"] == [1]
+    assert B2["item3"]["draws_used"][tests.index("M50_PP_Exp3")] == 1
+
+
+def test_recheck_the_nominal_draw_gives_the_numbers_pushed_on_12_december():
+    """The nominal draw's sixteen recorded searches, replayed and fitted by this code, against the file the analysis
+    wrote and pushed (D224): the same statements, and the same numbers to a different route's tolerance."""
+    nom, faults = RK.nominal_of(RK3_REPO_RES)
+    assert faults == [] and sorted(nom) == sorted(RK.TESTS16)
+    ref = json.load(open(os.path.join(RK3_REPO_RES, "stage18_partb_nominal.json")))["nominal"]
+    tests = list(RK.TESTS16)
+    archive = RK.archive_of(RK3_REPO_RES)
+    r = RK.item2_a(archive, nom, tests)
+    for t in tests:
+        want = ref["ratios"]["tests"][t]
+        assert r["tests"][t]["of"] == want["of"], t
+        assert want["ratio"] is None or _rk3_close(r["tests"][t]["ratio"], want["ratio"], 1e-12), t
+    sc = RK.scales_of({t: archive[t]["E_e_J"] for t in tests}, {t: r["tests"][t]["ratio"] for t in tests}, tests)
+    assert _rk3_close(sc["ejected_median_J"], 140284.39482169863, 1e-13)
+    st = RK.statements_at(nom, tests)
+    assert all(_rk3_close(a, b, 1e-12) for (a, _), b in zip(st["S"], ref["draw"]["statements"]["lo"]))
+    assert all(a == b or _rk3_close(a, b, 1e-12) for (_, a), b in
+               zip(st["S"], [RK3_INF if h is None else h for h in ref["draw"]["statements"]["hi"]]))
+    e = RK.estimate(st)
+    f = ref["draw"]["fit"]
+    assert _rk3_close(e["mu"], f["mu"], 1e-6) and _rk3_close(e["sigma"], f["sigma"], 1e-5) and _rk3_close(e["loglik"], f["loglik"], 1e-8)
+    assert _rk3_close(e["log_weight"], f["log_weight"], 1e-8)
+    assert _rk3_close(e["interval_mu"]["lo"], f["interval_mu"]["lo"], 1e-8)
+    assert _rk3_close(e["interval_sigma"]["hi"], f["interval_sigma"]["hi"], 1e-8)
+    assert _rk3_close(e["np_median_J"], f["np"]["median_J"], 1e-12)
+    loo = RK.loo_at(nom, tests)
+    for t in tests:
+        assert _rk3_close(loo[t], ref["draw"]["loo"][t]["p"], 1e-5), t
+    y = [nom[t]["propagated"] for t in tests]
+    s = RK.scores([loo[t] for t in tests], y)
+    assert _rk3_close(s["log"], -1.120070531154602, 1e-5) and _rk3_close(s["brier"], 0.28050386627662804, 1e-5)
+    assert _rk3_close(RK.in_sample_at(nom, tests, e)[0], 6.837162716403613, 1e-5)
+    sens = RK.sensitivities_at(nom, tests, sc)
+    for name, want in ref["draw"]["sens"].items():
+        assert _rk3_close(sens[name]["median_J"], want["median_J"], 1e-5), name
+        assert _rk3_close(sens[name]["sigma"], want["sigma"], 1e-4), name
+    i = RK.sensitivity_i(archive, nom, tests)
+    assert i["tests"] == ref["i"]["tests"]
+    assert _rk3_close(i["median_higher_by"], 0.120372299108779, 1e-5) and _rk3_close(i["spread_ratio"], 1.989193773277457, 1e-4)
+    one = RK.combined_b([(st["S"], e)])
+    assert _rk3_close(one["median_J"][0], 4657.786045908011, 1e-6) and _rk3_close(one["median_J"][1], 6533.688638195173, 1e-6)
+
+
+# --- V4's independent read, its tests 4 of 7 (written before the code they test, in scratch; moved here unchanged but for names)
+
+RK4_INF = math.inf
+RK4_REPO_RES = RES_DIR
+RK4_Z80 = 0.8416212335729143            # Phi(Z80) = 0.8
+
+
+def _rk4_close(a, b, tol=1e-12):
+    return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
+
+
+# f = x1 + 2 x2 on four rows. A: x1 = 0 1 0 1, x2 = 0 0 1 1; B: x1 = 1 0 1 0, x2 = 1 1 0 0.
+RK4_FA, RK4_FB = [0.0, 1.0, 2.0, 3.0], [3.0, 2.0, 1.0, 0.0]
+RK4_FAB1, RK4_FAB2 = [1.0, 0.0, 3.0, 2.0], [2.0, 3.0, 0.0, 1.0]     # A with x1 from B; A with x2 from B
+
+
+def test_recheck_stage_17s_estimator_by_hand():
+    """D198 (1), D199 (1): first-order = mean of (f(B) - f0)(f(A_B) - f(A)) over the variance, f0 the mean of every
+    output of the samples; total = mean of (f(A) - f(A_B))^2 over twice the variance; the variance over the outputs
+    of A and B together with the divisor 2n - 1. Here the variance is 10/7 and f0 = 1.5; the products for the first
+    input are 1.5, -0.5, -0.5, 1.5 (mean 0.5) and for the second 3, 1, 1, 3 (mean 2)."""
+    s = RK.shares_of(RK4_FA, RK4_FB, [RK4_FAB1, RK4_FAB2])
+    assert _rk4_close(s["variance"], 10.0 / 7.0) and _rk4_close(s["mean"], 1.5) and s["used"] == 4 and s["left_out"] == 0
+    assert _rk4_close(s["first_order"][0], 0.35) and _rk4_close(s["first_order"][1], 1.4)
+    assert _rk4_close(s["total"][0], 0.35) and _rk4_close(s["total"][1], 1.4)
+    # a row with no number in any one sample is left out of all of them
+    for bad in (None, RK4_INF, float("nan")):
+        s2 = RK.shares_of(RK4_FA + [9.0], RK4_FB + [9.0], [RK4_FAB1 + [bad], RK4_FAB2 + [9.0]])
+        assert s2["used"] == 4 and s2["left_out"] == 1 and _rk4_close(s2["first_order"][1], 1.4)
+        assert _rk4_close(s2["variance"], 10.0 / 7.0)
+    # centred: a constant added to every output moves nothing
+    k = 1.0e6
+    s3 = RK.shares_of([v + k for v in RK4_FA], [v + k for v in RK4_FB], [[v + k for v in RK4_FAB1], [v + k for v in RK4_FAB2]])
+    assert _rk4_close(s3["first_order"][0], 0.35, 1e-9) and _rk4_close(s3["total"][1], 1.4, 1e-9)
+    # where the mixed sample lies away from A and B, f0 is the mean of every output: A = 0 1, B = 1 3, A_B = 2 2 give
+    # f0 = 1.5, the variance 4.75 / 3, the products -1 and 1.5, so 0.25 / (4.75 / 3) = 3/19; the total 15/19
+    s4 = RK.shares_of([0.0, 1.0], [1.0, 3.0], [[2.0, 2.0]])
+    assert _rk4_close(s4["mean"], 1.5) and _rk4_close(s4["first_order"][0], 3.0 / 19.0)
+    assert _rk4_close(s4["total"][0], 15.0 / 19.0)
+
+
+def test_recheck_the_margins_shares_by_hand():
+    """Item 2: the variance of the margin is sigma*^2 + V; D's share sigma*^2 / (sigma*^2 + V); the shares of the
+    groups are the estimator's on ln EX times V / (sigma*^2 + V). With V = 10/7 and sigma* = 1: D 7/17, the first
+    group 0.35 x 10/17, the second 1.4 x 10/17. A row with a threshold of zero or above in any sample is left out."""
+    e = lambda f: [math.exp(v) for v in f]
+    m = RK.margin_c(e(RK4_FA), e(RK4_FB), [e(RK4_FAB1), e(RK4_FAB2)], 1.0)
+    assert _rk4_close(m["variance_of_ln_EX"], 10.0 / 7.0) and _rk4_close(m["share_of_D"], 7.0 / 17.0)
+    assert _rk4_close(m["first_order"][0], 0.35 * 10.0 / 17.0) and _rk4_close(m["first_order"][1], 1.4 * 10.0 / 17.0)
+    assert _rk4_close(m["total"][0], 0.35 * 10.0 / 17.0) and _rk4_close(m["total"][1], 1.4 * 10.0 / 17.0)
+    assert m["rows_used"] == 4 and m["rows_left_out"] == 0
+    for bad in (0.0, RK4_INF, None):
+        m2 = RK.margin_c(e(RK4_FA) + [bad], e(RK4_FB) + [5.0], [e(RK4_FAB1) + [5.0], e(RK4_FAB2) + [5.0]], 1.0)
+        assert m2["rows_used"] == 4 and m2["rows_left_out"] == 1 and _rk4_close(m2["share_of_D"], 7.0 / 17.0)
+    # no spread of D: D owns nothing of the margin
+    assert RK.margin_c(e(RK4_FA), e(RK4_FB), [e(RK4_FAB1), e(RK4_FAB2)], 0.0)["share_of_D"] == 0.0
+
+
+def test_recheck_the_outcomes_shares_by_hand():
+    """Item 3. With D certain at 100 J the outcome is fixed by the thresholds: g = 1 below 100 J and 0 above.
+    gA = 1 0 1 0, gB = 0 1 1 0, g(AB1) = 1 1 0 0, g(AB2) = 0 0 1 0: P = 1/2, the variance 1/4, f0 = 7/16.
+    First group: products 0, 0.5625, -0.5625, 0, so 0; total (0 + 1 + 1 + 0) / 4 / (2 x 1/4) = 1.
+    Second group: products 0.4375, 0, 0, 0 (mean 0.109375), so 0.4375; total (1 + 0 + 0 + 0) / 4 / (1/2) = 1/2.
+    D, being certain, owns nothing."""
+    A, B = [50.0, 150.0, 50.0, 150.0], [150.0, 50.0, 50.0, 150.0]
+    AB1, AB2 = [50.0, 50.0, 150.0, 150.0], [150.0, 150.0, 50.0, 150.0]
+    o = RK.outcome_c(A, B, [AB1, AB2], math.log(100.0), 0.0)
+    assert o["P"] == 0.5 and o["rows_used"] == 4 and o["rows_left_out"] == 0
+    assert _rk4_close(o["first_order"][0], 0.0) and _rk4_close(o["first_order"][1], 0.4375)
+    assert _rk4_close(o["total"][0], 1.0) and _rk4_close(o["total"][1], 0.5)
+    assert _rk4_close(o["D_first_order"], 0.0) and _rk4_close(o["D_total"], 0.0)
+    # thresholds of zero and above enter through g (1 and 0); a failed row is left out of every sample
+    o2 = RK.outcome_c([0.0, 150.0, 50.0, RK4_INF, 60.0], [150.0, 50.0, 0.0, 150.0, None],
+                      [AB1 + [60.0], AB2 + [60.0]], math.log(100.0), 0.0)
+    assert o2["rows_used"] == 4 and o2["rows_left_out"] == 1 and o2["P"] == 0.5
+    assert _rk4_close(o2["first_order"][1], 0.4375) and _rk4_close(o2["total"][0], 1.0)
+    # D's own shares with a spread: a pool of two draws with g = 0.2 and 0.5. The mean over the pairs of the
+    # smaller g is (0.2 + 0.2 + 0.2 + 0.5) / 4 = 0.275; P = 0.35; the variance 0.2275
+    o3 = RK.outcome_c([math.exp(RK4_Z80)], [1.0], [[1.0]], 0.0, 1.0)
+    assert _rk4_close(o3["P"], 0.35, 1e-12)
+    assert _rk4_close(o3["D_first_order"], (0.275 - 0.35 ** 2) / 0.2275, 1e-10)
+    assert _rk4_close(o3["D_total"], (0.2 * 0.8 + 0.25) / 2.0 / 0.2275, 1e-10)
+    # the group's total share where g lies between 0 and 1: half of |0.2 - 0.5| over the variance
+    assert _rk4_close(o3["total"][0], 0.5 * 0.3 / 0.2275, 1e-10)
+
+
+def test_recheck_the_quadratures_nodes_by_hand():
+    """Gauss-Legendre: two nodes at -/+ 1/sqrt(3) with weights of one; eight nodes take x^14 exactly (2/15) and not
+    x^16 (2/17)."""
+    x, w = RK._gauss(2)
+    assert _rk4_close(sorted(x)[0], -1.0 / math.sqrt(3.0), 1e-15) and _rk4_close(sorted(x)[1], 1.0 / math.sqrt(3.0), 1e-15)
+    assert _rk4_close(w[0], 1.0, 1e-15) and _rk4_close(w[1], 1.0, 1e-15)
+    x, w = RK._gauss(8)
+    assert len(x) == 8 and _rk4_close(sum(w), 2.0, 1e-14)
+    assert _rk4_close(sum(b * a ** 14 for a, b in zip(x, w)), 2.0 / 15.0, 1e-13)
+    assert abs(sum(b * a ** 16 for a, b in zip(x, w)) - 2.0 / 17.0) > 1e-8
+
+
+def _rk4_riemann(pool, mu, sigma, reach, factor, n=400000):
+    """Item 4 by the plainest sum, for the test alone: readings laid evenly, each weighted by the probability that D
+    lies within its reach."""
+    F = lambda d: 0.0 if d <= 0.0 else 0.5 * math.erfc(-(math.log(d) - mu) / (sigma * math.sqrt(2.0)))
+    g = [1.0 - F(e) for e in pool]
+    P = sum(g) / len(g)
+    if factor:
+        r = math.log(reach)
+        lo, hi = mu - 12.0 * sigma - r, mu + 12.0 * sigma + r
+        win = lambda x: (math.exp(x - r), math.exp(x + r))
+    else:
+        r = reach
+        lo, hi = -r, math.exp(mu + 12.0 * sigma) + r
+        win = lambda x: (max(x - r, 0.0), x + r)
+    h = (hi - lo) / n
+    num = 0.0
+    for k in range(n):
+        a_, b_ = win(lo + (k + 0.5) * h)
+        Fa, Fb = F(a_), F(b_)
+        a = Fb - Fa
+        if a <= 0.0:
+            continue
+        b = sum(max(0.0, Fb - max(Fa, 1.0 - gi)) for gi in g) / len(g)
+        num += h * b * (1.0 - b / a)
+    return num / (2.0 * r) / (P * (1.0 - P))
+
+
+def test_recheck_what_knowing_d_leaves_at_its_two_ends_and_against_a_plain_sum():
+    """Item 4: "a reach of nothing leaves one less D's first-order share and a reach without end leaves one"."""
+    pool = [4000.0, 5000.0, 5200.0, 7000.0, 9000.0, 0.0, RK4_INF]
+    mu, sigma = math.log(5600.0), 0.3
+    o = RK.outcome_c(pool[:4], pool[4:] + [6000.0], [[6000.0] * 4], mu, sigma)
+    whole = pool + [6000.0]
+    d_first = RK.outcome_c(whole[:4], whole[4:], [[6000.0] * 4], mu, sigma)["D_first_order"]
+    assert _rk4_close(RK.left_c(whole, mu, sigma, 1.0e-3, False), 1.0 - d_first, 1e-6)
+    assert _rk4_close(RK.left_c(whole, mu, sigma, 1.0e10, False), 1.0, 1e-5)
+    assert _rk4_close(RK.left_c(whole, mu, sigma, 1.0 + 1.0e-9, True), 1.0 - d_first, 1e-6)
+    # for a factor the reach is counted in the logarithm, where a factor of 1e8 is 18.4 against a spread of 0.3:
+    # what is short of one is the readings at the two ends of D's range, a fixed amount over twice the reach
+    f8, f16, f300 = (RK.left_c(whole, mu, sigma, f, True) for f in (1.0e8, 1.0e16, 1.0e300))
+    assert 1.0e-3 < 1.0 - f8 < 1.0e-2 and _rk4_close((1.0 - f8) / (1.0 - f16), 2.0, 1e-9) and 0.0 < 1.0 - f300 < 1.0e-4
+    # more reach leaves more
+    v = [RK.left_c(whole, mu, sigma, r, False) for r in (250.0, 500.0, 1000.0, 2000.0, 4000.0)]
+    assert all(a < b for a, b in zip(v, v[1:])) and 1.0 - d_first < v[0] and v[-1] < 1.0
+    # against the plain sum, in joules and for a factor
+    three = [5000.0, 5600.0, 7000.0]
+    assert _rk4_close(RK.left_c(three, mu, sigma, 1000.0, False), _rk4_riemann(three, mu, sigma, 1000.0, False), 2e-6)
+    assert _rk4_close(RK.left_c(three, mu, sigma, 1.5, True), _rk4_riemann(three, mu, sigma, 1.5, True), 2e-6)
+    # D certain: nothing is learnt by reading it, and the whole variance is left
+    assert RK.left_c(three, math.log(5800.0), 0.0, 1000.0, False) == 1.0
+    assert o["rows_used"] == 4
+
+
+def test_recheck_the_dependence_beside_the_shares_by_hand():
+    """D225 (6): Spearman's rank correlation of mu_j with the threshold over the joint draws with an estimate whose
+    search did not fail, zero lowest and above highest; the standard deviations over those with a bracket, n - 1.
+    mu = 1 2 3 4 against ln EX = 1 3 2 5: the ranks differ by 0, 1, 1, 0, so rho = 1 - 6 x 2 / (4 x 15) = 0.8."""
+    mu = [1.0, 2.0, 3.0, 4.0]
+    ex = [math.exp(v) for v in (1.0, 3.0, 2.0, 5.0)]
+    d = RK.dependence_c(mu, ex)
+    assert d["draws"] == 4 and _rk4_close(d["rho"], 0.8)
+    assert _rk4_close(d["sd_of_ln_EX"], math.sqrt(8.75 / 3.0)) and _rk4_close(d["sd_of_mu_less_ln_EX"], math.sqrt(2.75 / 3.0))
+    assert _rk4_close(d["sd_of_mu"], math.sqrt(5.0 / 3.0)) and d["with_a_bracket"] == 4
+    # a draw without an estimate (mu None) or with a failed search (threshold None) is out of both; a threshold of
+    # zero or above stays in the ranks, at their ends, and out of the standard deviations
+    d2 = RK.dependence_c(mu + [9.0, None, 0.5, 5.0], ex + [None, 7.0, 0.0, RK4_INF])
+    assert d2["draws"] == 6 and d2["with_a_bracket"] == 4 and _rk4_close(d2["sd_of_ln_EX"], math.sqrt(8.75 / 3.0))
+    assert _rk4_close(d2["sd_of_mu"], math.sqrt(5.0 / 3.0))
+    # ranks of mu: 0.5 -> 1, 1 -> 2, 2 -> 3, 3 -> 4, 4 -> 5, 5 -> 6; of the thresholds: 0 -> 1, then 2, 4, 3, 5, inf -> 6
+    assert _rk4_close(d2["rho"], 1.0 - 6.0 * 2.0 / (6.0 * 35.0))
+    assert RK.dependence_c([1.0, 2.0], ex[:2])["rho"] is None
+
+
+def test_recheck_stage_17s_records_at_the_assumed_values_of_the_predictions_basis():
+    """Stage 17's 2,500 recorded thresholds of EX, read by this code, at the nine assumed medians and spreads of the
+    basis written before any search: the same P, shares and, by another quadrature, the same shares left."""
+    S, faults = RK.stage17_ex(RK4_REPO_RES)
+    assert faults == [] and sorted(S) == ["M50_PT_Exp4", "M50_ST_Exp3"]
+    assert all(len(S[t][k]) == 250 for t in S for k in ("A", "B", "AK", "AR", "AC"))
+    ref = json.load(open(os.path.join(RK4_REPO_RES, "stage18_predictions_basis.json")))["tests"]
+    worst = 0.0
+    for t in S:
+        for want in ref[t]["part_c_at_assumed_values"]:
+            got = RK.pair_c(S[t], math.log(want["assumed_median_J"]), want["assumed_sigma"])
+            assert _rk4_close(got["P"], want["P"], 1e-12), t
+            assert _rk4_close(got["margin"]["share_of_D"], want["margin_share_of_D"], 1e-12)
+            for k in range(3):
+                assert _rk4_close(got["margin"]["first_order"][k], want["margin_first_order"][k], 1e-10)
+                assert _rk4_close(got["margin"]["total"][k], want["margin_total"][k], 1e-10)
+                assert _rk4_close(got["outcome"]["first_order"][k], want["outcome_first_order"][k], 1e-10)
+                assert _rk4_close(got["outcome"]["total"][k], want["outcome_total"][k], 1e-10)
+            assert _rk4_close(got["outcome"]["D_first_order"], want["outcome_D_first_order"], 1e-10)
+            assert _rk4_close(got["outcome"]["D_total"], want["outcome_D_total"], 1e-10)
+            for k, v in want["left"].items():
+                worst = max(worst, abs(got["left"][k] - v))
+                assert _rk4_close(got["left"][k], v, 1e-4), (t, k, got["left"][k], v)
+    print("     largest difference of a share left from the basis's: %.2e" % worst)
+
+
+# --- V4's independent read, its tests 5 of 7 (written before the code they test, in scratch; moved here unchanged but for names)
+
+RK5_INF = math.inf
+RK5_REPO_RES = RES_DIR
+RK5_LAP = "LAPTOP-L491N5O5"
+
+
+def _rk5_close(a, b, tol=1e-12):
+    return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
+
+
+def _rk5_raises(f, *a, **k):
+    try:
+        f(*a, **k)
+    except ValueError:
+        return True
+    return False
+
+
+def _rk5_run(model, test, key, wall, host=RK5_LAP):
+    return {"model": model, "test": test, "draw_key": key, "out": {"wall_s": wall}, "machine": {"host": host}}
+
+
+def test_recheck_a_searchs_time_is_its_runs_in_the_logs_by_the_machines_ratio():
+    """D225 (8): the sum over the search's runs in the run logs, found by model, test and the draw's key, of each
+    run's time over its machine's ratio (1.40 for the laptop, 1 here). Search a: (14 + 7) / 1.4 = 15 s; search b:
+    3 s on this machine; the mean 9 s. A run of another model or test at the same key is not the search's."""
+    S = [{"model": "E1", "test": "T", "draw_key": "a", "n_runs": 2},
+         {"model": "E1", "test": "T", "draw_key": "b", "n_runs": 1}]
+    R = [_rk5_run("E1", "T", "a", 14.0), _rk5_run("E1", "T", "a", 7.0), _rk5_run("E1", "T", "b", 3.0, "vm"),
+         _rk5_run("E1c", "T", "a", 100.0), _rk5_run("E1", "U", "a", 100.0)]
+    c = RK.seconds_of(S, R)
+    assert c["searches"] == 2 and _rk5_close(c["mean_s"], 9.0) and c["not_as_many"] == 0
+    # a search whose runs in the logs are not as many as it records is counted
+    S2 = [dict(S[0]), dict(S[1], n_runs=2)]
+    assert RK.seconds_of(S2, R)["not_as_many"] == 1 and _rk5_close(RK.seconds_of(S2, R)["mean_s"], 9.0)
+    # a machine without a ratio is an error, and so is a search with no run in the logs
+    assert _rk5_raises(RK.seconds_of, S, R[:2] + [_rk5_run("E1", "T", "b", 3.0, "another")])
+    assert _rk5_raises(RK.seconds_of, S, R[:2])
+    assert RK.seconds_of([], R)["mean_s"] is None
+
+
+def test_recheck_rank_correlation_over_the_pool_leaves_a_failed_search_out():
+    """Zero ranks lowest and above highest; a draw at which either search failed is left out and counted. The four
+    pairs left have ranks (2, 1), (3, 3), (4, 2), (1, 4): the squared differences sum to 14 and rho = 1 - 84/60."""
+    r = RK.ranks_d([1.0, 2.0, 3.0, None, 5.0, 0.0], [10.0, 30.0, 20.0, 40.0, None, RK5_INF])
+    assert r["draws"] == 4 and r["left_out"] == 2 and _rk5_close(r["rho"], -0.4)
+    r2 = RK.ranks_d([RK5_INF, 1.0, 2.0], [3.0, 1.0, 2.0])           # above the ceiling of the cheap model is kept, highest
+    assert r2["draws"] == 3 and r2["left_out"] == 0 and _rk5_close(r2["rho"], 1.0)
+
+
+RK5_FA, RK5_FB = [1.0, 2.0, 3.0, 4.0], [4.0, 3.0, 2.0, 1.0]
+RK5_FAK, RK5_FAR = [2.0, 1.0, 4.0, 3.0], [3.0, 4.0, 1.0, 2.0]
+
+
+def test_recheck_shares_of_a_cheap_threshold_and_the_largest_first_order_group():
+    """D225 (9): Stage 17's estimator on the five samples; a zero enters as 0 J, an above or a failed search leaves
+    its row out; the group scored is the largest first-order share's. On x1 + 2 x2 (plus one) with the third group
+    idle the shares are 0.35, 1.4 and 0, so R. Beside it, where a zero occurs, the shares without the zeros' rows."""
+    S = {"A": RK5_FA, "B": RK5_FB, "AK": RK5_FAK, "AR": RK5_FAR, "AC": RK5_FA}
+    s = RK.shares_d(S)
+    assert _rk5_close(s["first_order"][0], 0.35) and _rk5_close(s["first_order"][1], 1.4) and _rk5_close(s["first_order"][2], 0.0)
+    assert _rk5_close(s["total"][0], 0.35) and _rk5_close(s["total"][1], 1.4) and _rk5_close(s["total"][2], 0.0)
+    assert s["largest_first_order"] == "R" and s["zeros"] == 0 and s["without_the_zeros"] is None
+    assert s["used"] == 4 and s["left_out"] == 0
+    # a fifth row with a zero in one sample enters as 0 J; a sixth, above in one sample, and a seventh, failed, are out
+    S2 = {"A": RK5_FA + [2.5, RK5_INF, 2.5], "B": RK5_FB + [2.5, 2.5, 2.5], "AK": RK5_FAK + [2.5, 2.5, None],
+          "AR": RK5_FAR + [0.0, 2.5, 2.5], "AC": RK5_FA + [2.5, 2.5, 2.5]}
+    s2 = RK.shares_d(S2)
+    want = RK.shares_of(RK5_FA + [2.5], RK5_FB + [2.5], [RK5_FAK + [2.5], RK5_FAR + [0.0], RK5_FA + [2.5]])
+    assert s2["used"] == 5 and s2["left_out"] == 2 and s2["zeros"] == 1
+    assert all(_rk5_close(a, b) for a, b in zip(s2["first_order"], want["first_order"]))
+    assert not _rk5_close(s2["first_order"][1], 1.4, 1e-3)
+    w = s2["without_the_zeros"]
+    assert w["used"] == 4 and _rk5_close(w["first_order"][0], 0.35) and _rk5_close(w["first_order"][1], 1.4)
+    assert w["left_out"] == 3                    # the zero's row is left out too, beside the above and the failed
+    assert w["largest_first_order"] == "R"
+    assert RK._largest([0.5, 0.5, 0.1]) == "K" and RK._largest([0.1, 0.5, 0.5]) == "R"    # a tie: the first of K, R, C
+
+
+def test_recheck_the_pools_quantiles_are_its_kth_smallest_ex():
+    """Stage 17's rule (predictions of Stage 17, the pool): the p-quantile is the k-th smallest threshold, k =
+    ceil(p M), M the draws that enter; here those at which both searches ended in a value, a zero as 0 J (D225 (10))."""
+    ex = [float(v) for v in range(20, 0, -1)] + [0.5, RK5_INF, 7.5]
+    ch = [1.0] * 19 + [0.0] + [None, 1.0, RK5_INF]
+    q = RK.pool_quantiles(ch, ex)
+    assert q["M"] == 20 and q["left_out"] == 3 and q["q_J"] == [1.0, 1.0, 10.0]
+    q = RK.pool_quantiles([1.0] * 30, [float(v) for v in range(1, 31)])
+    assert q["q_J"] == [1.0, 2.0, 15.0]
+    q = RK.pool_quantiles([1.0] * 500, [float(v) for v in range(500, 0, -1)])
+    assert q["M"] == 500 and q["q_J"] == [5.0, 25.0, 250.0]
+    q = RK.pool_quantiles([1.0, 1.0], [0.0, 3.0])
+    assert q["q_J"] == [0.0, 0.0, 0.0]
+
+
+def test_recheck_the_gain_is_the_random_ways_error_over_the_optimal_ways():
+    """The error of a way is the root mean square over its repetitions of the estimate's difference from the pool's
+    quantile. Random: 5, -5, 7, -1 (root of 25); optimal: 3, -4, 0, 5 (root of 12.5): the gain is the root of two."""
+    reps = {"random|150": [{"q": [0.0, 100.0 + d, 0.0]} for d in (5.0, -5.0, 7.0, -1.0)],
+            "optimal|150": [{"q": [0.0, 100.0 + d, 0.0]} for d in (3.0, -4.0, 0.0, 5.0)]}
+    g = RK.gain_d(reps, [50.0, 100.0, 200.0])
+    assert _rk5_close(g["rmse_random_J"], 5.0) and _rk5_close(g["rmse_optimal_J"], math.sqrt(12.5))
+    assert _rk5_close(g["gain"], math.sqrt(2.0)) and g["repetitions"] == [4, 4]
+    # an estimate that is not a number leaves the gain unsaid by this code
+    reps["optimal|150"][0] = {"q": [0.0, None, 0.0]}
+    assert RK.gain_d(reps, [50.0, 100.0, 200.0])["gain"] is None
+    assert RK.gain_d({"random|150": []}, [50.0, 100.0, 200.0])["gain"] is None
+
+
+def test_recheck_what_a_budget_buys_as_the_predictions_state_it():
+    """D202 (2), D225 (11) and the predictions' P9: brute force buys whole runs of E3 (44, 88, 176); "all" pays the
+    50,000 cheap thresholds first (134 and 107 core-hours) and Algorithm 2 gets the rest less its 15 initial values;
+    "half" splits the budget. A plan is computed only where r = round(N / 6) is at least 3 and the population holds
+    N + 15."""
+    c = {b: {m: RK.plan_counts(b, cost) for m, cost in (("E1", 9.67), ("E1c", 7.68))} for b in (50, 100, 200)}
+    assert [c[b]["E1"]["brute"]["E3"] for b in (50, 100, 200)] == [44, 88, 176]
+    for m in ("E1", "E1c"):
+        assert not c[50][m]["all"]["computable"] and not c[50][m]["half"]["computable"]
+        assert c[50][m]["half"]["E3"] == 22 and c[50][m]["half"]["r"] == 1 and c[50][m]["half"]["N"] == 7
+        assert not c[100][m]["all"]["computable"] and c[100][m]["all"]["E3"] == 0
+        assert c[100][m]["half"]["computable"] and c[100][m]["half"]["E3"] == 44 and c[100][m]["half"]["r"] == 5
+        assert c[200][m]["half"]["computable"] and c[200][m]["half"]["E3"] == 88 and c[200][m]["half"]["r"] == 12
+        assert c[200][m]["all"]["computable"] and c[200][m]["all"]["cheap"] == 50000
+    for cost in (9.67, 7.68):                    # at 61 core-hours "half" buys 26 runs of E3: N = 11, r = 2, not computed
+        h = RK.plan_counts(61, cost)["half"]
+        assert h["E3"] == 26 and h["N"] == 11 and h["r"] == 2 and not h["computable"]
+    assert [c[b]["E1"]["half"]["cheap"] for b in (50, 100, 200)] == [9307, 18614, 37228]
+    assert [c[b]["E1c"]["half"]["cheap"] for b in (50, 100, 200)] == [11718, 23437, 46875]
+    assert c[200]["E1"]["all"]["E3"] == 58 and c[200]["E1"]["all"]["N"] == 43 and c[200]["E1"]["all"]["r"] == 7
+    assert c[200]["E1c"]["all"]["E3"] == 82 and c[200]["E1c"]["all"]["N"] == 67 and c[200]["E1c"]["all"]["r"] == 11
+    # halves go to the even neighbour: N = 15 gives r = 2 and N = 21 gives r = 4 (D202 (2))
+    assert RK._r_of(15) == 2 and RK._r_of(21) == 4 and RK._r_of(16) == 3 and RK._r_of(-15) == 0
+    # a population too small for the chosen draws and their initial values cannot be sampled
+    assert not RK.plan_counts(200, 7.68, population=80)["all"]["computable"]
+
+
+def _rk5_line(b, plan, k, d, target=5000.0):
+    return {"budget_h": b, "plan": plan, "k": k, "estimate_J": (None if d is None else target + d),
+            "target_J": target}
+
+
+def test_recheck_a_plans_error_from_its_recorded_repetitions():
+    """D202 (6), D225 (11): the root mean square of estimate less target over the repetitions whose estimate is a
+    number, the others counted; given only where every repetition is recorded. Differences 3, -4, 0, 5: the root of
+    12.5; its standard error sd(d^2) / (2 rmse sqrt(n)), the sd with n - 1 (D225 (12)): d^2 = 9, 16, 0, 25 has
+    the sd root(337 / 3)."""
+    L = [_rk5_line(100, "brute", k, d) for k, d in enumerate((3.0, -4.0, 0.0, 5.0))]
+    e = RK.plan_errors(L, reps=4)
+    rmse = math.sqrt(12.5)
+    assert sorted(e) == [(100, "brute")]
+    r = e[(100, "brute")]
+    assert r["missing"] == 0 and r["n_used"] == 4 and r["n_not_finite"] == 0 and _rk5_close(r["rmse_J"], rmse)
+    assert _rk5_close(r["se_J"], math.sqrt(337.0 / 3.0) / (2.0 * rmse * 2.0)) and r["repeated"] == 0
+    # one repetition not recorded: no error is given
+    r = RK.plan_errors(L[:3], reps=4)[(100, "brute")]
+    assert r["missing"] == 1 and r["rmse_J"] is None
+    # an estimate that is not a number is left out of the error and counted
+    L2 = L + [_rk5_line(100, "E1|half", k, d) for k, d in enumerate((3.0, None, -4.0, float("nan")))]
+    r = RK.plan_errors(L2, reps=4)[(100, "E1|half")]
+    assert r["n_used"] == 2 and r["n_not_finite"] == 2 and _rk5_close(r["rmse_J"], math.sqrt(12.5))
+    # a line that repeats an earlier one and says the same is passed over and counted; one that says otherwise is
+    # an error; a repetition beyond the registered number is an error
+    assert RK.plan_errors(L + [dict(L[1])], reps=4)[(100, "brute")]["repeated"] == 1
+    assert _rk5_raises(RK.plan_errors, L + [_rk5_line(100, "brute", 1, 9.0)], 4)
+    assert _rk5_raises(RK.plan_errors, L + [_rk5_line(100, "brute", 4, 1.0)], 4)
+
+
+def test_recheck_the_harnesss_statistical_line_by_hand_and_on_the_pushed_record():
+    """D225 (12) (a): two root mean square errors agree where they differ by at most 2.4 times the root of the sum
+    of their squared standard errors."""
+    a = {"rmse_J": 100.0, "se_J": 3.0}
+    assert RK.agree_a(a, {"rmse_J": 112.0, "se_J": 4.0}) == {"difference_J": -12.0, "allowed_J": 12.0, "agrees": True}
+    assert RK.agree_a(a, {"rmse_J": 112.1, "se_J": 4.0})["agrees"] is False
+    assert RK.agree_a(a, {"rmse_J": None, "se_J": None}) is None
+    # the brute force of 12 December (D227) beside Stage 17's, from the two sets of recorded repetitions
+    mine = RK.plan_errors(RK.lines_of(os.path.join(RK5_REPO_RES, "stage18_runs", "partd_plans"), "w"))
+    s17 = RK.plan_errors(RK.lines_of(os.path.join(RK5_REPO_RES, "stage17_runs", "partc_costs"), "w"),
+                         plans=("brute", "lumped", "section", "chain"))
+    want = json.load(open(os.path.join(RK5_REPO_RES, "stage18_partD_plans.json")))["brute"]
+    for b in (50, 100, 200):
+        m, s, w = mine[(b, "brute")], s17[(b, "brute")], want[str(b)]
+        assert _rk5_close(m["rmse_J"], w["rmse_J"]) and _rk5_close(m["se_J"], w["se_J"])
+        assert _rk5_close(s["rmse_J"], w["stage17_rmse_J"]) and _rk5_close(s["se_J"], w["stage17_se_J"])
+        g = RK.agree_a(m, s)
+        assert _rk5_close(g["difference_J"], w["difference_J"], 1e-9) and _rk5_close(g["allowed_J"], w["allowed_J"])
+        assert g["agrees"] is True and w["agrees"] is True
+
+
+def test_recheck_draws_are_compared_by_value():
+    """D207 (2): the same names, the kinetic columns equal, every other value within a relative 1e-12."""
+    d = {"kin": [35, 72, 469], "k_r": 1.2692704720646484, "k_z": 25.08549410516221, "c_roll": 893.2423983032379,
+         "h_c": 1163.7231166635438}
+    assert RK.same_draw(d, dict(d))
+    assert RK.same_draw(d, dict(d, h_c=1163.7231166635440))                 # one unit in the last place
+    assert not RK.same_draw(d, dict(d, h_c=d["h_c"] * (1.0 + 1.0e-9)))
+    assert not RK.same_draw(d, dict(d, kin=[35, 72, 470]))
+    assert not RK.same_draw(d, dict(d, kin=[72, 35, 469]))                  # the same columns in another order
+    assert not RK.same_draw(d, {k: v for k, v in d.items() if k != "k_z"})
+    assert not RK.same_draw(d, dict(d, extra=1.0))
+
+
+def _rk5_srch(model, test, sample, i, lo, hi, draw, status="bracket", n_runs=8):
+    return {"model": model, "test": test, "sample": sample, "i": i, "draw": draw, "draw_key": "k%s%d" % (sample, i),
+            "status": status, "lo_J": lo, "hi_J": hi, "E_J": 0.5 * (lo + hi), "n_runs": n_runs}
+
+
+def test_recheck_part_ds_searches_are_read_by_model_test_sample_and_row():
+    """D225 (2): a line that repeats an earlier one and says the same is counted and passed over, one that says
+    otherwise is an error; each record must be at the draw of Stage 17's unit, compared by value."""
+    dr = lambda j: {"kin": [1, 2, j], "k_r": 1.0, "k_z": 25.0, "c_roll": 900.0, "h_c": 1000.0 + j}
+    s17 = {("T", s, i): {"draw": dr(10 * k + i)} for k, s in enumerate(("A", "B")) for i in range(2)}
+    recs = [_rk5_srch("E1", "T", "A", 0, 100.0, 102.0, dr(0)), _rk5_srch("E1", "T", "A", 1, 0.0, 0.0, dr(1), "zero"),
+            _rk5_srch("E1", "T", "B", 0, 0.0, 0.0, dr(10), "above"), _rk5_srch("E1", "T", "B", 1, 0.0, 0.0, dr(11), "failed")]
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = os.path.join(tmp, "stage18_runs", "partd")
+        os.makedirs(folder)
+        def put(lines, name="srch_w1.jsonl"):
+            with open(os.path.join(folder, name), "w") as f:
+                for r in lines:
+                    f.write(json.dumps(r) + "\n")
+        put(recs)
+        put([dict(recs[0], n_runs=9)], "srch_w2.jsonl")                       # the same again, from another worker
+        D = RK.partd_of(tmp, s17)
+        assert D["repeated"] == 1 and D["searches"] == 4
+        assert D["values"][("E1", "T", "A")] == {0: 101.0, 1: 0.0}
+        assert D["values"][("E1", "T", "B")] == {0: RK5_INF, 1: None}
+        assert D["endings"][("E1", "T")] == {"bracket": 1, "zero": 1, "above": 1, "failed": 1}
+        assert D["records"][("E1", "T", "A", 0)]["n_runs"] == 8
+        assert D["faults"] == []
+        put([dict(recs[0], model="E1c", E_J=101.5)], "srch_w2.jsonl")        # a bracket whose energy is not its middle
+        D2 = RK.partd_of(tmp, s17)
+        assert D2["searches"] == 5 and D2["values"][("E1c", "T", "A")] == {0: 101.0}
+        assert D2["faults"] == ["E1c T A 0: the recorded energy is not the bracket's midpoint"]
+        put([dict(recs[0], lo_J=99.0)], "srch_w2.jsonl")                      # says otherwise
+        assert _rk5_raises(RK.partd_of, tmp, s17)
+        put([_rk5_srch("E1", "T", "A", 0, 100.0, 102.0, dr(5))], "srch_w2.jsonl")   # not at Stage 17's draw
+        os.remove(os.path.join(folder, "srch_w1.jsonl"))
+        assert _rk5_raises(RK.partd_of, tmp, s17)
+        put([_rk5_srch("E1", "T", "AK", 0, 100.0, 102.0, dr(0))], "srch_w2.jsonl")  # a unit Stage 17 did not have
+        assert _rk5_raises(RK.partd_of, tmp, s17)
+    assert RK.partd_of(os.path.join(tempfile.gettempdir(), "no_such_folder_of_stage18"), s17)["searches"] == 0
+
+
+def test_recheck_part_ds_counts_for_p10():
+    """D225 (4): Part D's searches that failed, and those that ended without a bracket as a fraction of the 5,000,
+    computed only where all are recorded; over fewer, the fraction of the recorded stands beside it."""
+    D = {"searches": 4, "endings": {("E1", "T"): {"bracket": 1, "zero": 1, "above": 1, "failed": 1}}}
+    c = RK.counts_d(D, expected=4)
+    assert c == {"searches_expected": 4, "searches": 4, "failed": 1, "without_a_bracket": 3,
+                 "fraction_without_a_bracket": 0.75, "fraction_of_the_recorded_without_a_bracket": 0.75}
+    c = RK.counts_d(D, expected=5000)
+    assert c["fraction_without_a_bracket"] is None and c["fraction_of_the_recorded_without_a_bracket"] == 0.75
+    assert RK.counts_d({"searches": 0, "endings": {}}, expected=5000)["fraction_of_the_recorded_without_a_bracket"] is None
+    D2 = {"searches": 6, "endings": {("E1", "T"): {"bracket": 1, "zero": 1, "above": 1, "failed": 1},
+                                     ("E1c", "T"): {"bracket": 1, "failed": 1}}}
+    c = RK.counts_d(D2, expected=6)                          # the second model's failed search counted too
+    assert c["failed"] == 2 and c["without_a_bracket"] == 4 and c["fraction_without_a_bracket"] == 4 / 6
+
+
+def test_recheck_stage_17s_pool_costs_and_e3_from_its_own_records():
+    """Stage 17's records by this code: 2,500 searches of EX in each test at the design's units; the 150 random
+    positions of its Part C with 147 thresholds of E3, each at the pool's draw of its position (A's rows, then B's)."""
+    S = RK.stage17_records(RK5_REPO_RES)
+    assert len(S) == 2500
+    R = RK.lines_of(os.path.join(RK5_REPO_RES, "stage17_runs", "parta"), "runs_w")
+    for t in RK.PAIR_TESTS:
+        pool = [S[(t, s, i)] for s in ("A", "B") for i in range(250)]
+        c = RK.seconds_of(pool, R)
+        assert c["searches"] == 500 and c["not_as_many"] == 0 and 200.0 < c["mean_s"] < 400.0
+    e3, faults = RK.stage17_e3(RK5_REPO_RES, S)
+    assert faults == [] and len(e3) == 150 and sum(1 for v in e3.values() if v is not None) == 147
+    assert min(e3) >= 0 and max(e3) <= 499
+    # made-up records beside: each search's value by its end (0 J at zero, infinite above, none where it failed),
+    # lines of another model or chosen otherwise passed over, a record not at its position's draw a fault, and a
+    # position recorded twice an error
+    dr = lambda j: {"kin": [1, 2, j], "k_r": 1.0, "k_z": 25.0, "c_roll": 900.0, "h_c": 1000.0 + j}
+    T = "M50_PT_Exp4"
+    s17 = {(T, s, i): {"draw": dr(10 * k + i)} for k, s in enumerate(("A", "B")) for i in range(2)}
+    line = lambda p, j, st, lo, hi, E: {"model": "resolved", "test": T, "chosen_by": "C150", "pool": p, "draw": dr(j),
+                                        "status": st, "lo_J": lo, "hi_J": hi, "E_J": E}
+    lines = [line(0, 0, "bracket", 100.0, 102.0, 101.0), line(1, 1, "zero", 0.0, 0.0, 0.0),
+             line(2, 10, "above", None, None, None), line(3, 5, "failed", None, None, None),
+             dict(line(2, 10, "bracket", 1.0, 3.0, 2.0), chosen_by="C"), dict(line(3, 11, "bracket", 1.0, 3.0, 2.0), model="EX")]
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = os.path.join(tmp, "stage17_runs", "partc")
+        os.makedirs(folder)
+        def put(rows):
+            with open(os.path.join(folder, "thr_w1.jsonl"), "w") as f:
+                for r in rows:
+                    f.write(json.dumps(r) + "\n")
+        put(lines)
+        e3, faults = RK.stage17_e3(tmp, s17)
+        assert e3 == {0: 101.0, 1: 0.0, 2: RK5_INF, 3: None}
+        assert faults == ["E3 at the pool's position 3 is not at that position's draw"]
+        put(lines + [line(0, 0, "bracket", 100.0, 102.0, 101.0)])
+        assert _rk5_raises(RK.stage17_e3, tmp, s17)
+
+
+# --- V4's independent read, its tests 6 of 7 (written before the code they test, in scratch; moved here unchanged but for names)
+
+RK6_PT, RK6_ST = "M50_PT_Exp4", "M50_ST_Exp3"
+RK6_FIVE = ("M50_PP_Exp1", "M50_PP_Exp2", "M50_SP_Exp1", "M50_SP_Exp2", "M50_SP_Exp3")
+RK6_PAIRS = ("E1|" + RK6_PT, "E1|" + RK6_ST, "E1c|" + RK6_PT, "E1c|" + RK6_ST)
+RK6_NAMES = ("P1", "P1b", "P1c", "P2", "P3", "P4", "P5a", "P5b", "P5c", "P5d", "P5e", "P5f", "P5g", "P5h", "P5i", "P6",
+         "P6b", "P6c", "P7", "P8a", "P8b", "P8c", "P8d", "P9", "P10", "P11")
+
+
+def _rk6_base():
+    """Statistics at which every one of the 26 verdicts holds, each well inside its range."""
+    fr = {t: 0.01 for t in RK6_FIVE}
+    fr.update({"M50_PP_Exp4": 0.08, "M50_ST_Exp4": 0.15})
+    comp = {"50|brute": True, "100|brute": True, "200|brute": True}
+    for m in ("E1", "E1c"):
+        comp.update({"50|%s|all" % m: False, "50|%s|half" % m: False, "100|%s|all" % m: False,
+                     "100|%s|half" % m: True, "200|%s|all" % m: True, "200|%s|half" % m: True})
+    return {
+        "P1": {"median_J": 5600.0, "sigma": 0.28},
+        "P1b": {"ratio_of_ends": {"tests": 1.4, "inputs": 1.7}, "width_of_sigma": {"tests": 0.27, "inputs": 0.05}},
+        "P1c": {"np_median_over_M": 1.02, "np_median_J": 5712.0},
+        "P2": fr,
+        "P3": {"difference_log": -0.3, "loo_log": -1.05, "comparator_log": -0.75, "loo_brier": 0.3,
+               "comparator_brier": 0.2778},
+        "P4": {"ess_fraction": 0.55, "moves": {"T_ign_C": 0.2, "k_r": -0.1, "k_z": 0.05, "c_roll": -0.3}},
+        "P5a": {"move": 0.03}, "P5b": {"move": 0.08}, "P5c": {"move": -0.03, "fall_of_sigma": 0.25},
+        "P5d": {"move": 0.01},
+        "P5e": {"sigma_over_S": 2.0, "move": 0.0, "median_share": 5600.0 / 140280.0},
+        "P5f": {"move": 0.005}, "P5g": {"parallel_over_series": 1.15}, "P5h": {"move": -0.04},
+        "P5i": {"median_higher_by": 0.13, "spread_ratio": 1.9},
+        "P6": {RK6_PT: 0.77, RK6_ST: 0.80}, "P6b": {RK6_PT: 0.24, RK6_ST: 0.05}, "P6c": {RK6_PT: 0.8, RK6_ST: 0.7}, "P7": {RK6_PT: 0.54, RK6_ST: 0.60},
+        "P8a": {k: 0.03 for k in RK6_PAIRS},
+        "P8b": {"E1|" + RK6_PT: 0.85, "E1|" + RK6_ST: 0.82, "E1c|" + RK6_PT: 0.97, "E1c|" + RK6_ST: 0.95},
+        "P8c": {k: "R" for k in RK6_PAIRS},
+        "P8d": {k: 0.7 for k in RK6_PAIRS},
+        "P9": {"computable": comp,
+               "over_brute": {"50|brute": 1.0, "100|brute": 1.0, "200|brute": 1.0, "100|E1|half": 1.2,
+                              "100|E1c|half": 1.05, "200|E1|all": 1.3, "200|E1|half": 1.25, "200|E1c|all": 0.95,
+                              "200|E1c|half": 1.02},
+               "brute_force_repeats_stage_17": {"to_the_last_digit_on_its_stream": True,
+                                                "within_the_repetitions_spread": True}},
+        "P10": {"failed": {"part_a": 0, "part_d": 0},
+                "part_a": {"searches": 1600, "without_a_thresholds_bracket": 0,
+                           "fraction_without_a_thresholds_bracket": 0.0, "searches_of_propagated_tests": 900,
+                           "without_a_needs_bracket": 0, "fraction_without_a_needs_bracket": 0.0},
+                "contradicted_draws": 0,
+                "part_d": {"searches_expected": 5000, "searches": 5000, "without_a_bracket": 0,
+                           "fraction_without_a_bracket": 0.0, "fraction_of_the_recorded_without_a_bracket": 0.0}},
+        "P11": {"in_sample_expected": 6.7, "observed": 9},
+    }
+
+
+def _rk6_put(st, path, value):
+    st = copy.deepcopy(st)
+    d = st
+    for k in path[:-1]:
+        d = d[k]
+    d[path[-1]] = value
+    return st
+
+
+def _rk6_holds(st, name):
+    return RK.verdicts(st)[name]["holds"]
+
+
+def test_recheck_a_part_is_its_rule_on_a_number_and_not_there_otherwise():
+    """D225 (3): a part holds or fails where its statistic is computed, and is not there where it is not a number.
+    Catches: a missing statistic read as a failure or as zero, a truth value taken for a number."""
+    le = lambda x: x <= 2.0
+    assert RK.part_of(2.0, le) is True and RK.part_of(2.5, le) is False and RK.part_of(0, le) is True
+    for x in (None, math.nan, math.inf, "2.0", True):
+        assert RK.part_of(x, le) is None, x
+
+
+def test_recheck_a_rule_that_asks_all_its_parts():
+    """D225 (3): it fails where a part that is there fails, holds where every part is there and holds, and is not
+    scored otherwise. Catches: a part that is not there taken as holding, or as failing."""
+    assert RK.all_of([True, True]) is True
+    assert RK.all_of([True, None]) is None and RK.all_of([None, None]) is None
+    assert RK.all_of([None, False]) is False and RK.all_of([True, False, True]) is False
+    assert RK.all_of([]) is None
+
+
+def test_recheck_a_rule_that_asks_three_of_four():
+    """D225 (3) on P8 (d): it holds where three that are there hold, fails where fewer than three can, and is not
+    scored otherwise. Catches: the fourth part needed for a verdict three already give, a verdict given while it can
+    still go either way."""
+    T, F, N = True, False, None
+    assert RK.k_of([T, T, T, N], 3) is True and RK.k_of([T, T, T, F], 3) is True
+    assert RK.k_of([T, T, F, F], 3) is False and RK.k_of([N, N, F, F], 3) is False
+    assert RK.k_of([T, T, N, F], 3) is None and RK.k_of([N, N, N, T], 3) is None
+
+
+def test_recheck_every_verdict_holds_at_statistics_inside_every_range():
+    """The 26 entries, each with its statistics, its parts and its verdict; with every statistic well inside its
+    range all 26 hold, the registry's words are 'held' and the tally says so. Catches: a prediction missing or
+    named otherwise, a part of P5 (e) read against something other than M."""
+    V = RK.verdicts(_rk6_base())
+    assert tuple(V) == RK6_NAMES
+    assert all(V[k]["holds"] is True for k in RK6_NAMES), [k for k in RK6_NAMES if V[k]["holds"] is not True]
+    assert set(V["P1"]["parts"]) == {"median", "sigma"} and set(V["P5e"]["parts"]) == {"spread", "median"}
+    assert set(V["P9"]["parts"]) == {"i", "ii", "iii", "iv"}
+    assert set(V["P10"]["parts"]) == {"no_search_fails", "part_a_thresholds", "part_a_needs", "contradicted_draws",
+                                      "part_d"}
+    assert V["P1"]["statistics"] == {"median_J": 5600.0, "sigma": 0.28}
+    W = RK.registry_words(V)
+    assert [w[0] for w in W] == ["P1", "P1b", "P1c", "P2", "P3", "P4"] + ["P5(%s)" % c for c in "abcdefghi"] + [
+        "P6", "P6b", "P6c", "P7", "P8(a)", "P8(b)", "P8(c)", "P8(d)", "P9", "P10", "P11"]
+    assert all(w[1] == "held" for w in W)
+    assert RK.tally(V) == {"scored": 26, "hold": 26, "do_not_hold": 0, "not_scored": 0}
+
+
+def test_recheck_p1_and_its_two_companions_at_their_ends():
+    """P1: M between 4.6 and 6.6 kJ and S between 0.18 and 0.45, the ends in. P1b: for the median the inputs' ratio
+    of ends is the larger and for sigma the tests' width is the larger, neither where the two are equal. P1c: the
+    nonparametric median over M within 0.85 to 1.20. Catches: an end left out, P1b's two parts exchanged, a tie
+    taken as wider."""
+    st = _rk6_base()
+    for m, want in ((4600.0, True), (6600.0, True), (4599.99, False), (6600.01, False)):
+        assert _rk6_holds(_rk6_put(st, ("P1", "median_J"), m), "P1") is want, m
+    for s, want in ((0.18, True), (0.45, True), (0.1799, False), (0.4501, False)):
+        assert _rk6_holds(_rk6_put(st, ("P1", "sigma"), s), "P1") is want, s
+    v = RK.verdicts(_rk6_put(st, ("P1", "sigma"), None))["P1"]
+    assert v["holds"] is None and v["parts"] == {"median": True, "sigma": None}
+    assert _rk6_holds(_rk6_put(_rk6_put(st, ("P1", "sigma"), None), ("P1", "median_J"), 7000.0), "P1") is False
+    eq = _rk6_put(st, ("P1b", "ratio_of_ends"), {"tests": 1.5, "inputs": 1.5})
+    assert RK.verdicts(eq)["P1b"]["parts"] == {"median": False, "sigma": True}
+    sw = _rk6_put(st, ("P1b", "ratio_of_ends"), {"tests": 1.7, "inputs": 1.4})
+    assert RK.verdicts(sw)["P1b"]["parts"]["median"] is False
+    eq = _rk6_put(st, ("P1b", "width_of_sigma"), {"tests": 0.1, "inputs": 0.1})
+    assert RK.verdicts(eq)["P1b"]["parts"] == {"median": True, "sigma": False}
+    for r, want in ((0.85, True), (1.20, True), (0.849, False), (1.201, False), (None, None)):
+        assert _rk6_holds(_rk6_put(st, ("P1c", "np_median_over_M"), r), "P1c") is want, r
+
+
+def test_recheck_p2_scores_seven_fractions_and_reports_two():
+    """P2: at most 5 % in the five, at most 25 % in M50_PP_Exp4, 3 to 40 % in M50_ST_Exp4; Stage 17's two tests are
+    beside and not scored. Catches: a test scored against another's range, the two reported tests scored, the lower
+    end of M50_ST_Exp4 forgotten."""
+    st = _rk6_base()
+    st["P2"].update({RK6_PT: 0.9, RK6_ST: 1.0})
+    v = RK.verdicts(st)["P2"]
+    assert v["holds"] is True and set(v["parts"]) == set(RK6_FIVE) | {"M50_PP_Exp4", "M50_ST_Exp4"}
+    assert v["beside"] == {RK6_PT: 0.9, RK6_ST: 1.0} and set(v["statistics"]) == set(v["parts"])
+    assert _rk6_holds(_rk6_put(st, ("P2", "M50_SP_Exp2"), 0.05), "P2") is True
+    assert _rk6_holds(_rk6_put(st, ("P2", "M50_SP_Exp2"), 0.0501), "P2") is False
+    assert _rk6_holds(_rk6_put(st, ("P2", "M50_PP_Exp4"), 0.25), "P2") is True
+    assert _rk6_holds(_rk6_put(st, ("P2", "M50_PP_Exp4"), 0.26), "P2") is False
+    for f, want in ((0.03, True), (0.40, True), (0.029, False), (0.41, False), (None, None)):
+        assert _rk6_holds(_rk6_put(st, ("P2", "M50_ST_Exp4"), f), "P2") is want, f
+
+
+def test_recheck_p3_p4_and_p11_at_their_ends():
+    """P3: the difference of the mean log scores at most 0.1. P4: the effective number 0.20 to 0.90 of n and each of
+    the four moves within 0.5 either way. P11: the in-sample count 5.5 to 8.5. Catches: a move's sign not dropped,
+    an input left out of P4, P3 read the other way round."""
+    st = _rk6_base()
+    for d, want in ((0.1, True), (0.1001, False), (-5.0, True), (None, None)):
+        assert _rk6_holds(_rk6_put(st, ("P3", "difference_log"), d), "P3") is want, d
+    for f, want in ((0.20, True), (0.90, True), (0.199, False), (0.901, False)):
+        assert _rk6_holds(_rk6_put(st, ("P4", "ess_fraction"), f), "P4") is want, f
+    for name in ("T_ign_C", "k_r", "k_z", "c_roll"):
+        for m, want in ((0.5, True), (-0.5, True), (0.51, False), (-0.51, False), (None, None)):
+            assert _rk6_holds(_rk6_put(st, ("P4", "moves", name), m), "P4") is want, (name, m)
+    gone = _rk6_put(st, ("P4", "moves"), {"k_r": 0.1, "k_z": 0.1, "c_roll": 0.1})
+    v = RK.verdicts(gone)["P4"]
+    assert v["holds"] is None and v["parts"]["T_ign_C"] is None
+    assert _rk6_holds(_rk6_put(gone, ("P4", "ess_fraction"), 0.95), "P4") is False
+    for c, want in ((5.5, True), (8.5, True), (5.49, False), (8.51, False)):
+        assert _rk6_holds(_rk6_put(st, ("P11", "in_sample_expected"), c), "P11") is want, c
+
+
+def test_recheck_p5_one_by_one_at_its_ends():
+    """P5 (a) 0 to 10 %; (b) 3 to 18 %; (c) -10 to +2 % and the spread falling by more than 15 %; (d) -2 to +5 %;
+    (e) the spread at least 1.5 times S and the median share times 140.28 kJ within 20 % of M; (f) within 3 % either
+    way; (g) 0.95 to 1.45; (h) -12 to 0 %; (i) the median 5 to 25 % higher and the spread at least 1.4 times.
+    Catches: a range's end left out, (c)'s fall allowed at exactly 15 %, (e) read against the scale's own median
+    instead of the registered 140.28 kJ, one letter's range used for another."""
+    st = _rk6_base()
+    ends = {"P5a": (("move",), 0.0, 0.10), "P5b": (("move",), 0.03, 0.18), "P5d": (("move",), -0.02, 0.05),
+            "P5f": (("move",), -0.03, 0.03), "P5g": (("parallel_over_series",), 0.95, 1.45),
+            "P5h": (("move",), -0.12, 0.0)}
+    for name, (path, lo, hi) in ends.items():
+        for x, want in ((lo, True), (hi, True), (lo - 1e-6, False), (hi + 1e-6, False), (None, None)):
+            assert _rk6_holds(_rk6_put(st, (name,) + path, x), name) is want, (name, x)
+    for m, want in ((-0.10, True), (0.02, True), (-0.1001, False), (0.0201, False)):
+        assert _rk6_holds(_rk6_put(st, ("P5c", "move"), m), "P5c") is want, m
+    for f, want in ((0.15, False), (0.1501, True), (None, None)):
+        assert _rk6_holds(_rk6_put(st, ("P5c", "fall_of_sigma"), f), "P5c") is want, f
+    assert _rk6_holds(_rk6_put(_rk6_put(st, ("P5c", "fall_of_sigma"), None), ("P5c", "move"), 0.5), "P5c") is False
+    for r, want in ((1.5, True), (1.499, False), (None, None)):
+        assert _rk6_holds(_rk6_put(st, ("P5e", "sigma_over_S"), r), "P5e") is want, r
+    M = st["P1"]["median_J"]
+    for share, want in ((1.2 * M / 140280.0 * (1 - 1e-9), True), (0.8 * M / 140280.0 * (1 + 1e-9), True),
+                        (1.21 * M / 140280.0, False), (0.79 * M / 140280.0, False), (None, None)):
+        assert _rk6_holds(_rk6_put(st, ("P5e", "median_share"), share), "P5e") is want, share
+    assert _rk6_holds(_rk6_put(st, ("P1", "median_J"), None), "P5e") is None            # no M to read the share against
+    for h, want in ((0.05, True), (0.25, True), (0.049, False), (0.251, False)):
+        assert _rk6_holds(_rk6_put(st, ("P5i", "median_higher_by"), h), "P5i") is want, h
+    for r, want in ((1.4, True), (1.399, False), (None, None)):
+        assert _rk6_holds(_rk6_put(st, ("P5i", "spread_ratio"), r), "P5i") is want, r
+
+
+def test_recheck_p6_to_p7_in_both_pairs():
+    """P6: D's share of the margin's variance exceeds 0.5 in both pairs. P6b: P between 0.08 and 0.50 in the pair
+    like M50_PT_Exp4 and between 0.005 and 0.20 in the pair like M50_ST_Exp3. P6c: the rank correlation at least
+    0.5 in both tests. P7: 0.35 to 0.75 and 0.35 to 0.85. Catches: one pair's range used for the other, a share of
+    exactly one half taken as more than half, one pair enough."""
+    st = _rk6_base()
+    for t in (RK6_PT, RK6_ST):
+        for x, want in ((0.5, False), (0.5001, True), (None, None)):
+            assert _rk6_holds(_rk6_put(st, ("P6", t), x), "P6") is want, (t, x)
+        for x, want in ((0.5, True), (0.499, False), (None, None)):
+            assert _rk6_holds(_rk6_put(st, ("P6c", t), x), "P6c") is want, (t, x)
+    for t, lo, hi in ((RK6_PT, 0.08, 0.50), (RK6_ST, 0.005, 0.20)):
+        for x, want in ((lo, True), (hi, True), (lo - 1e-6, False), (hi + 1e-6, False)):
+            assert _rk6_holds(_rk6_put(st, ("P6b", t), x), "P6b") is want, (t, x)
+    for t, lo, hi in ((RK6_PT, 0.35, 0.75), (RK6_ST, 0.35, 0.85)):
+        for x, want in ((lo, True), (hi, True), (lo - 1e-6, False), (hi + 1e-6, False)):
+            assert _rk6_holds(_rk6_put(st, ("P7", t), x), "P7") is want, (t, x)
+    assert _rk6_holds(_rk6_put(st, ("P6b", RK6_ST), 0.30), "P6b") is False and _rk6_holds(_rk6_put(st, ("P7", RK6_PT), 0.80), "P7") is False
+    assert _rk6_holds(_rk6_put(_rk6_put(st, ("P6", RK6_PT), None), ("P6", RK6_ST), 0.4), "P6") is False
+
+
+def test_recheck_p8_each_model_in_each_test():
+    """P8 (a): a share of EX's cost below a twentieth, in both tests for both models; (b) at least 0.90 for E1c and
+    0.80 for E1; (c) the largest first-order share is R's in all four; (d) at least three of the four gains below 1.
+    Catches: a share of exactly a twentieth passed, E1 held to E1c's bar or E1c to E1's, a gain of exactly one
+    counted as below, (d) asking all four."""
+    st = _rk6_base()
+    for k in RK6_PAIRS:
+        for x, want in ((0.05, False), (0.0499, True), (None, None)):
+            assert _rk6_holds(_rk6_put(st, ("P8a", k), x), "P8a") is want, (k, x)
+        lo = 0.80 if k.startswith("E1|") else 0.90
+        for x, want in ((lo, True), (lo - 1e-6, False), (None, None)):
+            assert _rk6_holds(_rk6_put(st, ("P8b", k), x), "P8b") is want, (k, x)
+        for x, want in (("K", False), ("C", False), (None, None)):
+            assert _rk6_holds(_rk6_put(st, ("P8c", k), x), "P8c") is want, (k, x)
+    assert _rk6_holds(_rk6_put(st, ("P8b", "E1c|" + RK6_PT), 0.85), "P8b") is False
+    # D225 (7): a cost over a part of the pool is no cost over the pool; it stands as the statistic, its part not there
+    part = _rk6_put(st, ("P8a_pool_whole",), {k: k != RK6_PAIRS[1] for k in RK6_PAIRS})
+    v = RK.verdicts(_rk6_put(part, ("P8a", RK6_PAIRS[1]), 0.01))["P8a"]
+    assert v["statistics"][RK6_PAIRS[1]] == 0.01 and v["parts"][RK6_PAIRS[1]] is None and v["holds"] is None
+    assert RK.verdicts(_rk6_put(_rk6_put(part, ("P8a", RK6_PAIRS[1]), 0.01), ("P8a", RK6_PAIRS[0]), 0.06))["P8a"]["holds"] is False
+    one = _rk6_put(st, ("P8d", RK6_PAIRS[0]), 1.0)
+    v = RK.verdicts(one)["P8d"]
+    assert v["holds"] is True and v["parts"][RK6_PAIRS[0]] is False and v["beside"] == {"gains_below_one": 3}
+    two = _rk6_put(one, ("P8d", RK6_PAIRS[1]), 1.3)
+    assert _rk6_holds(two, "P8d") is False
+    assert _rk6_holds(_rk6_put(one, ("P8d", RK6_PAIRS[1]), None), "P8d") is None
+    assert _rk6_holds(_rk6_put(st, ("P8d", RK6_PAIRS[1]), None), "P8d") is True
+    assert _rk6_holds(_rk6_put(_rk6_put(one, ("P8d", RK6_PAIRS[1]), None), ("P8d", RK6_PAIRS[2]), None), "P8d") is None   # three still can
+    assert _rk6_holds(_rk6_put(_rk6_put(one, ("P8d", RK6_PAIRS[1]), 1.2), ("P8d", RK6_PAIRS[2]), None), "P8d") is False   # two at most
+
+
+def test_recheck_p9_from_the_plans_counts_and_errors():
+    """P9: (i) at 50 core-hours no plan with a cheap model can be computed; (ii) at 100 none has an error below 0.90
+    of brute force's; (iii) at 200 the better plan with E1c lies between 0.80 and 1.10 of it; (iv) both plans with
+    E1, where they can be computed, have a higher error than brute force at 100 and at 200. Beside: whether E1c's
+    better plan at 200 falls below brute force. Catches: (ii) failing at exactly 0.90, (iv) passing a tie, (iii)
+    read on the worse plan or on E1's, a plan that cannot be computed asked for its error, (i) read at another
+    budget."""
+    st = _rk6_base()
+    v = RK.verdicts(st)["P9"]
+    assert v["holds"] is True and v["parts"] == {"i": True, "ii": True, "iii": True, "iv": True}
+    assert v["beside"] == {"E1c_better_plan_at_200_over_brute": 0.95, "E1c_better_plan_at_200": "E1c|all",
+                           "below_brute_force": True}
+    assert RK.verdicts(_rk6_put(st, ("P9", "computable", "50|E1c|half"), True))["P9"]["parts"]["i"] is False
+    assert RK.verdicts(_rk6_put(st, ("P9", "computable", "50|E1c|half"), None))["P9"]["parts"]["i"] is None
+    for x, want in ((0.90, True), (0.8999, False)):
+        assert RK.verdicts(_rk6_put(st, ("P9", "over_brute", "100|E1c|half"), x))["P9"]["parts"]["ii"] is want, x
+    gone = _rk6_put(st, ("P9", "over_brute", "100|E1c|half"), None)
+    assert RK.verdicts(gone)["P9"]["parts"]["ii"] is None and _rk6_holds(gone, "P9") is None
+    assert RK.verdicts(_rk6_put(gone, ("P9", "over_brute", "100|E1|half"), 0.85))["P9"]["parts"]["ii"] is False
+    for x, want in ((0.80, True), (1.10, True), (0.7999, False)):
+        s2 = _rk6_put(_rk6_put(st, ("P9", "over_brute", "200|E1c|all"), x), ("P9", "over_brute", "200|E1c|half"), 1.5)
+        assert RK.verdicts(s2)["P9"]["parts"]["iii"] is want, x
+    worse = _rk6_put(_rk6_put(st, ("P9", "over_brute", "200|E1c|all"), 1.11), ("P9", "over_brute", "200|E1c|half"), 1.2)
+    w = RK.verdicts(worse)["P9"]
+    assert w["parts"]["iii"] is False and w["beside"]["E1c_better_plan_at_200"] == "E1c|all"
+    assert w["beside"]["below_brute_force"] is False
+    half = RK.verdicts(_rk6_put(st, ("P9", "over_brute", "200|E1c|half"), 0.9))["P9"]
+    assert half["beside"]["E1c_better_plan_at_200"] == "E1c|half" and half["parts"]["iii"] is True
+    part = _rk6_put(st, ("P9", "over_brute", "200|E1c|half"), None)
+    assert RK.verdicts(part)["P9"]["parts"]["iii"] is None                     # the other may be the better one
+    assert RK.verdicts(_rk6_put(part, ("P9", "over_brute", "200|E1c|all"), 0.7))["P9"]["parts"]["iii"] is False
+    for key in ("100|E1|half", "200|E1|all", "200|E1|half"):
+        for x, want in ((1.0, False), (1.0001, True), (None, None)):
+            assert RK.verdicts(_rk6_put(st, ("P9", "over_brute", key), x))["P9"]["parts"]["iv"] is want, (key, x)
+    assert RK.verdicts(_rk6_put(st, ("P9", "over_brute", "200|E1c|half"), 0.5))["P9"]["parts"]["iv"] is True
+    off = _rk6_put(_rk6_put(st, ("P9", "computable", "200|E1|all"), False), ("P9", "over_brute", "200|E1|all"), None)
+    assert RK.verdicts(off)["P9"]["parts"]["iv"] is True                       # only where it can be computed
+
+
+def test_recheck_p9_waits_on_the_harnesss_two_lines():
+    """D225 (12): (ii) to (iv) are not scored where the harness does not repeat Stage 17's brute force to the last
+    digit, or where either line has not been run; with the exact line holding and the statistical one failing they
+    are scored. With no plans' file nothing of P9 is there. Catches: the errors of a harness that is not Stage 17's
+    read, the statistical line's failure taken for the exact one's."""
+    st = _rk6_base()
+    R = "brute_force_repeats_stage_17"
+    for exact, agrees, scored in ((False, True, False), (None, True, False), (True, None, False), (True, False, True),
+                                  (True, True, True)):
+        s2 = _rk6_put(st, ("P9", R), {"to_the_last_digit_on_its_stream": exact, "within_the_repetitions_spread": agrees})
+        v = RK.verdicts(s2)["P9"]
+        assert v["parts"]["i"] is True
+        assert all((v["parts"][k] is not None) == scored for k in ("ii", "iii", "iv")), (exact, agrees, v["parts"])
+        assert v["holds"] is (True if scored else None)
+    v = RK.verdicts(_rk6_put(st, ("P9",), None))["P9"]
+    assert v["holds"] is None and v["parts"] == {"i": None, "ii": None, "iii": None, "iv": None}
+    assert v["statistics"] == {}
+
+
+def test_recheck_p10_five_counts():
+    """P10 (D225 (4)): no search fails; at most 1 % of Part A's searches without a threshold's bracket; at most 5 %
+    of the propagated tests' searches without a need's bracket; at most two contradicted joint draws; at most 1 % of
+    Part D's 5,000 searches without a bracket, given only where all are recorded. A failed search among those
+    recorded decides the first count whatever is not yet recorded; with none failed it is there only where Part A
+    is read and all of Part D is recorded. Catches: a failed search of Part D not counted, the first count given as
+    holding while searches are still to come, three contradicted draws passed, Part D's fraction of the recorded
+    scored in place of the fraction of the 5,000."""
+    st = _rk6_base()
+    assert RK.verdicts(_rk6_put(st, ("P10", "failed", "part_d"), 1))["P10"]["parts"]["no_search_fails"] is False
+    assert RK.verdicts(_rk6_put(st, ("P10", "failed", "part_a"), 2))["P10"]["parts"]["no_search_fails"] is False
+    for x, want in ((0.01, True), (0.0101, False), (None, None)):
+        s2 = _rk6_put(st, ("P10", "part_a", "fraction_without_a_thresholds_bracket"), x)
+        assert RK.verdicts(s2)["P10"]["parts"]["part_a_thresholds"] is want, x
+        s2 = _rk6_put(st, ("P10", "part_d", "fraction_without_a_bracket"), x)
+        assert RK.verdicts(s2)["P10"]["parts"]["part_d"] is want, x
+    for x, want in ((0.05, True), (0.0501, False), (None, None)):
+        s2 = _rk6_put(st, ("P10", "part_a", "fraction_without_a_needs_bracket"), x)
+        assert RK.verdicts(s2)["P10"]["parts"]["part_a_needs"] is want, x
+    for x, want in ((2, True), (3, False), (None, None)):
+        assert RK.verdicts(_rk6_put(st, ("P10", "contradicted_draws"), x))["P10"]["parts"]["contradicted_draws"] is want
+    short = _rk6_put(_rk6_put(st, ("P10", "part_d", "searches"), 4000), ("P10", "part_d", "fraction_without_a_bracket"), None)
+    short = _rk6_put(short, ("P10", "part_d", "fraction_of_the_recorded_without_a_bracket"), 0.5)
+    v = RK.verdicts(short)["P10"]
+    assert v["parts"]["no_search_fails"] is None and v["parts"]["part_d"] is None and v["holds"] is None
+    assert RK.verdicts(_rk6_put(short, ("P10", "failed", "part_d"), 1))["P10"]["holds"] is False
+    none_a = _rk6_put(_rk6_put(st, ("P10", "part_a"), None), ("P10", "failed", "part_a"), None)
+    v = RK.verdicts(none_a)["P10"]
+    assert v["parts"]["no_search_fails"] is None and v["parts"]["part_a_thresholds"] is None
+    assert v["parts"]["part_a_needs"] is None and v["parts"]["part_d"] is True
+    assert RK.verdicts(_rk6_put(none_a, ("P10", "failed", "part_d"), 3))["P10"]["parts"]["no_search_fails"] is False
+
+
+def test_recheck_the_registrys_words_and_the_tally():
+    """D225 (13): 'held', 'failed', 'not scored' for the 26 rows in the registry's order. Catches: a verdict that
+    is not scored written as failed, a row out of its order."""
+    st = _rk6_put(_rk6_put(_rk6_base(), ("P1", "sigma"), 0.9), ("P5h", "move"), None)
+    st = _rk6_put(st, ("P9",), None)
+    V = RK.verdicts(st)
+    W = dict(RK.registry_words(V))
+    assert W["P1"] == "failed" and W["P5(h)"] == "not scored" and W["P9"] == "not scored" and W["P11"] == "held"
+    assert W["P8(a)"] == "held" and W["P8(d)"] == "held" and "P8a" not in W and "P1b" in W
+    assert RK.tally(V) == {"scored": 24, "hold": 23, "do_not_hold": 1, "not_scored": 2}
+
+
+# --- V4's independent read, its tests 7 of 7: end to end on a made-up stand-in (src/stage18_standin.py: made-up laptop
+# records through the stage's own search rule, and the analysis's files from them, built once under the temporary
+# directory). Nothing here is an outcome of Stage 18: no model is run, and the repository's results are only read.
+import stage18_standin as SI               # noqa: E402
+
+RK7_FILES = ("stage18_partA.json", "stage18_partB.json", "stage18_partC.json", "stage18_partD.json",
+             "stage18_partD_plans.json", "stage18_scorecard.json", "stage18_registry_rows.csv", "stage18_tign.json")
+_RK7 = {}
+
+
+def _rk7_stand():
+    if "stand" not in _RK7:
+        _RK7["stand"] = SI.cached()
+    return _RK7["stand"]
+
+
+def _rk7_mine():
+    if "mine" not in _RK7:
+        _RK7["mine"] = RK.read_parts(_rk7_stand(), fix=RES_DIR)
+    return _RK7["mine"]
+
+
+def _rk7_base():
+    if "base" not in _RK7:
+        _RK7["base"] = RK.compare_parts(_rk7_mine(), _rk7_stand())
+    return _RK7["base"]
+
+
+@contextlib.contextmanager
+def _rk7_variant(copy_runs=(), without=()):
+    """A copy of the stand-in in a new temporary directory: the files copied, the run records linked, or copied where
+    they are to be changed; removed afterwards."""
+    stand = _rk7_stand()
+    var = tempfile.mkdtemp(prefix="stage18_rk_variant_")
+    try:
+        for name in RK7_FILES:
+            if name not in without:
+                shutil.copy(os.path.join(stand, name), os.path.join(var, name))
+        os.makedirs(os.path.join(var, "stage18_runs"))
+        for part in ("parta", "partd", "partd_plans"):
+            if part in without:
+                continue
+            src, dst = os.path.join(stand, "stage18_runs", part), os.path.join(var, "stage18_runs", part)
+            if part in copy_runs:
+                shutil.copytree(src, dst)
+            else:
+                os.symlink(src, dst)
+        yield var
+    finally:
+        shutil.rmtree(var, ignore_errors=True)
+
+
+def _rk7_edit_json(var, name, path, change):
+    full = os.path.join(var, name)
+    obj = json.load(open(full))
+    at = obj
+    for k in path[:-1]:
+        at = at[k]
+    at[path[-1]] = change(at[path[-1]])
+    json.dump(obj, open(full, "w"))
+
+
+def _rk7_edit_lines(path, pick, change):
+    rows = [json.loads(x) for x in open(path) if x.strip()]
+    hit = [r for r in rows if pick(r)]
+    assert len(hit) == 1, len(hit)
+    change(hit[0])
+    with open(path, "w") as fh:
+        for r in rows:
+            fh.write(json.dumps(r) + "\n")
+
+
+def test_recheck_the_replicates_made_again_are_the_recorded_ones():
+    """The file names a replicate's draw by the joint draw's own number (the stand-in's draw 5, contradicted, has no
+    estimate, so a position among the draws with an estimate would differ after it)."""
+    mine = _rk7_mine()
+    rec = json.load(open(os.path.join(_rk7_stand(), "stage18_partB.json")))["replicates"]
+    again = mine["B"]["replicates_again"]
+    assert len(again) == len(rec["mu"]) > 0                  # every replicate is made again
+    assert any(i > 5 for i in rec["draw"][:len(again)])
+    for b, (m, s) in enumerate(again):
+        assert abs(m - rec["mu"][b]) <= RK.CONF_TOL * max(1.0, abs(m)), b
+        assert abs(s - rec["sigma"][b]) <= RK.CONF_TOL * max(1.0, abs(s)), b
+
+
+def test_recheck_the_separate_code_agrees_with_the_analysis_on_the_stand_in():
+    mine, base = _rk7_mine(), _rk7_base()
+    assert mine["faults"] == []
+    assert base["disagreements"] == []
+    n = base["compared"]
+    assert n["partA"] >= 150 and n["partB"] >= 1000 and n["partC"] >= 30 and n["partD"] >= 100 and n["plans"] >= 40
+    assert n["registry"] == 26
+    for name in RK.VERDICTS:
+        assert n["scorecard/" + name] >= 2, name
+    assert n["scorecard"] >= 6                              # the joint draws, Part D's completeness and the tally
+    assert base["n_compared"] == sum(n.values()) >= 1500
+
+
+def test_recheck_its_verdicts_are_the_ones_the_stand_in_was_built_to_give():
+    mine = _rk7_mine()
+    card = json.load(open(os.path.join(_rk7_stand(), "stage18_scorecard.json")))
+    for name in RK.VERDICTS:
+        assert mine["verdicts"][name]["holds"] is card[name]["holds"], name
+        assert mine["verdicts"][name]["parts"] == card[name]["parts"], name
+    assert mine["joint_draws"] == {"asked": 100, "kept": 22, "with_an_estimate": 21}
+    assert mine["part_d_complete"] is True
+    assert RK.tally(mine["verdicts"]) == card["counts"]
+
+
+RK7_CHANGES = [
+    ("stage18_scorecard.json", ["P1", "statistics", "median_J"], lambda v: v * 1.001),
+    ("stage18_scorecard.json", ["P3", "holds"], lambda v: not v),
+    ("stage18_scorecard.json", ["P8c", "statistics", "E1|M50_PT_Exp4"], lambda v: "K" if v == "R" else "R"),
+    ("stage18_scorecard.json", ["P10", "parts", "part_d"], lambda v: not v),
+    ("stage18_scorecard.json", ["P9", "beside", "E1c_better_plan_at_200"], lambda v: "E1c|all" if v == "E1c|half"
+     else "E1c|half"),
+    ("stage18_scorecard.json", ["counts", "hold"], lambda v: v + 1),
+    ("stage18_scorecard.json", ["joint_draws", "kept"], lambda v: v + 1),
+    ("stage18_partA.json", ["item1", "tests", "M50_ST_Exp4", "need", "fraction"], lambda v: v + 0.01),
+    ("stage18_partA.json", ["kept_n"], lambda v: v - 1),
+    ("stage18_partA.json", ["count", "counted_h"], lambda v: v * 1.001),
+    ("stage18_partA.json", ["count", "runs"], lambda v: v + 1),
+    ("stage18_partA.json", ["p10", "without_a_needs_bracket"], lambda v: v + 1),
+    ("stage18_partA.json", ["item2", "tests", "M50_PT_Exp4", "ratio"], lambda v: v * 1.0001),
+    ("stage18_partB.json", ["item1", "sigma"], lambda v: v * 1.001),
+    ("stage18_partB.json", ["draws", 3, "fit", "mu"], lambda v: v + 0.001),
+    ("stage18_partB.json", ["draws", 6, "loo", "M50_PT_Exp1", "p"], lambda v: v + 0.001),
+    ("stage18_partB.json", ["item3", "difference_log"], lambda v: v + 0.001),
+    ("stage18_partB.json", ["item4", "moves", "k_z"], lambda v: v + 0.001),
+    ("stage18_partB.json", ["item5", "h", "move"], lambda v: v + 0.001),
+    ("stage18_partB.json", ["item2", "band", 1, 30], lambda v: v + 0.001),
+    ("stage18_partB.json", ["replicates", "sigma", 5], lambda v: v + 0.01),
+    ("stage18_partC.json", ["pairs", "M50_PT_Exp4", "central", "P"], lambda v: v + 0.001),
+    ("stage18_partC.json", ["pairs", "M50_ST_Exp3", "central", "left", "within_2_kJ"], lambda v: v + 0.001),
+    ("stage18_partC.json", ["dependence", "M50_ST_Exp3", "rank_correlation"], lambda v: v + 0.001),
+    ("stage18_partD.json", ["item2", "E1", "M50_PT_Exp4", "shares", "shares", "first_order", 1],
+     lambda v: v + 0.001),
+    ("stage18_partD.json", ["item1", "E1c", "M50_ST_Exp3", "cheap", "mean_s"], lambda v: v * 1.001),
+    ("stage18_partD.json", ["item3", "E1", "M50_ST_Exp3", "gain_q_optimal_150_0.05"], lambda v: v * 1.001),
+    ("stage18_partD.json", ["item4", "counts", "100", "E1c|half", "E3"], lambda v: v + 1),
+    ("stage18_partD_plans.json", ["rows", "200|E1c|all", "rmse_J"], lambda v: v * 1.001),
+    ("stage18_partD_plans.json", ["brute", "100", "allowed_J"], lambda v: v * 1.001),
+]
+RK7_GROUP = {"stage18_scorecard.json": "scorecard", "stage18_partA.json": "partA", "stage18_partB.json": "partB",
+             "stage18_partC.json": "partC", "stage18_partD.json": "partD", "stage18_partD_plans.json": "plans"}
+
+
+def test_recheck_a_changed_number_of_a_file_is_named():
+    """Each of 30 numbers, verdicts and words of the analysis's files changed in turn, one at a time: the comparison
+    names that one place and no other."""
+    mine = _rk7_mine()
+    for name, path, change in RK7_CHANGES:
+        with _rk7_variant() as var:
+            _rk7_edit_json(var, name, path, change)
+            out = RK.compare_parts(mine, var)
+            assert [d["where"] for d in out["disagreements"]] == ["/".join([RK7_GROUP[name]] + [str(k) for k in path])], \
+                (name, path, [d["where"] for d in out["disagreements"]][:5])
+
+
+def test_recheck_a_changed_word_of_the_registry_is_named():
+    with _rk7_variant() as var:
+        full = os.path.join(var, "stage18_registry_rows.csv")
+        rows = list(csv.reader(open(full)))
+        k = [i for i, r in enumerate(rows) if r[1] == "P5(a)"]
+        assert len(k) == 1
+        col = rows[0].index("verdict")
+        rows[k[0]][col] = "failed" if rows[k[0]][col] == "held" else "held"
+        csv.writer(open(full, "w", newline="")).writerows(rows)
+        out = RK.compare_parts(_rk7_mine(), var)
+        assert [d["where"] for d in out["disagreements"]] == ["registry/P5(a)"]
+
+
+def test_recheck_a_missing_row_of_the_registry_is_named():
+    with _rk7_variant() as var:
+        full = os.path.join(var, "stage18_registry_rows.csv")
+        rows = [r for r in csv.reader(open(full)) if r[1] != "P11"]
+        csv.writer(open(full, "w", newline="")).writerows(rows)
+        out = RK.compare_parts(_rk7_mine(), var)
+        assert [d["where"] for d in out["disagreements"]] == ["registry/P11"]
+
+
+def test_recheck_a_search_of_part_a_whose_record_is_not_its_runs_is_a_fault():
+    with _rk7_variant(copy_runs=("parta",)) as var:
+        def change(r):
+            r["threshold"]["lo_J"] *= 0.9
+        _rk7_edit_lines(os.path.join(var, "stage18_runs", "parta", "srch_w1.jsonl"),
+                        lambda r: r["i"] == 2 and r["test"] == "M50_PP_Exp1", change)
+        A = RK.read_a(var, fix=RES_DIR)
+        assert len(A["faults"]) == 1 and "joint draw 2" in A["faults"][0] and "M50_PP_Exp1" in A["faults"][0]
+        assert A["kept_n"] == 22
+
+
+def test_recheck_a_search_of_part_a_at_another_draw_is_a_fault():
+    with _rk7_variant(copy_runs=("parta",)) as var:
+        def change(r):
+            r["draw"]["k_r"] *= 1.01
+        _rk7_edit_lines(os.path.join(var, "stage18_runs", "parta", "srch_w1.jsonl"),
+                        lambda r: r["i"] == 4 and r["test"] == "M50_SP_Exp4", change)
+        A = RK.read_a(var, fix=RES_DIR)
+        assert len(A["faults"]) == 1 and "joint draw 4" in A["faults"][0] and "M50_SP_Exp4" in A["faults"][0]
+        assert "design" in A["faults"][0]
+
+
+def test_recheck_a_recorded_test_that_is_not_stage_17s_record_is_a_fault():
+    """Part A takes M50_PT_Exp4's threshold from Stage 17's record of the same row; runs that give another bracket
+    than Stage 17 recorded are named even though the record agrees with its own runs."""
+    with _rk7_variant(copy_runs=("parta",)) as var:
+        full = os.path.join(var, "stage18_runs", "parta", "srch_w1.jsonl")
+        rows = [json.loads(x) for x in open(full) if x.strip()]
+        other = [r for r in rows if r["i"] == 1 and r["test"] == "M50_PT_Exp4"][0]
+        hit = [r for r in rows if r["i"] == 0 and r["test"] == "M50_PT_Exp4"][0]
+        assert other["threshold"]["lo_J"] != hit["threshold"]["lo_J"]
+        for k in ("threshold", "need", "runs", "n_runs"):
+            hit[k] = other[k]
+        with open(full, "w") as fh:
+            for r in rows:
+                fh.write(json.dumps(r) + "\n")
+        A = RK.read_a(var, fix=RES_DIR)
+        assert any("joint draw 0" in f and "M50_PT_Exp4" in f and "Stage 17" in f for f in A["faults"])
+
+
+def test_recheck_a_search_of_part_d_whose_record_is_not_its_runs_is_a_fault():
+    with _rk7_variant(copy_runs=("partd",)) as var:
+        def change(r):
+            for k in ("lo_J", "hi_J", "E_J"):
+                r[k] *= 1.05
+        _rk7_edit_lines(os.path.join(var, "stage18_runs", "partd", "srch_w1.jsonl"),
+                        lambda r: (r["model"] == "E1c" and r["test"] == "M50_ST_Exp3" and r["sample"] == "AR"
+                                   and r["i"] == 9), change)
+        D = RK.read_d(var, fix=RES_DIR)
+        assert len(D["faults"]) == 1
+        assert all(w in D["faults"][0] for w in ("E1c", "M50_ST_Exp3", "AR", "9"))
+        key = ("E1c", "M50_ST_Exp3", "AR")
+        assert D["values"][key][9] == _rk7_mine()["D"]["values"][key][9]    # the value is the replay's, not the record's
+
+
+def test_recheck_without_the_plans_p9_is_not_scored_by_either_code():
+    import stage18_analysis as AN
+    with _rk7_variant(without=("partd_plans", "stage18_partD_plans.json")) as var:
+        AN.file_scorecard(var)
+        S = dict(_rk7_mine())
+        S["plans"] = RK.read_plans(var, fix=RES_DIR)
+        S = RK.judged(S)
+        assert S["verdicts"]["P9"]["holds"] is None
+        assert S["verdicts"]["P9"]["parts"] == {"i": None, "ii": None, "iii": None, "iv": None}
+        out = RK.compare_parts(S, var)
+        assert out["disagreements"] == []
+        assert json.load(open(os.path.join(var, "stage18_scorecard.json")))["P9"]["holds"] is None
+
+
+def test_recheck_with_part_d_in_part_both_codes_score_the_same():
+    """Part D stopped early: one model's fifth sample in one test is not there and one search of another pool is
+    missing. What cannot be computed is not scored, by both codes alike."""
+    import stage18_analysis as AN
+    with _rk7_variant(copy_runs=("partd",)) as var:
+        full = os.path.join(var, "stage18_runs", "partd", "srch_w1.jsonl")
+        rows = [json.loads(x) for x in open(full) if x.strip()]
+        keep = [r for r in rows
+                if not (r["model"] == "E1c" and r["test"] == "M50_ST_Exp3" and r["sample"] == "AC")
+                and not (r["model"] == "E1" and r["test"] == "M50_ST_Exp3" and r["sample"] == "B" and r["i"] == 3)]
+        assert len(keep) == len(rows) - 251
+        with open(full, "w") as fh:
+            for r in keep:
+                fh.write(json.dumps(r) + "\n")
+        AN.file_d(var, n_reps=4, sizes=(150,), n_boot=20)
+        AN.file_plans(var)
+        AN.file_scorecard(var)
+        S = dict(_rk7_mine())
+        S["D"] = RK.read_d(var, fix=RES_DIR)
+        S["plans"] = RK.read_plans(var, fix=RES_DIR)
+        S = RK.judged(S)
+        assert S["part_d_complete"] is False
+        v = S["verdicts"]
+        assert v["P8a"]["parts"]["E1|M50_ST_Exp3"] is None and v["P8c"]["parts"]["E1c|M50_ST_Exp3"] is None
+        assert v["P8c"]["parts"]["E1|M50_ST_Exp3"] is None              # a row of its sample B is missing too
+        assert v["P8a"]["parts"]["E1c|M50_ST_Exp3"] is not None         # its pool, samples A and B, is whole
+        assert v["P10"]["parts"]["part_d"] is None
+        out = RK.compare_parts(S, var)
+        assert out["disagreements"] == []
+
+
+def test_recheck_without_the_table_of_ignition_temperatures_both_codes_score_the_same():
+    import stage18_analysis as AN
+    with _rk7_variant(without=("stage18_tign.json",)) as var:
+        AN.file_b(var, workers=3, n_replicates=40)
+        AN.file_c(var)
+        AN.file_scorecard(var)
+        S = dict(_rk7_mine())
+        S["B"] = RK.read_b(S["A"], var, fix=RES_DIR)
+        S["C"] = RK.read_c(S["A"], S["B"], fix=RES_DIR)
+        S = RK.judged(S)
+        assert S["verdicts"]["P4"]["parts"]["T_ign_C"] is None
+        out = RK.compare_parts(S, var)
+        assert out["disagreements"] == []
+
+
+def test_recheck_the_command_writes_its_file_and_says_whether_the_two_agree():
+    mine = _rk7_mine()
+    read = RK.read_parts
+    with _rk7_variant() as var:
+        RK.read_parts = lambda res, fix=None: mine                   # the reading is the one made above
+        try:
+            assert RK.main(["parts", "--res", var, "--fix", RES_DIR]) == 0
+            out = json.load(open(os.path.join(var, "stage18_recheck.json")))
+            assert out["agrees"] is True and out["disagreements"] == [] and out["faults"] == []
+            assert out["n_compared"] >= 1500 and len(out["verdicts"]) == 26
+            assert out["taken_from_files"] and out["not_read_again"]
+            _rk7_edit_json(var, "stage18_scorecard.json", ["P1", "holds"], lambda v: not v)
+            assert RK.main(["parts", "--res", var, "--fix", RES_DIR]) == 1
+            out = json.load(open(os.path.join(var, "stage18_recheck.json")))
+            assert out["agrees"] is False and [d["where"] for d in out["disagreements"]] == ["scorecard/P1/holds"]
+        finally:
+            RK.read_parts = read
+
+
+TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

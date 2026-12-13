@@ -1,13 +1,13 @@
 {
  "what": "Each defect a Stage 18 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_tests": 144,
- "n_tests_with_a_mutation": 144,
+ "n_tests": 226,
+ "n_tests_with_a_mutation": 226,
  "tests_with_neither_a_mutation_nor_a_reason": [],
  "not_mutated": [],
- "n_mutations": 987,
- "n_made": 987,
- "n_caught": 987,
+ "n_mutations": 1199,
+ "n_made": 1199,
+ "n_caught": 1199,
  "by_module": {
   "stage18_search.py": {
    "n_mutations": 36,
@@ -70,9 +70,9 @@
    "n_caught": 5
   },
   "stage18_recheck.py": {
-   "n_mutations": 11,
-   "n_made": 11,
-   "n_caught": 11
+   "n_mutations": 223,
+   "n_made": 223,
+   "n_caught": 223
   },
   "stage18_partb.py": {
    "n_mutations": 126,
@@ -96,7 +96,7 @@
   }
  },
  "survived": [],
- "wall_s": 2447.2,
+ "wall_s": 2576.0,
  "mutations": [
   {
    "module": "stage18_search.py",
@@ -328,7 +328,7 @@
    "test": "test_search_failed_runs_are_recorded_in_either_part",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_3mi4wa6k/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
+   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_oyfg_hew/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
   },
   {
    "module": "stage18_search.py",
@@ -368,7 +368,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_y8b8b4ie/src/stage17_models.py\", line 249, in search\\n    r = "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_wfk77bqg/src/stage17_models.py\", line 249, in search\\n    r = "
   },
   {
    "module": "stage18_search.py",
@@ -376,7 +376,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_b4kvdtfc/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_2v61sn5m/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_search.py",
@@ -496,7 +496,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_8zmwlevq/src/stage17_models.py\", line 249, in search\\n    r "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_6ewmnwg1/src/stage17_models.py\", line 249, in search\\n    r "
   },
   {
    "module": "stage18_run.py",
@@ -504,7 +504,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_xb5ynsgy/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_fm4herih/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_run.py",
@@ -2240,7 +2240,7 @@
    "test": "test_cheap_coarse_run_at_the_base_steps_is_stage17s_run",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 0.8409309387207031, 'base_steps': 400}"
+   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 0.627655029296875, 'base_steps': 400}"
   },
   {
    "module": "stage18_cheap.py",
@@ -3616,7 +3616,7 @@
    "test": "test_tign_file_is_written_once_and_a_failure_does_not_stop_the_runs",
    "made": true,
    "caught": true,
-   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s18tign_yl8x74gn/stage18_tign.json.failed.txt'"
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s18tign_eniomko2/stage18_tign.json.failed.txt'"
   },
   {
    "module": "stage18_laptop.py",
@@ -3632,7 +3632,7 @@
    "test": "test_recheck_imports_nothing_of_the_stage",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'sys', 'statistics', 'json', 'stage18_gate', 'math', 'os', 'argparse', 'csv'}"
+   "failure": "AssertionError: {'argparse', 'sys', 'statistics', 'json', 'os', 'stage18_gate', 'csv', 'math'}"
   },
   {
    "module": "stage18_recheck.py",
@@ -5016,7 +5016,7 @@
    "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
    "made": true,
    "caught": true,
-   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_xr9laj6m/repo/../outside.jsonl'"
+   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_806nyxl5/repo/../outside.jsonl'"
   },
   {
    "module": "stage18_merge.py",
@@ -5064,7 +5064,7 @@
    "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
    "made": true,
    "caught": true,
-   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_kuyhabsx/extracted/results/stage18_tign.json'"
+   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_clo7su7j/extracted/results/stage18_tign.json'"
   },
   {
    "module": "stage18_merge.py",
@@ -7840,7 +7840,7 @@
    "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
    "made": true,
    "caught": true,
-   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmptfudbk9x/stage18_partC.json'"
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp8mre3gk9/stage18_partC.json'"
   },
   {
    "module": "stage18_analysis.py",
@@ -7990,6 +7990,1702 @@
    "module": "stage18_analysis.py",
    "defect": "Stage 17's repetitions counted as the plans' own",
    "test": "test_files_rehearsal_of_part_d_its_plans_and_the_scorecard_on_made_up_laptop_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a need that is not monotone after a threshold's bracket said to say nothing",
+   "test": "test_recheck_statement_is_the_method_notes_table_row_by_row",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a test that did not propagate at 0 J said to say nothing, not to contradict the draw",
+   "test": "test_recheck_statement_is_the_method_notes_table_row_by_row",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a need above the ceiling said to say nothing",
+   "test": "test_recheck_statement_is_the_method_notes_table_row_by_row",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the lower tail's series cut after its first term",
+   "test": "test_recheck_ln_cdf_and_ln_prob_keep_their_digits",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a narrow bracket taken as the difference of two tails",
+   "test": "test_recheck_ln_cdf_and_ln_prob_keep_their_digits",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a bracket in the upper tail not mirrored into the lower",
+   "test": "test_recheck_ln_cdf_and_ln_prob_keep_their_digits",
+   "made": true,
+   "caught": true,
+   "failure": "ValueError: math domain error"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the median read a little off the estimated spread",
+   "test": "test_recheck_fit_on_exact_values_and_against_a_grid",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the median found only to a thousandth in the logarithm",
+   "test": "test_recheck_fit_on_exact_values_and_against_a_grid",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.003486195847840712, 5.551115123125783e-15)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "statements bounded on one side said to give no information",
+   "test": "test_recheck_fit_without_spread_one_sided_and_no_information",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a likelihood that does not rise from the lowest spread taken as a fit",
+   "test": "test_recheck_fit_without_spread_one_sided_and_no_information",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'mu': 8.699514748210191, 'sigma': 1e-05, 'median_J': 5999.999999999995, 'loglik': -1.3862943611198906, 'n': 2, 'sigma_at_upper_end': False}"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "no spread placed at the middle in joules",
+   "test": "test_recheck_fit_without_spread_one_sided_and_no_information",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a spread still rising at the range's end taken at half the end",
+   "test": "test_recheck_fit_spread_at_the_upper_end_of_the_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'status': 'fit', 'mu': 6.953193437675339, 'sigma': 2.5, 'median_J': 1046.486286533339, 'loglik': -19.47555973545745, 'n': 4, 'sigma_at_upper_end': True}"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a spread still rising at the range's end not flagged",
+   "test": "test_recheck_fit_spread_at_the_upper_end_of_the_range",
+   "made": true,
+   "caught": true,
+   "failure": "ValueError: no change of sign between -11.512925464970229 and 1.6094379124341003"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the two-sided interval's lower end at the one-sided level",
+   "test": "test_recheck_profile_intervals_on_exact_values_are_the_closed_forms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 8.400706621620435, 'hi': 10.919792742851097, 'one_sided': None}"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the interval of the spread sought only up to half the range",
+   "test": "test_recheck_profile_intervals_on_exact_values_are_the_closed_forms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a one-sided interval's end at the two-sided level",
+   "test": "test_recheck_profile_intervals_one_sided",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the interval of a spread estimated at zero not said to be one-sided",
+   "test": "test_recheck_profile_intervals_one_sided",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 0.0, 'hi': 0.14344025352384768, 'one_sided': None}"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "an interval of the spread open at its lowest end started at the lowest spread evaluated, not at zero",
+   "test": "test_recheck_profile_intervals_one_sided",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: {'lo': 1e-05, 'hi': 0.24354663787720515, 'one_sided': 'from_zero'}"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the mixture read as the highest of the curves",
+   "test": "test_recheck_mixture_of_two_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (0.025, 8.080207257098275, 8.17780523029562)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a level the mixture does not reach answered with the lower end",
+   "test": "test_recheck_mixture_of_two_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the self-consistency step divided by one more than the statements",
+   "test": "test_recheck_npmle_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "ValueError: the self-consistency iteration did not end"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the median cell's value at its middle in joules",
+   "test": "test_recheck_npmle_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the iteration stopped once no cell could gain more than a tenth",
+   "test": "test_recheck_npmle_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [0.64, 0.36]"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the threshold's bracket closed at twice its width",
+   "test": "test_recheck_replay_gives_each_search_its_ending_and_its_brackets",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('line', None, [\"1 run(s) not asked for by the rule follow the search's end\"])"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a need whose lowest early run is the threshold's not closed there",
+   "test": "test_recheck_replay_gives_each_search_its_ending_and_its_brackets",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the run at 0 J asked for only below half a joule",
+   "test": "test_recheck_replay_gives_each_search_its_ending_and_its_brackets",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('always', 400.0, [\"run 24 stands at the energy 0.0 J where the rule's next is 0.7128383047625895 J\"])"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a run at exactly t_m + 10 s taken as late",
+   "test": "test_recheck_replay_early_is_at_or_before_the_measured_time_plus_ten_seconds",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "early taken as at or before the measured time",
+   "test": "test_recheck_replay_early_is_at_or_before_the_measured_time_plus_ten_seconds",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "runs after the rule's end not named",
+   "test": "test_recheck_replay_names_a_record_that_does_not_follow_the_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a run within a hundredth of the rule's energy taken as at it",
+   "test": "test_recheck_replay_names_a_record_that_does_not_follow_the_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a joint draw kept when its first search ended before the limit",
+   "test": "test_recheck_kept_counts_the_hours_and_stops_at_a_completed_joint_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a machine's hours multiplied by its ratio",
+   "test": "test_recheck_kept_counts_the_hours_and_stops_at_a_completed_joint_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a joint draw kept with a search not recorded",
+   "test": "test_recheck_kept_counts_the_hours_and_stops_at_a_completed_joint_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "between a finite and an infinite value the finite one",
+   "test": "test_recheck_percentile_is_the_linear_rule_and_knows_an_infinite_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the position n q / 100 in place of (n - 1) q / 100",
+   "test": "test_recheck_percentile_is_the_linear_rule_and_knows_an_infinite_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the fraction of needs at the threshold over every draw, not over the needs' brackets",
+   "test": "test_recheck_part_a_item_1_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the counts of zero and above exchanged",
+   "test": "test_recheck_part_a_item_1_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "zero and above left out of the thresholds' percentiles",
+   "test": "test_recheck_part_a_item_1_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a need of zero counted as a need's bracket",
+   "test": "test_recheck_part_a_counts_for_p10_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a search whose need failed not counted as failed",
+   "test": "test_recheck_part_a_counts_for_p10_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the cross-section's value over the three-dimensional",
+   "test": "test_recheck_part_a_item_2_ratio_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a need's three-dimensional value over the cross-section's threshold",
+   "test": "test_recheck_part_a_item_2_ratio_rule",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "(a) and (c) leaving out each other's two tests",
+   "test": "test_recheck_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "(d) applied to a need that is not its threshold",
+   "test": "test_recheck_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the energies not scaled",
+   "test": "test_recheck_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "(b) with a threshold above the ceiling saying nothing",
+   "test": "test_recheck_statements_under_each_registered_change",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "with no spread, D at its median not counted as at or above it",
+   "test": "test_recheck_p_exceed_at_its_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "0 J taken through the logarithm",
+   "test": "test_recheck_p_exceed_at_its_ends",
+   "made": true,
+   "caught": true,
+   "failure": "ValueError: math domain error"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a bracket's width added to the weight's logarithm",
+   "test": "test_recheck_estimate_at_a_draw_its_weight_and_a_contradiction",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a contradicted draw fitted without the test that contradicts it",
+   "test": "test_recheck_estimate_at_a_draw_its_weight_and_a_contradiction",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a test given a probability at a draw another test contradicts",
+   "test": "test_recheck_leave_one_out_and_the_in_sample_count_at_a_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the test left out kept in the fit",
+   "test": "test_recheck_leave_one_out_and_the_in_sample_count_at_a_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: a"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the in-sample count's tests counted with the failed ones",
+   "test": "test_recheck_leave_one_out_and_the_in_sample_count_at_a_draw",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the tests' interval's ends as the median of the logarithms",
+   "test": "test_recheck_part_b_item_1_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the median without a family over M upside down",
+   "test": "test_recheck_part_b_item_1_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the inputs' interval at 5 and 95 per cent",
+   "test": "test_recheck_part_b_item_1_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the comparator counting the test left out",
+   "test": "test_recheck_scores_and_the_comparator_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the Brier score without its square",
+   "test": "test_recheck_scores_and_the_comparator_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a certain probability that is wrong scored as finite",
+   "test": "test_recheck_scores_and_the_comparator_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the unweighted spread with the divisor n",
+   "test": "test_recheck_weights_effective_number_and_moves_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the effective number as the sum of the weights",
+   "test": "test_recheck_weights_effective_number_and_moves_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the effective number as a fraction of the draws that enter",
+   "test": "test_recheck_weights_effective_number_and_moves_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the move as the factor, not the factor less one",
+   "test": "test_recheck_least_squares_recovers_exact_slopes_and_the_contact_shift",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the contact's shift from the logarithm of the mean",
+   "test": "test_recheck_least_squares_recovers_exact_slopes_and_the_contact_shift",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the back-substitution leaving out the later coefficients",
+   "test": "test_recheck_least_squares_recovers_exact_slopes_and_the_contact_shift",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "tied values given the lowest of their ranks",
+   "test": "test_recheck_spearman_with_ties_and_infinite_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a constant second side not answered with no correlation",
+   "test": "test_recheck_spearman_with_ties_and_infinite_values",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the SP tests taken as parallel and the PP as series",
+   "test": "test_recheck_connection_and_scales_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "ValueError: not one of the sixteen tests: 'M50_PP_Exp3'"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the connection's arithmetic mean of the ratios",
+   "test": "test_recheck_connection_and_scales_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "(e)'s factor upside down",
+   "test": "test_recheck_connection_and_scales_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "every scaled sensitivity scaled by (f)'s factors",
+   "test": "test_recheck_sensitivities_at_a_draw_use_the_registered_statements",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: e"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "each connection fitted on the other's tests",
+   "test": "test_recheck_sensitivities_at_a_draw_use_the_registered_statements",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a sensitivity's move as the ratio",
+   "test": "test_recheck_item_5_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "(c)'s fall of the spread over its own spread",
+   "test": "test_recheck_item_5_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "(g)'s ratio upside down",
+   "test": "test_recheck_item_5_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a sensitivity's estimates without spread left out",
+   "test": "test_recheck_item_5_over_the_draws_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "(i)'s move upside down",
+   "test": "test_recheck_sensitivity_i_takes_the_needs_alone",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "(i)'s spreads' ratio upside down",
+   "test": "test_recheck_sensitivity_i_takes_the_needs_alone",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a test without a need's bracket at the nominal draw taken in",
+   "test": "test_recheck_sensitivity_i_takes_the_needs_alone",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: float() argument must be a string or a real number, not 'NoneType'"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a cell's value at its middle in joules",
+   "test": "test_recheck_curves_of_item_2_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [1.0, 1.0, 0.8, 0.8, 0.8, 0.3, 0]"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a cell at the energy not counted at or above it",
+   "test": "test_recheck_curves_of_item_2_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: [1.0, 0.8, 0.8, 0.3, 0.3, 0, 0]"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the band's lower edge at the fifth percentile",
+   "test": "test_recheck_curves_of_item_2_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the combined interval of mu at 5 and 95 per cent",
+   "test": "test_recheck_combined_interval_of_one_draw_is_its_profile_interval",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the spread's confidence curve without the factor two",
+   "test": "test_recheck_combined_interval_of_one_draw_is_its_profile_interval",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a replicate's median read at the spread's uniform",
+   "test": "test_recheck_a_replicate_is_the_quantiles_of_the_draws_curves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the replicate's curve of mu turned over",
+   "test": "test_recheck_a_replicate_is_the_quantiles_of_the_draws_curves",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the draws with an estimate taken as all but the last",
+   "test": "test_recheck_part_b_puts_the_draws_together",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the outcomes in the reverse order of the tests",
+   "test": "test_recheck_part_b_puts_the_draws_together",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "(h) given a draw without an estimate",
+   "test": "test_recheck_part_b_puts_the_draws_together",
+   "made": true,
+   "caught": true,
+   "failure": "IndexError: list index out of range"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the nominal draw's searches passed over",
+   "test": "test_recheck_the_nominal_draw_gives_the_numbers_pushed_on_12_december",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a search's propagation read the wrong way round",
+   "test": "test_recheck_the_nominal_draw_gives_the_numbers_pushed_on_12_december",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the variance with the divisor 2n",
+   "test": "test_recheck_stage_17s_estimator_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the total share without its half",
+   "test": "test_recheck_stage_17s_estimator_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "f0 the mean of A and B alone",
+   "test": "test_recheck_stage_17s_estimator_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a row without a number in a mixed sample kept",
+   "test": "test_recheck_stage_17s_estimator_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "D's share of the margin by the spreads, not the variances",
+   "test": "test_recheck_the_margins_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the groups' shares of ln EX not scaled to the margin",
+   "test": "test_recheck_the_margins_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the outcome's total share by the squared difference of the probabilities",
+   "test": "test_recheck_the_outcomes_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the pairs counted two too many for each draw",
+   "test": "test_recheck_the_outcomes_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "D's total share by the mean square of g",
+   "test": "test_recheck_the_outcomes_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the weights halved",
+   "test": "test_recheck_the_quadratures_nodes_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "Legendre's recurrence with j in place of j - 1",
+   "test": "test_recheck_the_quadratures_nodes_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "q's complement taken as 1 - b, not 1 - b / a",
+   "test": "test_recheck_what_knowing_d_leaves_at_its_two_ends_and_against_a_plain_sum",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "with no spread nothing said to be left",
+   "test": "test_recheck_what_knowing_d_leaves_at_its_two_ends_and_against_a_plain_sum",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the readings' density without its half",
+   "test": "test_recheck_what_knowing_d_leaves_at_its_two_ends_and_against_a_plain_sum",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the spread of mu over the draws without a bracket too",
+   "test": "test_recheck_the_dependence_beside_the_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the rank correlation without the zeros and the thresholds above",
+   "test": "test_recheck_the_dependence_beside_the_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a standard deviation with the divisor n",
+   "test": "test_recheck_the_dependence_beside_the_shares_by_hand",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the pool of item 4 without sample B",
+   "test": "test_recheck_stage_17s_records_at_the_assumed_values_of_the_predictions_basis",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 'within_1_kJ', 0.7763353368755253, 0.7720434225139581)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "sample AK read as sample A",
+   "test": "test_recheck_stage_17s_records_at_the_assumed_values_of_the_predictions_basis",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a run's time multiplied by its machine's ratio",
+   "test": "test_recheck_a_searchs_time_is_its_runs_in_the_logs_by_the_machines_ratio",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a search with fewer runs in the logs than it records not counted",
+   "test": "test_recheck_a_searchs_time_is_its_runs_in_the_logs_by_the_machines_ratio",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the draws left out not counted",
+   "test": "test_recheck_rank_correlation_over_the_pool_leaves_a_failed_search_out",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a cheap threshold above the ceiling left out",
+   "test": "test_recheck_rank_correlation_over_the_pool_leaves_a_failed_search_out",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a tie for the largest first-order share given to the last group",
+   "test": "test_recheck_shares_of_a_cheap_threshold_and_the_largest_first_order_group",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the zeros' rows not counted as left out beside",
+   "test": "test_recheck_shares_of_a_cheap_threshold_and_the_largest_first_order_group",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a row with a zero in only some samples kept beside",
+   "test": "test_recheck_shares_of_a_cheap_threshold_and_the_largest_first_order_group",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "k the floor of p M, not its ceiling",
+   "test": "test_recheck_the_pools_quantiles_are_its_kth_smallest_ex",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a draw whose cheap search ended without a value kept in the pool",
+   "test": "test_recheck_the_pools_quantiles_are_its_kth_smallest_ex",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the gain upside down",
+   "test": "test_recheck_the_gain_is_the_random_ways_error_over_the_optimal_ways",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the mean absolute error in place of the root mean square",
+   "test": "test_recheck_the_gain_is_the_random_ways_error_over_the_optimal_ways",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the gain of the 1 % quantile",
+   "test": "test_recheck_the_gain_is_the_random_ways_error_over_the_optimal_ways",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a half always rounded up",
+   "test": "test_recheck_what_a_budget_buys_as_the_predictions_state_it",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a plan computed where the draws it chooses among are too few",
+   "test": "test_recheck_what_a_budget_buys_as_the_predictions_state_it",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "half: the whole budget given to the cheap source",
+   "test": "test_recheck_what_a_budget_buys_as_the_predictions_state_it",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a plan computed with r of two",
+   "test": "test_recheck_what_a_budget_buys_as_the_predictions_state_it",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the standard error without its half",
+   "test": "test_recheck_a_plans_error_from_its_recorded_repetitions",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a repetition without a number counted as no error",
+   "test": "test_recheck_a_plans_error_from_its_recorded_repetitions",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a repeated line that says otherwise passed over",
+   "test": "test_recheck_a_plans_error_from_its_recorded_repetitions",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a repetition one beyond the registered number taken",
+   "test": "test_recheck_a_plans_error_from_its_recorded_repetitions",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the standard errors added, not in quadrature",
+   "test": "test_recheck_the_harnesss_statistical_line_by_hand_and_on_the_pushed_record",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "two standard errors allowed in place of 2.4",
+   "test": "test_recheck_the_harnesss_statistical_line_by_hand_and_on_the_pushed_record",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the difference taken with its sign",
+   "test": "test_recheck_the_harnesss_statistical_line_by_hand_and_on_the_pushed_record",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "two draws a millionth apart taken as the same",
+   "test": "test_recheck_draws_are_compared_by_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "kinetic columns compared without their order",
+   "test": "test_recheck_draws_are_compared_by_value",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a repeated line that says otherwise passed over",
+   "test": "test_recheck_part_ds_searches_are_read_by_model_test_sample_and_row",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a recorded energy that is not its bracket's midpoint not named",
+   "test": "test_recheck_part_ds_searches_are_read_by_model_test_sample_and_row",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a search not at the draw of Stage 17's unit taken",
+   "test": "test_recheck_part_ds_searches_are_read_by_model_test_sample_and_row",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the fraction given over the recorded searches before all are recorded",
+   "test": "test_recheck_part_ds_counts_for_p10",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the failed searches of one model in one test alone",
+   "test": "test_recheck_part_ds_counts_for_p10",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the pool's positions taken B's rows first",
+   "test": "test_recheck_stage_17s_pool_costs_and_e3_from_its_own_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "E3's value taken from the recorded energy whatever the search's end",
+   "test": "test_recheck_stage_17s_pool_costs_and_e3_from_its_own_records",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a true or false taken as a number",
+   "test": "test_recheck_a_part_is_its_rule_on_a_number_and_not_there_otherwise",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: True"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a part that is not there scored as failing",
+   "test": "test_recheck_a_part_is_its_rule_on_a_number_and_not_there_otherwise",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: None"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a failing part not deciding while another is not there",
+   "test": "test_recheck_a_rule_that_asks_all_its_parts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a rule held with parts not there",
+   "test": "test_recheck_a_rule_that_asks_all_its_parts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "three of four failed while the parts not there could still make three",
+   "test": "test_recheck_a_rule_that_asks_three_of_four",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "three of four asking four",
+   "test": "test_recheck_a_rule_that_asks_three_of_four",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P3 turned the wrong way",
+   "test": "test_recheck_every_verdict_holds_at_statistics_inside_every_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ['P3']"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P1c's range with its ends exchanged",
+   "test": "test_recheck_every_verdict_holds_at_statistics_inside_every_range",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ['P1c']"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P1's median range without its lower end",
+   "test": "test_recheck_p1_and_its_two_companions_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 4600.0"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P1b's 'wider' taken as 'at least as wide'",
+   "test": "test_recheck_p1_and_its_two_companions_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P1c's upper end at 1.25",
+   "test": "test_recheck_p1_and_its_two_companions_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 1.201"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "ST_Exp4's range without its lower end",
+   "test": "test_recheck_p2_scores_seven_fractions_and_reports_two",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.03"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the two Stage 17 tests' fractions not reported beside",
+   "test": "test_recheck_p2_scores_seven_fractions_and_reports_two",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'beside'"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "PP_Exp4 held to the five's 0.05",
+   "test": "test_recheck_p2_scores_seven_fractions_and_reports_two",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P3's 'no more than' made strict",
+   "test": "test_recheck_p3_p4_and_p11_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.1"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P4's moves taken with their sign",
+   "test": "test_recheck_p3_p4_and_p11_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('T_ign_C', -0.51)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P4's effective number allowed to 0.95",
+   "test": "test_recheck_p3_p4_and_p11_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.901"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P11's range without its lower end",
+   "test": "test_recheck_p3_p4_and_p11_at_their_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 5.5"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P5 (b)'s upper end at 0.17",
+   "test": "test_recheck_p5_one_by_one_at_its_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P5b', 0.18)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P5 (c)'s 'more than' taking its end in",
+   "test": "test_recheck_p5_one_by_one_at_its_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.15"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P5 (e)'s median read by the brief's ejected energy, not the prediction's 140.28 kJ",
+   "test": "test_recheck_p5_one_by_one_at_its_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 1.5"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P5 (i)'s 'at least' made strict",
+   "test": "test_recheck_p5_one_by_one_at_its_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 1.4"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P5 (h) allowed a rise",
+   "test": "test_recheck_p5_one_by_one_at_its_ends",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('P5h', 1e-06)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P6b's two ranges exchanged between the pairs",
+   "test": "test_recheck_p6_to_p7_in_both_pairs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 0.08)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P6c's 'at least' made strict in the weak pair",
+   "test": "test_recheck_p6_to_p7_in_both_pairs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_ST_Exp3', 0.5)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P7's weak pair held to the strong pair's range",
+   "test": "test_recheck_p6_to_p7_in_both_pairs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_ST_Exp3', 0.85)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P6's 'exceeds' taking its end in",
+   "test": "test_recheck_p6_to_p7_in_both_pairs",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('M50_PT_Exp4', 0.5)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P8 (b)'s two bars exchanged",
+   "test": "test_recheck_p8_each_model_in_each_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1|M50_PT_Exp4', 0.8)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P8 (a) scored over a pool that is not whole",
+   "test": "test_recheck_p8_each_model_in_each_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P8 (c) failing where no group is named",
+   "test": "test_recheck_p8_each_model_in_each_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('E1|M50_PT_Exp4', None)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P8 (d) asking all four",
+   "test": "test_recheck_p8_each_model_in_each_test",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P9 (ii)'s bar at 0.80",
+   "test": "test_recheck_p9_from_the_plans_counts_and_errors",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.8999"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P9 (iii)'s upper end at 1.0",
+   "test": "test_recheck_p9_from_the_plans_counts_and_errors",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 1.1"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P9 (iv)'s 'higher than' taking its end in",
+   "test": "test_recheck_p9_from_the_plans_counts_and_errors",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('100|E1|half', 1.0)"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P9 (iii) taking E1c's worse plan",
+   "test": "test_recheck_p9_from_the_plans_counts_and_errors",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P9 (i) held where a plan's count is not there",
+   "test": "test_recheck_p9_from_the_plans_counts_and_errors",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P9 scored before the statistical line is run",
+   "test": "test_recheck_p9_waits_on_the_harnesss_two_lines",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (True, None, {'i': True, 'ii': True, 'iii': True, 'iv': True})"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P9 scored though the harness does not repeat Stage 17 to the last digit",
+   "test": "test_recheck_p9_waits_on_the_harnesss_two_lines",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: (False, True, {'i': True, 'ii': True, 'iii': True, 'iv': True})"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P10's threshold count made strict",
+   "test": "test_recheck_p10_five_counts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0.01"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P10's contradicted draws allowed one",
+   "test": "test_recheck_p10_five_counts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a failed search of Part D not deciding P10's first count",
+   "test": "test_recheck_p10_five_counts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "no failed search held before all of Part D is recorded",
+   "test": "test_recheck_p10_five_counts",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a verdict not scored written as failed",
+   "test": "test_recheck_the_registrys_words_and_the_tally",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P8's rows under the scorecard's names",
+   "test": "test_recheck_the_registrys_words_and_the_tally",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'P8(a)'"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the verdicts that fail counted as not scored",
+   "test": "test_recheck_the_registrys_words_and_the_tally",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a replicate's draw read as its position",
+   "test": "test_recheck_the_replicates_made_again_are_the_recorded_ones",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a replicate's two uniforms exchanged",
+   "test": "test_recheck_the_replicates_made_again_are_the_recorded_ones",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: 0"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "another numerical route held to the same arithmetic's tolerance",
+   "test": "test_recheck_the_separate_code_agrees_with_the_analysis_on_the_stand_in",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the limit's count compared only in part",
+   "test": "test_recheck_a_changed_number_of_a_file_is_named",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('stage18_partA.json', ['count', 'counted_h'], [])"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "P10's contradicted draws not read",
+   "test": "test_recheck_its_verdicts_are_the_ones_the_stand_in_was_built_to_give",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: P10"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the joint draws kept said to be those asked",
+   "test": "test_recheck_its_verdicts_are_the_ones_the_stand_in_was_built_to_give",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "Part D's cost of a threshold not compared",
+   "test": "test_recheck_a_changed_number_of_a_file_is_named",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('stage18_partD.json', ['item1', 'E1c', 'M50_ST_Exp3', 'cheap', 'mean_s'], [])"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the harness's allowed difference not compared",
+   "test": "test_recheck_a_changed_number_of_a_file_is_named",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('stage18_partD_plans.json', ['brute', '100', 'allowed_J'], [])"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "Part A's ratios compared with themselves",
+   "test": "test_recheck_a_changed_number_of_a_file_is_named",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError: ('stage18_partA.json', ['item2', 'tests', 'M50_PT_Exp4', 'ratio'], [])"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the registry's words compared with themselves",
+   "test": "test_recheck_a_changed_word_of_the_registry_is_named",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a row missing from the registry taken as saying this code's word",
+   "test": "test_recheck_a_missing_row_of_the_registry_is_named",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a threshold's bracket not checked against the replay's",
+   "test": "test_recheck_a_search_of_part_a_whose_record_is_not_its_runs_is_a_fault",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "two recorded energies a fifth apart taken as the same",
+   "test": "test_recheck_a_search_of_part_a_whose_record_is_not_its_runs_is_a_fault",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a record's draw compared with itself, not the design's",
+   "test": "test_recheck_a_search_of_part_a_at_another_draw_is_a_fault",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a recorded test not checked against Stage 17's record",
+   "test": "test_recheck_a_recorded_test_that_is_not_stage_17s_record_is_a_fault",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a cheap threshold's bracket not checked against the replay's",
+   "test": "test_recheck_a_search_of_part_d_whose_record_is_not_its_runs_is_a_fault",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a cheap threshold's value taken from its record, not its replay",
+   "test": "test_recheck_a_search_of_part_d_whose_record_is_not_its_runs_is_a_fault",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the plans' absence in both codes taken as a difference",
+   "test": "test_recheck_without_the_plans_p9_is_not_scored_by_either_code",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the plans' repetitions read from the fixed inputs' folder",
+   "test": "test_recheck_without_the_plans_p9_is_not_scored_by_either_code",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "every pool taken as whole",
+   "test": "test_recheck_with_part_d_in_part_both_codes_score_the_same",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the shares made where every sample has its first row",
+   "test": "test_recheck_with_part_d_in_part_both_codes_score_the_same",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 3"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a move that is not there scored as no move",
+   "test": "test_recheck_without_the_table_of_ignition_temperatures_both_codes_score_the_same",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the table of ignition temperatures read from the stand-in's own folder, not the one asked for",
+   "test": "test_recheck_without_the_table_of_ignition_temperatures_both_codes_score_the_same",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "the command saying the two agree whatever it found",
+   "test": "test_recheck_the_command_writes_its_file_and_says_whether_the_two_agree",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_recheck.py",
+   "defect": "a difference from the analysis not counted against agreement",
+   "test": "test_recheck_the_command_writes_its_file_and_says_whether_the_two_agree",
    "made": true,
    "caught": true,
    "failure": "AssertionError"
