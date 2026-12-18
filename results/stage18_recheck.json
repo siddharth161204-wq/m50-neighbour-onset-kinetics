@@ -1,0 +1,470 @@
+{
+ "what": "the independent read of Stage 18's Parts A to D and of its 26 verdicts (D228)",
+ "joint_draws": {
+  "asked": 100,
+  "kept": 100,
+  "with_an_estimate": 100
+ },
+ "part_d_complete": true,
+ "verdicts": {
+  "P1": {
+   "statistics": {
+    "median_J": 5911.4427700544165,
+    "sigma": 0.23874368554499653
+   },
+   "parts": {
+    "median": true,
+    "sigma": true
+   },
+   "holds": true
+  },
+  "P1b": {
+   "statistics": {
+    "ratio_of_ends": {
+     "tests": 1.3884633359174312,
+     "inputs": 1.9283716194945244
+    },
+    "width_of_sigma": {
+     "tests": 0.24907318980535262,
+     "inputs": 0.37179473800869844
+    }
+   },
+   "parts": {
+    "median": true,
+    "sigma": false
+   },
+   "holds": false
+  },
+  "P1c": {
+   "statistics": {
+    "np_median_over_M": 1.026367184862522,
+    "np_median_J": 6067.310874376661
+   },
+   "parts": {
+    "np_median_over_M": true
+   },
+   "holds": true
+  },
+  "P2": {
+   "statistics": {
+    "M50_PP_Exp1": 0.0,
+    "M50_PP_Exp2": 0.0,
+    "M50_SP_Exp1": 0.01,
+    "M50_SP_Exp2": 0.0,
+    "M50_SP_Exp3": 0.0,
+    "M50_PP_Exp4": 0.04,
+    "M50_ST_Exp4": 0.25
+   },
+   "parts": {
+    "M50_PP_Exp1": true,
+    "M50_PP_Exp2": true,
+    "M50_SP_Exp1": true,
+    "M50_SP_Exp2": true,
+    "M50_SP_Exp3": true,
+    "M50_PP_Exp4": true,
+    "M50_ST_Exp4": true
+   },
+   "holds": true,
+   "beside": {
+    "M50_PT_Exp4": 0.14,
+    "M50_ST_Exp3": 0.99
+   }
+  },
+  "P3": {
+   "statistics": {
+    "difference_log": -0.12452615064630868,
+    "loo_log": -0.8744142035249913,
+    "comparator_log": -0.7498880528786827,
+    "loo_brier": 0.2745042991129577,
+    "comparator_brier": 0.27783203125
+   },
+   "parts": {
+    "difference_log": true
+   },
+   "holds": true
+  },
+  "P4": {
+   "statistics": {
+    "ess_fraction": 0.0632700761973614,
+    "moves": {
+     "T_ign_C": 1.0604177699273902,
+     "k_r": -0.5111247311977728,
+     "k_z": -0.1783640627412446,
+     "c_roll": 0.8925795893827007
+    }
+   },
+   "parts": {
+    "ess_fraction": false,
+    "T_ign_C": false,
+    "k_r": false,
+    "k_z": true,
+    "c_roll": false
+   },
+   "holds": false
+  },
+  "P5a": {
+   "statistics": {
+    "move": 0.02635617794061318
+   },
+   "parts": {
+    "move": true
+   },
+   "holds": true
+  },
+  "P5b": {
+   "statistics": {
+    "move": 0.06594806713318024
+   },
+   "parts": {
+    "move": true
+   },
+   "holds": true
+  },
+  "P5c": {
+   "statistics": {
+    "move": -0.0328236537808525,
+    "fall_of_sigma": 0.17886639548793437
+   },
+   "parts": {
+    "move": true,
+    "fall_of_sigma": true
+   },
+   "holds": true
+  },
+  "P5d": {
+   "statistics": {
+    "move": -0.0004344640692495183
+   },
+   "parts": {
+    "move": true
+   },
+   "holds": true
+  },
+  "P5e": {
+   "statistics": {
+    "sigma_over_S": 2.3167760408685414,
+    "move": -0.0462857831423088,
+    "median_share": 0.04018855425157718
+   },
+   "parts": {
+    "spread": true,
+    "median": true
+   },
+   "holds": true
+  },
+  "P5f": {
+   "statistics": {
+    "move": 0.000836725012586248
+   },
+   "parts": {
+    "move": true
+   },
+   "holds": true
+  },
+  "P5g": {
+   "statistics": {
+    "parallel_over_series": 1.1169697690904106
+   },
+   "parts": {
+    "parallel_over_series": true
+   },
+   "holds": true
+  },
+  "P5h": {
+   "statistics": {
+    "move": -0.032978663331000635
+   },
+   "parts": {
+    "move": true
+   },
+   "holds": true
+  },
+  "P5i": {
+   "statistics": {
+    "median_higher_by": 0.12037227895298042,
+    "spread_ratio": 1.9891938185609819
+   },
+   "parts": {
+    "median": true,
+    "spread": true
+   },
+   "holds": true
+  },
+  "P6": {
+   "statistics": {
+    "M50_PT_Exp4": 0.7072556223921584,
+    "M50_ST_Exp3": 0.740399954462821
+   },
+   "parts": {
+    "M50_PT_Exp4": true,
+    "M50_ST_Exp3": true
+   },
+   "holds": true
+  },
+  "P6b": {
+   "statistics": {
+    "M50_PT_Exp4": 0.2802442941998269,
+    "M50_ST_Exp3": 0.051099017222703526
+   },
+   "parts": {
+    "M50_PT_Exp4": true,
+    "M50_ST_Exp3": true
+   },
+   "holds": true
+  },
+  "P6c": {
+   "statistics": {
+    "M50_PT_Exp4": 0.8500510418440239,
+    "M50_ST_Exp3": 0.8056920243376168
+   },
+   "parts": {
+    "M50_PT_Exp4": true,
+    "M50_ST_Exp3": true
+   },
+   "holds": true
+  },
+  "P7": {
+   "statistics": {
+    "M50_PT_Exp4": 0.6057770064161794,
+    "M50_ST_Exp3": 0.6725680861237233
+   },
+   "parts": {
+    "M50_PT_Exp4": true,
+    "M50_ST_Exp3": true
+   },
+   "holds": true
+  },
+  "P8a": {
+   "statistics": {
+    "E1|M50_PT_Exp4": 0.021374744100790707,
+    "E1|M50_ST_Exp3": 0.02283481890837452,
+    "E1c|M50_PT_Exp4": 0.01800938021578901,
+    "E1c|M50_ST_Exp3": 0.019719601922883783
+   },
+   "parts": {
+    "E1|M50_PT_Exp4": true,
+    "E1|M50_ST_Exp3": true,
+    "E1c|M50_PT_Exp4": true,
+    "E1c|M50_ST_Exp3": true
+   },
+   "holds": true
+  },
+  "P8b": {
+   "statistics": {
+    "E1|M50_PT_Exp4": 0.9406551916224271,
+    "E1|M50_ST_Exp3": 0.9751484912254623,
+    "E1c|M50_PT_Exp4": 0.9850933405964838,
+    "E1c|M50_ST_Exp3": 0.9714714269787064
+   },
+   "parts": {
+    "E1|M50_PT_Exp4": true,
+    "E1|M50_ST_Exp3": true,
+    "E1c|M50_PT_Exp4": true,
+    "E1c|M50_ST_Exp3": true
+   },
+   "holds": true
+  },
+  "P8c": {
+   "statistics": {
+    "E1|M50_PT_Exp4": "R",
+    "E1|M50_ST_Exp3": "K",
+    "E1c|M50_PT_Exp4": "R",
+    "E1c|M50_ST_Exp3": "R"
+   },
+   "parts": {
+    "E1|M50_PT_Exp4": true,
+    "E1|M50_ST_Exp3": false,
+    "E1c|M50_PT_Exp4": true,
+    "E1c|M50_ST_Exp3": true
+   },
+   "holds": false
+  },
+  "P8d": {
+   "statistics": {
+    "E1|M50_PT_Exp4": 0.562292909911801,
+    "E1|M50_ST_Exp3": 0.8351664253737456,
+    "E1c|M50_PT_Exp4": 0.3124365892430202,
+    "E1c|M50_ST_Exp3": 0.7033174411569814
+   },
+   "parts": {
+    "E1|M50_PT_Exp4": true,
+    "E1|M50_ST_Exp3": true,
+    "E1c|M50_PT_Exp4": true,
+    "E1c|M50_ST_Exp3": true
+   },
+   "holds": true,
+   "beside": {
+    "gains_below_one": 4
+   }
+  },
+  "P9": {
+   "statistics": {
+    "computable": {
+     "50|brute": true,
+     "50|E1|all": false,
+     "50|E1|half": false,
+     "50|E1c|all": false,
+     "50|E1c|half": false,
+     "100|brute": true,
+     "100|E1|all": false,
+     "100|E1|half": true,
+     "100|E1c|all": false,
+     "100|E1c|half": true,
+     "200|brute": true,
+     "200|E1|all": true,
+     "200|E1|half": true,
+     "200|E1c|all": true,
+     "200|E1c|half": true
+    },
+    "rmse_J": {
+     "50|brute": 298.9730681728697,
+     "100|brute": 226.47814470766198,
+     "100|E1|half": 423.29775270468184,
+     "100|E1c|half": 372.3929180636067,
+     "200|brute": 155.64471961843523,
+     "200|E1|all": 333.5403050500345,
+     "200|E1|half": 273.3265376114354,
+     "200|E1c|all": 253.11180410146366,
+     "200|E1c|half": 254.46422476607913
+    },
+    "over_brute": {
+     "50|brute": 1.0,
+     "100|brute": 1.0,
+     "100|E1|half": 1.8690445970010687,
+     "100|E1c|half": 1.644277502115233,
+     "200|brute": 1.0,
+     "200|E1|all": 2.142959336286591,
+     "200|E1|half": 1.756092582398545,
+     "200|E1c|all": 1.6262151695346303,
+     "200|E1c|half": 1.634904321777835
+    },
+    "brute_force_repeats_stage_17": {
+     "to_the_last_digit_on_its_stream": true,
+     "within_the_repetitions_spread": true
+    }
+   },
+   "parts": {
+    "i": true,
+    "ii": true,
+    "iii": false,
+    "iv": true
+   },
+   "holds": false,
+   "beside": {
+    "E1c_better_plan_at_200_over_brute": 1.6262151695346303,
+    "E1c_better_plan_at_200": "E1c|all",
+    "below_brute_force": false
+   }
+  },
+  "P10": {
+   "statistics": {
+    "failed": {
+     "part_a": 0,
+     "part_d": 0
+    },
+    "part_a": {
+     "searches": 1600,
+     "without_a_thresholds_bracket": 2,
+     "fraction_without_a_thresholds_bracket": 0.00125,
+     "searches_of_propagated_tests": 900,
+     "without_a_needs_bracket": 0,
+     "fraction_without_a_needs_bracket": 0.0
+    },
+    "contradicted_draws": 0,
+    "part_d": {
+     "searches_expected": 5000,
+     "searches": 5000,
+     "without_a_bracket": 0,
+     "fraction_without_a_bracket": 0.0,
+     "fraction_of_the_recorded_without_a_bracket": 0.0
+    }
+   },
+   "parts": {
+    "no_search_fails": true,
+    "part_a_thresholds": true,
+    "part_a_needs": true,
+    "contradicted_draws": true,
+    "part_d": true
+   },
+   "holds": true
+  },
+  "P11": {
+   "statistics": {
+    "in_sample_expected": 6.292569442509427,
+    "observed": 9
+   },
+   "parts": {
+    "in_sample_expected": true
+   },
+   "holds": true
+  }
+ },
+ "counts": {
+  "scored": 26,
+  "hold": 22,
+  "do_not_hold": 4,
+  "not_scored": 0
+ },
+ "n_compared": 25002,
+ "compared": {
+  "partA": 435,
+  "partB": 23776,
+  "partC": 72,
+  "partD": 233,
+  "plans": 243,
+  "scorecard/P1": 5,
+  "scorecard/P1b": 7,
+  "scorecard/P1c": 4,
+  "scorecard/P2": 17,
+  "scorecard/P3": 7,
+  "scorecard/P4": 11,
+  "scorecard/P5a": 3,
+  "scorecard/P5b": 3,
+  "scorecard/P5c": 5,
+  "scorecard/P5d": 3,
+  "scorecard/P5e": 6,
+  "scorecard/P5f": 3,
+  "scorecard/P5g": 3,
+  "scorecard/P5h": 3,
+  "scorecard/P5i": 5,
+  "scorecard/P6": 5,
+  "scorecard/P6b": 5,
+  "scorecard/P6c": 5,
+  "scorecard/P7": 5,
+  "scorecard/P8a": 9,
+  "scorecard/P8b": 9,
+  "scorecard/P8c": 9,
+  "scorecard/P8d": 10,
+  "scorecard/P9": 43,
+  "scorecard/P10": 20,
+  "scorecard/P11": 4,
+  "scorecard": 8,
+  "registry": 26
+ },
+ "disagreements": [],
+ "faults": [],
+ "taken_from_files": [
+  "the design's joint draws, the number of joint draws asked for, the archive's table for the sixteen tests and the sixteen searches at the nominal draw (results/stage18_design.json, stage18_a0_costs.json, stage18_records.json, stage18_runs/a0), all fixed before the predictions",
+  "the ignition temperature of each kinetic draw (stage18_tign.json), which only the model gives",
+  "item 2's replicates: the joint draw each one picks and its two uniforms, drawn from the registered stream (stage18_partB.json); every replicate's (mu_b, sigma_b), and the band from them, are made again by this code",
+  "Stage 17's recorded searches of EX and of E3 and its run logs (results/stage17_runs)",
+  "item 3's repetitions of Part D, estimate by estimate (stage18_partD.json), from which the gain is made again",
+  "the plans' repetitions, line by line (stage18_runs/partd_plans), and Stage 17's own of brute force (stage17_runs/partc_costs)",
+  "whether the fixed-budget harness repeats Stage 17's brute force to the last digit on Stage 17's stream (stage18_partD_plans.json, brute_exact), which only the harness can say"
+ ],
+ "not_read_again": [
+  "the intervals that rest on a stream of this stage: Part C's over the replicates and the resampled rows, and the resampled intervals of Part D's shares",
+  "the interval of the median that assumes no family, and whether that median is a bound",
+  "Part D item 4's fitted relations and fits, and item 3's summaries other than the root mean square error of the 5 % quantile at N = 150 for the random and the optimal way",
+  "the plans' bias, standard deviation, mean target and count of repetitions that did not converge",
+  "of what stands beside the verdicts: the counts of one-sided intervals with P1b, the intervals with P6, the nominal costs and the numbers of searches with P8 (a), the verdict without the zeros with P8 (c), and the sentence on brute force with P9",
+  "Part C's counts of failed searches and of searches without a bracket beside the dependence",
+  "bookkeeping that no verdict uses: the hours measured on each machine, the cell that holds each median without a family and its log-likelihood, item 5 (h)'s shift, rank and residual spread, the name of where the ignition temperature came from, and the replicates' stream"
+ ],
+ "tolerances": {
+  "same_arithmetic": 1e-09,
+  "another_numerical_route": 1e-05,
+  "a_quantile_of_a_confidence_curve": 0.0001
+ },
+ "agrees": true
+}
