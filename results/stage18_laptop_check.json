@@ -1,0 +1,95 @@
+{
+ "what": "Stage 18's laptop check (D216 (5), D218): PT-Exp4's one search at the nominal draw against Part A0's record; each cheap model's threshold at the nominal draw in both tests against the ladder's record; and the coarse cross-section's run at refinement 1 and factor 1 against the cross-section's own run at the first joint draw of the design",
+ "machine": {
+  "host": "LAPTOP-L491N5O5",
+  "cpu": "",
+  "cores": 24,
+  "python": "3.13.16"
+ },
+ "started_utc": "2026-12-17T09:22:16Z",
+ "tolerances": {
+  "t_C8_s": 0.01,
+  "peak_K": 0.01
+ },
+ "cases": {
+  "EX_M50_PT_Exp4": {
+   "same_status_bracket_energies_outcomes": true,
+   "t_C8_largest_difference_s": 4.06140582072112e-05,
+   "peak_largest_difference_K": 2.003655595217424e-05,
+   "passed": true,
+   "same_need": true,
+   "E_J": 7062.5,
+   "n_runs": 8,
+   "wall_s": 209.8723533153534
+  },
+  "E1_M50_PT_Exp4": {
+   "same_status_bracket_energies_outcomes": true,
+   "t_C8_largest_difference_s": 0.0006610975050875822,
+   "peak_largest_difference_K": 4.3991512484353734e-05,
+   "passed": true,
+   "E_J": 5729.166666666666,
+   "n_runs": 8,
+   "wall_s": 4.641665697097778
+  },
+  "E1_M50_ST_Exp3": {
+   "same_status_bracket_energies_outcomes": true,
+   "t_C8_largest_difference_s": 0.0001389075470115131,
+   "peak_largest_difference_K": 0.0006939733962099126,
+   "passed": true,
+   "E_J": 9281.25,
+   "n_runs": 8,
+   "wall_s": 5.18875789642334
+  },
+  "E1c_M50_PT_Exp4": {
+   "same_status_bracket_energies_outcomes": true,
+   "t_C8_largest_difference_s": 3.738279303888703e-06,
+   "peak_largest_difference_K": 1.5096609331521904e-06,
+   "passed": true,
+   "E_J": 7104.166666666666,
+   "n_runs": 8,
+   "wall_s": 4.318541526794434
+  },
+  "E1c_M50_ST_Exp3": {
+   "same_status_bracket_energies_outcomes": true,
+   "t_C8_largest_difference_s": 4.87479182709194e-06,
+   "peak_largest_difference_K": 0.00012570227215746854,
+   "passed": true,
+   "E_J": 10718.75,
+   "n_runs": 8,
+   "wall_s": 4.538859605789185
+  },
+  "coarse_run_is_the_sections_run": {
+   "draw": {
+    "kin": [
+     35,
+     72,
+     469
+    ],
+    "k_r": 1.2692704720646484,
+    "k_z": 25.08549410516221,
+    "c_roll": 893.2423983032379,
+    "h_c": 1163.7231166635438
+   },
+   "E_J": 8000.0,
+   "t_end_s": 5.0,
+   "section": {
+    "event": false,
+    "peak_C": 40.87084666669813,
+    "t_end_s": 5.0,
+    "t_s": null,
+    "wall_s": 0.7691500186920166
+   },
+   "coarse_at_refinement_1_factor_1": {
+    "base_steps": 500,
+    "event": false,
+    "peak_C": 40.87084666669813,
+    "t_end_s": 5.0,
+    "t_s": null,
+    "wall_s": 0.6794037818908691
+   },
+   "passed": true
+  }
+ },
+ "passed": true,
+ "finished_utc": "2026-12-17T09:26:06Z"
+}
