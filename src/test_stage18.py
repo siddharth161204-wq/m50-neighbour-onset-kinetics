@@ -8173,4 +8173,133 @@ def test_figure_draws_from_files_and_says_what_is_missing():
         assert os.path.getsize(os.path.join(out2, "stage18_figure.png")) > 10000
 
 
+# ------------------------------------------------------------------------------------------- the numbers' trace
+import stage18_numbers as NUM             # noqa: E402
+
+
+def _num_res(res):
+    """A results folder with three of the files the trace reads: Part B with its draws, a scorecard, and Part D
+    with a list as long as a sample."""
+    json.dump({"tests": ["T1"], "draws": [{"i": 0, "EX_J": 77777.7}],
+               "item1": {"median_J": 5651.25, "sigma": 0.2613, "n": 16},
+               "item2": {"energies_J": [1000.0 + k for k in range(77)], "draws": 98}},
+              open(os.path.join(res, "stage18_partB.json"), "w"))
+    json.dump({"P1": {"statistics": {"median_J": 5108.74, "fraction": 0.0236}, "holds": True},
+               "counts": {"scored": 26, "hold": 18}}, open(os.path.join(res, "stage18_scorecard.json"), "w"))
+    json.dump({"item1": {"pool": [float(k) + 0.123 for k in range(500)], "rho": 0.8123}},
+              open(os.path.join(res, "stage18_partD.json"), "w"))
+
+
+def test_numbers_gather_leaves_out_the_draws_and_long_lists():
+    """The trace gathers each named results file's numbers, leaving out Part B's per-draw records and any list longer
+    than a few tens (a value per draw or per energy), so that a number in a text cannot be matched by chance by one
+    of thousands. Defects: Part B's draws kept; a long list kept; a short list dropped; a file read from the wrong
+    folder; a file's numbers put under another file's name."""
+    with tempfile.TemporaryDirectory() as res:
+        _num_res(res)
+        n = NUM.gather(res)
+        v = NUM.flat(n["values"])
+        assert 5651.25 in v and 0.2613 in v and 98.0 in v and 5108.74 in v and 26.0 in v and 0.8123 in v
+        assert 77777.7 not in v                                   # a draw's EX: Part B's draws are left out
+        assert 1000.0 not in v and 1050.0 not in v                # 77 energies: a long list
+        assert 0.123 + 7 not in v                                 # Part D's 500 values: a long list
+        assert n["values"]["Part B"]["item1"]["median_J"] == 5651.25
+        assert n["values"]["scorecard"]["P1"]["statistics"]["median_J"] == 5108.74
+        assert n["sources"]["Part B"] == "results/stage18_partB.json"
+        json.dump({"short": [1.5, 2.5, 3.5]}, open(os.path.join(res, "stage18_partC.json"), "w"))
+        assert NUM.gather(res)["values"]["Part C"]["short"] == [1.5, 2.5, 3.5]
+
+
+def test_numbers_say_which_files_are_missing():
+    """A file the trace names that does not exist is listed as missing and gathers nothing; the others are read.
+    Defects: a missing file not listed; one missing file stopping the gather; a present file listed as missing."""
+    with tempfile.TemporaryDirectory() as res:
+        _num_res(res)
+        n = NUM.gather(res)
+        assert "results/stage18_partA.json" in n["missing"]
+        assert "results/stage18_partB.json" not in n["missing"]
+        assert "Part A" not in n["values"] and "Part B" in n["values"]
+        assert sorted(n["missing"]) == sorted("results/" + f for _, f, _ in NUM.SOURCES
+                                              if f not in ("stage18_partB.json", "stage18_scorecard.json",
+                                                           "stage18_partD.json"))
+
+
+def test_numbers_print_as_the_text_rounds_them():
+    """A gathered value matches a number of a text when it prints as that number at the text's precision: commas
+    are thousands, a per cent is a hundredth, an exponent keeps its mantissa's digits. Defects: commas read as
+    decimal points; a value matched at a precision finer than the text's; a per cent matched without the factor of
+    a hundred; any per cent matched to the bare value."""
+    assert NUM.prints_as(5651.26, "5,651.3") and NUM.prints_as(5651.25, "5,651")
+    assert not NUM.prints_as(5651.25, "5,652") and not NUM.prints_as(5651.25, "5.651")
+    assert NUM.prints_as(0.2613, "0.26") and NUM.prints_as(0.2613, "0.261") and not NUM.prints_as(0.2613, "0.262")
+    assert NUM.prints_as(-0.74995, "-0.7500") and not NUM.prints_as(0.74995, "-0.7500")
+    assert NUM.prints_as(1.2345e-6, "1.23e-6") and not NUM.prints_as(1.2345e-6, "1.24e-6")
+    assert NUM.prints_as(0.0236, "2.4", percent=True) and not NUM.prints_as(0.0236, "2.4")
+    assert not NUM.prints_as(2.4, "2.4", percent=True)     # a per cent is a hundredth: the bare value is not it
+
+
+def _num_root(root, readme, note):
+    os.makedirs(os.path.join(root, "note"))
+    open(os.path.join(root, "README.md"), "w").write(readme)
+    open(os.path.join(root, "note", "neighbour_onset_note.md"), "w").write(note)
+
+
+def test_numbers_check_reads_the_stage18_sections_past_the_skipped_forms():
+    """The check reads the README's and the note's Stage 18 sections alone, removes the forms that carry no result
+    (code spans, decisions, stages, dates, commits, links), and lists each remaining number that is neither a gathered
+    value as printed nor a constant of the method. Defects: an earlier stage's section read; the section read past the
+    next heading; a code span or a link read as a result; an untraced number missed; a per cent read without its
+    sign; a constant of the method not allowed."""
+    with tempfile.TemporaryDirectory() as res, tempfile.TemporaryDirectory() as root:
+        _num_res(res)
+        readme = ("# Title 3.14159\n\n## Stage 17 (v1.14)\n\n99.99 J\n\n## Stage 18 (v1.15): the heat\n\n"
+                  "The median is 5,651 J (D224, `stage18_fit.py 1234.5`), 2.4 % of draws, 26 scored on 13 December "
+                  "2026 at 1d20958 [link 42](https://x.org/7.77).\nAlso 4,321.0 J and 0.0236 %.\n\n## Stage 19\n\n55.55\n")
+        note = "## Stage 18 (v1.15)\n\n1. P1's sigma 0.261 over 21.39 s.\n\n## After\n\n8.88\n"
+        _num_root(root, readme, note)
+        bad = NUM.check(NUM.gather(res), root)
+        assert sorted(bad) == sorted([("README.md", "4,321.0"), ("README.md", "0.0236")])
+        open(os.path.join(root, "note", "neighbour_onset_note.md"), "w").write("Nothing of Stage 18 here: 6.66\n")
+        assert sorted(NUM.check(NUM.gather(res), root)) == sorted([("README.md", "4,321.0"),
+                                                                    ("README.md", "0.0236"),
+                                                                    ("note/neighbour_onset_note.md",
+                                                                     "no Stage 18 section")])
+
+
+def test_numbers_check_says_when_a_text_or_its_section_is_missing():
+    """A text that is not there, or has no Stage 18 section, is not a text whose numbers are all traced: the check
+    lists it, so that it cannot pass on nothing. The check reads the brief's two texts, the README and the note, and
+    not the method note. Defects: a missing text passed over; a missing section read as empty; the method note
+    read."""
+    with tempfile.TemporaryDirectory() as res, tempfile.TemporaryDirectory() as root:
+        _num_res(res)
+        n = NUM.gather(res)
+        assert NUM.TEXTS == ["README.md", "note/neighbour_onset_note.md"]
+        assert sorted(NUM.check(n, root)) == [("README.md", "no such text"),
+                                              ("note/neighbour_onset_note.md", "no such text")]
+        _num_root(root, "## Stage 17\n\n1.0\n", "## Stage 18\n\n5,651\n")
+        assert NUM.check(n, root) == [("README.md", "no Stage 18 section")]
+        open(os.path.join(root, "README.md"), "w").write("## Stage 18\n\n0.26\n")
+        open(os.path.join(root, "note", "stage18_method.md"), "w").write("31.4159\n")
+        assert NUM.check(n, root) == []
+
+def test_numbers_main_writes_the_record_where_asked():
+    """The command writes the gathered numbers to the file asked for and nowhere else and, with the check, says
+    which numbers are untraced and fails if any is. Defects: the record written beside the files read; the check
+    passing with an untraced number; the record not written when the check fails."""
+    with tempfile.TemporaryDirectory() as res, tempfile.TemporaryDirectory() as root, \
+            tempfile.TemporaryDirectory() as outd:
+        _num_res(res)
+        _num_root(root, "## Stage 18\n\n5,651 J and 7.5 J\n", "## Stage 18\n\n0.26\n")
+        out = os.path.join(outd, "numbers.json")
+        before = sorted(os.listdir(res))
+        assert NUM.main(["--check"], res=res, root=root, out=out) == 1
+        assert json.load(open(out))["values"]["Part B"]["item1"]["median_J"] == 5651.25
+        assert sorted(os.listdir(res)) == before
+        os.remove(out)
+        assert NUM.main([], res=res, root=root, out=out) == 0 and os.path.exists(out)
+        _num_root(os.path.join(root, "ok"), "## Stage 18\n\n5,651 J\n", "## Stage 18\n\n0.26\n")
+        assert NUM.main(["--check"], res=res, root=os.path.join(root, "ok"), out=out) == 0
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

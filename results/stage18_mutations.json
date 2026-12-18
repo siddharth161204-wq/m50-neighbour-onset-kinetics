@@ -1,13 +1,13 @@
 {
  "what": "Each defect a Stage 18 test names, made in a copy of the code; the test must then fail.",
  "baseline_all_pass": true,
- "n_tests": 232,
- "n_tests_with_a_mutation": 232,
+ "n_tests": 238,
+ "n_tests_with_a_mutation": 238,
  "tests_with_neither_a_mutation_nor_a_reason": [],
  "not_mutated": [],
- "n_mutations": 1232,
- "n_made": 1232,
- "n_caught": 1232,
+ "n_mutations": 1259,
+ "n_made": 1259,
+ "n_caught": 1259,
  "by_module": {
   "stage18_search.py": {
    "n_mutations": 36,
@@ -98,10 +98,15 @@
    "n_mutations": 33,
    "n_made": 33,
    "n_caught": 33
+  },
+  "stage18_numbers.py": {
+   "n_mutations": 27,
+   "n_made": 27,
+   "n_caught": 27
   }
  },
  "survived": [],
- "wall_s": 2920.8,
+ "wall_s": 3588.6,
  "mutations": [
   {
    "module": "stage18_search.py",
@@ -333,7 +338,7 @@
    "test": "test_search_failed_runs_are_recorded_in_either_part",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_kbnnxrgt/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
+   "failure": "AssertionError: ([8000.0, 12000.0, 12000.0], {'threshold': {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'FloatingPointError(\\'integration broke\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_iavf6rhf/src/stage17_models.py\", line 249, in search\\n    r = one(E)\\n  File \"/tmp"
   },
   {
    "module": "stage18_search.py",
@@ -373,7 +378,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_jp34x3rv/src/stage17_models.py\", line 249, in search\\n    r = "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 8000.0, 'error': 'AssertionError(\\'the model was called at 8000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_wcxn8dg4/src/stage17_models.py\", line 249, in search\\n    r = "
   },
   {
    "module": "stage18_search.py",
@@ -381,7 +386,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_f3l4q24j/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_a1y_46ng/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_search.py",
@@ -501,7 +506,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_g64u0e9v/src/stage17_models.py\", line 249, in search\\n    r "
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 12000.0, 'error': 'AssertionError(\\'the model was called at 12000.0 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_0scx80cw/src/stage17_models.py\", line 249, in search\\n    r "
   },
   {
    "module": "stage18_run.py",
@@ -509,7 +514,7 @@
    "test": "test_known_runs_of_a_stage17_record_replay_its_threshold",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_yhpzo0x6/src/stage17_models.py\", line 24"
+   "failure": "AssertionError: ('M50_PT_Exp4', 0, {'status': 'failed', 'failed_at_J': 5333.333333333333, 'error': 'AssertionError(\\'the model was called at 5333.333333333333 J although the run is in the record\\')\\nTraceback (most recent call last):\\n  File \"/tmp/stage18_mut_lr_cyyht/src/stage17_models.py\", line 24"
   },
   {
    "module": "stage18_run.py",
@@ -2245,7 +2250,7 @@
    "test": "test_cheap_coarse_run_at_the_base_steps_is_stage17s_run",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 0.7056922912597656, 'base_steps': 400}"
+   "failure": "AssertionError: {'event': False, 't_s': None, 'peak_C': 32.86031011029951, 't_end_s': 4.0, 'wall_s': 0.8391027450561523, 'base_steps': 400}"
   },
   {
    "module": "stage18_cheap.py",
@@ -3621,7 +3626,7 @@
    "test": "test_tign_file_is_written_once_and_a_failure_does_not_stop_the_runs",
    "made": true,
    "caught": true,
-   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s18tign_mmomynat/stage18_tign.json.failed.txt'"
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s18tign_vajo9ng5/stage18_tign.json.failed.txt'"
   },
   {
    "module": "stage18_laptop.py",
@@ -3637,7 +3642,7 @@
    "test": "test_recheck_imports_nothing_of_the_stage",
    "made": true,
    "caught": true,
-   "failure": "AssertionError: {'math', 'sys', 'statistics', 'json', 'csv', 'argparse', 'stage18_gate', 'os'}"
+   "failure": "AssertionError: {'os', 'csv', 'sys', 'argparse', 'statistics', 'stage18_gate', 'json', 'math'}"
   },
   {
    "module": "stage18_recheck.py",
@@ -5021,7 +5026,7 @@
    "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
    "made": true,
    "caught": true,
-   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_rkdno5im/repo/../outside.jsonl'"
+   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_hx1boli0/repo/../outside.jsonl'"
   },
   {
    "module": "stage18_merge.py",
@@ -5069,7 +5074,7 @@
    "test": "test_merge_refuses_a_name_that_is_not_one_of_the_laptops_files",
    "made": true,
    "caught": true,
-   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_6d087l7t/extracted/results/stage18_tign.json'"
+   "failure": "FileExistsError: [Errno 17] File exists: '/tmp/s18merge_uj8dsv7f/extracted/results/stage18_tign.json'"
   },
   {
    "module": "stage18_merge.py",
@@ -7845,7 +7850,7 @@
    "test": "test_files_rehearsal_of_parts_a_to_c_and_the_scorecard_on_made_up_laptop_records",
    "made": true,
    "caught": true,
-   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpjixda74o/stage18_partC.json'"
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpu08hezet/stage18_partC.json'"
   },
   {
    "module": "stage18_analysis.py",
@@ -9955,6 +9960,222 @@
    "module": "stage18_figure.py",
    "defect": "the panels not drawn not said",
    "test": "test_figure_draws_from_files_and_says_what_is_missing",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "Part B's per-draw records kept",
+   "test": "test_numbers_gather_leaves_out_the_draws_and_long_lists",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a long list kept",
+   "test": "test_numbers_gather_leaves_out_the_draws_and_long_lists",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a short list dropped",
+   "test": "test_numbers_gather_leaves_out_the_draws_and_long_lists",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "the files read from the repository's results, not the folder asked for",
+   "test": "test_numbers_gather_leaves_out_the_draws_and_long_lists",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a file's numbers put under its file name, not the name the texts' sources use",
+   "test": "test_numbers_gather_leaves_out_the_draws_and_long_lists",
+   "made": true,
+   "caught": true,
+   "failure": "KeyError: 'Part B'"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a missing file not listed",
+   "test": "test_numbers_say_which_files_are_missing",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a missing file stopping the gather",
+   "test": "test_numbers_say_which_files_are_missing",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a present file listed as missing",
+   "test": "test_numbers_say_which_files_are_missing",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "commas read as decimal points",
+   "test": "test_numbers_print_as_the_text_rounds_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a value matched at a precision finer than the text's",
+   "test": "test_numbers_print_as_the_text_rounds_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a per cent matched without the factor of a hundred",
+   "test": "test_numbers_print_as_the_text_rounds_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a per cent matched to the bare value where that is above 1",
+   "test": "test_numbers_print_as_the_text_rounds_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "an exponent's mantissa matched at a finer precision",
+   "test": "test_numbers_print_as_the_text_rounds_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a number's sign dropped",
+   "test": "test_numbers_print_as_the_text_rounds_them",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "an earlier stage's section read",
+   "test": "test_numbers_check_reads_the_stage18_sections_past_the_skipped_forms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "the section read past the next heading",
+   "test": "test_numbers_check_reads_the_stage18_sections_past_the_skipped_forms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a code span read as a result",
+   "test": "test_numbers_check_reads_the_stage18_sections_past_the_skipped_forms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a link read as a result",
+   "test": "test_numbers_check_reads_the_stage18_sections_past_the_skipped_forms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "an untraced number missed",
+   "test": "test_numbers_check_reads_the_stage18_sections_past_the_skipped_forms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a per cent read without its sign",
+   "test": "test_numbers_check_reads_the_stage18_sections_past_the_skipped_forms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a constant of the method not allowed",
+   "test": "test_numbers_check_reads_the_stage18_sections_past_the_skipped_forms",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "the record written beside the files read, not where asked",
+   "test": "test_numbers_main_writes_the_record_where_asked",
+   "made": true,
+   "caught": true,
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp2t8hjzyz/numbers.json'"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "the check passing with an untraced number",
+   "test": "test_numbers_main_writes_the_record_where_asked",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "the record not written when the check runs",
+   "test": "test_numbers_main_writes_the_record_where_asked",
+   "made": true,
+   "caught": true,
+   "failure": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp4oo2_i09/numbers.json'"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a missing text passed over",
+   "test": "test_numbers_check_says_when_a_text_or_its_section_is_missing",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "a missing section read as empty",
+   "test": "test_numbers_check_says_when_a_text_or_its_section_is_missing",
+   "made": true,
+   "caught": true,
+   "failure": "AssertionError"
+  },
+  {
+   "module": "stage18_numbers.py",
+   "defect": "the method note read",
+   "test": "test_numbers_check_says_when_a_text_or_its_section_is_missing",
    "made": true,
    "caught": true,
    "failure": "AssertionError"
