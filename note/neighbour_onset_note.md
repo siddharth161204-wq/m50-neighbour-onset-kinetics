@@ -1,7 +1,7 @@
 # Onset kinetics on a resolved neighbour cell: where a whole-cell threshold and a local one disagree
 
 ::: byline
-Siddharth Satte, Independent researcher, Pune, India, 12 December 2026. A pre-registered study: predictions commits b09ef1d (Stages 1, 2) and 2657aee (Stage 3), each public before its kinetics ran on an archived history. [doi.org/10.5281/zenodo.23279455](https://doi.org/10.5281/zenodo.23279455){.nobr}; [github.com/siddharth161204-wq/m50-neighbour-onset-kinetics](https://github.com/siddharth161204-wq/m50-neighbour-onset-kinetics){.nobr}.
+Siddharth Satte, Independent researcher, Pune, India, 19 December 2026. A pre-registered study: predictions commits b09ef1d (Stages 1, 2) and 2657aee (Stage 3), each public before its kinetics ran on an archived history. [doi.org/10.5281/zenodo.23279455](https://doi.org/10.5281/zenodo.23279455){.nobr}; [github.com/siddharth161204-wq/m50-neighbour-onset-kinetics](https://github.com/siddharth161204-wq/m50-neighbour-onset-kinetics){.nobr}.
 :::
 
 <div class="headline">
@@ -169,7 +169,7 @@ Figure 1. (a) First time each history self-heats at 0.15 K/min, 30 s release, 33
 7. While these lines were written, the port of R's `segmented` that fits the paper's mean function was found to score and draw its fits with the step terms that `segmented` sets to zero; it was repaired and the repair registered before Part B, Part C's fits and item 3 were computed again (D209), the first computation kept beside the second. It changed Part C's fit of E3 on EX from 4 breakpoints to a straight line (spread 178.4 to 52.0 J; P12's ratio 0.234 to 0.077, held either way), Part B item 1's gains from 0.865 and 0.617 to 0.875 and 0.793 (P6 failed either way), item 3 as above, and Part B item 2's median from 7,267 J, above the pool's interval, to 6,821 J, below it, its 1 % and 5 % quantiles from 5,031 and 5,504 J to 4,991 and 5,509 J (P7 failed either way).
 8. Scorecard: P3, P5, P8, P9, P11 and P12 held; P1, P2, P4, P6, P7 and P10 failed, each as in the first computation. Through Stage 17, with step 16's eleven: 121 predictions, 50 failed.
 
-## Stage 18 (branch stage18)
+## Stage 18 (v1.15)
 
 1. The heat that reached the neighbour's facing half, D, read from the sixteen tests of Fransson et al. as a log-normal over tests at each of 100 joint draws of the model's inputs (predictions 1d20958; DECISIONS.md D211 to D233): a test that propagated puts D in the bracket of energy at which the reactive cross-section runs away at its measured time, and a test that did not puts D below its threshold. All 1,600 searches ended and none contradicts a test.
 2. The median of D is 5,911.4 J, 7.70 % of the calorimetry's median ejected energy, and its spread over tests sigma = 0.239. The sixteen tests alone put the median between 4,886.9 and 6,785.3 J and the inputs alone between 3,995.3 and 7,704.4 J; combined, 3,592.0 to 7,893.4 J, and sigma 0.122 to 0.599. The gate on synthetic sets shows why the spread is loose: sixteen tests tell sigma only to a factor of about 1.6 either way.
