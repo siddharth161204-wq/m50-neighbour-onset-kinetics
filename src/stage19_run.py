@@ -18,7 +18,8 @@ A worker takes every job whose position in the list is congruent to its number m
 jobs already recorded, and appends each record to `results/stage19_runs/<part>/w<k>.jsonl` as it ends. A file
 `results/stage19_STOP` stops every worker before its next job.
 
-Usage: python3 src/stage19_run.py work PART WORKER OF      (PART: A, B1, F, Tfit, Tcap)
+Usage: python3 src/stage19_run.py work PART WORKER OF [nominal|draws]     (PART: A, B1, F, Tfit, Tcap)
+       python3 src/stage19_run.py chain WORKER OF [nominal|draws] [PREFIX]  (the five parts in order)
        python3 src/stage19_run.py status
 """
 import os as _os
@@ -310,11 +311,21 @@ def recorded(part):
     return out
 
 
-def work(part, k, of):
+PARTS = ("A", "B1", "F", "Tfit", "Tcap")
+
+
+def work(part, k, of, only=None, prefix="w"):
+    """only="nominal" takes the nominal draw's jobs alone, only="draws" the joint draws' alone: the joint draws'
+    kinetics need the publisher's files (inputs/kinetics/SOURCE.md), which the cloud machine does not hold, so the
+    nominal draw runs there and the joint draws on the laptop (D243). A worker writes <prefix><k>.jsonl."""
     os.makedirs(os.path.join(RUNS, part), exist_ok=True)
-    path = os.path.join(RUNS, part, "w%d.jsonl" % k)
+    path = os.path.join(RUNS, part, "%s%d.jsonl" % (prefix, k))
     done = recorded(part)
     js = jobs(part)
+    if only == "nominal":
+        js = [j for j in js if j["draw"]["i"] == "nominal"]
+    elif only == "draws":
+        js = [j for j in js if j["draw"]["i"] != "nominal"]
     host = socket.gethostname()
     for i, job in enumerate(js):
         if i % of != k or job["id"] in done:
@@ -338,6 +349,14 @@ def work(part, k, of):
         print(_now(), job["id"], status, round(time.time() - t0, 1), flush=True)
 
 
+def chain(k, of, only=None, prefix="w"):
+    """One worker through the parts in D237 (10)'s order."""
+    for part in PARTS:
+        if os.path.exists(STOP):
+            return
+        work(part, k, of, only, prefix)
+
+
 def status():
     for part in ("A", "B1", "F", "Tfit", "Tcap"):
         try:
@@ -352,6 +371,9 @@ def status():
 
 if __name__ == "__main__":
     if sys.argv[1] == "work":
-        work(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))
+        work(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5] if len(sys.argv) > 5 else None)
+    elif sys.argv[1] == "chain":
+        chain(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4] if len(sys.argv) > 4 else None,
+              sys.argv[5] if len(sys.argv) > 5 else "w")
     elif sys.argv[1] == "status":
         status()
