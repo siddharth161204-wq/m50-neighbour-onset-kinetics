@@ -303,6 +303,17 @@ def part_b():
                                                                                  "failed")},
                     "by_draw": {str(i): v for i, v in vals.items()}}
         res["thresholds"] = thr
+        # item 4: the sum over the ring of six neighbours against the ejected energy and its range (Stage 8)
+        ring = {}
+        for k, v in thr.items():
+            x = _median_or_nominal(v)
+            if x is None:
+                continue
+            s6 = 6.0 * x
+            ring[k] = {"sum_six_J": s6, "share_of_median": s6 / E_EJ,
+                       "share_of_range": [s6 / IN.E_EJECTED_RANGE_J[1], s6 / IN.E_EJECTED_RANGE_J[0]],
+                       "exceeds_median": s6 > E_EJ, "exceeds_least": s6 > IN.E_EJECTED_RANGE_J[0]}
+        res["ring_sum"] = ring
         out["tests"][test] = res
     return out
 
