@@ -1,0 +1,305 @@
+{
+ "3D1": {
+  "case": "3D1",
+  "test": 2,
+  "cfg": {
+   "amb": 1,
+   "h": 10.0,
+   "eps": 0.8,
+   "fr4": "none"
+  },
+  "E_b_J": 36093.10739135742,
+  "T1max_C": 582.2028718200148,
+  "section": {
+   "nodes": {
+    "facing": {
+     "max_C": 59.09458898087513,
+     "t_max_s": 510.5,
+     "t_132_s": null,
+     "still_rising": false
+    },
+    "right": {
+     "max_C": 56.455556027263356,
+     "t_max_s": 601.3,
+     "t_132_s": null,
+     "still_rising": false
+    },
+    "away": {
+     "max_C": 55.45650071066518,
+     "t_max_s": 620.9,
+     "t_132_s": null,
+     "still_rising": false
+    }
+   },
+   "t_c8_s": null,
+   "peak_mean_C": 56.703055498310164,
+   "t_end_s": 1200.0,
+   "wall_s": 26.527019739151
+  },
+  "resolved": {
+   "nodes": {
+    "facing": {
+     "max_C": 57.29679328050764,
+     "t_max_s": 449.4
+    },
+    "right": {
+     "max_C": 54.33318468467286,
+     "t_max_s": 540.7
+    },
+    "away": {
+     "max_C": 53.27637743169373,
+     "t_max_s": 560.7
+    }
+   },
+   "t_c8_s": null,
+   "peak_mean_C": 54.3371216081992,
+   "t_end_s": 1200.0,
+   "energy_residual_rel": -3.014084598981778e-11,
+   "geom": {
+    "volume_mesh": 2.447926995306251e-05,
+    "volume_exact": 2.4511664854465075e-05,
+    "A_outer_mesh": 0.005343635199043191,
+    "A_outer_exact": 0.0053460953425035545,
+    "A_face_mesh": 0.0011616039776886217,
+    "A_face_exact": 0.0011616902774627996,
+    "A_conv_mesh": 0.002635329868586922,
+    "A_conv_exact": 0.0026354846950903555,
+    "FA_lat_mesh": 0.000844205906553696,
+    "FA_lat_exact": 0.0008442705549255993,
+    "G_contact_mesh": 0.17010849659960486,
+    "G_contact_exact": 0.17011146022558063,
+    "A_disc_top_mesh": 4.9943122436128835e-05,
+    "A_disc_bottom_mesh": 4.994312243612884e-05,
+    "A_disc_exact": 5.0265482457436686e-05,
+    "G_air_exact": 0.00773077622446968,
+    "G_air_mesh": 0.007730776224469679,
+    "F_pair": 0.1515828601831012
+   },
+   "probes_where": {
+    "facing": {
+     "r_mm": 10.549999999999999,
+     "theta_deg": 0.3258527744819848,
+     "z_mm": 35.05
+    },
+    "right": {
+     "r_mm": 10.55,
+     "theta_deg": 88.27711686944409,
+     "z_mm": 35.05
+    },
+    "away": {
+     "r_mm": 10.55,
+     "theta_deg": 180.0,
+     "z_mm": 35.05
+    }
+   },
+   "wall_s": 303.34145951271057
+  },
+  "difference_section_less_resolved_K": {
+   "facing": 1.7977957003674874,
+   "right": 2.1223713425904975,
+   "away": 2.1801232789714504
+  }
+ },
+ "3D2": {
+  "case": "3D2",
+  "test": 2,
+  "cfg": {
+   "amb": 1,
+   "h": 10.0,
+   "eps": 0.8,
+   "fr4": "ends"
+  },
+  "E_b_J": 38336.45417022705,
+  "T1max_C": 582.1993231731001,
+  "section": {
+   "nodes": {
+    "facing": {
+     "max_C": 85.35016328825594,
+     "t_max_s": 258.9,
+     "t_132_s": null,
+     "still_rising": false
+    },
+    "right": {
+     "max_C": 83.79732783440454,
+     "t_max_s": 279.8,
+     "t_132_s": null,
+     "still_rising": false
+    },
+    "away": {
+     "max_C": 82.72151218378798,
+     "t_max_s": 284.4,
+     "t_132_s": null,
+     "still_rising": false
+    }
+   },
+   "t_c8_s": null,
+   "peak_mean_C": 83.59781963343914,
+   "t_end_s": 1200.0,
+   "wall_s": 27.7233829498291
+  },
+  "resolved": {
+   "nodes": {
+    "facing": {
+     "max_C": 77.15986125242921,
+     "t_max_s": 301.5
+    },
+    "right": {
+     "max_C": 75.85133687739557,
+     "t_max_s": 316.5
+    },
+    "away": {
+     "max_C": 74.8863888083419,
+     "t_max_s": 320.1
+    }
+   },
+   "t_c8_s": null,
+   "peak_mean_C": 77.50344267208419,
+   "t_end_s": 1200.0,
+   "energy_residual_rel": -2.2631573084379567e-11,
+   "geom": {
+    "volume_mesh": 2.447926995306251e-05,
+    "volume_exact": 2.4511664854465075e-05,
+    "A_outer_mesh": 0.005343635199043191,
+    "A_outer_exact": 0.0053460953425035545,
+    "A_face_mesh": 0.0011616039776886217,
+    "A_face_exact": 0.0011616902774627996,
+    "A_conv_mesh": 0.002635329868586922,
+    "A_conv_exact": 0.0026354846950903555,
+    "FA_lat_mesh": 0.000844205906553696,
+    "FA_lat_exact": 0.0008442705549255993,
+    "G_contact_mesh": 0.17010849659960486,
+    "G_contact_exact": 0.17011146022558063,
+    "A_disc_top_mesh": 4.9943122436128835e-05,
+    "A_disc_bottom_mesh": 4.994312243612884e-05,
+    "A_disc_exact": 5.0265482457436686e-05,
+    "G_air_exact": 0.00773077622446968,
+    "G_air_mesh": 0.007730776224469679,
+    "F_pair": 0.1515828601831012
+   },
+   "probes_where": {
+    "facing": {
+     "r_mm": 10.549999999999999,
+     "theta_deg": 0.3258527744819848,
+     "z_mm": 35.05
+    },
+    "right": {
+     "r_mm": 10.55,
+     "theta_deg": 88.27711686944409,
+     "z_mm": 35.05
+    },
+    "away": {
+     "r_mm": 10.55,
+     "theta_deg": 180.0,
+     "z_mm": 35.05
+    }
+   },
+   "wall_s": 297.98025012016296
+  },
+  "difference_section_less_resolved_K": {
+   "facing": 8.190302035826733,
+   "right": 7.9459909570089735,
+   "away": 7.835123375446074
+  }
+ },
+ "3D3": {
+  "case": "3D3",
+  "test": 4,
+  "cfg": {
+   "amb": 1,
+   "h": 10.0,
+   "eps": 0.8,
+   "fr4": "none"
+  },
+  "E_b_J": 85928.72207641602,
+  "T1max_C": 1248.1078585446926,
+  "section": {
+   "nodes": {
+    "facing": {
+     "max_C": 191.1419552307603,
+     "t_max_s": 24.7,
+     "t_132_s": 17.173017311403594,
+     "still_rising": false
+    },
+    "right": {
+     "max_C": 112.23263293796003,
+     "t_max_s": 306.3,
+     "t_132_s": null,
+     "still_rising": false
+    },
+    "away": {
+     "max_C": 109.45365939883226,
+     "t_max_s": 327.5,
+     "t_132_s": null,
+     "still_rising": false
+    }
+   },
+   "t_c8_s": null,
+   "peak_mean_C": 112.9504470984644,
+   "t_end_s": 1200.0,
+   "wall_s": 26.38867998123169
+  },
+  "resolved": {
+   "nodes": {
+    "facing": {
+     "max_C": 190.13726424726696,
+     "t_max_s": 24.7
+    },
+    "right": {
+     "max_C": 108.84443535404262,
+     "t_max_s": 271.3
+    },
+    "away": {
+     "max_C": 105.82172638665651,
+     "t_max_s": 293.0
+    }
+   },
+   "t_c8_s": null,
+   "peak_mean_C": 108.8473048602836,
+   "t_end_s": 1200.0,
+   "energy_residual_rel": -1.39696289354929e-11,
+   "geom": {
+    "volume_mesh": 2.447926995306251e-05,
+    "volume_exact": 2.4511664854465075e-05,
+    "A_outer_mesh": 0.005343635199043191,
+    "A_outer_exact": 0.0053460953425035545,
+    "A_face_mesh": 0.0011616039776886217,
+    "A_face_exact": 0.0011616902774627996,
+    "A_conv_mesh": 0.002635329868586922,
+    "A_conv_exact": 0.0026354846950903555,
+    "FA_lat_mesh": 0.000844205906553696,
+    "FA_lat_exact": 0.0008442705549255993,
+    "G_contact_mesh": 0.17010849659960486,
+    "G_contact_exact": 0.17011146022558063,
+    "A_disc_top_mesh": 4.9943122436128835e-05,
+    "A_disc_bottom_mesh": 4.994312243612884e-05,
+    "A_disc_exact": 5.0265482457436686e-05,
+    "G_air_exact": 0.00773077622446968,
+    "G_air_mesh": 0.007730776224469679,
+    "F_pair": 0.1515828601831012
+   },
+   "probes_where": {
+    "facing": {
+     "r_mm": 10.549999999999999,
+     "theta_deg": 0.3258527744819848,
+     "z_mm": 35.05
+    },
+    "right": {
+     "r_mm": 10.55,
+     "theta_deg": 88.27711686944409,
+     "z_mm": 35.05
+    },
+    "away": {
+     "r_mm": 10.55,
+     "theta_deg": 180.0,
+     "z_mm": 35.05
+    }
+   },
+   "wall_s": 310.6968433856964
+  },
+  "difference_section_less_resolved_K": {
+   "facing": 1.004690983493333,
+   "right": 3.3881975839174174,
+   "away": 3.6319330121757503
+  }
+ }
+}

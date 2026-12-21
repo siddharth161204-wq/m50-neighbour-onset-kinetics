@@ -191,6 +191,9 @@ def panel_c(ax, A, B, C):
         if kind == "range":
             ax.plot([lo, hi], [y, y], "-", color="#0072B2", lw=2.4, solid_capstyle="butt")
             ax.plot(mid, y, "o", color="#0072B2", ms=4, mec="white", mew=0.5)
+        elif kind == "upper" and mid <= 0.0:
+            ax.plot(xmin, y, "|", color="#009E73", ms=8, mew=1.6, clip_on=False)
+            lab += ": 0 J (the passive maximum is above the measured)"
         elif kind == "upper":
             ax.annotate("", xy=(xmin * 1.05, y), xytext=(mid, y),
                         arrowprops=dict(arrowstyle="->", color="#009E73", lw=1.4))

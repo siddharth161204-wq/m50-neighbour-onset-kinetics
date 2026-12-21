@@ -1,0 +1,94 @@
+{
+ "checks": [
+  {
+   "test": 1,
+   "angle": "facing",
+   "T_meas_C": 53.4,
+   "U_J": 632.1063041687012,
+   "status": "bound",
+   "max_C": 53.4184813939562,
+   "t_max_s": 15.48,
+   "wall_s": 31.995776414871216
+  },
+  {
+   "test": 1,
+   "angle": "right",
+   "T_meas_C": 53.4,
+   "U_J": 1199.666976928711,
+   "status": "bound",
+   "max_C": 53.406233876607814,
+   "t_max_s": 15.72,
+   "wall_s": 27.79848027229309
+  },
+  {
+   "test": 1,
+   "angle": "away",
+   "T_meas_C": 53.4,
+   "U_J": 2012.8860473632812,
+   "status": "bound",
+   "max_C": 53.18689540349743,
+   "t_max_s": 426.2,
+   "wall_s": 27.37701106071472
+  },
+  {
+   "test": 2,
+   "angle": "right",
+   "T_meas_C": 58.8,
+   "U_J": 49.41791296005249,
+   "status": "bound",
+   "max_C": 58.805335896465635,
+   "t_max_s": 646.3,
+   "wall_s": 27.95500111579895
+  },
+  {
+   "test": 2,
+   "angle": "away",
+   "T_meas_C": 58.8,
+   "U_J": 166.35334491729736,
+   "status": "bound",
+   "max_C": 58.81582955033343,
+   "t_max_s": 648.5,
+   "wall_s": 29.592040061950684
+  }
+ ],
+ "not_checked": [
+  {
+   "test": 2,
+   "angle": "facing",
+   "T_meas_C": 58.8,
+   "U_J": 0.0,
+   "status": "above",
+   "max_C": null,
+   "note": "no energy to check"
+  },
+  {
+   "test": 3,
+   "angle": "facing",
+   "T_meas_C": 60.9,
+   "U_J": 0.0,
+   "status": "above",
+   "max_C": null,
+   "note": "no energy to check"
+  },
+  {
+   "test": 3,
+   "angle": "right",
+   "T_meas_C": 60.9,
+   "U_J": 0.0,
+   "status": "above",
+   "max_C": null,
+   "note": "no energy to check"
+  },
+  {
+   "test": 3,
+   "angle": "away",
+   "T_meas_C": 60.9,
+   "U_J": 0.0,
+   "status": "above",
+   "max_C": null,
+   "note": "no energy to check"
+  }
+ ],
+ "largest_abs_diff_K": 0.21310459650256774,
+ "finished_utc": "2026-12-21T05:22:59Z"
+}
