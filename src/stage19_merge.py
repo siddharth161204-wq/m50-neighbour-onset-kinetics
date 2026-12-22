@@ -11,7 +11,9 @@
                                               without its final newline (a start cut off mid-write), is refused;
   python3 src/stage19_merge.py count          writes results/stage19_records.json: for each part, the jobs, the
                                               records by machine and status, the identities recorded twice (the last
-                                              in the files' sorted order is used, as the analysis does), the jobs without a record, and
+                                              in the files' sorted order is used, as the analysis does) and whether
+                                              the two outcomes agree once wall-clock times are left out, the jobs
+                                              the list names twice (D246 (1)), the jobs without a record, and
                                               the core-hours.
 """
 import glob
@@ -74,6 +76,15 @@ def unpack(path):
     return {"written": done, "same": same, "refused": refused}
 
 
+def _strip(x):
+    """A record's outcome without its wall-clock times, which differ between two runs of one job."""
+    if isinstance(x, dict):
+        return {k: _strip(v) for k, v in x.items() if "wall" not in k}
+    if isinstance(x, list):
+        return [_strip(v) for v in x]
+    return x
+
+
 def count():
     out = {"what": "Every record of Stage 19's runs and searches, by part, machine and status (src/stage19_merge.py)",
            "parts": {}}
@@ -89,7 +100,8 @@ def count():
                     unreadable += 1
                     continue
                 if r["id"] in seen:
-                    twice.append(r["id"])
+                    twice.append({"id": r["id"], "same_outcome": _strip(r.get("out")) == _strip(seen[r["id"]].get("out")),
+                                  "same_status": r["status"] == seen[r["id"]]["status"]})
                 r["_where"] = "laptop" if os.path.basename(p).startswith("wL") else "cloud"
                 seen[r["id"]] = r                          # the last in the files' sorted order, as the analysis
         for r in seen.values():
@@ -99,14 +111,18 @@ def count():
         out["parts"][part] = {
             "jobs": len(jobs), "recorded": len(seen), "by_machine_draw_status": dict(sorted(by.items())),
             "failed": sum(1 for r in seen.values() if r["status"] != "ok"),
-            "recorded_twice": len(twice), "unreadable_lines": unreadable, "without_record": len(missing),
+            "recorded_twice": len(twice), "recorded_twice_ids": twice[:40],
+            "recorded_twice_all_agree": all(t["same_outcome"] and t["same_status"] for t in twice),
+            "jobs_listed_twice": len(RUN.jobs(part)) - len(jobs),
+            "unreadable_lines": unreadable, "without_record": len(missing),
             "without_record_ids": missing[:40], "not_jobs": sum(1 for i in seen if i not in jobs),
             "core_hours": sum(r.get("wall_s", 0.0) for r in seen.values()) / 3600.0}
     with open(os.path.join(RES, "stage19_records.json"), "w") as fh:
         json.dump(out, fh, indent=1)
         fh.write("\n")
     for part, v in out["parts"].items():
-        print(part, "jobs", v["jobs"], "recorded", v["recorded"], "failed", v["failed"], "twice", v["recorded_twice"],
+        print(part, "jobs", v["jobs"], "listed twice", v["jobs_listed_twice"], "recorded", v["recorded"], "failed",
+              v["failed"], "twice", v["recorded_twice"], "agree" if v["recorded_twice_all_agree"] else "DISAGREE",
               "without", v["without_record"], "core-hours %.1f" % v["core_hours"])
     return out
 
