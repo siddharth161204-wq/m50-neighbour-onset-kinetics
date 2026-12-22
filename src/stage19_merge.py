@@ -5,7 +5,10 @@
                                               lie under results/ and be a record of the laptop (stage19_runs/*/wL*),
                                               a log of its workers, its lock or its check; a member already here is
                                               written only if it is the same file or longer with the same beginning
-                                              (records are only ever appended), and is otherwise reported and left;
+                                              (records are only ever appended, also by a second start of the
+                                              launcher, whose workers append to the same files), and is otherwise
+                                              reported and left; a record file with a line that does not parse, or
+                                              without its final newline (a start cut off mid-write), is refused;
   python3 src/stage19_merge.py count          writes results/stage19_records.json: for each part, the jobs, the
                                               records by machine and status, the identities recorded twice (the last
                                               in the files' sorted order is used, as the analysis does), the jobs without a record, and
@@ -49,6 +52,17 @@ def unpack(path):
                     continue
                 if not (len(data) > len(old) and data.startswith(old)) and name.endswith(".jsonl"):
                     refused.append((name, "differs from the file here and does not extend it"))
+                    continue
+            if name.endswith(".jsonl"):                     # a start cut off mid-write leaves a partial line
+                bad = 0
+                for line in data.decode("utf-8", "replace").splitlines():
+                    try:
+                        json.loads(line)
+                    except ValueError:
+                        bad += 1
+                if bad or (data and not data.endswith(b"\n")):
+                    refused.append((name, "%d unreadable lines%s" % (bad, ", no final newline"
+                                                                     if data and not data.endswith(b"\n") else "")))
                     continue
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             with open(dest, "wb") as fh:
