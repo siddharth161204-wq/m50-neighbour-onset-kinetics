@@ -66,7 +66,7 @@ def measured():
 
 
 # ------------------------------------------------------------------------------------------------ Part A
-def upper_bound(hp, hr, T_meas, e_ref=E_REF, tol=1e-6):
+def upper_bound(hp, hr, T_meas, e_ref=E_REF, tol=1e-12):
     """D237 (6): the largest E with max_t [T_p + E (T_ref - T_p)/e_ref] <= T_meas; 0 (and "above") where the passive
     maximum already exceeds it; None where no energy up to 1e9 J reaches it."""
     p = np.asarray(hp, float)
@@ -115,6 +115,8 @@ def part_a():
             res["angles"][a] = {"nominal_central_C": base, "draws_min_C": min(vals), "draws_max_C": max(vals),
                                 "draws_median_C": float(np.median(vals)), "shift_min_K": min(shifts.values()),
                                 "shift_max_K": max(shifts.values()), "band_C": [lo, hi], "band_none_C": [lo_n, hi_n],
+                                "shift_none_min_K": min(shifts_none.values()),
+                                "shift_none_max_K": max(shifts_none.values()),
                                 "t_max_nominal_s": nom_c[CENTRAL]["out"]["nodes"][a]["t_max_s"],
                                 "still_rising_any": any(v["out"]["nodes"][a]["still_rising"] for v in nom_c.values())}
         # one at a time from the central configuration, the largest move over the angles
@@ -175,16 +177,21 @@ def score_a(A):
     if not all(tests.get(t, {}).get("angles") for t in (1, 2, 3)):
         return {"P1": "not scored", "P2": "not scored", "P3": "not scored"}
     n_in = n_in_none = n_in_none_t1 = 0
+    by_test = {}
     for t in (1, 2, 3):
+        by_test[t] = {"in_band": 0, "in_band_fr4_none": 0}
         for cell, mv in meas[t].items():
             x = mv["max_C"]
             if any(tests[t]["angles"][a]["band_C"][0] <= x <= tests[t]["angles"][a]["band_C"][1] for a in ANGLES):
                 n_in += 1
+                by_test[t]["in_band"] += 1
             if any(tests[t]["angles"][a]["band_none_C"][0] <= x <= tests[t]["angles"][a]["band_none_C"][1]
                    for a in ANGLES):
                 n_in_none += 1
                 n_in_none_t1 += (t == 1)
+                by_test[t]["in_band_fr4_none"] += 1
     sc["P1"] = {"in_band": n_in, "in_band_fr4_none": n_in_none, "test1_in_band_fr4_none": n_in_none_t1,
+                "by_test": by_test,
                 "a": n_in >= 15, "b": (8 <= n_in_none <= 12) and n_in_none_t1 == 0}
     sc["P1"]["held"] = bool(sc["P1"]["a"] and sc["P1"]["b"])
     med = {}
@@ -215,7 +222,8 @@ def part_b():
         failT += f
     meas = measured()
     draws = ["nominal"] + [d["i"] for d in IN.draws(100)]
-    out = {"failed": {"B1": failB, "F": failF, "T": failT}, "tests": {}}
+    out = {"failed": {"B1": failB, "F": failF, "T": failT}, "tests": {},
+           "stage18_median_of_medians_J": EX18_MEDIAN_OF_MEDIANS}
     for test in (4, 5, 6):
         res = {}
         # item 1: the passive runs
@@ -264,19 +272,23 @@ def part_b():
                               "E_tri21_J": q * A_HALF * IN.TAU_TRIGGER}
                 per[cell] = row
             flux[i] = per
-        res["flux_n_draws"] = len(flux)
+        joint = [i for i in flux if i != "nominal"]           # the median is over the joint draws (D237 (4), P7)
+        res["flux_n_draws"] = len(joint)
+        res["flux_nominal"] = "nominal" in flux
         summ = {}
         for cell, mv in meas[test].items():
             summ[cell] = {"t_m_s": mv["time_s"]}
             for a in ANGLES:
-                xs = [flux[i][cell][a] for i in flux if flux[i][cell][a]["status"] == "bracket"]
-                n_above = sum(1 for i in flux if flux[i][cell][a]["status"] == "above")
+                xs = [flux[i][cell][a] for i in joint if flux[i][cell][a]["status"] == "bracket"]
+                n_above = sum(1 for i in joint if flux[i][cell][a]["status"] == "above")
                 if xs:
                     summ[cell][a] = {k: float(np.median([x[k] for x in xs])) for k in
                                      ("q_W_m2", "q_lo_W_m2", "q_hi_W_m2", "E_by_tm_J", "E_tri5_J", "E_tri21_J")}
                     summ[cell][a]["n"] = len(xs)
                     if "nominal" in flux and flux["nominal"][cell][a]["status"] == "bracket":
                         summ[cell][a]["nominal_q_W_m2"] = flux["nominal"][cell][a]["q_W_m2"]
+                        summ[cell][a]["nominal_q_lo_W_m2"] = flux["nominal"][cell][a]["q_lo_W_m2"]
+                        summ[cell][a]["nominal_q_hi_W_m2"] = flux["nominal"][cell][a]["q_hi_W_m2"]
                 summ[cell].setdefault(a, {})["n_above"] = n_above
         res["flux"] = summ
         # item 2: the thresholds
@@ -429,6 +441,19 @@ def p_exceed(E, mu, sigma):
     return float(norm.sf((math.log(E) - mu) / sigma))
 
 
+def p_at_most(E, mu, sigma):
+    """P(D <= E) for D log-normal (mu, sigma), computed directly (1 - P(D >= E) loses every digit below 1e-16)."""
+    if E is None:
+        return None
+    if E <= 0.0:
+        return 0.0
+    if math.isinf(E):
+        return 1.0
+    if sigma <= 0.0:
+        return 1.0 if math.exp(mu) <= E else 0.0
+    return float(norm.cdf((math.log(E) - mu) / sigma))
+
+
 def part_c(A, B):
     fits18, central, reps = stage18()
     out = {"stage18_central": {"median_J": math.exp(central[0]), "sigma": central[1]}}
@@ -449,13 +474,19 @@ def part_c(A, B):
         if rows:
             for k in ("one", "six_same", "six_indep", "eighteen_indep", "eighteen_same"):
                 res[k] = float(np.mean([r[k] for r in rows]))
-            vals = []
-            for j, mu, s in reps:
+            vals = {k: [] for k in ("one", "six_same", "six_indep", "eighteen_indep", "eighteen_same")}
+            for j, mu, s in reps:                               # each replicate: a joint draw with its mu and sigma
                 if j in draws:
-                    vals.append(float(np.mean([p_exceed(by_test[t][str(j)], mu, s) for t in (4, 5, 6)])))
-            res["one_interval"] = ([float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))]
-                                   if vals else None)
-            res["n_replicates_used"] = len(vals)
+                    p = [p_exceed(by_test[t][str(j)], mu, s) for t in (4, 5, 6)]
+                    vals["one"].append(float(np.mean(p)))
+                    vals["six_same"].append(float(np.mean(p)))
+                    vals["six_indep"].append(float(np.mean([v ** 6 for v in p])))
+                    vals["eighteen_indep"].append(float(np.prod([v ** 6 for v in p])))
+                    vals["eighteen_same"].append(float(min(p)))
+            for k, v in vals.items():
+                res[k + "_interval"] = ([float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
+                                        if v else None)
+            res["n_replicates_used"] = len(vals["one"])
         else:                                                   # the nominal draw at Stage 18's central values
             p = {t: p_exceed(B["tests"][t]["thresholds"][trig + "_tri21"]["nominal_J"], *central) for t in (4, 5, 6)}
             if all(v is not None for v in p.values()):
@@ -476,11 +507,13 @@ def part_c(A, B):
         if i == "nominal":
             continue
         if i in fits18:
-            rows.append(1.0 - p_exceed(Ub, *fits18[i]) if Ub > 0 else 0.0)
-    nominal = (1.0 - p_exceed(u609["nominal"], *central)) if u609.get("nominal") else (0.0 if "nominal" in u609
-                                                                                         else None)
+            rows.append(p_at_most(Ub, *fits18[i]))
+    nominal = p_at_most(u609["nominal"], *central) if "nominal" in u609 else None
     allU = [u["U_J"] for u in U if u["cell"] != "60.9" and u["U_J"] is not None]
+    rv = [p_at_most(u609[j], mu, s) for j, mu, s in reps if j in u609]
     out["unruptured"] = {"p_stays_below_60_9": float(np.mean(rows)) if rows else nominal, "n_draws": len(rows),
+                         "p_stays_below_60_9_interval": ([float(np.percentile(rv, 2.5)), float(np.percentile(rv, 97.5))]
+                                                         if rv else None), "n_replicates_used": len(rv),
                          "nominal": nominal, "U_60_9_nominal_J": u609.get("nominal"),
                          "U_largest_J": max(allU) if allU else None,
                          "U_median_J": float(np.median(allU)) if allU else None}

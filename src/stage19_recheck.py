@@ -75,7 +75,7 @@ ONE_AT_A_TIME = (("ambient", ((0, 10.0, 0.8, "none"), (2, 10.0, 0.8, "none"))),
                  ("emissivity", ((1, 10.0, 0.95, "none"),)),
                  ("fr4", ((1, 10.0, 0.8, "ends"),)))
 E_REF_J = 1000.0                                     # D237 (6)
-TAU21_S = 21.3865                                    # D237 (2)
+TAU21_S = 21.38651984299561                          # D237 (2) prints 21.3865 s; the runs use the archive's value (D249)
 TAU5_S = 5.0
 R_M = 0.01055                                        # D235 (0)
 L_M = 0.0701

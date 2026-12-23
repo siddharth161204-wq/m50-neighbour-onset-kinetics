@@ -95,3 +95,23 @@ def test_trigger_alone_energy():
     """With no neighbour and no losses the trigger's lumped history ends at Ta + E / C_cell."""
     f, data, Tmax, tmax = S19.trigger_history(10000.0, 21.3865, 298.15, n_nb=0, h_conv=0.0, eps=1e-9, t_end=60.0)
     assert abs(Tmax - (25.0 + 10000.0 / LP.C_CELL)) < 0.05
+
+
+def test_analysis_precision_and_draws():
+    """D249: P(D <= U) keeps its digits below 1e-16; the upper bound is bisected to 1e-12 of itself; the flux medians
+    of Part B item 3 are over the joint draws alone."""
+    import inspect
+    import math
+    import numpy as np
+    import stage19_analysis as AN
+    mu, s = math.log(5911.4), 0.2387
+    assert AN.p_at_most(500.0, mu, s) > 0.0                        # 1 - P(D >= 500 J) would be 0.0
+    assert abs(AN.p_at_most(500.0, mu, s) - AN.norm.cdf((math.log(500.0) - mu) / s)) == 0.0
+    assert AN.p_at_most(0.0, mu, s) == 0.0 and AN.p_at_most(float("inf"), mu, s) == 1.0
+    t = np.linspace(0, 1, 50)
+    p, r = 30.0 + 5.0 * t, 30.0 + 40.0 * t
+    U, st = AN.upper_bound(p, r, 50.0)
+    exact = 1000.0 * (50.0 - 35.0) / 35.0
+    assert st == "bound" and abs(U - exact) <= 1e-11 * exact
+    src = inspect.getsource(AN.part_b)
+    assert 'joint = [i for i in flux if i != "nominal"]' in src and "for i in joint if" in src
