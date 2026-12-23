@@ -41,6 +41,7 @@ SOURCES = [
     ("A0 estimate", "results/stage19_a0_estimate.json", ()),
     ("the figure's runs", "results/stage19_figure_runs.json", ("runs",)),
     ("the records", "results/stage19_records.json", ()),
+    ("the tables", "results/stage19_tables.json", ()),
     ("Fig. 4 digitised", "inputs/read2024/fig4_digest.json", ()),
     ("Stage 18, Part B", "results/stage18_partB.json", ("draws", "replicates")),
 ]
