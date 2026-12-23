@@ -51,6 +51,7 @@ SECTIONED = {"README.md": "## Stage 19", "note/neighbour_onset_note.md": "## Sta
 
 # Forms that carry no result of this stage, taken out of a text before its numbers are read.
 SKIP = [
+    r"Advances\s+30\s+\(2024\)\s+100162",                               # the paper's citation
     r"`[^`]*`",                                   # code spans: file names, flags, identifiers
     r"\[[^\]]*\]\([^)]*\)",                       # links
     r"Section[s]?\s*[0-9.]+(?:\s*(?:and|to|,)\s*[0-9.]+)*", r"\bsection\s*[0-9]+\b",
@@ -84,6 +85,8 @@ CONSTANTS = {
     95.0: "the level of every interval, per cent",
     20.0: "the most worker processes on the laptop (D243)",
     4.0: "the most worker processes on the cloud machine (Brief 40)",
+    33222.9: "the most energy calorimetry has measured for this cell, J, the trigger's cap (D236 (3))",
+    76741.25: "the median ejected energy of Stage 8's calorimetry, J (D237 (9); stage19_inputs.E_EJECTED_MEDIAN_J)",
 }
 
 
