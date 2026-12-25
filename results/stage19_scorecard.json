@@ -1,0 +1,240 @@
+{
+ "predictions": {
+  "P0": {
+   "E_b_J": {
+    "1": 19052.804229736328,
+    "2": 36093.10739135742,
+    "3": 36612.29884338379,
+    "4": 85928.72207641602,
+    "5": 69908.19886779785,
+    "6": 75215.11344909668
+   },
+   "above_cap": {
+    "1": false,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true
+   },
+   "held": true
+  },
+  "P1": {
+   "in_band": 12,
+   "in_band_fr4_none": 6,
+   "test1_in_band_fr4_none": 0,
+   "by_test": {
+    "1": {
+     "in_band": 6,
+     "in_band_fr4_none": 0
+    },
+    "2": {
+     "in_band": 4,
+     "in_band_fr4_none": 4
+    },
+    "3": {
+     "in_band": 2,
+     "in_band_fr4_none": 2
+    }
+   },
+   "a": false,
+   "b": false,
+   "held": false
+  },
+  "P2": {
+   "median_miss_K": {
+    "facing": 3.925206664156132,
+    "right": 1.5227368666751424,
+    "away": 0.43030702990575875
+   },
+   "held": false
+  },
+  "P3": {
+   "tests": {
+    "1": {
+     "moves_K": {
+      "ambient": 2.4521752794585723,
+      "convection": 2.713438954372293,
+      "emissivity": 2.092245230919673,
+      "fr4": 15.971517911607464,
+      "angle": 1.698373610207966
+     },
+     "fr4_over_next": 5.8860796871334795
+    },
+    "2": {
+     "moves_K": {
+      "ambient": 2.445135996795159,
+      "convection": 4.084716338524174,
+      "emissivity": 5.602279594016295,
+      "fr4": 27.13645228062319,
+      "angle": 3.4948996342503733
+     },
+     "fr4_over_next": 4.84382327322742
+    },
+    "3": {
+     "moves_K": {
+      "ambient": 2.4482876643033364,
+      "convection": 4.0188238841338375,
+      "emissivity": 5.810415704853995,
+      "fr4": 27.242139253054688,
+      "angle": 3.6159552052566255
+     },
+     "fr4_over_next": 4.688500898532395
+    }
+   },
+   "held": true
+  },
+  "P4": {
+   "a": true,
+   "b": false,
+   "facing_t132_s": {
+    "4": 17.165828219327267,
+    "5": null,
+    "6": 20.879944717319102
+   },
+   "held": false
+  },
+  "P5": {
+   "fit": {
+    "4": false,
+    "5": false,
+    "6": false
+   },
+   "cap": {
+    "4": false,
+    "5": false,
+    "6": false
+   },
+   "a": false,
+   "b": true,
+   "held": false
+  },
+  "P6": {
+   "tests": {
+    "4": {
+     "fit_tri21_J": 5375.0,
+     "cap_tri21_J": 8531.25,
+     "fit_tri5_J": 4986.111111111111,
+     "cap_tri5_J": 8343.75,
+     "ratio_fit": 0.8628762541806021,
+     "ratio_cap": 1.3695652173913044,
+     "first": false,
+     "second": true,
+     "third": true
+    },
+    "5": {
+     "fit_tri21_J": 6645.833333333333,
+     "cap_tri21_J": 8593.75,
+     "fit_tri5_J": 6187.5,
+     "cap_tri5_J": 8406.25,
+     "ratio_fit": 1.0668896321070234,
+     "ratio_cap": 1.379598662207358,
+     "first": false,
+     "second": true,
+     "third": true
+    },
+    "6": {
+     "fit_tri21_J": 6291.666666666666,
+     "cap_tri21_J": 8593.75,
+     "fit_tri5_J": 5854.166666666666,
+     "cap_tri5_J": 8437.5,
+     "ratio_fit": 1.0100334448160535,
+     "ratio_cap": 1.379598662207358,
+     "first": false,
+     "second": true,
+     "third": true
+    }
+   },
+   "held": false
+  },
+  "P7": {
+   "facing_in_range": 14,
+   "ratio_in_range": 18,
+   "away_none": 7,
+   "heat_in_range": 18,
+   "of": 18,
+   "held": false
+  },
+  "P8": {
+   "tests": {
+    "4": {
+     "share_fit": 0.4202433502190803,
+     "share_cap": 0.6670141547081915,
+     "below_one": true
+    },
+    "5": {
+     "share_fit": 0.5196032120925839,
+     "share_cap": 0.6719007052921343,
+     "below_one": true
+    },
+    "6": {
+     "share_fit": 0.49191275878357466,
+     "share_cap": 0.6719007052921343,
+     "below_one": true
+    }
+   },
+   "held": false
+  },
+  "P9": {
+   "fit_one": 0.4616211132118097,
+   "cap_one": 0.06507633662533881,
+   "cap_six_same": 0.06507633662533881,
+   "cap_six_indep": 4.126213985261799e-07,
+   "cap_eighteen_indep": 1.0623364726252373e-17,
+   "held": false
+  },
+  "P10": {
+   "p": 0.012208674264240464,
+   "U_largest_J": 2228.7411875859107,
+   "held": true
+  },
+  "P11": {
+   "threshold_above_or_failed": 0,
+   "failed_records": {
+    "B1": 0,
+    "F": 0,
+    "T": 0
+   },
+   "flux_facing_right_all_bracket": true,
+   "flux_away_all_above": false,
+   "ucheck_within_1K": true,
+   "held": false
+  },
+  "P12": {
+   "3D1_K": {
+    "facing": 1.7977957003674874,
+    "right": 2.1223713425904975,
+    "away": 2.1801232789714504
+   },
+   "3D2_K": {
+    "facing": 8.190302035826733,
+    "right": 7.9459909570089735,
+    "away": 7.835123375446074
+   },
+   "3D3_same_C8": true,
+   "a": true,
+   "b": true,
+   "held": true
+  }
+ },
+ "summary": {
+  "held": [
+   "P0",
+   "P3",
+   "P10",
+   "P12"
+  ],
+  "failed": [
+   "P1",
+   "P2",
+   "P4",
+   "P5",
+   "P6",
+   "P7",
+   "P8",
+   "P9",
+   "P11"
+  ],
+  "not_scored": []
+ }
+}

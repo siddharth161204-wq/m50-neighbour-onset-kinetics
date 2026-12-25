@@ -2,7 +2,7 @@
   (a) tests 1 to 3, no rupture: the passive maximum of the neighbour's three thermocouple nodes against the eighteen
       measured maxima. For each test, the band of P1 over the angles with every bracket (D237 (7)), the band with the
       FR4 case "none" alone, and the nominal draw's maxima at the central configuration at the three angles; the six
-      measured maxima beside them (Read et al. 2024, Fig. 4, digitised);
+      measured maxima beside them (Read et al. 2024, Table 3, `inputs/read2024/read2024_tests.csv`);
   (b) tests 4 to 6, sidewall rupture: the facing node's history at the nominal draw and the central configuration,
       with no delivered heat (the passive run of Part B item 1) and with Stage 18's median delivered heat on the
       facing half, as the 21.39 s pulse and as the 5 s pulse (runs made for this figure alone, `runs` below), beside
@@ -100,7 +100,7 @@ def panel_a(ax, A, tests):
         meas = [v["max_C"] for v in tests[test]["neighbours"].values()]
         xs = [k + 0.12 + 0.05 * (i - 2.5) for i in range(len(meas))]
         ax.plot(xs, sorted(meas), "D", ms=3.6, mfc="white", mec=INK, mew=0.8,
-                label="measured (Fig. 4)" if k == 0 else None)
+                label="measured (Table 3)" if k == 0 else None)
     ax.set_xticks([0, 1, 2])
     ax.set_xticklabels(["test 1", "test 2", "test 3"])
     ax.set_xlim(-0.6, 2.6)

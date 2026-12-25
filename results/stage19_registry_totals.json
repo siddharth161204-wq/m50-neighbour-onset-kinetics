@@ -1,0 +1,47 @@
+{
+ "what": "predictions committed, held and failed: the registry under manuscript/ (read, not changed) and the registry rows of Stages 17, 18 and 19, each counted from its file by src/stage19_registry.py",
+ "files": {
+  "registry": "manuscript/rebuild/data/predictions_registry.csv",
+  "stage17": "results/stage17_registry_rows.csv",
+  "stage18": "results/stage18_registry_rows.csv",
+  "stage19": "results/stage19_registry_rows.csv"
+ },
+ "by_file": {
+  "registry": {
+   "committed": 109,
+   "held": 65,
+   "failed": 44,
+   "not_scored": 0
+  },
+  "stage17": {
+   "committed": 12,
+   "held": 6,
+   "failed": 6,
+   "not_scored": 0
+  },
+  "stage18": {
+   "committed": 26,
+   "held": 22,
+   "failed": 4,
+   "not_scored": 0
+  },
+  "stage19": {
+   "committed": 13,
+   "held": 4,
+   "failed": 9,
+   "not_scored": 0
+  }
+ },
+ "before_stage19": {
+  "committed": 147,
+  "held": 93,
+  "failed": 54,
+  "not_scored": 0
+ },
+ "with_stage19": {
+  "committed": 160,
+  "held": 97,
+  "failed": 63,
+  "not_scored": 0
+ }
+}

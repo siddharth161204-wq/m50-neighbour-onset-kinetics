@@ -87,9 +87,36 @@ def table_c(C):
     return "\n".join(out)
 
 
+def text_values(A, B):
+    """Values the README and the note print in other units or as counts, each computed here from Parts A and B
+    (D250): the medians over the draws of the flux from the time in kW/m2 at the facing node, its ratio at 90 degrees,
+    the away node's in MW/m2 where every draw brings it, the neighbours by the away node's state, and the cases of
+    Part A item 3 per test."""
+    out = {"flux_facing_kW_m2": [], "ratio_right_over_facing": [], "flux_away_MW_m2_where_every_draw": [],
+           "away_neighbours": {"no_draw_reaches": 0, "some_draws_reach": 0, "every_draw_reaches": 0}}
+    for t in ("4", "5", "6"):
+        for c, s in B["tests"][t]["flux"].items():
+            out["flux_facing_kW_m2"].append(s["facing"]["q_W_m2"] / 1e3)
+            out["ratio_right_over_facing"].append(s["right"]["q_W_m2"] / s["facing"]["q_W_m2"])
+            a = s["away"]
+            if a.get("n", 0) == 0:
+                out["away_neighbours"]["no_draw_reaches"] += 1
+            elif a["n_above"] > 0:
+                out["away_neighbours"]["some_draws_reach"] += 1
+            else:
+                out["away_neighbours"]["every_draw_reaches"] += 1
+                out["flux_away_MW_m2_where_every_draw"].append(a["q_W_m2"] / 1e6)
+    for k in ("flux_facing_kW_m2", "ratio_right_over_facing", "flux_away_MW_m2_where_every_draw"):
+        v = out[k]
+        out[k] = [min(v), max(v)] if v else None
+    out["U_cases_per_test"] = {t: sum(A["tests"][t]["U_counts"].values()) for t in ("1", "2", "3")}
+    return out
+
+
 def main():
     A = json.load(open(os.path.join(RES, "stage19_partA.json")))
     C = json.load(open(os.path.join(RES, "stage19_partC.json")))
+    VALUES["text"] = text_values(A, json.load(open(os.path.join(RES, "stage19_partB.json"))))
     text = ("# Stage 19's tables (src/stage19_tables.py, from the results files)\n\n## Part A item 1: the passive "
             "maximum, tests 1 to 3\n\n" + table_a(A) + "\n\n## Part C item 2: the delivered heat by case\n\n"
             + table_c(C) + "\n")
@@ -97,6 +124,7 @@ def main():
         fh.write(text)
     with open(os.path.join(RES, "stage19_tables.json"), "w") as fh:
         json.dump({"what": "the values of Part C item 2's table that the results files do not hold as written, "
+                           "and under text the values the texts print in other units or as counts (D250), "
                            "computed by src/stage19_tables.py", "values": VALUES}, fh, indent=1)
         fh.write("\n")
     print(text)

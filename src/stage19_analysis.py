@@ -262,13 +262,15 @@ def part_b():
                 row = {}
                 for a in ANGLES:
                     hi_t, lo_t = fl[a][str(tm - 1)], fl[a][str(tm)]   # q at t_m - 1 is the larger
-                    if hi_t["status"] == "above" or lo_t["status"] == "above":
-                        row[a] = {"status": "above"}
-                        continue
-                    q_lo, q_hi = lo_t["q_W_m2"], hi_t["q_W_m2"]
-                    q = math.sqrt(q_lo * q_hi)
-                    row[a] = {"status": "bracket", "q_lo_W_m2": q_lo, "q_hi_W_m2": q_hi, "q_W_m2": q,
-                              "E_by_tm_J": q * A_HALF * tm, "E_tri5_J": q * A_HALF * IN.TAU_SHORT,
+                    # D250: each end keeps its own "above" (D237 (5): recorded as above the ceiling, so
+                    # infinite in a median, as the thresholds' medians take it); the interval is "above"
+                    # when either end is
+                    q_lo = math.inf if lo_t["status"] == "above" else lo_t["q_W_m2"]
+                    q_hi = math.inf if hi_t["status"] == "above" else hi_t["q_W_m2"]
+                    above = math.isinf(q_lo) or math.isinf(q_hi)
+                    q = math.inf if above else math.sqrt(q_lo * q_hi)
+                    row[a] = {"status": "above" if above else "bracket", "q_lo_W_m2": q_lo, "q_hi_W_m2": q_hi,
+                              "q_W_m2": q, "E_by_tm_J": q * A_HALF * tm, "E_tri5_J": q * A_HALF * IN.TAU_SHORT,
                               "E_tri21_J": q * A_HALF * IN.TAU_TRIGGER}
                 per[cell] = row
             flux[i] = per
@@ -279,16 +281,20 @@ def part_b():
         for cell, mv in meas[test].items():
             summ[cell] = {"t_m_s": mv["time_s"]}
             for a in ANGLES:
-                xs = [flux[i][cell][a] for i in joint if flux[i][cell][a]["status"] == "bracket"]
-                n_above = sum(1 for i in joint if flux[i][cell][a]["status"] == "above")
+                # D250: the median is over every joint draw, a draw above the ceiling counted as infinite
+                # (the median is then infinite where half or more of the draws are above); "n" counts the
+                # draws whose interval is bracketed at both ends
+                xs = [flux[i][cell][a] for i in joint]
+                n_above = sum(1 for x in xs if x["status"] == "above")
                 if xs:
                     summ[cell][a] = {k: float(np.median([x[k] for x in xs])) for k in
                                      ("q_W_m2", "q_lo_W_m2", "q_hi_W_m2", "E_by_tm_J", "E_tri5_J", "E_tri21_J")}
-                    summ[cell][a]["n"] = len(xs)
-                    if "nominal" in flux and flux["nominal"][cell][a]["status"] == "bracket":
-                        summ[cell][a]["nominal_q_W_m2"] = flux["nominal"][cell][a]["q_W_m2"]
-                        summ[cell][a]["nominal_q_lo_W_m2"] = flux["nominal"][cell][a]["q_lo_W_m2"]
-                        summ[cell][a]["nominal_q_hi_W_m2"] = flux["nominal"][cell][a]["q_hi_W_m2"]
+                    summ[cell][a]["n"] = len(xs) - n_above
+                if "nominal" in flux:
+                    nom = flux["nominal"][cell][a]
+                    summ[cell].setdefault(a, {})["nominal_q_W_m2"] = nom["q_W_m2"]
+                    summ[cell][a]["nominal_q_lo_W_m2"] = nom["q_lo_W_m2"]
+                    summ[cell][a]["nominal_q_hi_W_m2"] = nom["q_hi_W_m2"]
                 summ[cell].setdefault(a, {})["n_above"] = n_above
         res["flux"] = summ
         # item 2: the thresholds
@@ -402,7 +408,9 @@ def score_b(B, fits):
                     n_face += 1
                 if "q_W_m2" in f and "q_W_m2" in rt and 1.0 <= rt["q_W_m2"] / f["q_W_m2"] <= 2.5:
                     n_ratio += 1
-                if s.get("away", {}).get("n_above", 0) > 0 and "q_W_m2" not in s.get("away", {}):
+                # no joint draw brackets the away node (D250: the same rule, now read from the count, since
+                # the median is written for every neighbour)
+                if s.get("away", {}).get("n_above", 0) > 0 and s.get("away", {}).get("n", 0) == 0:
                     n_away += 1
                 if ("q_W_m2" in f and 300 <= f["E_by_tm_J"] <= 1500 and 600 <= f["E_tri5_J"] <= 3000
                         and 2500 <= f["E_tri21_J"] <= 12000):
@@ -562,7 +570,7 @@ def score_11_12(A, B):
     flux_face_right_ok = all("q_W_m2" in B["tests"][t]["flux"][c].get(a, {}) and
                              B["tests"][t]["flux"][c][a].get("n_above", 0) == 0
                              for t in (4, 5, 6) for c in B["tests"][t]["flux"] for a in ("facing", "right"))
-    away_all_above = all("q_W_m2" not in B["tests"][t]["flux"][c].get("away", {})
+    away_all_above = all(B["tests"][t]["flux"][c].get("away", {}).get("n", 0) == 0        # D250: as before
                          for t in (4, 5, 6) for c in B["tests"][t]["flux"])
     uchk = os.path.join(RES, "stage19_ucheck.json")
     ucheck = json.load(open(uchk)) if os.path.exists(uchk) else None

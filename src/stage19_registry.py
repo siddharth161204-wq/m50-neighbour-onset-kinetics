@@ -4,7 +4,9 @@
 expectation the central value, each in the words of its line of `predictions_stage19.md`, its verdict the scorecard's
 (`results/stage19_scorecard.json`): held, failed, or not scored. No expectation in the predictions is of a failure,
 so a failed prediction was not foreseen. The registry itself lies under `manuscript/`, which this stage does not
-touch; the rows are written to `results/stage19_registry_rows.csv`.
+touch; the rows are written to `results/stage19_registry_rows.csv`. The study's totals with these rows (the
+registry, read and not changed, and Stages 17 to 19's rows, each counted from its file) are written to
+`results/stage19_registry_totals.json` (D250), so that the README's count is traced to a file.
 
 Run: python3 src/stage19_registry.py
 """
@@ -65,7 +67,33 @@ def main(root=ROOT):
         w.writerows(rs)
     print("wrote results/stage19_registry_rows.csv: %s" % ", ".join("%s %s" % (r["prediction"], r["verdict"])
                                                                     for r in rs))
+    write_totals(root)
     return 0
+
+
+TOTALS_FROM = [("registry", "manuscript/rebuild/data/predictions_registry.csv"),
+               ("stage17", "results/stage17_registry_rows.csv"), ("stage18", "results/stage18_registry_rows.csv"),
+               ("stage19", "results/stage19_registry_rows.csv")]
+
+
+def write_totals(root=ROOT):
+    """The number committed, held and failed in each file of TOTALS_FROM, before Stage 19 and with it (D250)."""
+    out = {"what": "predictions committed, held and failed: the registry under manuscript/ (read, not changed) and "
+                   "the registry rows of Stages 17, 18 and 19, each counted from its file by src/stage19_registry.py",
+           "files": {}, "by_file": {}}
+    for name, f in TOTALS_FROM:
+        rs = list(csv.DictReader(open(os.path.join(root, f), encoding="utf-8")))
+        out["files"][name] = f
+        out["by_file"][name] = {"committed": len(rs), "held": sum(r["verdict"] == "held" for r in rs),
+                                "failed": sum(r["verdict"] == "failed" for r in rs),
+                                "not_scored": sum(r["verdict"] not in ("held", "failed") for r in rs)}
+    for label, names in (("before_stage19", ("registry", "stage17", "stage18")),
+                         ("with_stage19", ("registry", "stage17", "stage18", "stage19"))):
+        out[label] = {k: sum(out["by_file"][n][k] for n in names) for k in ("committed", "held", "failed", "not_scored")}
+    with open(os.path.join(root, "results", "stage19_registry_totals.json"), "w") as fh:
+        json.dump(out, fh, indent=1)
+    print("wrote results/stage19_registry_totals.json: before %s, with Stage 19 %s"
+          % (out["before_stage19"], out["with_stage19"]))
 
 
 if __name__ == "__main__":

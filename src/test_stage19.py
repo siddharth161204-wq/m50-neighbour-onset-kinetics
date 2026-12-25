@@ -99,7 +99,7 @@ def test_trigger_alone_energy():
 
 def test_analysis_precision_and_draws():
     """D249: P(D <= U) keeps its digits below 1e-16; the upper bound is bisected to 1e-12 of itself; the flux medians
-    of Part B item 3 are over the joint draws alone."""
+    of Part B item 3 are over the joint draws alone, every one of them (D250)."""
     import inspect
     import math
     import numpy as np
@@ -114,4 +114,7 @@ def test_analysis_precision_and_draws():
     exact = 1000.0 * (50.0 - 35.0) / 35.0
     assert st == "bound" and abs(U - exact) <= 1e-11 * exact
     src = inspect.getsource(AN.part_b)
-    assert 'joint = [i for i in flux if i != "nominal"]' in src and "for i in joint if" in src
+    assert 'joint = [i for i in flux if i != "nominal"]' in src
+    # D250: every joint draw enters the flux medians, a draw above the ceiling as infinite
+    assert "xs = [flux[i][cell][a] for i in joint]" in src and 'math.inf if lo_t["status"] == "above"' in src
+    assert np.median([1.0, math.inf, math.inf]) == math.inf and np.median([1.0, 2.0, math.inf]) == 2.0

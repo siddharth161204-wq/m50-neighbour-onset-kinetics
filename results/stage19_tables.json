@@ -1,0 +1,83 @@
+{
+ "what": "the values of Part C item 2's table that the results files do not hold as written, and under text the values the texts print in other units or as counts (D250), computed by src/stage19_tables.py",
+ "values": {
+  "text": {
+   "flux_facing_kW_m2": [
+    95.56211470876724,
+    200.7018504953912
+   ],
+   "ratio_right_over_facing": [
+    1.8095407154785985,
+    1.8572046230284929
+   ],
+   "flux_away_MW_m2_where_every_draw": [
+    4.443919881177486,
+    12.42334969887161
+   ],
+   "away_neighbours": {
+    "no_draw_reaches": 7,
+    "some_draws_reach": 8,
+    "every_draw_reaches": 3
+   },
+   "U_cases_per_test": {
+    "1": 2232,
+    "2": 2232,
+    "3": 2232
+   }
+  },
+  "stage18": {
+   "median_J": 5911.4426670705225,
+   "range_95_J": [
+    3702.2927903327586,
+    9438.787363686872
+   ],
+   "shares": [
+    0.0770308363112475,
+    0.04824384265740731,
+    0.12299496507662921
+   ]
+  },
+  "unruptured_shares": [
+   0.02904228413774744,
+   0.0
+  ],
+  "ruptured_fit": {
+   "by_test_J": [
+    5375.0,
+    6645.833333333333,
+    6291.666666666666
+   ],
+   "shares": [
+    0.07004055836984673,
+    0.08660053534876397,
+    0.08198545979726243
+   ]
+  },
+  "ruptured_cap": {
+   "by_test_J": [
+    8531.25,
+    8593.75,
+    8593.75
+   ],
+   "shares": [
+    0.11116902578469857,
+    0.11198345088202238,
+    0.11198345088202238
+   ]
+  },
+  "flux_shares": {
+   "E_by_tm_J": [
+    0.011991524710395943,
+    0.014465959252808589
+   ],
+   "E_tri5_J": [
+    0.014465959252808589,
+    0.030381755364851156
+   ],
+   "E_tri21_J": [
+    0.06187530492163137,
+    0.1299520027950855
+   ]
+  }
+ }
+}

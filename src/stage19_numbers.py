@@ -35,6 +35,7 @@ SOURCES = [
     ("the upper bound's direct runs", "results/stage19_ucheck.json", ()),
     ("the three-dimensional checks", "results/stage19_check3d.json", ()),
     ("the independent read", "results/stage19_recheck.json", ()),
+    ("the independent read, its first pass (D250)", "results/stage19_recheck_first_pass.json", ()),
     ("the laptop's check", "results/stage19_laptop_check.json", ()),
     ("the trigger fits", "results/stage19_triggers.json", ()),
     ("A0 checks", "results/stage19_a0_checks.json", ()),
@@ -42,6 +43,7 @@ SOURCES = [
     ("the figure's runs", "results/stage19_figure_runs.json", ("runs",)),
     ("the records", "results/stage19_records.json", ()),
     ("the tables", "results/stage19_tables.json", ()),
+    ("the registry's totals", "results/stage19_registry_totals.json", ()),
     ("Fig. 4 digitised", "inputs/read2024/fig4_digest.json", ()),
     ("Stage 18, Part B", "results/stage18_partB.json", ("draws", "replicates")),
 ]
@@ -88,6 +90,7 @@ CONSTANTS = {
     4.0: "the most worker processes on the cloud machine (Brief 40)",
     33222.9: "the most energy calorimetry has measured for this cell, J, the trigger's cap (D236 (3))",
     76741.25: "the median ejected energy of Stage 8's calorimetry, J (D237 (9); stage19_inputs.E_EJECTED_MEDIAN_J)",
+    64159.77: "the least ejected energy of Stage 8's calorimetry, J (D122 (2); stage19_inputs.E_EJECTED_RANGE_J)",
 }
 
 
