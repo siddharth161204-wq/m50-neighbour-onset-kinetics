@@ -52,13 +52,12 @@ def panel_a(ax, top, B, hist):
     ax.text(62, 140, "132 C", fontsize=6.5, color=INK, ha="right")
     ax.set_ylabel("neighbour's reading (C)", fontsize=7.5)
     ax.set_xlabel("time from the penetration (s)", fontsize=7.5)
-    for i, (ck, (col, m, lab)) in enumerate(CK.items()):
+    for i, (ck, (col, m, _lab)) in enumerate(CK.items()):
         for j, (end, face) in enumerate((("early", col), ("late", "white"))):
             x = [v["node"]["facing"][end]["nominal"][ck]["median"] for v in B["clocks"].values()]
             x = [a for a in x if a is not None]
             top.plot(x, np.full(len(x), -i + 0.14 - 0.28 * j), marker=m, ms=4, color=col, mfc=face, ls="", mew=0.8)
-        top.text(62, -i, lab, fontsize=6.5, color=INK, ha="right", va="center")
-    top.set_yticks([]); top.set_ylim(-2.6, 0.6)
+    top.set_ylim(-2.6, 0.6)
     for x in (ax, top):
         x.set_xscale("symlog", linthresh=1.0, linscale=0.4)
         x.set_xlim(0, 64)
@@ -66,6 +65,9 @@ def panel_a(ax, top, B, hist):
     style(ax, "")
     style(top, "(a) Readings to their peaks, and the model's clocks under the flux from the time")
     top.tick_params(labelbottom=False)
+    top.set_yticks([0, -1, -2])
+    top.set_yticklabels(["C4, point\n138.5 C", "C1, point\n255.7 C", "C8, mean\n255.7 C"], fontsize=6)
+    top.text(0.08, -2.25, "filled: q(t_m - 1); open: q(t_m)", fontsize=6, color=INK, va="center")
 
 
 def panel_b(ax, B, D):
@@ -141,7 +143,7 @@ def panel_d(ax, D):
 def main():
     B, C, D, hist = (load("stage20_%s.json" % n) for n in ("partB", "partC", "partD", "histories"))
     fig = plt.figure(figsize=(9.2, 7.4))
-    g = fig.add_gridspec(2, 2, hspace=0.32, wspace=0.34, left=0.075, right=0.985, top=0.965, bottom=0.065)
+    g = fig.add_gridspec(2, 2, hspace=0.32, wspace=0.42, left=0.075, right=0.985, top=0.965, bottom=0.065)
     s = g[0, 0].subgridspec(2, 1, height_ratios=(1, 2.6), hspace=0.06)
     panel_a(fig.add_subplot(s[1]), fig.add_subplot(s[0]), B, hist)
     panel_b(fig.add_subplot(g[0, 1]), B, D)

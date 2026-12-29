@@ -620,22 +620,22 @@ def followed(bk, Bb, ref):
             if q and e is not None:
                 area = FACING_HALF * (2.0 if r["footprint"] == "whole" else 1.0)
                 bk.see("followed flux|%s|%s" % (r["id"], end), e, float(np.sum(q)) * 0.5 * area, 1e-6)
-    top = {}
-    for p, x in leaves((ref or {}).get("followed") or {}):
-        top.setdefault(p[:-1], {})[p[-1]] = x
-    for p, o in top.items():
-        words = set(re.split(r"[|/_ ]", "|".join(p)))
-        cell = re.search(r"\b([456])-([2-7])\b", "|".join(p))
-        hit = [k for k in got if cell and (k[0], k[1]) == (int(cell[1]), int(cell[2])) and k[2] in words
-               and k[3] in words and (k[4] == "nominal") == ("draws" not in words)]
-        for name, x in o.items():
-            m = re.fullmatch(r"E_(least|most)_J", name)
-            if m and len(hit) == 1 and (x is None or isinstance(x, (int, float))):
-                bk.see("followed %s|%s" % ("|".join(p), name), x, got[hit[0]][m[1]])
-            elif name == "determinable" and len(hit) == 1:
-                bk.see("followed %s|%s" % ("|".join(p), name), bool(x), got[hit[0]]["determinable"])
-            else:
-                bk.lack("followed layout", "recheck")
+    # the analysis' entries, "test-cell|node|footprint|draw" (this layout was filled in once the file was there; D261)
+    by = {(r["test"], r["cell"], r["node"], r["footprint"], str(r["draw"]["i"])): r for r in Bb.values()}
+    for name, o in ((ref or {}).get("followed") or {}).items():
+        where, node, fp, draw = name.split("|")
+        k = tuple(int(x) for x in where.split("-")) + (node, fp, draw)
+        if k not in by:
+            bk.lack("followed record", "recheck")
+            continue
+        g = got[k[:4] + (by[k]["draw"]["i"],)]
+        for end in ("least", "most"):
+            bk.see("followed %s|E_%s_J" % (name, end), o["E_%s_J" % end], g[end])
+        bk.see("followed %s|determinable" % name, bool(o["determinable"]), g["determinable"])
+        after = (by[k]["out"].get("after") or {}) if ok(by[k]) else {}
+        for run, clocks in after.items():
+            for ck, t in clocks.items():
+                bk.see("followed %s|after|%s|%s" % (name, run, ck), ((o.get("after") or {}).get(run) or {}).get(ck), t)
     return got
 
 
