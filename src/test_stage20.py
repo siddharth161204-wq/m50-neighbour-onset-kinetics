@@ -146,3 +146,24 @@ def test_a_section_s_run_does_not_depend_on_the_runs_before_it():
     t = S20.section_at(IN.NOMINAL, "half", h_conv=10.0, eps=0.8, g_fr4=0.0, ring=False, ring_kernel=None)
     t.factor(np.nextafter(dt, 0.0))
     assert np.array_equal(a, t.factor(dt)[1](np.ones(t.n)))
+
+
+def test_a_state_is_kept_though_the_file_is_held_a_while(tmp_path, monkeypatch):
+    """The state on disk is written, read back and dropped, though the first moves are refused (Windows)."""
+    import stage20_run as RUN
+    monkeypatch.setattr(RUN, "KEPT", str(tmp_path))
+    monkeypatch.setattr(RUN.time, "sleep", lambda s: None)
+    n, real = [0], os.replace
+
+    def held(a, b):
+        n[0] += 1
+        if n[0] < 4:
+            raise PermissionError("held")
+        return real(a, b)
+    monkeypatch.setattr(RUN.os, "replace", held)
+    k = RUN.Keeper("x")
+    k.stop = False
+    k.save((1, 2.5))
+    assert n[0] == 4 and RUN.Keeper("x").load() == (1, 2.5)
+    k.drop()
+    assert RUN.Keeper("x").load() is None

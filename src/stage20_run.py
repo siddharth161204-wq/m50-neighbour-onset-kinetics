@@ -73,6 +73,16 @@ class Paused(BaseException):
     records a run that breaks, lets it through."""
 
 
+def _patiently(do, *a):
+    """A move or a removal tried for up to a minute: on Windows another program (a virus scan) may hold the file."""
+    for i in range(240):
+        try:
+            return do(*a)
+        except PermissionError:
+            time.sleep(0.25)
+    return do(*a)
+
+
 class Keeper:
     """A run's state on disk: saved when the stop file is there and every SAVE_S seconds, read back once."""
     LOOK_S, SAVE_S = 0.5, 120.0
@@ -102,14 +112,14 @@ class Keeper:
             pickle.dump(state, fh, protocol=4)
             fh.flush()
             os.fsync(fh.fileno())
-        os.replace(self.path + ".tmp", self.path)
+        _patiently(os.replace, self.path + ".tmp", self.path)
         self.last_save = time.time()
         if self.stop:
             raise Paused(self.path)
 
     def drop(self):
         if os.path.exists(self.path):
-            os.remove(self.path)
+            _patiently(os.remove, self.path)
 
 
 KEPT = os.path.join(RUNS, "kept")
