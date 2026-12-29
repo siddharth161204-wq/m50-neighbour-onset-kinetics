@@ -61,7 +61,7 @@ def table():
             balance_95_J=b["one_neighbour_J"]["95"], bound_J=b["ring_on_one_all_solids_and_burning_J"]["100"])
     # L6
     for r, ck in (("R1", "C8"), ("R2", "C4"), ("R3", "C8")):
-        half, sixth = (D["nominal"]["4|fit|%s|p5|%s" % (f, ck)]["E_J"] for f in ("half", "sixth"))
+        half, sixth = (D["nominal"]["4|%s|%s|p5|%s" % ("cap" if ck == "C4" else "fit", f, ck)]["E_J"] for f in ("half", "sixth"))
         t3 = D["three_d"]["p5|%s" % ck]["over_half"]
         if ck == "C8" and D["against_3d"]["sixth|p5|C8"]["section_used"] is False:
             sixth = half * t3["sixth"]

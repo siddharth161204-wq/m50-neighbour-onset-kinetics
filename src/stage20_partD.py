@@ -54,7 +54,7 @@ def main():
     out = {"nominal": {}, "draws": {}, "ratios": {}, "against_3d": {}, "three_d": {}, "searches": {}}
     get = lambda test, d, fp, p, ck, trig="fit", ring=True: (D.get("D|%d|%s|%s|%s|%s|%s|%s" % (
         test, d, fp, p, ck, trig, ring)) or {}).get("out")
-    T = lambda d, fp, p, ck: mid(get(4, d, fp, p, ck)) if not (ck == "C8" and fp == "half" and p != "p1" and d != "nominal") \
+    T = lambda d, fp, p, ck: mid(get(4, d, fp, p, ck, RUN.TRIG[ck])) if not (ck == "C8" and fp == "half" and p != "p1" and d != "nominal") \
         else mid(S.get((str(d), p)))
     for test in (4, 5, 6):
         for trig in ("fit", "cap"):
@@ -84,7 +84,7 @@ def main():
             E = {fp: (three.get("%s|%s|%s" % (fp, p, ck)) or {}).get("E_J") for fp in ("half", "sixth", "half_low", "sixth_low")}
             out["three_d"]["%s|%s" % (p, ck)] = {"E_J": E, "over_half": {fp: ratio(v, E["half"]) for fp, v in E.items()}}
             for fp in ("half", "sixth"):
-                s = mid(get(4, "nominal", fp, p, ck, "fit", False))
+                s = mid(get(4, "nominal", fp, p, ck, RUN.TRIG[ck], False))
                 r = ratio(s, E[fp])
                 out["against_3d"]["%s|%s|%s" % (fp, p, ck)] = {
                     "section_J": s, "three_d_J": E[fp], "section_over_three_d": r,

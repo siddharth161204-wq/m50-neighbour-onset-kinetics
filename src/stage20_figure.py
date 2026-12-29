@@ -114,9 +114,10 @@ def panel_d(ax, D):
         for fp, ls, _ in fps:
             y = []
             for p in x:
-                h = D["nominal"]["4|fit|half|%s|%s" % (p, ck)]["E_J"]
+                trig = "cap" if ck == "C4" else "fit"        # D260
+                h = D["nominal"]["4|%s|half|%s|%s" % (trig, p, ck)]["E_J"]
                 if fp in ("half", "sixth"):
-                    v = D["nominal"]["4|fit|%s|%s|%s" % (fp, p, ck)]["E_J"]
+                    v = D["nominal"]["4|%s|%s|%s|%s" % (trig, fp, p, ck)]["E_J"]
                 else:
                     r = D["three_d"]["%s|%s" % (p, ck)]["over_half"][fp]
                     v = h * r if h and r else None

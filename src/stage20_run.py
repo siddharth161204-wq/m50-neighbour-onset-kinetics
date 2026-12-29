@@ -49,6 +49,7 @@ PULSES = {"p1": 1.131, "p5": 5.0, "p21": IN.TAU_TRIGGER}
 Q0, QF, Q_CEIL, T_LADDER, T_FAST = 3.0e4, 1.25, 1.0e8, 12.0, 3.0
 T_HOT = 60.0
 CLOCKS = ("C4", "C4r", "C1", "C1r", "C8")
+TRIG = {"C8": "fit", "C1": "fit", "C4": "cap"}         # D260: the fitted trigger alone brings test 4's neighbour to C4
 _SEC = {}
 
 
@@ -205,10 +206,12 @@ def jobs(part, which, maxdraw=100):
             elif part == "Bc":
                 out.append({"part": part, "test": test, "draw": d})
             elif part == "D" and (nom or test == 4):
-                for trig in (("fit", "cap") if nom else ("fit",)):
+                for trig in ("fit", "cap"):
                     for fp in ("half", "sixth"):
                         for p in PULSES:
                             for ck in ("C8", "C1", "C4"):
+                                if not nom and trig != TRIG[ck]:
+                                    continue
                                 if ck == "C8" and fp == "half" and p != "p1" and not nom:
                                     continue                          # Stage 19's own searches (D259 (3))
                                 out.append({"part": part, "test": test, "draw": d, "footprint": fp, "pulse": p,
@@ -218,7 +221,7 @@ def jobs(part, which, maxdraw=100):
                         for p in PULSES:
                             for ck in ("C8", "C1", "C4"):
                                 out.append({"part": part, "test": test, "draw": d, "footprint": fp, "pulse": p,
-                                            "clock": ck, "trigger": "fit", "ring": False})
+                                            "clock": ck, "trigger": TRIG[ck], "ring": False})
     for j in out:
         j["id"] = "|".join(str(j["draw"]["i"]) if k == "draw" else str(j[k]) for k in j)
     return out

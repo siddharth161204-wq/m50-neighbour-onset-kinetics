@@ -1,7 +1,7 @@
 """Stage 20 (Brief 46), Part D's three-dimensional searches (DECISIONS D259 (2), (3)). Written before the predictions;
 run only after their push, and after the cross-section's nominal searches of test 4 without the ring's radiation.
 
-Test 4, the nominal draw, the fitted trigger, the central configuration: the thresholds of C8 (within 900 s), C1 and C4
+Test 4, the nominal draw, the central configuration, the fitted trigger for C8 and C1 and the capped one for C4 (D260): the thresholds of C8 (within 900 s), C1 and C4
 (within 60 s) for four footprints and three pulses. Each search starts at the middle of the cross-section's bracket for
 the same angle (for the lower half of the height, C8 from the same energy and C1 and C4 from half of it, the same flux),
 moves by steps of 10 % until it has a bracket, at most 40 steps, then halves it until it is at most 5 % wide.
@@ -55,7 +55,7 @@ def append(path, rec):
 
 def start(job):
     fp = job["footprint"].replace("_low", "")
-    r = RUN.recorded("D")["D|4|nominal|%s|%s|%s|fit|False" % (fp, job["pulse"], job["clock"])]["out"]
+    r = RUN.recorded("D")["D|4|nominal|%s|%s|%s|%s|False" % (fp, job["pulse"], job["clock"], RUN.TRIG[job["clock"]])]["out"]
     if r["status"] != "bracket":
         return 1000.0, r["status"]
     half = 0.5 if job["footprint"].endswith("_low") and job["clock"] != "C8" else 1.0
@@ -88,7 +88,8 @@ def main(k, of):
     done = {r["id"] for r in lines("w*.jsonl")}
     kept = {r["key"]: r["out"] for r in lines("runs3d_*.jsonl")}
     c = IN.CENTRAL
-    model, f1 = R3.Cell3Gap(h_conv=c["h"], eps=c["eps"]), R19.history(4, c, "fit")[0]
+    model = R3.Cell3Gap(h_conv=c["h"], eps=c["eps"])
+    f1s = {t: R19.history(4, c, t)[0] for t in ("fit", "cap")}
     kin, Ta = MD.kinetics("mean"), R19.t_amb(4, c)
     for i, job in enumerate(jobs()):
         if i % of != k or job["id"] in done:
@@ -100,7 +101,7 @@ def main(k, of):
             key = hashlib.sha256(json.dumps([job["footprint"], job["pulse"], ck, E]).encode()).hexdigest()[:24]
             if key not in kept:
                 t0 = time.time()
-                q = R.run(model, f1, M15.Triangular(E, tau, 0.0), job["footprint"], kin, Ta,
+                q = R.run(model, f1s[RUN.TRIG[ck]], M15.Triangular(E, tau, 0.0), job["footprint"], kin, Ta,
                           t_end=IN.T_END if ck == "C8" else RUN.T_HOT, stop=ck, probes=False)
                 hit = q["stop_mean"] if ck == "C8" else q["stop"]
                 kept[key] = {"t_s": hit["t_s"] if hit else None, "peak_mean_C": q["peak"]["Tmean_C"],
