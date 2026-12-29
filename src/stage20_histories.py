@@ -166,14 +166,16 @@ def main():
     tab = {(int(r["test"]), int(r["cell"])): float(r["max_C"])
            for r in csv.DictReader(open(os.path.join(READ, "read2024_tests.csv")))}
     R = load()
+    amb = json.load(open(os.path.join(READ, "fig4_digest.json")))["ambient"]
     out = {}
     for test in (4, 5, 6):
         cells = {c: classify(*R[(test, c)]) for c in range(1, 8)}
         for c in range(1, 8):
             others = [(cells[o][0], cells[o][1]) for o in cells if o != c]
             own = [max(x for u, x in D.items() if x is not None and 0 <= u <= WINDOW_S) for D in R[(test, c)]]
-            pre = cells[c][1][(cells[c][0] < 0) & np.isfinite(cells[c][1])]
-            rec = analyse(cells[c][0], cells[c][1], others, tab[(test, c)], own, float(np.median(pre)) if c == 1 else None)
+            # half a trigger's rise from the test's ambient (Fig. 4's digest): no trigger has a reading before 0 s that
+            # both digitisations hold, which a first version took and got nothing from (D261)
+            rec = analyse(cells[c][0], cells[c][1], others, tab[(test, c)], own, amb[str(test)]["median_C"] if c == 1 else None)
             out["%d-%d" % (test, c)] = dict(rec, test=test, cell=c,
                                             classes={k: cells[c][2].count(k) for k in ("agreed", "single", "hidden")})
     p = os.path.join(os.path.dirname(HERE), "results", "stage20_histories.json")

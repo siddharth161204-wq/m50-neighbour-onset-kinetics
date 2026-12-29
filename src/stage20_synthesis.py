@@ -29,8 +29,7 @@ def table():
     need = {ck: float(np.median([v for v in (B["needs"][k]["clock"][ck]["nominal_at_peak"]["J"]["median"] for k in ok)
                                  if v is not None])) for ck in ("C8", "C4")}
     T = C["by_time"]["median_confirmed_peak_s"]
-    s19 = D["nominal"]["4|fit|half|p5|C8"]["E_J"], D["nominal"]["5|fit|half|p5|C8"]["E_J"], D["nominal"]["6|fit|half|p5|C8"]["E_J"]
-    thr = float(np.median(s19))
+    thr = float(np.median(list(D["stage19_median_J"].values())))      # the three tests' medians over the draws
     cell = {}
 
     def put(row, col, verdict, **why):
@@ -59,7 +58,7 @@ def table():
         b = C["by_time"]["%g" % t]
         put(r, "L5", rule(E <= b["one_neighbour_J"]["95"], E > b["ring_on_one_all_solids_and_burning_J"]["100"]), need_J=E,
             balance_95_J=b["one_neighbour_J"]["95"], bound_J=b["ring_on_one_all_solids_and_burning_J"]["100"])
-    # L6
+    # L6, test 4 at the nominal draw, where the three-dimensional cell is
     for r, ck in (("R1", "C8"), ("R2", "C4"), ("R3", "C8")):
         half, sixth = (D["nominal"]["4|%s|%s|p5|%s" % ("cap" if ck == "C4" else "fit", f, ck)]["E_J"] for f in ("half", "sixth"))
         t3 = D["three_d"]["p5|%s" % ck]["over_half"]

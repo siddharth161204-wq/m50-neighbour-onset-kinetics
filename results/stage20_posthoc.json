@@ -1,0 +1,490 @@
+{
+ "cell_that_failed_whole_cools_to_C": {
+  "4": {
+   "30": 228.91393107046957,
+   "60": 216.10066948278683,
+   "120": 193.67867323616696
+  },
+  "5": {
+   "30": 228.84149587868546,
+   "60": 215.99308068403388,
+   "120": 193.5079911121406
+  },
+  "6": {
+   "30": 228.8136992232554,
+   "60": 215.95179334167545,
+   "120": 193.4424887190894
+  }
+ },
+ "neighbours": {
+  "4-2": {
+   "30": {
+    "t_s": 40,
+    "reading_C": 721.4705,
+    "limit_C": 228.91393107046957,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "60": {
+    "t_s": 70,
+    "reading_C": 347.0045,
+    "limit_C": 216.10066948278683,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "120": {
+    "t_s": 130,
+    "reading_C": 176.321,
+    "limit_C": 193.67867323616696,
+    "below": true,
+    "loss_needed_kW_m2": 7.638625227150604
+   },
+   "confirmed": true
+  },
+  "4-3": {
+   "30": {
+    "t_s": 37,
+    "reading_C": 109.4405,
+    "limit_C": 228.91393107046957,
+    "below": true,
+    "loss_needed_kW_m2": 56.30457711946425
+   },
+   "60": {
+    "t_s": 67,
+    "reading_C": 71.7115,
+    "limit_C": 216.10066948278683,
+    "below": true,
+    "loss_needed_kW_m2": 35.415426734234444
+   },
+   "120": {
+    "t_s": 127,
+    "reading_C": 51.602000000000004,
+    "limit_C": 193.67867323616696,
+    "below": true,
+    "loss_needed_kW_m2": 19.64333420414119
+   },
+   "confirmed": false
+  },
+  "4-4": {
+   "30": {
+    "t_s": 37,
+    "reading_C": 102.7795,
+    "limit_C": 228.91393107046957,
+    "below": true,
+    "loss_needed_kW_m2": 58.86917005224062
+   },
+   "60": {
+    "t_s": 67,
+    "reading_C": 64.88900000000001,
+    "limit_C": 216.10066948278683,
+    "below": true,
+    "loss_needed_kW_m2": 36.72881325907057
+   },
+   "120": {
+    "t_s": 127,
+    "reading_C": 42.281000000000006,
+    "limit_C": 193.67867323616696,
+    "below": true,
+    "loss_needed_kW_m2": 20.540518212788864
+   },
+   "confirmed": true
+  },
+  "4-5": {
+   "30": {
+    "t_s": 34,
+    "reading_C": 354.94100000000003,
+    "limit_C": 228.91393107046957,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "60": {
+    "t_s": 64,
+    "reading_C": 324.1,
+    "limit_C": 216.10066948278683,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "120": {
+    "t_s": 124,
+    "reading_C": 237.774,
+    "limit_C": 193.67867323616696,
+    "below": false,
+    "loss_needed_kW_m2": 1.7235250358164638
+   },
+   "confirmed": true
+  },
+  "4-6": {
+   "30": {
+    "t_s": 34,
+    "reading_C": 420.6335,
+    "limit_C": 228.91393107046957,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "60": {
+    "t_s": 64,
+    "reading_C": 356.91549999999995,
+    "limit_C": 216.10066948278683,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "120": {
+    "t_s": 124,
+    "reading_C": 269.027,
+    "limit_C": 193.67867323616696,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "confirmed": true
+  },
+  "4-7": {
+   "30": {
+    "t_s": 38,
+    "reading_C": 538.0385,
+    "limit_C": 228.91393107046957,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "60": {
+    "t_s": 68,
+    "reading_C": 487.4375,
+    "limit_C": 216.10066948278683,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "120": {
+    "t_s": 128,
+    "reading_C": 396.696,
+    "limit_C": 193.67867323616696,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "confirmed": true
+  },
+  "5-2": {
+   "30": {
+    "t_s": 34,
+    "reading_C": 73.7985,
+    "limit_C": 229.74204253957578,
+    "below": true,
+    "loss_needed_kW_m2": 75.02927641218078
+   },
+   "60": {
+    "t_s": 67,
+    "reading_C": 30.609,
+    "limit_C": 215.5849713930545,
+    "below": true,
+    "loss_needed_kW_m2": 42.617696056042824
+   },
+   "confirmed": false
+  },
+  "5-3": {
+   "30": {
+    "t_s": 36,
+    "reading_C": 113.024,
+    "limit_C": 228.84149587868546,
+    "below": true,
+    "loss_needed_kW_m2": 54.92487155354259
+   },
+   "60": {
+    "t_s": 66,
+    "reading_C": 78.937,
+    "limit_C": 215.99308068403388,
+    "below": true,
+    "loss_needed_kW_m2": 34.02445944435487
+   },
+   "120": {
+    "t_s": 126,
+    "reading_C": 53.7945,
+    "limit_C": 193.5079911121406,
+    "below": true,
+    "loss_needed_kW_m2": 19.432297197493835
+   },
+   "confirmed": true
+  },
+  "5-4": {
+   "30": {
+    "t_s": 35,
+    "reading_C": 108.971,
+    "limit_C": 228.84149587868546,
+    "below": true,
+    "loss_needed_kW_m2": 56.4853422270965
+   },
+   "60": {
+    "t_s": 65,
+    "reading_C": 62.436499999999995,
+    "limit_C": 215.99308068403388,
+    "below": true,
+    "loss_needed_kW_m2": 37.200939378844936
+   },
+   "120": {
+    "t_s": 125,
+    "reading_C": 44.4875,
+    "limit_C": 193.5079911121406,
+    "below": true,
+    "loss_needed_kW_m2": 20.328133649428594
+   },
+   "confirmed": false
+  },
+  "5-5": {
+   "30": {
+    "t_s": 36,
+    "reading_C": 80.5505,
+    "limit_C": 228.84149587868546,
+    "below": true,
+    "loss_needed_kW_m2": 67.4276952440566
+   },
+   "60": {
+    "t_s": 66,
+    "reading_C": 43.823,
+    "limit_C": 215.99308068403388,
+    "below": true,
+    "loss_needed_kW_m2": 40.784188932533056
+   },
+   "120": {
+    "t_s": 126,
+    "reading_C": 32.5215,
+    "limit_C": 193.5079911121406,
+    "below": true,
+    "loss_needed_kW_m2": 21.479909622766012
+   },
+   "confirmed": true
+  },
+  "5-6": {
+   "30": {
+    "t_s": 36,
+    "reading_C": 115.861,
+    "limit_C": 228.84149587868546,
+    "below": true,
+    "loss_needed_kW_m2": 53.83258058367521
+   },
+   "60": {
+    "t_s": 66,
+    "reading_C": 84.255,
+    "limit_C": 215.99308068403388,
+    "below": true,
+    "loss_needed_kW_m2": 33.000701358744244
+   },
+   "120": {
+    "t_s": 126,
+    "reading_C": 68.4195,
+    "limit_C": 193.5079911121406,
+    "below": true,
+    "loss_needed_kW_m2": 18.02458170275376
+   },
+   "confirmed": true
+  },
+  "5-7": {
+   "30": {
+    "t_s": 36,
+    "reading_C": 64.52000000000001,
+    "limit_C": 228.84149587868546,
+    "below": true,
+    "loss_needed_kW_m2": 73.5996974973026
+   },
+   "60": {
+    "t_s": 66,
+    "reading_C": 35.845,
+    "limit_C": 215.99308068403388,
+    "below": true,
+    "loss_needed_kW_m2": 42.320018569050845
+   },
+   "120": {
+    "t_s": 126,
+    "reading_C": 27.203,
+    "limit_C": 193.5079911121406,
+    "below": true,
+    "loss_needed_kW_m2": 21.991836792596786
+   },
+   "confirmed": true
+  },
+  "6-2": {
+   "30": {
+    "t_s": 36,
+    "reading_C": 280.073,
+    "limit_C": 228.8136992232554,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "60": {
+    "t_s": 66,
+    "reading_C": 252.353,
+    "limit_C": 215.95179334167545,
+    "below": false,
+    "loss_needed_kW_m2": 0.6404744548376377
+   },
+   "120": {
+    "t_s": 126,
+    "reading_C": 183.95,
+    "limit_C": 193.4424887190894,
+    "below": true,
+    "loss_needed_kW_m2": 6.9043030726636285
+   },
+   "confirmed": true
+  },
+  "6-3": {
+   "30": {
+    "t_s": 37,
+    "reading_C": 559.2365,
+    "limit_C": 228.8136992232554,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "60": {
+    "t_s": 67,
+    "reading_C": 500.7305,
+    "limit_C": 215.95179334167545,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "120": {
+    "t_s": 127,
+    "reading_C": 407.091,
+    "limit_C": 193.4424887190894,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "confirmed": true
+  },
+  "6-4": {
+   "30": {
+    "t_s": 36,
+    "reading_C": 75.9525,
+    "limit_C": 228.8136992232554,
+    "below": true,
+    "loss_needed_kW_m2": 69.19799974862134
+   },
+   "60": {
+    "t_s": 66,
+    "reading_C": 37.181,
+    "limit_C": 215.95179334167545,
+    "below": true,
+    "loss_needed_kW_m2": 42.062827744986194
+   },
+   "120": {
+    "t_s": 126,
+    "reading_C": 25.227,
+    "limit_C": 193.4424887190894,
+    "below": true,
+    "loss_needed_kW_m2": 22.182034797219448
+   },
+   "confirmed": false
+  },
+  "6-5": {
+   "30": {
+    "t_s": 35,
+    "reading_C": 93.837,
+    "limit_C": 228.8136992232554,
+    "below": true,
+    "loss_needed_kW_m2": 62.31217745373481
+   },
+   "60": {
+    "t_s": 65,
+    "reading_C": 82.404,
+    "limit_C": 215.95179334167545,
+    "below": true,
+    "loss_needed_kW_m2": 33.35703385525896
+   },
+   "120": {
+    "t_s": 125,
+    "reading_C": 46.479,
+    "limit_C": 193.4424887190894,
+    "below": true,
+    "loss_needed_kW_m2": 20.13644370701664
+   },
+   "confirmed": true
+  },
+  "6-6": {
+   "30": {
+    "t_s": 36,
+    "reading_C": 384.511,
+    "limit_C": 228.8136992232554,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "60": {
+    "t_s": 66,
+    "reading_C": 344.0005,
+    "limit_C": 215.95179334167545,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "120": {
+    "t_s": 126,
+    "reading_C": 265.7645,
+    "limit_C": 193.4424887190894,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "confirmed": true
+  },
+  "6-7": {
+   "30": {
+    "t_s": 37,
+    "reading_C": 294.1915,
+    "limit_C": 228.8136992232554,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "60": {
+    "t_s": 67,
+    "reading_C": 257.666,
+    "limit_C": 215.95179334167545,
+    "below": false,
+    "loss_needed_kW_m2": 0.0
+   },
+   "120": {
+    "t_s": 127,
+    "reading_C": 215.163,
+    "limit_C": 193.4424887190894,
+    "below": false,
+    "loss_needed_kW_m2": 3.89992538122281
+   },
+   "confirmed": true
+  }
+ },
+ "below": {
+  "30": {
+   "all": [
+    10,
+    18
+   ],
+   "confirmed": [
+    6,
+    14
+   ],
+   "loss_needed_kW_m2": [
+    53.83258058367521,
+    75.02927641218078
+   ]
+  },
+  "60": {
+   "all": [
+    10,
+    18
+   ],
+   "confirmed": [
+    6,
+    14
+   ],
+   "loss_needed_kW_m2": [
+    33.000701358744244,
+    42.617696056042824
+   ]
+  },
+  "120": {
+   "all": [
+    11,
+    17
+   ],
+   "confirmed": [
+    8,
+    14
+   ],
+   "loss_needed_kW_m2": [
+    6.9043030726636285,
+    22.182034797219448
+   ]
+  }
+ }
+}

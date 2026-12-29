@@ -30,6 +30,18 @@ def stage19():
     return out
 
 
+def stage19_medians():
+    """Stage 19's thresholds within 900 s, fitted trigger, 5 s pulse: each test's median over the joint draws."""
+    E = {4: [], 5: [], 6: []}
+    for p in glob.glob(os.path.join(RUN.R19.RUNS, "Tfit", "w*.jsonl")):
+        for line in open(p):
+            if line.strip():
+                r = json.loads(line)
+                if r["pulse"] == "tri5" and r["draw"]["i"] != "nominal":
+                    E[r["test"]].append(mid(r["out"]))
+    return {str(t): float(np.median(v)) for t, v in E.items()}
+
+
 def mid(o):
     """A threshold's value: the bracket's middle; 0 where the model runs away with no delivery; None otherwise."""
     if o is None:
@@ -51,7 +63,8 @@ def ratio(a, b):
 
 def main():
     D, S = RUN.recorded("D"), stage19()
-    out = {"nominal": {}, "draws": {}, "ratios": {}, "against_3d": {}, "three_d": {}, "searches": {}}
+    out = {"nominal": {}, "draws": {}, "ratios": {}, "against_3d": {}, "three_d": {}, "searches": {},
+           "stage19_median_J": stage19_medians()}
     get = lambda test, d, fp, p, ck, trig="fit", ring=True: (D.get("D|%d|%s|%s|%s|%s|%s|%s" % (
         test, d, fp, p, ck, trig, ring)) or {}).get("out")
     T = lambda d, fp, p, ck: mid(get(4, d, fp, p, ck, RUN.TRIG[ck])) if not (ck == "C8" and fp == "half" and p != "p1" and d != "nominal") \
