@@ -132,7 +132,7 @@ def panel_d(ax, D):
                   frameon=False, loc="lower right")
     ax.add_artist(a)
     ax.legend([Line2D([], [], color=c, marker=m, ls="", ms=4) for c, m, _l in CK.values()], list(CK), fontsize=6, frameon=False,
-              loc="center left", bbox_to_anchor=(0.0, 0.62))
+              loc="center", bbox_to_anchor=(0.5, 0.75), ncol=3)
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xticks([1.131, 5, 21.3865]); ax.set_xticklabels(["1.131", "5", "21.39"]); ax.minorticks_off()
     ax.set_yticks([0.3, 1, 3, 10]); ax.set_yticklabels(["0.3", "1", "3", "10"])

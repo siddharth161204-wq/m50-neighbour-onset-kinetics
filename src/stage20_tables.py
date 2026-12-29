@@ -81,6 +81,50 @@ def main():
         a = [D["three_d"]["%s|%s" % (p, ck)]["over_half"]["half_low"] for p in ("p1", "p5", "p21")]
         md.append("| %s, lower half of the height over the whole, three-dimensional cell | %s |" % (
             ck, " | ".join("none" if y is None else "%.2f" % y for y in a)))
+    # Part F: the delivered heat by case, this stage's lines (Stage 19's own rows are in results/stage19_tables.md)
+    ej = 76741.25
+    at = lambda e: [B["clocks"][k]["node"]["facing"][e]["nominal"]["J_at_peak"]["median"] for k in rows]
+    fol = [B["followed"]["%s|facing|half|nominal" % k]["E_least_J"] for k in rows]
+    need = lambda ck: [B["needs"][k]["clock"][ck]["nominal_at_peak"]["J"]["median"] for k in conf]
+    six = lambda p: D["nominal"]["4|fit|sixth|%s|C8" % p]["E_J"]
+    cases = [
+        ("Ruptured trigger, flux from the time at the facing node, held to the peak", at("late") + at("early"), "the can read, or an upper bound if the tip read the gas"),
+        ("The same, the least of all fluxes that follow the reading to its peak", fol, "a lower bound if the can was read"),
+        ("Needed by the measured peak for C4", need("C4"), "a need, not a delivery"),
+        ("Needed by the measured peak for C1", need("C1"), "a need, not a delivery"),
+        ("Needed by the measured peak for C8, no event", need("C8"), "a need, not a delivery"),
+        ("Threshold of C8 in 900 s, a sixth of the circumference, test 4, 1.131 to 21.39 s pulses", [six(p) for p in ("p1", "p5", "p21")], "lower bounds"),
+        ("One neighbour's even share from the balance, half the ejected mass through the breach, 4 to 110 s", [C["central"][t + "|0.5"]["E_one_J"] for t in ("4", "21.3865", "110")], "an estimate, central inputs"),
+    ]
+    T["cases"] = {n: {"least_J": min(a), "median_J": float(np.median(a)), "largest_J": max(a), "share": [min(a) / ej, max(a) / ej], "reads_as": r}
+                  for n, a, r in cases}
+    md += ["", "| Case (nominal draw; Stage 19's own rows are in stage19_tables.md) | Heat to one neighbour, least to largest (median) (J) | "
+           "Share of the median ejected energy | Reads as |", "|" + "---|" * 4]
+    for n, c in T["cases"].items():
+        md.append("| %s | %s to %s (%s) | %.3f to %.3f | %s |" % (n, *["{:,.0f}".format(c[q]) for q in ("least_J", "largest_J", "median_J")],
+                                                              *c["share"], c["reads_as"]))
+    # Part C: what would narrow each input
+    v = C["variance"]["all_twelve"]
+    meas = {"beta": ("share of the ejected mass through the breach", "catch the ejecta of the breach and of the vent apart, or weigh the parts of the can and film the jets"),
+            "tau_s": ("duration of the release (s)", "film the breach from its opening to its end, with the cell's mass recorded beside it"),
+            "T_in_C": ("gas temperature at the breach (C)", "a two-colour or absorption reading at the breach, not a sheathed thermocouple"),
+            "m_gas_g": ("gas mass (g)", "collect the gas of this cell in a closed vessel"),
+            "m_out_g": ("ejected mass (g)", "weigh the cell before and after, in the module's geometry"),
+            "cp_gas": ("specific heat of the gas (J/(kg K))", "the composition of this cell's gas"),
+            "T_sol_C": ("temperature of the solids (C)", "a thermal camera on the ejected particles"),
+            "relation": ("convection relation, duct to bundle", "a heated mock-up of the ring with a steady hot jet"),
+            "fluid": ("transport properties, air to hydrogen", "the composition of this cell's gas"),
+            "eps_gas": ("emissivity of the loaded gas", "a spectrometer across the ring"),
+            "T_s_C": ("temperature of the facing surface (C)", "tips bonded to the can on the facing side"),
+            "ends": ("ends of the ring, closed or open", "record where the sheets touch the cells")}
+    import stage20_balance as BAL
+    md += ["", "| Input of the balance | Range now | Total share of the variance | Measurement that would narrow it |", "|" + "---|" * 4]
+    T["narrow"] = {}
+    for i in sorted(range(len(v["names"])), key=lambda j: -v["total"][j]):
+        n = v["names"][i]
+        lo, _, hi, how = BAL.RANGES[n]
+        T["narrow"][n] = {"low": lo, "high": hi, "total_share": v["total"][i], "first_order": v["first_order"][i], "measurement": meas[n][1]}
+        md.append("| %s | %s | %.3f | %s |" % (meas[n][0], "either" if how == "two" else "%g to %g" % (lo, hi), v["total"][i], meas[n][1]))
     T["counts"] = B["counts"] | {"searches": {k: v if isinstance(v, int) else len(v) for k, v in D["searches"].items()}}
     v = [H[k]["verdict"] for k in conf]
     T["events"] = {"confirmed": len(conf), "two": v.count("two events"), "one": v.count("one event")}

@@ -1,0 +1,389 @@
+{
+ "predictions": {
+  "P1a": {
+   "mark": "blind",
+   "verdict": "not scored",
+   "found": {
+    "reason": "no joint draw was run"
+   }
+  },
+  "P1b": {
+   "mark": "blind",
+   "verdict": "not scored",
+   "found": {
+    "reason": "no joint draw was run"
+   }
+  },
+  "P1c": {
+   "mark": "blind",
+   "verdict": "held",
+   "found": {
+    "median_s": 32.172055233499144,
+    "range_s": [
+     25.301543949349053,
+     45.59662618788025
+    ]
+   }
+  },
+  "P1d": {
+   "mark": "blind",
+   "verdict": "held",
+   "found": {
+    "within_the_limit": [],
+    "nearest": "4-7",
+    "C8_s": 10.369106297626134,
+    "peak_s": 8
+   }
+  },
+  "P2a": {
+   "mark": "not blind (extrapolated from committed files)",
+   "verdict": "held",
+   "found": {
+    "lag_s": [
+     0.17196203298919777,
+     0.48823601722348986
+    ],
+    "by_the_peak": 14
+   }
+  },
+  "P2b": {
+   "mark": "blind",
+   "verdict": "failed",
+   "found": {
+    "C1_under_q2_s": 6.590859594857407,
+    "C1_under_q3_s": 10.146863681291615,
+    "later_than_the_peak": {
+     "q(t_m)": 12,
+     "q(t_m - 1)": 5
+    },
+    "of": 14,
+    "later_of_all_eighteen": {
+     "late": 16,
+     "early": 8
+    }
+   }
+  },
+  "P2c": {
+   "mark": "blind",
+   "verdict": "held",
+   "found": {
+    "median_s": 8.090214798687136,
+    "within_a_second_of_the_peak": 4,
+    "of": 14
+   }
+  },
+  "P3": {
+   "mark": "computable",
+   "verdict": "failed",
+   "found": {
+    "two_events": [
+     "4-2",
+     "5-3"
+    ],
+    "at_s": [
+     18,
+     103
+    ],
+    "one_event": 12,
+    "not_determinable_of_confirmed": 0,
+    "unconfirmed_peaks": 4,
+    "all_eighteen_by_the_curve": {
+     "two events": 3,
+     "one event": 14,
+     "not determinable": 1
+    }
+   }
+  },
+  "P4a": {
+   "mark": "blind",
+   "verdict": "held",
+   "found": {
+    "median_least_J": 5232.0338816288295,
+    "range_J": [
+     3578.9523020187207,
+     7093.110923953427
+    ],
+    "six_over_median_ejected": 0.4090655715117095,
+    "six_over_E_avail": 0.13900332924709488
+   }
+  },
+  "P4b": {
+   "mark": "blind",
+   "verdict": "held",
+   "found": {
+    "follows": 14,
+    "within_a_factor_of_two": 11,
+    "of": 14,
+    "follows_of_eighteen": 18
+   }
+  },
+  "P5a": {
+   "mark": "not blind (extrapolated from committed files)",
+   "verdict": "held",
+   "found": {
+    "median_J": 1249.1655220904745,
+    "median_kW_m2": 89.50242620888928,
+    "below_the_ceiling_of_eighteen": 18
+   }
+  },
+  "P5b": {
+   "mark": "blind",
+   "verdict": "held",
+   "found": {
+    "median_J": 2446.7340982438436,
+    "median_kW_m2": 175.39594801101126,
+    "below_the_ceiling_of_eighteen": 18
+   }
+  },
+  "P5c": {
+   "mark": "blind",
+   "verdict": "held",
+   "found": {
+    "median_J": 11752.703832031675,
+    "median_kW_m2": 843.0749615480038,
+    "below_the_ceiling_of_eighteen": 18
+   }
+  },
+  "P6": {
+   "mark": "blind",
+   "verdict": "held",
+   "found": {
+    "power_W": {
+     "C4": 1247.68918003438,
+     "C1": 2445.0692101291497,
+     "C8": 11752.703832031673
+    },
+    "ejected_median_W": {
+     "1.131 s": 67852.56410256411,
+     "4 s": 19185.3125,
+     "21.3865 s": 3588.3033689477,
+     "110 s": 697.6477272727273
+    }
+   }
+  },
+  "P7a": {
+   "mark": "computable",
+   "verdict": "failed",
+   "found": {
+    "central": {
+     "1.131 s": 0.12535637370061173,
+     "4 s": 0.2526326631722769,
+     "6 s": 0.30141750382849547,
+     "21.3865 s": 0.45637220228591074,
+     "110 s": 0.5485996896906037
+    },
+    "middle_95_at_21_39_s": [
+     0.3283397289427824,
+     0.7786537210644717
+    ]
+   }
+  },
+  "P7b": {
+   "mark": "computable",
+   "verdict": "failed",
+   "found": {
+    "six_97_5_J": 29580.68792129546,
+    "six_thresholds_J": 29916.666666666668
+   }
+  },
+  "P7c": {
+   "mark": "computable for the balance, blind for the needs",
+   "verdict": "failed",
+   "found": {
+    "central_J": 6546.7886473917015,
+    "point_95_J": 18268.408143229037,
+    "six_C4_J": 7494.993132542847,
+    "six_C1_J": 14680.404589463062
+   }
+  },
+  "P8": {
+   "mark": "computable",
+   "verdict": "failed",
+   "found": {
+    "central_kW_m2": {
+     "1.131 s": 172.69193927332782,
+     "4 s": 98.4051346640919,
+     "6 s": 78.27182672239785,
+     "21.3865 s": 33.248167863581926,
+     "110 s": 7.770538624276146
+    }
+   }
+  },
+  "P9a": {
+   "mark": "computable",
+   "verdict": "held",
+   "found": {
+    "largest": [
+     {
+      "input": "tau_s",
+      "total": 0.471151174440876,
+      "first_order": 0.37616819343048896
+     },
+     {
+      "input": "T_sol_C",
+      "total": 0.2234939426053772,
+      "first_order": 0.2036003937126686
+     },
+     {
+      "input": "beta",
+      "total": 0.12537300296038978,
+      "first_order": 0.07395358229298585
+     },
+     {
+      "input": "fluid",
+      "total": 0.09932411360036668,
+      "first_order": 0.05934810617242974
+     }
+    ]
+   }
+  },
+  "P9b": {
+   "mark": "computable",
+   "verdict": "held",
+   "found": {
+    "largest": [
+     {
+      "input": "fluid",
+      "total": 0.44801939766309234,
+      "first_order": 0.4149341962441907
+     },
+     {
+      "input": "T_sol_C",
+      "total": 0.34059701689739186,
+      "first_order": 0.31781327614781263
+     },
+     {
+      "input": "m_out_g",
+      "total": 0.05879416400841563,
+      "first_order": 0.054836986617821236
+     },
+     {
+      "input": "T_in_C",
+      "total": 0.05365689962524183,
+      "first_order": 0.052032509611815776
+     }
+    ]
+   }
+  },
+  "P10a": {
+   "mark": "blind",
+   "verdict": "not scored",
+   "found": {
+    "median": {
+     "p1": null,
+     "p5": null,
+     "p21": null
+    },
+    "nominal": {
+     "p1": 1.3268482490272373,
+     "p5": 1.085603112840467,
+     "p21": 0.9856630824372759
+    },
+    "draws": 0
+   }
+  },
+  "P10c": {
+   "mark": "blind (an analogue at the touching contact is known)",
+   "verdict": "not scored",
+   "found": {
+    "median": {
+     "p1": null,
+     "p5": null,
+     "p21": null
+    },
+    "nominal": {
+     "p1": 0.34188034188034183,
+     "p5": 0.40060882800608827,
+     "p21": 0.7028248587570621
+    },
+    "draws": 0
+   }
+  },
+  "P10b": {
+   "mark": "blind",
+   "verdict": "failed",
+   "found": {
+    "ratio": {
+     "p1": 1.2100000000000002,
+     "p5": 1.0,
+     "p21": 0.8668076109936574
+    }
+   }
+  },
+  "P10d": {
+   "mark": "blind (an analogue at the touching contact is known)",
+   "verdict": "held",
+   "found": {
+    "ratio": {
+     "p1": 0.5,
+     "p5": 0.5,
+     "p21": 0.5500000000000002
+    }
+   }
+  },
+  "P11a": {
+   "mark": "blind",
+   "verdict": "not scored",
+   "found": {
+    "over_5_s": null,
+    "over_21_39_s": null
+   }
+  },
+  "P11b": {
+   "mark": "blind",
+   "verdict": "held",
+   "found": {
+    "over_5_s": 0.5940054495912807,
+    "over_21_39_s": 0.3176684881602914
+   }
+  },
+  "P11c": {
+   "mark": "blind",
+   "verdict": "not scored",
+   "found": {
+    "over_5_s": null,
+    "over_21_39_s": null
+   }
+  },
+  "P12a": {
+   "mark": "blind",
+   "verdict": "not scored",
+   "found": {
+    "section": 0,
+    "of_section": 126,
+    "three_d": 0,
+    "of_three_d": 34
+   }
+  },
+  "P12b": {
+   "mark": "blind",
+   "verdict": "held",
+   "found": {
+    "without": 0,
+    "of": 72
+   }
+  }
+ },
+ "totals_by_mark": {
+  "blind": {
+   "held": 11,
+   "failed": 2,
+   "not scored": 7
+  },
+  "not blind": {
+   "held": 2,
+   "failed": 0,
+   "not scored": 0
+  },
+  "computable": {
+   "held": 2,
+   "failed": 5,
+   "not scored": 0
+  }
+ },
+ "totals": {
+  "held": 15,
+  "failed": 7,
+  "not scored": 7
+ }
+}

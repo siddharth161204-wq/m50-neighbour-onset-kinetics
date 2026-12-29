@@ -1,0 +1,125 @@
+{
+ "table": {
+  "R1|L1": {
+   "verdict": "consistent",
+   "neighbours": 18
+  },
+  "R2|L1": {
+   "verdict": "consistent",
+   "neighbours": 18
+  },
+  "R3|L1": {
+   "verdict": "silent"
+  },
+  "R1|L2": {
+   "verdict": "inconsistent",
+   "by_the_peak": 0,
+   "of": 14,
+   "soonest_s": 10.348901021356372
+  },
+  "R2|L2": {
+   "verdict": "consistent",
+   "by_the_peak": 11,
+   "of": 14,
+   "soonest_s": 5.201543308835586
+  },
+  "R3|L2": {
+   "verdict": "inconsistent",
+   "two_events": 2,
+   "one_event": 12,
+   "not_determinable": 4
+  },
+  "R1|L3": {
+   "verdict": "silent",
+   "one_J": 11752.703832031675,
+   "six_J": 70516.22299219004
+  },
+  "R1|L4": {
+   "verdict": "silent",
+   "power_W": 11752.703832031673,
+   "over_s": 6.0
+  },
+  "R1|L5": {
+   "verdict": "silent",
+   "need_J": 11752.703832031675,
+   "balance_95_J": 2185.753216306963,
+   "bound_J": 162808.45999547033
+  },
+  "R2|L3": {
+   "verdict": "consistent",
+   "one_J": 1249.1655220904745,
+   "six_J": 7494.993132542847
+  },
+  "R2|L4": {
+   "verdict": "consistent",
+   "power_W": 1249.1655220904745,
+   "over_s": 6.0
+  },
+  "R2|L5": {
+   "verdict": "consistent",
+   "need_J": 1249.1655220904745,
+   "balance_95_J": 2185.753216306963,
+   "bound_J": 162808.45999547033
+  },
+  "R3|L3": {
+   "verdict": "consistent",
+   "one_J": 5854.166666666666,
+   "six_J": 35125.0
+  },
+  "R3|L4": {
+   "verdict": "consistent",
+   "power_W": 319.3181818181818,
+   "over_s": 110.0
+  },
+  "R3|L5": {
+   "verdict": "silent",
+   "need_J": 5854.166666666666,
+   "balance_95_J": 3740.9911383973263,
+   "bound_J": 195150.36535055062
+  },
+  "R1|L6": {
+   "verdict": "consistent",
+   "thresholds_J": {
+    "half": 5354.166666666666,
+    "sixth": 5812.5,
+    "half_low": 5354.166666666666,
+    "sixth_low": 9032.521777681663
+   },
+   "six_least_J": 32124.999999999996
+  },
+  "R2|L6": {
+   "verdict": "consistent",
+   "thresholds_J": {
+    "half": 1097.65625,
+    "sixth": 438.6574074074074,
+    "half_low": 548.828125,
+    "sixth_low": 219.32870370370372
+   },
+   "six_least_J": 1315.9722222222224
+  },
+  "R3|L6": {
+   "verdict": "consistent",
+   "thresholds_J": {
+    "half": 5354.166666666666,
+    "sixth": 5812.5,
+    "half_low": 5354.166666666666,
+    "sixth_low": 9032.521777681663
+   },
+   "six_least_J": 32124.999999999996
+  }
+ },
+ "refuted_by": {
+  "R1": [
+   "L2"
+  ],
+  "R2": [],
+  "R3": [
+   "L2"
+  ]
+ },
+ "median_need_J": {
+  "C8": 11752.703832031675,
+  "C4": 1249.1655220904745
+ },
+ "threshold_900_s_J": 5854.166666666666
+}
