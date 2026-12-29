@@ -48,7 +48,7 @@ def table():
         hit = sum(t[k] <= B["clocks"][k]["t_peak_s"] + 1 for k in ok)
         put(r, "L2", rule(2 * hit >= len(ok), hit == 0), by_the_peak=hit, of=len(ok),
             soonest_s=min(t.values()) if min(t.values()) < 1e9 else None)
-    v = [h["verdict"] for h in H.values() if h["cell"] != 1]
+    v = [h["verdict"] if h["peak"]["confirmed"] else "not determinable" for h in H.values() if h["cell"] != 1]   # D254
     two, one = v.count("two events"), v.count("one event")
     put("R3", "L2", "silent" if two + one < 6 else rule(2 * two >= two + one, 2 * one >= two + one and 2 * two < two + one),
         two_events=two, one_event=one, not_determinable=v.count("not determinable"))
