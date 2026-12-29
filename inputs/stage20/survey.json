@@ -1,0 +1,257 @@
+{
+ "stage": 20,
+ "file": "Part A0 item 2: the second survey",
+ "written": "2026-12-29, before any search below was run",
+ "rule": "Each entry is a query for the web search tool. The list is committed and pushed before any is run. A search added afterwards is recorded in searches_added with its reason. A value measured on another cell widens a range and sets none for this cell. Every value is read again at its source by a separate agent.",
+ "two_kinds_of_source": {
+  "outcome": "A source that prints a measurement this stage could predict (a temperature history, a heat flux, a deposited mass or energy, or a time of failure at a neighbour's place beside a venting or rupturing cylindrical cell) is read for its set-up only: which cell, how arranged, how triggered, where the sensor sat, which figure or table prints what. The reader reports no outcome. If a snippet or an abstract shows one, the reader says that it does and where, without its value. The outcome is read only after a prediction for it has been registered and pushed (A0 item 3).",
+  "input": "A source that prints an input (when a rupture opens, its size and place, how long a jet or a fire lasts, the share of the ejected mass, how a thermocouple reads in a flame, the gas's temperature and properties) is read for its values, each with its page, conditions and cell.",
+  "both": "A source that prints both is read for its inputs, and its outcomes are withheld as above. The papers of the 16 November survey and of Stage 19 whose outcomes this study has already read are not blind and are read in full."
+ },
+ "searches_planned": [
+  {
+   "n": 1,
+   "for": "named",
+   "what": "The documents the brief names, each at its own record",
+   "query": "Fransson \"4D insights into lithium-ion battery sidewall rupture during thermal runaway\" Cell Reports Physical Science 2026 103095"
+  },
+  {
+   "n": 2,
+   "for": "named",
+   "what": "The documents the brief names, each at its own record",
+   "query": "\"Sidewall Rupture Characterization: Thicker Can\" NASA technical reports server 20250008706"
+  },
+  {
+   "n": 3,
+   "for": "named",
+   "what": "The documents the brief names, each at its own record",
+   "query": "Fransson thesis \"Insights into Lithium-ion Battery Failure Using High-Speed X-ray Imaging\" UCL Discovery 10200818"
+  },
+  {
+   "n": 4,
+   "for": "named",
+   "what": "The documents the brief names, each at its own record",
+   "query": "Sun Read Chen Dai Marco Shearing 2025 Journal of Energy Chemistry 109 576 thermal runaway propagation cylindrical cluster doi 10.1016/j.jechem.2025.05.037"
+  },
+  {
+   "n": 5,
+   "for": "named",
+   "what": "The documents the brief names, each at its own record",
+   "query": "Read Mathew Charmer Dowson Marco 2024 Journal of Energy Storage 95 112491 barrier materials thermal runaway propagation module doi 10.1016/j.est.2024.112491"
+  },
+  {
+   "n": 6,
+   "for": "a",
+   "what": "A heat flux, a deposited mass or energy, or a temperature history measured at a neighbour's place beside a venting or rupturing cylindrical cell",
+   "query": "heat flux gauge adjacent cylindrical cell sidewall rupture thermal runaway measured kW/m2"
+  },
+  {
+   "n": 7,
+   "for": "a",
+   "what": "A heat flux, a deposited mass or energy, or a temperature history measured at a neighbour's place beside a venting or rupturing cylindrical cell",
+   "query": "dummy cell calorimeter neighbour position 21700 thermal runaway energy received adjacent cell"
+  },
+  {
+   "n": 8,
+   "for": "a",
+   "what": "A heat flux, a deposited mass or energy, or a temperature history measured at a neighbour's place beside a venting or rupturing cylindrical cell",
+   "query": "energy transferred to adjacent cells thermal runaway 18650 21700 module instrumented slug calorimeter"
+  },
+  {
+   "n": 9,
+   "for": "a",
+   "what": "A heat flux, a deposited mass or energy, or a temperature history measured at a neighbour's place beside a venting or rupturing cylindrical cell",
+   "query": "impinging jet fire sidewall rupture lithium-ion cell target plate heat flux measurement"
+  },
+  {
+   "n": 10,
+   "for": "a",
+   "what": "A heat flux, a deposited mass or energy, or a temperature history measured at a neighbour's place beside a venting or rupturing cylindrical cell",
+   "query": "sidewall breach torch adjacent cell temperature history 21700 module propagation test"
+  },
+  {
+   "n": 11,
+   "for": "a",
+   "what": "A heat flux, a deposited mass or energy, or a temperature history measured at a neighbour's place beside a venting or rupturing cylindrical cell",
+   "query": "ejecta mass deposited on neighbouring cells thermal runaway cylindrical module measured"
+  },
+  {
+   "n": 12,
+   "for": "a",
+   "what": "A heat flux, a deposited mass or energy, or a temperature history measured at a neighbour's place beside a venting or rupturing cylindrical cell",
+   "query": "two-cell thermal runaway propagation 21700 thermocouple adjacent cell temperature history gap spacing"
+  },
+  {
+   "n": 13,
+   "for": "a",
+   "what": "A heat flux, a deposited mass or energy, or a temperature history measured at a neighbour's place beside a venting or rupturing cylindrical cell",
+   "query": "thermal runaway vent gas jet convective heat transfer coefficient adjacent cylindrical cells experiment"
+  },
+  {
+   "n": 14,
+   "for": "a",
+   "what": "A heat flux, a deposited mass or energy, or a temperature history measured at a neighbour's place beside a venting or rupturing cylindrical cell",
+   "query": "seven cell cluster 21700 thermal runaway propagation neighbour temperature 3 mm spacing nail sidewall rupture"
+  },
+  {
+   "n": 15,
+   "for": "a",
+   "what": "A heat flux, a deposited mass or energy, or a temperature history measured at a neighbour's place beside a venting or rupturing cylindrical cell",
+   "query": "inverse heat conduction heat flux neighbouring cell thermal runaway propagation cylindrical"
+  },
+  {
+   "n": 16,
+   "for": "b",
+   "what": "For a sidewall rupture: when after the trigger it opens, its size and place, how long its jet lasts, what share of the ejected mass it carries",
+   "query": "sidewall rupture time after nail penetration high-speed X-ray radiography cylindrical cell milliseconds"
+  },
+  {
+   "n": 17,
+   "for": "b",
+   "what": "For a sidewall rupture: when after the trigger it opens, its size and place, how long its jet lasts, what share of the ejected mass it carries",
+   "query": "sidewall rupture opening area size location 21700 can thickness computed tomography"
+  },
+  {
+   "n": 18,
+   "for": "b",
+   "what": "For a sidewall rupture: when after the trigger it opens, its size and place, how long its jet lasts, what share of the ejected mass it carries",
+   "query": "side wall breach duration jet high-speed video lithium-ion cell seconds"
+  },
+  {
+   "n": 19,
+   "for": "b",
+   "what": "For a sidewall rupture: when after the trigger it opens, its size and place, how long its jet lasts, what share of the ejected mass it carries",
+   "query": "fraction of ejected mass through sidewall breach fractional thermal runaway calorimetry 18650 21700"
+  },
+  {
+   "n": 20,
+   "for": "b",
+   "what": "For a sidewall rupture: when after the trigger it opens, its size and place, how long its jet lasts, what share of the ejected mass it carries",
+   "query": "sidewall breach energy fraction calorimeter side rupture ejected heat positive negative end"
+  },
+  {
+   "n": 21,
+   "for": "b",
+   "what": "For a sidewall rupture: when after the trigger it opens, its size and place, how long its jet lasts, what share of the ejected mass it carries",
+   "query": "bottom vent versus sidewall rupture 21700 mass ejection rate thermal runaway"
+  },
+  {
+   "n": 22,
+   "for": "b",
+   "what": "For a sidewall rupture: when after the trigger it opens, its size and place, how long its jet lasts, what share of the ejected mass it carries",
+   "query": "side wall rupture characterization NASA Darcy 21700 can wall thickness slides"
+  },
+  {
+   "n": 23,
+   "for": "b",
+   "what": "For a sidewall rupture: when after the trigger it opens, its size and place, how long its jet lasts, what share of the ejected mass it carries",
+   "query": "can wall temperature pressure at rupture 21700 steel casing hoop stress thermal runaway"
+  },
+  {
+   "n": 24,
+   "for": "b",
+   "what": "For a sidewall rupture: when after the trigger it opens, its size and place, how long its jet lasts, what share of the ejected mass it carries",
+   "query": "duration of ejection thermal runaway 21700 radiography mass loss rate load cell"
+  },
+  {
+   "n": 25,
+   "for": "c",
+   "what": "How long a ruptured cell burns inside a module",
+   "query": "module 21700 thermal runaway flame duration per cell video combustion time"
+  },
+  {
+   "n": 26,
+   "for": "c",
+   "what": "How long a ruptured cell burns inside a module",
+   "query": "burning duration cylindrical cell sidewall rupture jet fire seconds"
+  },
+  {
+   "n": 27,
+   "for": "c",
+   "what": "How long a ruptured cell burns inside a module",
+   "query": "heat release rate 21700 NMC811 cell cone calorimeter peak duration single cell"
+  },
+  {
+   "n": 28,
+   "for": "c",
+   "what": "How long a ruptured cell burns inside a module",
+   "query": "oxygen availability combustion of vent gas inside battery module enclosed gaps between cells"
+  },
+  {
+   "n": 29,
+   "for": "c",
+   "what": "How long a ruptured cell burns inside a module",
+   "query": "high-speed video thermal runaway nail penetration 21700 flame duration sparks jet stages"
+  },
+  {
+   "n": 30,
+   "for": "d",
+   "what": "What an exposed thermocouple tip taped to a can reads in a flame",
+   "query": "exposed junction thermocouple Kapton tape cell surface thermal runaway measurement error flame"
+  },
+  {
+   "n": 31,
+   "for": "d",
+   "what": "What an exposed thermocouple tip taped to a can reads in a flame",
+   "query": "thermocouple reads flame gas temperature not cell surface thermal runaway propagation test"
+  },
+  {
+   "n": 32,
+   "for": "d",
+   "what": "What an exposed thermocouple tip taped to a can reads in a flame",
+   "query": "surface temperature measurement error thermocouple attached battery fire jet radiation correction"
+  },
+  {
+   "n": 33,
+   "for": "d",
+   "what": "What an exposed thermocouple tip taped to a can reads in a flame",
+   "query": "Kapton tape thermocouple detachment high temperature thermal runaway cylindrical cell"
+  },
+  {
+   "n": 34,
+   "for": "d",
+   "what": "What an exposed thermocouple tip taped to a can reads in a flame",
+   "query": "type K exposed tip thermocouple response time 0.2 mm bead flame"
+  },
+  {
+   "n": 35,
+   "for": "d",
+   "what": "What an exposed thermocouple tip taped to a can reads in a flame",
+   "query": "infrared thermography versus thermocouple cell surface temperature thermal runaway comparison"
+  },
+  {
+   "n": 36,
+   "for": "gas",
+   "what": "The gas between the cells, for the balance of Part C: its temperature, properties, and the flow through a cell array",
+   "query": "thermal runaway vent gas flow between cells module CFD velocity temperature gaps 21700"
+  },
+  {
+   "n": 37,
+   "for": "gas",
+   "what": "The gas between the cells, for the balance of Part C: its temperature, properties, and the flow through a cell array",
+   "query": "gas temperature measured inside battery module during thermal runaway thermocouple between cells"
+  },
+  {
+   "n": 38,
+   "for": "gas",
+   "what": "The gas between the cells, for the balance of Part C: its temperature, properties, and the flow through a cell array",
+   "query": "ejected particles temperature lithium-ion thermal runaway pyrometry measured"
+  },
+  {
+   "n": 39,
+   "for": "gas",
+   "what": "The gas between the cells, for the balance of Part C: its temperature, properties, and the flow through a cell array",
+   "query": "specific heat of lithium-ion vent gas mixture and ejected particles thermal runaway"
+  },
+  {
+   "n": 40,
+   "for": "gas",
+   "what": "The gas between the cells, for the balance of Part C: its temperature, properties, and the flow through a cell array",
+   "query": "NMC811 21700 vent gas amount mol per Ah composition nail penetration full charge"
+  }
+ ],
+ "searches_added": [],
+ "searches_run": [],
+ "sources": [],
+ "not_found": []
+}
