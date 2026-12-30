@@ -1135,6 +1135,91 @@ Figure 14 (`src/stage19_figure.py`). (a) Tests 1 to 3: the passive maximum's ban
 
 Credit: Read, Jones and Marco's tables and Fig. 4 are used under the CC BY licence of their article, as `inputs/read2024/SOURCES.md` records.
 
+## Stage 20 (branch stage20, not released): when and by what the neighbours of a ruptured cell failed
+
+Brief 46 (29 December 2026) sets the model's clocks against the times of the seven-cell tests in which the trigger's sidewall ruptured (Read, Jones and Marco, J. Power Sources Advances 30 (2024) 100162, CC BY; tests 4 to 6, eighteen neighbours). The neighbours' readings peak 4 to 10 s after the nail's penetration. By then, which of the study's criteria can a neighbour have met under the heat that its own reading implies? What does each criterion ask of the trigger, in energy and in power? What share of its heat can a rupture leave on the six neighbours through 3 mm gaps? And how do the thresholds move when less area is heated, or for a shorter time?
+
+How it was done, in order. A second survey, its forty searches pushed before any was run, found no measured heat flux, deposited energy or temperature beside a ruptured cell of this type that would settle the question, and no history of an M50 pair that this study has not read, so its Part E was not run (`inputs/stage20/SOURCES.md`). Part A0 (D251 to D260) fixed every rule before the 29 predictions, which a separate reader checked and which were pushed (2cf4c564) before any run and before any history was read again. Seven statements of the brief were corrected or made precise there (D251). The nominal draw, the three-dimensional cell and the balance ran on the cloud machine; the 100 joint draws of Stage 18 on a laptop. A reading is taken in two ways throughout: as the can's temperature, or as that of the gas or flame beside it, in which case it gives no flux at all.
+
+Results (`results/stage20_histories.json`, `stage20_partB.json`, `stage20_partC.json`, `stage20_partD.json`, `stage20_synthesis.json`, `stage20_scorecard.json`, `stage20_tables.md`, `stage20_recheck.json`; every run in `results/stage20_runs/`):
+
+- **The histories (Part A).** Fourteen of the eighteen peaks are confirmed by the paper's own maxima; the other four are "not determinable" wherever the peak matters. Of the fourteen, 12 show one event and 2 a second one after the peak (4-2 at 18 s; 5-3 at 103 s, a rise of 32 K that ends at 66 C).
+- **The whole cell comes too late (Part B).** Under the constant flux that brings the facing node to 132 C at the measured time, the hottest point passes 138.5 C (C4) at 2.2 to 5.5 s, before every confirmed peak, and 255.68 C (C1) at 6.6 to 14.6 s, after 12 of the fourteen; the whole cell's mean reaches 255.68 C (C8) at 25.3 to 45.6 s at the nominal draw, median 32.2 s. At the higher end of the interval C8 comes at 17.5 to 40.2 s, and if the tip sat at 90 degrees, where the same reading asks 1.8 times the flux, no sooner than 10.3 s. Over the 100 joint draws the soonest is 11.1 s at the facing node, and 6.4 s at 90 degrees, where it comes by the peak in 10 of the 1,400 cases of the confirmed neighbours.
+- **With the cell's own stored energy it need not.** If the neighbour's stored electrical energy, 65,520 J, is released in the roll from C4 on (a modelling choice, as in Stage 7), C8 comes at 6.5 to 10.6 s at the facing node and the higher end of the interval, median 8.1 s, and within a second of the peak in 4 of the fourteen; with the tip at 90 degrees in 11.
+- **What each criterion asks by the peak.** One neighbour needs 1.25 kJ for C4, 2.45 kJ for C1 and 11.75 kJ for C8 (medians over the confirmed neighbours, nominal draw), at 90, 175 and 843 kW/m2. Six need 7.5, 14.7 and 70.5 kJ: 0.10, 0.19 and 0.92 of the median ejected energy of the nail tests, 76.7 kJ. In power that is 1.25, 2.45 and 11.75 kW, where the ejected energy gives 19.2 kW over 4 s, 3.59 kW over 21.39 s and 0.70 kW over 110 s. Over the joint draws the medians are 1.19, 2.32 and 11.30 kJ for one neighbour, 0.09, 0.18 and 0.88 of the median ejected energy for six.
+- **What the readings themselves imply, read as the can.** A flux that is never negative follows all eighteen readings to their peaks. The least energy it can have delivered is 5.2 kJ at the median (3.6 to 7.1 kJ), and the largest is at most twice that in 11 of the fourteen. With nothing more after the peak, the least flux runs the whole cell away in 3 of the eighteen, at 79 to 187 s.
+- **What a rupture can leave on the ring (Part C).** With half of the ejected mass through the breach and central inputs, the six facing halves capture 0.13 of the breach's heat in 1.131 s, 0.25 in 4 s, 0.46 in 21.39 s and 0.55 in 110 s; over the inputs' ranges the middle 95 % at 21.39 s is 0.33 to 0.78. The mean flux is 173, 98, 33 and 8 kW/m2: it matches the flux that the measured times imply (95.6 to 200.7 kW/m2) only for releases of about 4 s or less. In 6 s the six get 6.5 kJ, short of six times C4's need; the 95 % point, 18.3 kJ, passes six times C1's and stays far below six times C8's. The release's duration owns the largest part of the captured share's variance (total share 0.47), then the solids' temperature (0.22) and the share of the mass that leaves through the breach (0.13), which no source gives; with the duration and that share held, the gas's conductivity, from air's to hydrogen's (0.45). With all the solids landing or the open-air heat burning inside, both bounds, the ring can get far more.
+- **Heated area and duration (Part D).** At the nominal draw in test 4 (fitted trigger) the whole cell's threshold hardly knows the pulse's length on the facing half, 5.35, 5.35 and 5.81 kJ at 1.131, 5 and 21.39 s, and a sixth of the circumference asks 7.10, 5.81 and 5.73 kJ: the shorter and the narrower the heat, the hotter the can and the more it radiates away. The three-dimensional cell, which the cross-section meets within 15 % where both were run, gives the lower half of the height 1.21, 1.00 and 0.87 of the whole height's threshold, and a sixth over the lower half 1.69 at 5 s and 0.97 at 21.39 s; its two searches for a sixth at 1.131 s were not finished (D261). The skin goes the other way: C1 asks 1.27, 2.14 and 1.73 kJ on the half and 0.43, 0.86 and 1.21 kJ on a sixth, and half as much (0.50, 0.50 and 0.55) on the lower half; C4 with the capped trigger 0.65, 1.10 and 1.96 kJ and 0.22, 0.44 and 1.04 kJ. So concentrating a rupture's heat makes the skin's failure cheaper and, for all but the longest pulse, the whole cell's no cheaper. The model has no melting, so a can heated this hard is arithmetic. Over the 100 joint draws the median ratios are much the same: C8 for a sixth over the half 1.31, 1.07 and 0.99 at the three pulses, C1 0.34, 0.40 and 0.72; and C8 on the half at 1.131 s is 0.99 of that at 5 s and 0.92 of that at 21.39 s.
+
+Post hoc, and scored by nothing (`src/stage20_posthoc.py`): 10 of the eighteen readings fall faster than a failed cell can cool. A cell whose mean stood at 255.68 C at the peak, bare on every side to the room, would still show about 229 C on its can 30 s later; these ten read 65 to 116 C by then, which would need a loss of 54 to 75 kW/m2 over the whole surface. So after the peak, and perhaps before it, those tips did not read the can of a cell that had failed as a whole. Also post hoc (`src/stage20_l2_draws.py`): the second column's rule is registered at the nominal draw; repeated at each of the 100 joint draws, the whole cell heated from outside comes in time for none of the fourteen in 78 draws and for one to four of them in the other 22, never for the seven that would make it consistent, and with the stored energy it comes in time for at least ten in every draw.
+
+- **The synthesis (Part F).** By the rule fixed before the predictions (D259 (1)), of the three readings of how the eighteen neighbours failed, two are refuted by the peaks' times and one is not:
+
+| How they failed | Times to 132 C | Peaks and what follows | Ring's energy | Power | Balance | Footprint |
+|---|---|---|---|---|---|---|
+| As whole cells heated from outside, the can read | consistent | inconsistent (0 of 14 by a second after the peak) | silent (70.5 kJ) | silent (11.75 kW) | silent | consistent |
+| At the skin, their own stored energy doing the rest, the can read | consistent | consistent (11 of 14, the facing node or 90 degrees) | consistent (7.5 kJ) | consistent (1.25 kW) | consistent | consistent |
+| Later than the readings peak, the flame read | silent | inconsistent (12 one event, 2 two) | consistent (35.1 kJ) | consistent (0.32 kW) | silent | consistent |
+
+"Consistent" throughout is no proof: the event's energy and its 21.39 s release are Stage 7's modelling choice, and a flame that hides a later failure would show one event too.
+
+- **The delivered heat by case (Part F)**, Stage 19's table with this stage's lines, to one neighbour, nominal draw (`results/stage20_tables.md`; what would narrow each input of the balance is in the same file):
+
+| Case | Heat to one neighbour, least to largest (median) (J) | Share of the median ejected energy | Reads as |
+|---|---|---|---|
+| Two touching cells, Stage 18 (95 % of its log-normal) | 3,702.3 to 9,438.8 (5,911.4) | 0.048 to 0.123 | a distribution |
+| Unruptured trigger, 3 mm gap, tests 1 to 3 | up to 2,228.7 (0.0) | up to 0.029 | upper bounds |
+| Ruptured trigger, threshold of the whole cell, 5 s pulse, fitted trigger, tests 4, 5, 6 (Stage 19) | 4,986.1; 6,187.5; 5,854.2 | 0.065 to 0.081 | lower bounds, if whole cells failed |
+| Ruptured trigger, flux from the time at the facing node, held to the peak | 1,314 to 4,862 (2,319) | 0.017 to 0.063 | the can read, or an upper bound if the tip read the gas |
+| The same, the least of all fluxes that follow the reading to its peak | 2,697 to 7,093 (5,055) | 0.035 to 0.092 | a lower bound if the can was read |
+| Needed by the measured peak for C4 | 1,047 to 1,431 (1,249) | 0.014 to 0.019 | a need, not a delivery |
+| Needed by the measured peak for C1 | 2,054 to 2,949 (2,447) | 0.027 to 0.038 | a need, not a delivery |
+| Needed by the measured peak for C8, no event | 11,269 to 12,142 (11,753) | 0.147 to 0.158 | a need, not a delivery |
+| Threshold of C8 in 900 s, a sixth of the circumference, test 4, 1.131 to 21.39 s pulses | 5,729 to 7,104 (5,812) | 0.075 to 0.093 | lower bounds |
+| One neighbour's even share from the balance, half the ejected mass through the breach, 4 to 110 s | 915 to 1,986 (1,652) | 0.012 to 0.026 | an estimate, central inputs |
+
+- **What a test would have to record** is in `stage20_state.md`, as a list.
+
+| Prediction | Statement (short form; the rule as registered) | Mark | Result | Found |
+|---|---|---|---|---|
+| P1a | Flux from the time, facing node: the earliest C8 over neighbours, draws and both ends between 9 and 14 s | blind | Held | 11.1 s |
+| P1b | The same at 90 degrees: between 5 and 9 s | blind | Held | 6.4 s |
+| P1c | Nominal draw, facing node, q(t_m): a median C8 of 30 s | blind | Held | 32.2 s (25.3 to 45.6) |
+| P1d | Nominal, 90 degrees, q(t_m - 1): C8 within a second of the peak in none of fourteen | blind | Held | None; nearest 4-7, 10.4 s against its peak at 8 s |
+| P2a | C4 within 0.6 s of the time to 132 C in all eighteen, and by the peak | not blind | Held | 0.17 to 0.49 s after; 14 of fourteen |
+| P2b | C1 at 5.9 s under q(2 s) and 9.2 s under q(3 s); later than the peak in 11 and 2 of fourteen | blind | Failed | 6.59 and 10.15 s; 12 and 5 of fourteen |
+| P2c | With the event C8 at a median of 8.0 s; within a second of the peak in 5 of fourteen | blind | Held | 8.09 s; 4 of fourteen |
+| P3 | Seven of the fourteen show a second event, five one, two not determinable | computable | Failed | Two (4-2 at 18 s, 5-3 at 103 s); twelve one event |
+| P4a | The least energy a reading implies by its peak: median 4.5 kJ; six 0.35 of the ejected | blind | Held | 5.2 kJ; six 0.41 of the ejected median |
+| P4b | A flux follows 12 of fourteen readings; the largest at most twice the least in 10 | blind | Held | 14 followed; 11 within twice |
+| P5a | Need by the peak, C4: 1.15 to 1.32 kJ | not blind | Held | 1.25 kJ at 90 kW/m2 |
+| P5b | C1: 2.0 to 2.6 kJ | blind | Held | 2.45 kJ at 175 kW/m2 |
+| P5c | C8: 9 to 14 kJ | blind | Held | 11.75 kJ at 843 kW/m2 |
+| P6 | The ring's power: 11.5 kW (C8), 2.25 kW (C1), 1.24 kW (C4) | blind | Held | 11.75, 2.45 and 1.25 kW |
+| P7a | Share captured by the six halves: 0.32 at 21.39 s (0.20 to 0.42) | computable | Failed | 0.46; middle 95 % 0.33 to 0.78 |
+| P7b | The 97.5 % point of the capture at 110 s: 17 to 27 kJ, below six whole-cell thresholds, 29.9 kJ | computable | Failed | 29.6 kJ, above the range and still below the thresholds |
+| P7c | At 6 s the capture is short of six C4 needs, and the 95 % point short of six C1 needs | computable for the balance, blind for the needs | Failed | 6.5 kJ; the 95 % point, 18.3 kJ, passes six C1 needs, 14.7 kJ |
+| P8 | The balance's mean flux: above 95.6 and below 200.7 kW/m2 at 1.131 s, below 95.6 at 4 s | computable | Failed | 173 kW/m2 at 1.131 s, 98.4 at 4 s |
+| P9a | The duration owns the captured share's variance | computable | Held | 0.47, then the solids' temperature 0.22 |
+| P9b | With duration and breach share held, the fluid does | computable | Held | The fluid 0.45, then the solids' temperature 0.34 |
+| P10a | C8, a sixth of the circumference over the half: 0.90 to 1.10 at each pulse | blind | Failed | 1.31, 1.07 and 0.99 |
+| P10b | C8, the lower half of the height over the whole: 0.87 to 1.07 | blind | Failed | 1.21, 1.00 and 0.87 |
+| P10c | C1, a sixth over the half: 0.36, 0.42, 0.53, each within 0.07 | blind | Failed | 0.34, 0.40 and 0.72 |
+| P10d | C1, the lower half of the height: 0.45 to 0.60 | blind | Held | 0.50, 0.50 and 0.55 |
+| P11a | C8 at 1.131 s over that at 5 s 0.93 to 1.03, at 21.39 s 0.86 to 0.98 | blind | Held | 0.99 and 0.92 |
+| P11b | C1, capped trigger: 0.58 of 5 s and 0.28 of 21.39 s | blind | Held | 0.594 and 0.318 |
+| P11c | C1, fitted trigger: 1.131 over 21.39 s above 0.35 | blind | Held | 0.82 |
+| P12a | At most 10 of 1,726 and 2 of 36 searches end without their result | blind | Held | None of 1,726; 2 of 36, stopped by hand and known to be the limit |
+| P12b | At most 20 of 72 readings that no flux follows | blind | Held | None |
+
+Stage 20 committed 29 predictions, of which 20 held and 9 failed: of the 20 blind ones 16 and 4, of the 2 not blind both held, of the 7 computable from committed files 2 and 5. With the 160 of Stages 1 to 19 (97 held, 63 failed) the study has committed 189, of which 117 held and 72 failed; the registry lies under `manuscript/`, which this stage does not touch, so the rows are in `results/stage20_registry_rows.csv` and the totals in `results/stage20_registry_totals.json`. The independent read (`src/stage20_recheck.py`, separate code) compared 49,464 numbers with no disagreement at its last pass and reaches the same 29 verdicts; two of its earlier passes disagreed, on 12 and 13 numbers and on no verdict, and what was corrected is in D261.
+
+![](results/stage20_figure.png)
+
+Figure 15 (`src/stage20_figure.py`). (a) The eighteen readings to their peaks (filled: confirmed) and the model's clocks under the flux from the time, facing node, nominal draw. (b) The energy each criterion asks for six neighbours by the peak, the least that the readings imply and Stage 19's threshold within 900 s, against the ejected energy of the ten nail tests and E_avail. (c) The share of the breach's heat that the six facing halves capture against the release's duration. (d) The thresholds in test 4 by heated area and pulse, nominal draw; the lower half of the height by the three-dimensional cell's ratios.
+
+Credit: Read, Jones and Marco's tables and Fig. 4 are used under the CC BY licence of their article. The other sources are credited in `inputs/stage20/SOURCES.md`, each under its licence, and no file of theirs is in this repository.
+
 ## Exploratory, not pre-registered (DECISIONS.md D19 and D20)
 
 Fresh SEI (`src/explore_sei_storage.py`, `results/explore_sei_storage.json`). The mean model's SEI decomposes even at 25 C: stored there under the same kinetics, the neighbour loses 12 % of its SEI in a day, 36 % in three days, 80 % in a week and all of it in a month. Kinetics this slow are beyond what DSC data resolve, as the source paper's Appendix A notes; like the source's own ARC simulation, Stage 1 starts from a fresh SEI. Repeated from the stored states, at 33.2 kJ and 500 mW/K:
