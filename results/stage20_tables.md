@@ -24,8 +24,11 @@
 | Criterion | Need by the peak, one neighbour (kJ) | Six (kJ) | Over the median ejected | Power (kW) |
 |---|---|---|---|---|
 | C4, nominal | 1.25 | 7.5 | 0.10 | 1.25 |
+| C4, draws | 1.19 | 7.1 | 0.09 | 1.18 |
 | C1, nominal | 2.45 | 14.7 | 0.19 | 2.45 |
+| C1, draws | 2.32 | 13.9 | 0.18 | 2.32 |
 | C8, nominal | 11.75 | 70.5 | 0.92 | 11.75 |
+| C8, draws | 11.30 | 67.8 | 0.88 | 11.30 |
 | the least the readings imply, nominal (all eighteen) | 5.05 | 30.3 | 0.40 | |
 
 | Release (s) | Share of the breach's heat on six facing halves, central (middle 95 %) | Mean flux, central (kW/m2) | Energy to six, central (95 % point) (kJ) |

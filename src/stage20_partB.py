@@ -31,7 +31,7 @@ def load(name):
 
 def stats(x):
     """Median and range over the values that are there, and how many are not."""
-    y = [v for v in x if v is not None]
+    y = [v for v in x if v is not None and v != -math.inf]
     return {"n": len(x), "none": len(x) - len(y), "median": float(np.median(y)) if y else None,
             "min": float(min(y)) if y else None, "max": float(max(y)) if y else None,
             "median_none_last": _med_last(x)}
@@ -41,7 +41,7 @@ def _med_last(x):
     """The median with "not within the run" placed last; None where the median itself is not reached."""
     y = sorted(math.inf if v is None else v for v in x)
     m = 0.5 * (y[(len(y) - 1) // 2] + y[len(y) // 2]) if y else math.inf
-    return None if math.isinf(m) else float(m)
+    return None if not math.isfinite(m) else float(m)
 
 
 def neighbours():
@@ -61,7 +61,7 @@ def need(rows, clock, t):
     if len(ts) < 3 or t < ts[0]:
         return None
     if t > ts[-1]:
-        return None
+        return -math.inf                   # below the ladder: a smaller flux than its slowest crossing's is enough
     return float(np.exp(PchipInterpolator(np.log(ts), np.log(qs))(math.log(t))))
 
 
@@ -151,7 +151,7 @@ def main():
     rings = {}
     for ck in CLOCKS:                      # the median need over the confirmed neighbours, each at its own peak
         for s in ("nominal", "draws"):
-            js = [N[k]["clock"][ck][s + "_at_peak"]["J"]["median"] for k in ok]
+            js = [N[k]["clock"][ck][s + "_at_peak"]["J"]["median_none_last"] for k in ok]
             ps = [6 * j / N[k]["t_peak_s"] for k, j in zip(ok, js) if j is not None]
             js = [j for j in js if j is not None]
             if js:

@@ -2,16 +2,22 @@
  "predictions": {
   "P1a": {
    "mark": "blind",
-   "verdict": "not scored",
+   "verdict": "held",
    "found": {
-    "reason": "no joint draw was run"
+    "earliest_s": 11.069061098592742,
+    "neighbour": "6-3",
+    "end": "early",
+    "draws": 100
    }
   },
   "P1b": {
    "mark": "blind",
-   "verdict": "not scored",
+   "verdict": "held",
    "found": {
-    "reason": "no joint draw was run"
+    "earliest_s": 6.406047398494685,
+    "neighbour": "6-3",
+    "end": "early",
+    "draws": 100
    }
   },
   "P1c": {
@@ -267,36 +273,36 @@
   },
   "P10a": {
    "mark": "blind",
-   "verdict": "not scored",
+   "verdict": "failed",
    "found": {
     "median": {
-     "p1": null,
-     "p5": null,
-     "p21": null
+     "p1": 1.3083067092651757,
+     "p5": 1.0733384069000507,
+     "p21": 0.9929821105379151
     },
     "nominal": {
      "p1": 1.3268482490272373,
      "p5": 1.085603112840467,
      "p21": 0.9856630824372759
     },
-    "draws": 0
+    "draws": 100
    }
   },
   "P10c": {
    "mark": "blind (an analogue at the touching contact is known)",
-   "verdict": "not scored",
+   "verdict": "failed",
    "found": {
     "median": {
-     "p1": null,
-     "p5": null,
-     "p21": null
+     "p1": 0.3422551052899848,
+     "p5": 0.4033639840124383,
+     "p21": 0.71900826446281
     },
     "nominal": {
      "p1": 0.34188034188034183,
      "p5": 0.40060882800608827,
      "p21": 0.7028248587570621
     },
-    "draws": 0
+    "draws": 100
    }
   },
   "P10b": {
@@ -323,10 +329,10 @@
   },
   "P11a": {
    "mark": "blind",
-   "verdict": "not scored",
+   "verdict": "held",
    "found": {
-    "over_5_s": null,
-    "over_21_39_s": null
+    "over_5_s": 0.9908357883362725,
+    "over_21_39_s": 0.918989898989899
    }
   },
   "P11b": {
@@ -339,18 +345,18 @@
   },
   "P11c": {
    "mark": "blind",
-   "verdict": "not scored",
+   "verdict": "held",
    "found": {
-    "over_5_s": null,
-    "over_21_39_s": null
+    "over_5_s": 0.5996049356780431,
+    "over_21_39_s": 0.8222902374670185
    }
   },
   "P12a": {
    "mark": "blind",
-   "verdict": "not scored",
+   "verdict": "held",
    "found": {
     "section": 0,
-    "of_section": 126,
+    "of_section": 1726,
     "three_d": 2,
     "of_three_d": 36
    }
@@ -366,9 +372,9 @@
  },
  "totals_by_mark": {
   "blind": {
-   "held": 11,
-   "failed": 2,
-   "not scored": 7
+   "held": 16,
+   "failed": 4,
+   "not scored": 0
   },
   "not blind": {
    "held": 2,
@@ -382,8 +388,8 @@
   }
  },
  "totals": {
-  "held": 15,
-  "failed": 7,
-  "not scored": 7
+  "held": 20,
+  "failed": 9,
+  "not scored": 0
  }
 }

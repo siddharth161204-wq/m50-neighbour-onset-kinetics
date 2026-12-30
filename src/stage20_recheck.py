@@ -573,9 +573,10 @@ def ring(bk, N, H, conf, draws, ref):
         for ck in CLK:
             one = {}
             for key in conf:
-                v = [N[(key, ck, 0, d)][2] for d in ds if (key, ck, 0, d) in N]
-                if v:
-                    one[key] = med_last(v)
+                x = [N[(key, ck, 0, d)] for d in ds if (key, ck, 0, d) in N]
+                v = [y[2] for y in x]
+                if v:                      # the needs below the ladder first, as `stat` has them
+                    one[key] = stat(v, sum(y[0] == "below" for y in x))["median_none_last"]
             if len(one) < len(conf) or not one:
                 continue
             tp = float(np.median([H[k]["t_peak"] for k in one]))
