@@ -1220,6 +1220,32 @@ Figure 15 (`src/stage20_figure.py`). (a) The eighteen readings to their peaks (f
 
 Credit: Read, Jones and Marco's tables and Fig. 4 are used under the CC BY licence of their article. The other sources are credited in `inputs/stage20/SOURCES.md`, each under its licence, and no file of theirs is in this repository.
 
+## Stage 21 (branch stage21, not released): what the model needs of an NCA cell, and the end at the gate
+
+Every number of Stages 1 to 20 is for one cell, the LG M50. Brief 49 (2 January 2027) asks whether the reading that Stage 20 left standing holds on another: three published sets of tests on 21700 cells with an NCA positive, to be predicted before their outcomes are read. It asks first whether what the model takes from a cell is in print for such a cell, by a rule fixed before any search. If no model of an NCA positive has every parameter in print, the stage ends there. That is what happened: **the stage ends with Part A, and no model was run, no prediction registered and no outcome asked for.**
+
+How it was done, in order. Part A0 (D262 to D265) corrected or made precise six statements of the brief, listed what the record had already seen of each set, named the 28 inputs that the model takes, each with its kind, and pushed the rule and forty-five searches (4514d10) before one was run. Separate readers ran them and read the set-ups, under Stage 20's rule that an outcome is reported by place and kind and never by value. The author's one stop was answered on the same day (D266). The ledger was read twice for every value of a cell's own (D268), and a program applies the rule to it (`src/stage21_gate.py`, `results/stage21_gate.json`).
+
+- **The cells (rule (a), D269).** Two of the three sets have everything of their own in print, the bracketed parts aside: the Lishen LR2170SF of Lao et al. (2020) and the 4.8 Ah cell of Chen et al. (Appl. Energy 420 (2026) 128144), whose maker is not named and which goes on by the author's word. The Molicel P42A of Fransson et al.'s pairs falls: no source that was read gives its can's wall or the tests' state of charge.
+- **The chemistry (rule (b), D270, D271).** No model of an NCA positive passes.
+
+| Model | In print | Lacking |
+|---|---|---|
+| Koenig and Deng, J. Energy Storage 158 (2026) 121853 | the three steps, their rate law, the five numbers of the third step, curves to check against | the eleven functions of the first two steps (in a supplement behind payment, not read); how the state of charge enters them; the starting amounts; the gram of the heats |
+| Kong et al., Appl. Therm. Eng. 189 (2021) 116661, after Peng and Jiang (2016) | three numbers of one step, its starting amount | headings that fit the numbers; any number of the step's own behaviour |
+| A dissertation of 2025 | a degree of reaction | a rate law and every rate parameter, as far as it opened |
+| Shurtz, J. Electrochem. Soc. 167 (2020) 140544 | heats | every rate parameter |
+
+- **The runaway level (D264 (4))** follows from such a model and is not determinable without one. So neither are the skin's and the whole cell's clocks, the synthesis, or the thresholds at several gaps. The neighbours' maxima without propagation and the separator's clock ask no number of the positive's chemistry; they ended with the stage by the brief's rule (D272).
+- **What each set records.** Against the eight things that Stage 20 asked of a test: the second set has two thermocouples on each of seven neighbours at 0.1 s, films and an infrared view, and weighed cells; the first one thermocouple on each of six neighbours, its sampling not given; the third X-ray film and thermocouples at mid-surface, their number not given, at 1 kHz. None has a heat flux gauge, a printed voltage history, or the ejected mass caught apart (`inputs/stage21/ledger.md`, at its end).
+- **What would reopen the gate (D271 (6)).** The numbers of the eleven functions, how the state of charge enters them, the starting amounts (or their inference, borne out by the check) and the gram of the heats, or the same for another model; then the check against the source's own curves that D267 (3) fixes.
+- **Still blind.** No outcome of the first set's neighbours or of the second set has reached the writer of this record. D273 and `inputs/stage21/SOURCES.md` say what has to stay withheld for a later stage, the second article's title and this branch's commit 0fc866aa among it, and who could not write such predictions; the writer, who met words that point at the second article's question, is one of them for that set.
+- **The independent read (D274).** A second program, written from the decisions alone, compares 165 items with the ledger, the gate and the registry and disagrees on none after one correction to a list (`src/stage21_recheck.py`, `results/stage21_recheck.json`).
+
+The registry stands where it stood, counted again from its files: 189 predictions, 117 held, 72 failed (`results/stage21_registry_totals.json`). The state for the author is in `stage21_state.md`.
+
+Credit: the sources are listed in `inputs/stage21/survey.json`, each with its access and licence. Lao et al. and Chen et al. are open access under CC BY, and only their set-ups were used. No file of any source is in this repository.
+
 ## Exploratory, not pre-registered (DECISIONS.md D19 and D20)
 
 Fresh SEI (`src/explore_sei_storage.py`, `results/explore_sei_storage.json`). The mean model's SEI decomposes even at 25 C: stored there under the same kinetics, the neighbour loses 12 % of its SEI in a day, 36 % in three days, 80 % in a week and all of it in a month. Kinetics this slow are beyond what DSC data resolve, as the source paper's Appendix A notes; like the source's own ARC simulation, Stage 1 starts from a fresh SEI. Repeated from the stored states, at 33.2 kJ and 500 mW/K:

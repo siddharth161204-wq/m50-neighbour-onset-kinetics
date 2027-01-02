@@ -59,7 +59,7 @@ row(C, 10, "open part", "not given", "", FR, "sec. 2", 2)
 row(C, 11, "in print", "1,000", "Hz", "J. Synchrotron Rad. 30 (2023)", "the chamber's paper", 2)
 # the chemistry and what is common
 for c in (A, B, C):
-    row(c, 12, "printed elsewhere, not read", "eleven functions of the lithium removal; only the five numbers of the third step are in hand", "", "Koenig and Deng, J. Energy Storage 158 (2026) 121853, supplement", "its Sec. III.2 and Appendix D say so", 1, "the journal's page asks for payment; no other NCA model passes (D270)")
+    row(c, 12, "printed elsewhere, not read", "eleven functions of the lithium removal; only the five numbers of the third step are in hand", "", "Koenig and Deng, J. Energy Storage 158 (2026) 121853, supplement", "its Sec. III.2 and Appendix D say so", 1, "the journal's page asks for payment; its NCA is LiNi0.90Co0.05Al0.05O2, this cell's is not given; no other NCA model passes (D270, D271)")
     row(c, 13, "not in print", "follows from input 12 by D264 (4)", "", "", "", 0, "its source emulates no adiabatic test; the study's own emulation is the way, once the numbers are in hand")
     row(c, 14, "carried over", "the present kinetics, unchanged", "", "Chem. Eng. J. 507 (2025) 160402", "inputs/kinetics/", 2, "a limit: these negatives hold silicon")
     row(c, 15, "carried over", "138.5", "C", "the same", "the separator's calorimetric peak", 2, "a limit")
@@ -84,8 +84,8 @@ with open(os.path.join(HERE, "ledger.csv"), "w", newline="", encoding="utf-8") a
     w.writeheader()
     w.writerows(ROWS)
 with open(os.path.join(HERE, "ledger.md"), "w", encoding="utf-8") as fh:
-    fh.write("# Stage 21: the ledger (Brief 49, Part A)\n\nWritten by `make_ledger.py`; the rule is D264, the verdicts are D269 and "
-             "D270. Kinds: a, the cell's own or the set-up; b, the chemistry; c, bracketed. \"Readings\" counts the separate readers.\n")
+    fh.write("# Stage 21: the ledger (Brief 49, Part A)\n\nWritten by `make_ledger.py`; the rule is D264, the verdicts are D269 to "
+             "D271 (`results/stage21_gate.json`), what each NCA model lacks is in `nca_models.csv`. Kinds: a, the cell's own or the set-up; b, the chemistry; c, bracketed. \"Readings\" counts the separate readers.\n")
     for c in (A, B, C):
         fh.write("\n## %s\n\n| No. | Input | Kind | State | Value | Source and place | Readings | Note |\n|---|---|---|---|---|---|---|---|\n" % c)
         for r in ROWS:
@@ -94,7 +94,7 @@ with open(os.path.join(HERE, "ledger.md"), "w", encoding="utf-8") as fh:
                 fh.write("| %d | %s | %s | %s | %s | %s | %s | %s |\n" % (r["n"], r["input"], r["kind"].split(",")[0], r["state"], val,
                          (r["source"] + (", " + r["place"] if r["place"] else "")).strip(), r["readings"], r["note"]))
 RECORDS = [  # Stage 20's list (stage20_state.md), by the set-ups alone
-    ("each neighbour's can temperature, tip on the side that faces the trigger, angle recorded; a second bare tip in the gas", "one tip on each of six neighbours, angle not given; none in the gas", "two tips on each of seven, angle only in the drawing; one tip in the flame, 8 cm above", "one tip, angle not given; none in the gas"),
+    ("each neighbour's can temperature, tip on the side that faces the trigger, angle recorded; a second bare tip in the gas", "one tip on each of six neighbours, angle not given; none in the gas", "two tips on each of seven, angle only in the drawing; one tip in the flame, 8 cm above", "at mid-surface, number and angle not given; none in the gas"),
     ("sampling at 10 Hz or faster", "not given", "0.1 s, yes", "1,000 Hz, yes"),
     ("a heat flux gauge on the facing side", "none", "none", "none"),
     ("each neighbour's voltage at the same rate", "not given", "no", "wires welded on, no history printed"),

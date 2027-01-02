@@ -114,7 +114,7 @@ Written after the searches, 2 January 2027.
 
 ## The survey as it was run
 
-All 45 planned searches were run by three separate readers (K: the NCA kinetics; C: the three cells; S: the sets and their possible replacements), and the readers added 110 of their own, each with its reason. `survey.json` holds the planned list unchanged, every search run with its candidates, every source read with its access and licence, and what was not found; `make_record.py` joins it from the readers' records. `second_reading.csv` is a second reader's reading of the values that describe the cells, made without the first reader's numbers. Left out on purpose: the title of Chen et al. 2026, which names a mechanism and is withheld until the predictions are pushed, and the names and addresses of institutes, which are replaced by a note (a few queries carry that note where the reader had written a name). `accidents.md` lists every outcome that showed itself, by place and kind.
+All 45 planned searches were run by three separate readers (K: the NCA kinetics; C: the three cells; S: the sets and their possible replacements), and the readers added 110 of their own, each with its reason; after the author's answer reader F added 19 and the writer, on kinetics and brackets alone, 14. `survey.json` holds the planned list unchanged, every search run with its candidates, every source read with its access and licence, and what was not found; `make_record.py` joins it from the readers' records. `second_reading.csv` is a second reader's reading of the values that describe the cells, made without the first reader's numbers. Left out on purpose: the title of Chen et al. 2026, which names a mechanism and is withheld until the predictions are pushed, and the names and addresses of institutes, which are replaced by a note (a few queries carry that note where the reader had written a name). `accidents.md` lists every outcome that showed itself, by place and kind.
 
 Departures from the readers' rule, kept here so that nobody has to look for them: reader K opened one thesis's address by mistake and closed it, asked once more for a page whose server had limited it, and used authors' surnames in some added searches.
 
@@ -125,12 +125,25 @@ Departures from the readers' rule, kept here so that nobody has to look for them
 | An_Ele.csv, NCM811.csv, Separator.csv (the particles of the present kinetics) | attached by the author | in place, hashes as in `inputs/kinetics/SOURCE.md` |
 | Koenig and Deng, arXiv 2512.15628 v2 | attached by the author | read whole |
 | Its supplement, where the eleven functions' numbers stand by the article's word | the journal's page asks for payment | not read; not the same as "not in print" |
+| Its source package at arXiv, v2 (SHA-256 9a090ce18bcc3018f4e19d4ff57979b5120a6640719f9e8429adf5ae46eb4b00) | attached by the author in the afternoon | read whole; none of the missing numbers is in it (D271 (2)) |
+| Cui et al., Nature Energy 10 (2025) 490, the authors' manuscript, public repository record 2998692 (SHA-256 9ce6435e65e35d9afe4c9f308caabcdf1964b709cb7f8bf9880abba5d812251e) | attached by the author in the afternoon | read whole; the NCA's composition and the samples, not the gram |
 | Chen et al. 2026 (CC BY) | attached by the author, 18 printed pages without a text layer | held for a separate reader, set-up and methods only |
 | The other free files | this machine's network does not reach their hosts | read through the page reader, not kept |
 | The seven packages; the two-cell study at v1.0.0 | installed and cloned on the cloud machine | in place |
 
 ## The ledger and its readers
 
-`ledger.md` (and `ledger.csv`), written by `make_ledger.py`, holds one table for each cell and, at its end, what each set records against Stage 20's list. Readers F, L, M and N read after the author's answer; their set-ups are under `setups_read` in `survey.json`, and reader N's second reading stands at the end of `second_reading.csv`. Reader W, whose sources are the kinetics and the brackets alone, writes the predictions and has opened nothing of the three sets.
+`ledger.md` (and `ledger.csv`), written by `make_ledger.py`, holds one table for each cell and, at its end, what each set records against Stage 20's list. Readers F, L, M and N read after the author's answer; their set-ups are under `setups_read` in `survey.json`, and reader N's second reading stands at the end of `second_reading.csv`. Reader W, whose sources are the kinetics and the brackets alone, wrote this record, would have written the predictions, and has opened nothing of the three sets.
 
 A further departure: reader F opened about twenty free files beyond the list (sellers' copies of the P42A's data sheet, NASA slides, papers on single cells), in the page reader, and kept none.
+
+## For a later stage that would predict the first and the second set
+
+`nca_models.csv` holds what each model of an NCA positive has in print and what it lacks; the gate reopens when every line of one model reads "in print", the starting amounts by inference if the check bears it out (D271 (6)). Until predictions for them are pushed, these stay out of the sight of whoever writes them (D273):
+
+- the second set's article beyond its volume and number: its title, highlights, abstract, keywords and results, and any page or index that prints the title. The author's copy is kept sealed outside this repository (SHA-256 of the PDF abfcd5677a42ba20810469500e6b27dea2b9b1ca4b76d94d76bdd655eb72e4c2); its set-up is in `survey.json` under `setups_read`, so nobody has to open it for that;
+- the first set's Table II, its results section and its Fig. 4;
+- the raw records of readers S, M and N, which are not in this repository;
+- this repository at 0fc866aa, whose `survey.json` and `second_reading.csv` quoted words of the second article that point at its question (D273 (1)).
+
+Readers S, M and N, reader C for the first set, the reader of Stage 20 who met the first set's count, and the session that passes the author's files on could not write those predictions. The writer of this record met no outcome but did meet the words just named, so the second set's predictions should be written by another session (D273 (3)).

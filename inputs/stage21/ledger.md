@@ -1,6 +1,6 @@
 # Stage 21: the ledger (Brief 49, Part A)
 
-Written by `make_ledger.py`; the rule is D264, the verdicts are D269 and D270. Kinds: a, the cell's own or the set-up; b, the chemistry; c, bracketed. "Readings" counts the separate readers.
+Written by `make_ledger.py`; the rule is D264, the verdicts are D269 to D271 (`results/stage21_gate.json`), what each NCA model lacks is in `nca_models.csv`. Kinds: a, the cell's own or the set-up; b, the chemistry; c, bracketed. "Readings" counts the separate readers.
 
 ## Lishen LR2170SF (Lao et al. 2020)
 
@@ -17,7 +17,7 @@ Written by `make_ledger.py`; the rule is D264, the verdicts are D269 and D270. K
 | 9 | where each thermocouple sat | a | open part | one on each of cells 1 to 7; on the trigger 2 mm below the wire | J. Electrochem. Soc. 167 (2020) 090519, Experimental; Fig. 1 (a) and caption | text 2, picture 1 | the angle and height on cells 2 to 7 are not drawn: the same location by the text, any angle |
 | 10 | ambient | a | open part | not given; the cooling water enters at 25 C | J. Electrochem. Soc. 167 (2020) 090519, Experimental | 2 | bracket from the water's 25 C and the figure's first readings |
 | 11 | sampling | a | open part | not given | J. Electrochem. Soc. 167 (2020) 090519, Experimental | 2 | the figure's own resolution is the limit |
-| 12 | decomposition model of the positive | b | printed elsewhere, not read | eleven functions of the lithium removal; only the five numbers of the third step are in hand | Koenig and Deng, J. Energy Storage 158 (2026) 121853, supplement, its Sec. III.2 and Appendix D say so | 1 | the journal's page asks for payment; no other NCA model passes (D270) |
+| 12 | decomposition model of the positive | b | printed elsewhere, not read | eleven functions of the lithium removal; only the five numbers of the third step are in hand | Koenig and Deng, J. Energy Storage 158 (2026) 121853, supplement, its Sec. III.2 and Appendix D say so | 1 | the journal's page asks for payment; its NCA is LiNi0.90Co0.05Al0.05O2, this cell's is not given; no other NCA model passes (D270, D271) |
 | 13 | runaway level | b | not in print | follows from input 12 by D264 (4) |  | 0 | its source emulates no adiabatic test; the study's own emulation is the way, once the numbers are in hand |
 | 14 | decomposition of the negative with its electrolyte; initial SEI | carried over | carried over | the present kinetics, unchanged | Chem. Eng. J. 507 (2025) 160402, inputs/kinetics/ | 2 | a limit: these negatives hold silicon |
 | 15 | separator's melting and its level | carried over | carried over | 138.5 C | the same, the separator's calorimetric peak | 2 | a limit |
@@ -50,7 +50,7 @@ Written by `make_ledger.py`; the rule is D264, the verdicts are D269 and D270. K
 | 9 | where each thermocouple sat | a | open part | type K; one on the trigger, two on each other cell, on the side that faces the trigger and on the opposite side | Appl. Energy 420 (2026) 128144, sec. 2.1, p. 3; Fig. 1 (c) | 2 | the height is not given; the drawing puts the inner tips 27 to 33 degrees beside the line of centres (two readings, +- 3) |
 | 10 | ambient | a | open part | not in words; before time zero the curves of six tests stand at 27, 21, 24, 20, 19 and 19 C | Appl. Energy 420 (2026) 128144, Fig. 3, left of time zero | 2 | two readings agree within 1 C; 19 to 27 C for the other eleven tests |
 | 11 | sampling | a | in print | 0.1 s | Appl. Energy 420 (2026) 128144, sec. 2.1, p. 3 | 2 | the logger's own renewal per channel is to be checked in its data sheet |
-| 12 | decomposition model of the positive | b | printed elsewhere, not read | eleven functions of the lithium removal; only the five numbers of the third step are in hand | Koenig and Deng, J. Energy Storage 158 (2026) 121853, supplement, its Sec. III.2 and Appendix D say so | 1 | the journal's page asks for payment; no other NCA model passes (D270) |
+| 12 | decomposition model of the positive | b | printed elsewhere, not read | eleven functions of the lithium removal; only the five numbers of the third step are in hand | Koenig and Deng, J. Energy Storage 158 (2026) 121853, supplement, its Sec. III.2 and Appendix D say so | 1 | the journal's page asks for payment; its NCA is LiNi0.90Co0.05Al0.05O2, this cell's is not given; no other NCA model passes (D270, D271) |
 | 13 | runaway level | b | not in print | follows from input 12 by D264 (4) |  | 0 | its source emulates no adiabatic test; the study's own emulation is the way, once the numbers are in hand |
 | 14 | decomposition of the negative with its electrolyte; initial SEI | carried over | carried over | the present kinetics, unchanged | Chem. Eng. J. 507 (2025) 160402, inputs/kinetics/ | 2 | a limit: these negatives hold silicon |
 | 15 | separator's melting and its level | carried over | carried over | 138.5 C | the same, the separator's calorimetric peak | 2 | a limit |
@@ -83,7 +83,7 @@ Written by `make_ledger.py`; the rule is D264, the verdicts are D269 and D270. K
 | 9 | where each thermocouple sat | a | open part | middle of the cell's surface, tape and conductive glue | J. Power Sources 617 (2024) 234916, sec. 2, p. 3 | 2 | angle not given |
 | 10 | ambient | a | open part | not given | J. Power Sources 617 (2024) 234916, sec. 2 | 2 |  |
 | 11 | sampling | a | in print | 1,000 Hz | J. Synchrotron Rad. 30 (2023), the chamber's paper | 2 |  |
-| 12 | decomposition model of the positive | b | printed elsewhere, not read | eleven functions of the lithium removal; only the five numbers of the third step are in hand | Koenig and Deng, J. Energy Storage 158 (2026) 121853, supplement, its Sec. III.2 and Appendix D say so | 1 | the journal's page asks for payment; no other NCA model passes (D270) |
+| 12 | decomposition model of the positive | b | printed elsewhere, not read | eleven functions of the lithium removal; only the five numbers of the third step are in hand | Koenig and Deng, J. Energy Storage 158 (2026) 121853, supplement, its Sec. III.2 and Appendix D say so | 1 | the journal's page asks for payment; its NCA is LiNi0.90Co0.05Al0.05O2, this cell's is not given; no other NCA model passes (D270, D271) |
 | 13 | runaway level | b | not in print | follows from input 12 by D264 (4) |  | 0 | its source emulates no adiabatic test; the study's own emulation is the way, once the numbers are in hand |
 | 14 | decomposition of the negative with its electrolyte; initial SEI | carried over | carried over | the present kinetics, unchanged | Chem. Eng. J. 507 (2025) 160402, inputs/kinetics/ | 2 | a limit: these negatives hold silicon |
 | 15 | separator's melting and its level | carried over | carried over | 138.5 C | the same, the separator's calorimetric peak | 2 | a limit |
@@ -107,7 +107,7 @@ Read from the set-ups alone.
 
 | No. | What | Lao et al. 2020 | Chen et al. 2026 | P42A pairs |
 |---|---|---|---|---|
-| 1 | each neighbour's can temperature, tip on the side that faces the trigger, angle recorded; a second bare tip in the gas | one tip on each of six neighbours, angle not given; none in the gas | two tips on each of seven, angle only in the drawing; one tip in the flame, 8 cm above | one tip, angle not given; none in the gas |
+| 1 | each neighbour's can temperature, tip on the side that faces the trigger, angle recorded; a second bare tip in the gas | one tip on each of six neighbours, angle not given; none in the gas | two tips on each of seven, angle only in the drawing; one tip in the flame, 8 cm above | at mid-surface, number and angle not given; none in the gas |
 | 2 | sampling at 10 Hz or faster | not given | 0.1 s, yes | 1,000 Hz, yes |
 | 3 | a heat flux gauge on the facing side | none | none | none |
 | 4 | each neighbour's voltage at the same rate | not given | no | wires welded on, no history printed |

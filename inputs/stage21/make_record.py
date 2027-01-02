@@ -17,10 +17,9 @@ S = json.load(open(os.path.join(HERE, "survey.json"), encoding="utf-8"))
 R = {k: json.load(open(os.path.join(D, "record_%s.json" % k), encoding="utf-8")) for k in "KCSFW"}
 ONE = {k: json.load(open(os.path.join(D, "record_%s.json" % k), encoding="utf-8")) for k in "LMN"}
 SETUP = {"L": ("how_read", "caption_words", "module", "positions", "pipe", "holder", "thermocouples", "wire", "other", "cannot_be_seen"),
-         "M": ("how_read", "cell", "arrangement", "trigger", "holding_cooling", "sensors", "ambient", "model_inputs", "single_cell_facts",
+         "M": ("how_read", "cell", "arrangement", "trigger", "holding_cooling", "sensors", "ambient", "single_cell_facts",
                "data_availability", "not_given")}
 HELD = "[title withheld until the predictions are pushed]"
-SET_B = ("128144", "S0306261926007968")
 
 
 def titles(x, out):
@@ -40,18 +39,30 @@ def titles(x, out):
 
 
 # the patterns that find the institutes' names and addresses name institutes themselves, so they stay out of the
-# repository: names.json, in DIR, holds HOST, BARE and NAMES
-P = {k: re.compile(v) for k, v in json.load(open(os.path.join(D, "names.json"), encoding="utf-8")).items()}
-HOST, BARE, NAMES = P["HOST"], P["BARE"], P["NAMES"]
+# repository: names.json, in DIR, holds HOST, BARE and NAMES, the marks and the address of the second set's article
+# (ADDRESS, SET_B), and the keys that held an institute's name (KEYS)
+P = json.load(open(os.path.join(D, "names.json"), encoding="utf-8"))
+HOST, BARE, NAMES, ADDRESS = (re.compile(P[k]) for k in ("HOST", "BARE", "NAMES", "ADDRESS"))
+SET_B = P["SET_B"]
 
 
 def clean(t, held):
     for h in sorted(held, key=len, reverse=True):
         t = t.replace(json.dumps(h, ensure_ascii=False)[1:-1], HELD)
+    t = ADDRESS.sub("(address withheld, D273)", t)
+    for old, new in P["KEYS"].items():
+        t = re.sub(r"\b%s\b" % old, new, t)
     t = HOST.sub("(an institute's open repository)", t)
     t = BARE.sub("an institute's open repository", t)
     t = NAMES.sub("(an institute)", t)
     return re.sub(r"/home/[^\s\"\\,;)]*", "(a working file)", t)
+
+
+def unquoted(x):
+    """A set-up of the second set without the article's own words, some of which point at what its authors concluded."""
+    if isinstance(x, dict):
+        return {k: unquoted(v) for k, v in x.items() if "words" not in k}
+    return [unquoted(v) for v in x] if isinstance(x, list) else x
 
 
 def main():
@@ -87,7 +98,8 @@ def main():
                    "needed_for": f.get("needed_for", "")} for f in r["files_to_download"]
                   if not any(b in json.dumps(f) for b in SET_B)]
     out = dict(S, searches_run=[run[n] for n in sorted(run)], searches_added=added, sources=src, not_found=nf,
-               files_asked_for=files, setups_read={k: {x: ONE[k][x] for x in v} for k, v in SETUP.items()}, planned_not_run=sorted(set(planned) - set(run)))
+               files_asked_for=files, setups_read={k: {x: unquoted(ONE[k][x]) if k == "M" else ONE[k][x] for x in v}
+                                                           for k, v in SETUP.items()}, planned_not_run=sorted(set(planned) - set(run)))
     t = clean(json.dumps(out, ensure_ascii=False, indent=1), held)
     out = json.loads(t)
     assert out["searches_planned"] == S["searches_planned"]
@@ -103,14 +115,16 @@ def main():
         for part in ("part1", "part2"):
             for r in ONE["N"][part]:
                 none = str(r.get("value")).startswith("not given")
-                row = {"row": "N", "quantity": r["q"], "value_read": r.get("value"), "unit": r.get("unit"), "words": r.get("words"),
+                # the second set's own words are left out: some of them point at what its authors concluded
+                row = {"row": "N", "quantity": r["q"], "value_read": r.get("value"), "unit": r.get("unit"),
+                       "words": "" if part == "part1" else r.get("words"),
                        "place": "%s; %s" % (r.get("source", "the second set's article"), r.get("place")),
                        "status": "not given" if none else "read", "note": "reader N"}
                 w.writerow([clean(str(row[c] if row[c] is not None else ""), held) for c in cols])
     # the withheld title's own words must not stand together anywhere: counted here, never printed
     low = t.lower()
     left = sum(1 for h in held for i in range(len(h.split()) - 3) if " ".join(h.split()[i:i + 4]).lower() in low)
-    assert not BARE.search(t) and not HOST.search(t) and not NAMES.search(t)
+    assert not any(x.search(t) for x in (BARE, HOST, NAMES, ADDRESS))
     # what is left of the withheld titles are the plain words of the subject, which other papers' titles share
     print(len(run), "run;", len(added), "added;", len(src), "sources; titles withheld:", len(held), "; shared phrases left:", left)
 

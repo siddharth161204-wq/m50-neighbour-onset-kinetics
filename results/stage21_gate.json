@@ -1,0 +1,79 @@
+{
+ "what": "the gate of Stage 21, by D264 from inputs/stage21/ledger.csv and nca_models.csv",
+ "sets": {
+  "Lishen LR2170SF (Lao et al. 2020)": {
+   "rule_a": "passes",
+   "not_in_print": [],
+   "by_the_authors_word": [],
+   "bracketed": [
+    "what holds and what cools the cells",
+    "where each thermocouple sat",
+    "ambient",
+    "sampling"
+   ],
+   "goes_on": false
+  },
+  "the unnamed 4.8 Ah cell (Chen et al. 2026)": {
+   "rule_a": "passes",
+   "not_in_print": [],
+   "by_the_authors_word": [
+    "make and type"
+   ],
+   "bracketed": [
+    "what holds and what cools the cells",
+    "where each thermocouple sat",
+    "ambient"
+   ],
+   "goes_on": false
+  },
+  "Molicel INR-21700-P42A (Fransson et al. 2024, the pairs)": {
+   "rule_a": "falls",
+   "not_in_print": [
+    "capacity and the state of charge of the test",
+    "can wall"
+   ],
+   "by_the_authors_word": [],
+   "bracketed": [
+    "what holds and what cools the cells",
+    "where each thermocouple sat",
+    "ambient"
+   ],
+   "goes_on": false
+  }
+ },
+ "nca_models": {
+  "Koenig and Deng 2026": {
+   "rule_b": "does not pass",
+   "lacks": {
+    "parameters of steps 1 and 2 for NCA": "printed elsewhere, not read",
+    "how the state of charge enters the functions": "not stated",
+    "starting amounts": "not stated",
+    "gram of the heats": "not stated"
+   }
+  },
+  "Kong et al. 2021": {
+   "rule_b": "does not pass",
+   "lacks": {
+    "pre-exponential factor, activation energy and heat": "not stated",
+    "a number of its own behaviour to reproduce": "not in print"
+   }
+  },
+  "Dissertation of 2025": {
+   "rule_b": "does not pass",
+   "lacks": {
+    "steps and rate law": "not in print",
+    "rate parameters": "not in print"
+   }
+  },
+  "Shurtz 2020": {
+   "rule_b": "does not pass",
+   "lacks": {
+    "rate parameters": "not in print"
+   }
+  }
+ },
+ "a_model_passes": false,
+ "stage": "ends with Part A",
+ "predictions_registered": 0,
+ "runs_made": 0
+}

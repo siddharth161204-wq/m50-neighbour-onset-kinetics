@@ -1,0 +1,1485 @@
+{
+ "what": "Stage 21, Part A, derived a second time by src/stage21_recheck.py from D262 to D273",
+ "comparisons": 165,
+ "disagreements": 0,
+ "disagreements_listed": {
+  "with the first program and the brief": [],
+  "derived numbers": [],
+  "numbers of kind (a) that stand nowhere": []
+ },
+ "rule_a": {
+  "Lishen": {
+   "passes": true,
+   "named": true,
+   "lacking": [],
+   "lacking_names": [],
+   "bracketed": [
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  "4.8 Ah": {
+   "passes": true,
+   "named": false,
+   "lacking": [],
+   "lacking_names": [],
+   "bracketed": [
+    8,
+    9,
+    10
+   ]
+  },
+  "P42A": {
+   "passes": false,
+   "named": true,
+   "lacking": [
+    4,
+    5
+   ],
+   "lacking_names": [
+    "capacity and the state of charge of the test",
+    "can wall"
+   ],
+   "bracketed": [
+    8,
+    9,
+    10
+   ]
+  }
+ },
+ "rule_b": {
+  "Koenig and Deng 2026": {
+   "items": 7,
+   "lacking": [
+    {
+     "item": "parameters of steps 1 and 2 for NCA",
+     "state": "printed elsewhere, not read"
+    },
+    {
+     "item": "how the state of charge enters the functions",
+     "state": "not stated"
+    },
+    {
+     "item": "starting amounts",
+     "state": "not stated"
+    },
+    {
+     "item": "gram of the heats",
+     "state": "not stated"
+    }
+   ],
+   "not_listed": [],
+   "passes": false
+  },
+  "Kong et al. 2021": {
+   "items": 4,
+   "lacking": [
+    {
+     "item": "pre-exponential factor, activation energy and heat",
+     "state": "not stated"
+    },
+    {
+     "item": "a number of its own behaviour to reproduce",
+     "state": "not in print"
+    }
+   ],
+   "not_listed": [],
+   "passes": false
+  },
+  "Dissertation of 2025": {
+   "items": 2,
+   "lacking": [
+    {
+     "item": "steps and rate law",
+     "state": "not in print"
+    },
+    {
+     "item": "rate parameters",
+     "state": "not in print"
+    }
+   ],
+   "not_listed": [
+    "starting amounts",
+    "heat",
+    "a number of its own behaviour"
+   ],
+   "passes": false
+  },
+  "Shurtz 2020": {
+   "items": 2,
+   "lacking": [
+    {
+     "item": "rate parameters",
+     "state": "not in print"
+    }
+   ],
+   "not_listed": [
+    "starting amounts",
+    "a number of its own behaviour"
+   ],
+   "passes": false
+  }
+ },
+ "gate": {
+  "a_model_passes": false,
+  "sets_that_go_on": [],
+  "stage_goes_on": false
+ },
+ "registry": {
+  "files": {
+   "manuscript/rebuild/data/predictions_registry.csv": {
+    "committed": 109,
+    "held": 65,
+    "failed": 44
+   },
+   "results/stage17_registry_rows.csv": {
+    "committed": 12,
+    "held": 6,
+    "failed": 6
+   },
+   "results/stage18_registry_rows.csv": {
+    "committed": 26,
+    "held": 22,
+    "failed": 4
+   },
+   "results/stage19_registry_rows.csv": {
+    "committed": 13,
+    "held": 4,
+    "failed": 9
+   },
+   "results/stage20_registry_rows.csv": {
+    "committed": 29,
+    "held": 20,
+    "failed": 9
+   },
+   "results/stage21_registry_rows.csv": {
+    "committed": 0,
+    "held": 0,
+    "failed": 0
+   }
+  },
+  "total": {
+   "committed": 189,
+   "held": 117,
+   "failed": 72
+  }
+ },
+ "compared": [
+  {
+   "what": "the sets",
+   "here": [
+    "4.8 Ah",
+    "Lishen",
+    "P42A"
+   ],
+   "first_program": [
+    "4.8 Ah",
+    "Lishen",
+    "P42A"
+   ],
+   "agrees": true
+  },
+  {
+   "what": "rule (a), Lishen",
+   "here": "passes",
+   "first_program": "passes",
+   "agrees": true
+  },
+  {
+   "what": "rule (a), Lishen, not in print",
+   "here": [],
+   "first_program": [],
+   "agrees": true
+  },
+  {
+   "what": "rule (a), Lishen, bracketed",
+   "here": [
+    "what holds and what cools the cells",
+    "where each thermocouple sat",
+    "ambient",
+    "sampling"
+   ],
+   "first_program": [
+    "what holds and what cools the cells",
+    "where each thermocouple sat",
+    "ambient",
+    "sampling"
+   ],
+   "agrees": true
+  },
+  {
+   "what": "goes on, Lishen",
+   "here": false,
+   "first_program": false,
+   "agrees": true
+  },
+  {
+   "what": "rule (a), 4.8 Ah",
+   "here": "passes",
+   "first_program": "passes",
+   "agrees": true
+  },
+  {
+   "what": "rule (a), 4.8 Ah, not in print",
+   "here": [],
+   "first_program": [],
+   "agrees": true
+  },
+  {
+   "what": "rule (a), 4.8 Ah, bracketed",
+   "here": [
+    "what holds and what cools the cells",
+    "where each thermocouple sat",
+    "ambient"
+   ],
+   "first_program": [
+    "what holds and what cools the cells",
+    "where each thermocouple sat",
+    "ambient"
+   ],
+   "agrees": true
+  },
+  {
+   "what": "goes on, 4.8 Ah",
+   "here": false,
+   "first_program": false,
+   "agrees": true
+  },
+  {
+   "what": "rule (a), P42A",
+   "here": "falls",
+   "first_program": "falls",
+   "agrees": true
+  },
+  {
+   "what": "rule (a), P42A, not in print",
+   "here": [
+    "capacity and the state of charge of the test",
+    "can wall"
+   ],
+   "first_program": [
+    "capacity and the state of charge of the test",
+    "can wall"
+   ],
+   "agrees": true
+  },
+  {
+   "what": "rule (a), P42A, bracketed",
+   "here": [
+    "what holds and what cools the cells",
+    "where each thermocouple sat",
+    "ambient"
+   ],
+   "first_program": [
+    "what holds and what cools the cells",
+    "where each thermocouple sat",
+    "ambient"
+   ],
+   "agrees": true
+  },
+  {
+   "what": "goes on, P42A",
+   "here": false,
+   "first_program": false,
+   "agrees": true
+  },
+  {
+   "what": "the models",
+   "here": [
+    "Dissertation of 2025",
+    "Koenig and Deng 2026",
+    "Kong et al. 2021",
+    "Shurtz 2020"
+   ],
+   "first_program": [
+    "Dissertation of 2025",
+    "Koenig and Deng 2026",
+    "Kong et al. 2021",
+    "Shurtz 2020"
+   ],
+   "agrees": true
+  },
+  {
+   "what": "rule (b), Koenig and Deng 2026",
+   "here": "does not pass",
+   "first_program": "does not pass",
+   "agrees": true
+  },
+  {
+   "what": "rule (b), Koenig and Deng 2026, lacks",
+   "here": {
+    "parameters of steps 1 and 2 for NCA": "printed elsewhere, not read",
+    "how the state of charge enters the functions": "not stated",
+    "starting amounts": "not stated",
+    "gram of the heats": "not stated"
+   },
+   "first_program": {
+    "parameters of steps 1 and 2 for NCA": "printed elsewhere, not read",
+    "how the state of charge enters the functions": "not stated",
+    "starting amounts": "not stated",
+    "gram of the heats": "not stated"
+   },
+   "agrees": true
+  },
+  {
+   "what": "rule (b), Kong et al. 2021",
+   "here": "does not pass",
+   "first_program": "does not pass",
+   "agrees": true
+  },
+  {
+   "what": "rule (b), Kong et al. 2021, lacks",
+   "here": {
+    "pre-exponential factor, activation energy and heat": "not stated",
+    "a number of its own behaviour to reproduce": "not in print"
+   },
+   "first_program": {
+    "pre-exponential factor, activation energy and heat": "not stated",
+    "a number of its own behaviour to reproduce": "not in print"
+   },
+   "agrees": true
+  },
+  {
+   "what": "rule (b), Dissertation of 2025",
+   "here": "does not pass",
+   "first_program": "does not pass",
+   "agrees": true
+  },
+  {
+   "what": "rule (b), Dissertation of 2025, lacks",
+   "here": {
+    "steps and rate law": "not in print",
+    "rate parameters": "not in print"
+   },
+   "first_program": {
+    "steps and rate law": "not in print",
+    "rate parameters": "not in print"
+   },
+   "agrees": true
+  },
+  {
+   "what": "rule (b), Shurtz 2020",
+   "here": "does not pass",
+   "first_program": "does not pass",
+   "agrees": true
+  },
+  {
+   "what": "rule (b), Shurtz 2020, lacks",
+   "here": {
+    "rate parameters": "not in print"
+   },
+   "first_program": {
+    "rate parameters": "not in print"
+   },
+   "agrees": true
+  },
+  {
+   "what": "a model passes",
+   "here": false,
+   "first_program": false,
+   "agrees": true
+  },
+  {
+   "what": "the stage",
+   "here": "ends with Part A",
+   "first_program": "ends with Part A",
+   "agrees": true
+  },
+  {
+   "what": "predictions registered",
+   "here": 0,
+   "first_program": 0,
+   "agrees": true
+  },
+  {
+   "what": "registry, registry, committed",
+   "here": 109,
+   "first_program": 109,
+   "agrees": true
+  },
+  {
+   "what": "registry, registry, held",
+   "here": 65,
+   "first_program": 65,
+   "agrees": true
+  },
+  {
+   "what": "registry, registry, failed",
+   "here": 44,
+   "first_program": 44,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage17, committed",
+   "here": 12,
+   "first_program": 12,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage17, held",
+   "here": 6,
+   "first_program": 6,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage17, failed",
+   "here": 6,
+   "first_program": 6,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage18, committed",
+   "here": 26,
+   "first_program": 26,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage18, held",
+   "here": 22,
+   "first_program": 22,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage18, failed",
+   "here": 4,
+   "first_program": 4,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage19, committed",
+   "here": 13,
+   "first_program": 13,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage19, held",
+   "here": 4,
+   "first_program": 4,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage19, failed",
+   "here": 9,
+   "first_program": 9,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage20, committed",
+   "here": 29,
+   "first_program": 29,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage20, held",
+   "here": 20,
+   "first_program": 20,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage20, failed",
+   "here": 9,
+   "first_program": 9,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage21, committed",
+   "here": 0,
+   "first_program": 0,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage21, held",
+   "here": 0,
+   "first_program": 0,
+   "agrees": true
+  },
+  {
+   "what": "registry, stage21, failed",
+   "here": 0,
+   "first_program": 0,
+   "agrees": true
+  },
+  {
+   "what": "registry, all, committed",
+   "here": 189,
+   "first_program": 189,
+   "agrees": true
+  },
+  {
+   "what": "registry, all, committed, beside the brief",
+   "here": 189,
+   "brief": 189,
+   "agrees": true
+  },
+  {
+   "what": "registry, all, held",
+   "here": 117,
+   "first_program": 117,
+   "agrees": true
+  },
+  {
+   "what": "registry, all, held, beside the brief",
+   "here": 117,
+   "brief": 117,
+   "agrees": true
+  },
+  {
+   "what": "registry, all, failed",
+   "here": 72,
+   "first_program": 72,
+   "agrees": true
+  },
+  {
+   "what": "registry, all, failed, beside the brief",
+   "here": 72,
+   "brief": 72,
+   "agrees": true
+  }
+ ],
+ "derived": [
+  {
+   "what": "energy, Wh",
+   "cell": "Lishen",
+   "input": 4,
+   "computed": 16.2,
+   "printed": "16.2",
+   "text": "4.50 +- 0.06 Ah; 100 % charged; average working voltage 3.60 V, so 16.2 Wh or 58,320 J",
+   "agrees": true
+  },
+  {
+   "what": "energy, J",
+   "cell": "Lishen",
+   "input": 4,
+   "computed": 58320.0,
+   "printed": "58320",
+   "text": "4.50 +- 0.06 Ah; 100 % charged; average working voltage 3.60 V, so 16.2 Wh or 58,320 J",
+   "agrees": true
+  },
+  {
+   "what": "energy, Wh",
+   "cell": "4.8 Ah",
+   "input": 4,
+   "computed": 17.376,
+   "printed": "17.38",
+   "text": "4.8 Ah; 100 % charged; 3.62 V, so 17.38 Wh or 62,554 J; 257 Wh/kg gives 17.35 Wh",
+   "agrees": true
+  },
+  {
+   "what": "energy, J",
+   "cell": "4.8 Ah",
+   "input": 4,
+   "computed": 62553.6,
+   "printed": "62554",
+   "text": "4.8 Ah; 100 % charged; 3.62 V, so 17.38 Wh or 62,554 J; 257 Wh/kg gives 17.35 Wh",
+   "agrees": true
+  },
+  {
+   "what": "energy, Wh",
+   "cell": "P42A",
+   "input": 4,
+   "computed": 15.12,
+   "printed": "15.1",
+   "text": "4.2 Ah, 3.6 V, 15.1 to 15.5 Wh; the tests' state of charge is not given",
+   "agrees": true
+  },
+  {
+   "what": "energy from the specific energy, Wh",
+   "cell": "4.8 Ah",
+   "input": 4,
+   "computed": 17.3475,
+   "printed": "17.35",
+   "text": "4.8 Ah; 100 % charged; 3.62 V, so 17.38 Wh or 62,554 J; 257 Wh/kg gives 17.35 Wh",
+   "agrees": true
+  },
+  {
+   "what": "heat capacity, lower end, J/K",
+   "cell": "Lishen",
+   "input": 19,
+   "computed": 60.76,
+   "printed": "60.8",
+   "text": "868 to 1,013 J/(kg K), so 60.8 to 70.9",
+   "agrees": true
+  },
+  {
+   "what": "heat capacity, upper end, J/K",
+   "cell": "Lishen",
+   "input": 19,
+   "computed": 70.91,
+   "printed": "70.9",
+   "text": "868 to 1,013 J/(kg K), so 60.8 to 70.9",
+   "agrees": true
+  },
+  {
+   "what": "heat capacity, lower end, J/K",
+   "cell": "4.8 Ah",
+   "input": 19,
+   "computed": 58.59,
+   "printed": "58.6",
+   "text": "868 to 1,013 J/(kg K), so 58.6 to 68.4",
+   "agrees": true
+  },
+  {
+   "what": "heat capacity, upper end, J/K",
+   "cell": "4.8 Ah",
+   "input": 19,
+   "computed": 68.3775,
+   "printed": "68.4",
+   "text": "868 to 1,013 J/(kg K), so 58.6 to 68.4",
+   "agrees": true
+  },
+  {
+   "what": "heat capacity, lower end, J/K",
+   "cell": "P42A",
+   "input": 19,
+   "computed": 57.2359,
+   "printed": "57.2",
+   "text": "868 to 1,013 J/(kg K), so 57.2 to 66.8",
+   "agrees": true
+  },
+  {
+   "what": "heat capacity, upper end, J/K",
+   "cell": "P42A",
+   "input": 19,
+   "computed": 66.7972,
+   "printed": "66.8",
+   "text": "868 to 1,013 J/(kg K), so 57.2 to 66.8",
+   "agrees": true
+  },
+  {
+   "what": "trigger, least, kJ",
+   "cell": "Lishen",
+   "input": 24,
+   "computed": 14.484,
+   "printed": "14.5",
+   "text": "14.5 to 28.9",
+   "agrees": true
+  },
+  {
+   "what": "trigger, largest, kJ",
+   "cell": "Lishen",
+   "input": 24,
+   "computed": 28.92,
+   "printed": "28.9",
+   "text": "14.5 to 28.9",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, least, kJ",
+   "cell": "Lishen",
+   "input": 24,
+   "computed": 27.225,
+   "printed": "27.2",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, largest, kJ",
+   "cell": "Lishen",
+   "input": 24,
+   "computed": 28.92,
+   "printed": "28.9",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, least, kJ",
+   "cell": "Lishen",
+   "input": 24,
+   "computed": 14.484,
+   "printed": "14.5",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, largest, kJ",
+   "cell": "Lishen",
+   "input": 24,
+   "computed": 23.592,
+   "printed": "23.6",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, least, kJ",
+   "cell": "Lishen",
+   "input": 25,
+   "computed": 55.275,
+   "printed": "55.3",
+   "text": "55.3 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, largest, kJ",
+   "cell": "Lishen",
+   "input": 25,
+   "computed": 74.708,
+   "printed": "74.7",
+   "text": "55.3 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, least, kJ",
+   "cell": "Lishen",
+   "input": 25,
+   "computed": 55.275,
+   "printed": "55.3",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, largest, kJ",
+   "cell": "Lishen",
+   "input": 25,
+   "computed": 67.48,
+   "printed": "67.5",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, least, kJ",
+   "cell": "Lishen",
+   "input": 25,
+   "computed": 70.716,
+   "printed": "70.7",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, largest, kJ",
+   "cell": "Lishen",
+   "input": 25,
+   "computed": 74.708,
+   "printed": "74.7",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "length of the K500's event, least, s",
+   "cell": "Lishen",
+   "input": 26,
+   "computed": 7.6607,
+   "printed": "7.7",
+   "text": "between them: 7.7 to 7.8 s (K500, energy over mean heat rate), 11 to 18 s (flames of NMC cells)",
+   "agrees": true
+  },
+  {
+   "what": "length of the K500's event, largest, s",
+   "cell": "Lishen",
+   "input": 26,
+   "computed": 7.783,
+   "printed": "7.8",
+   "text": "between them: 7.7 to 7.8 s (K500, energy over mean heat rate), 11 to 18 s (flames of NMC cells)",
+   "agrees": true
+  },
+  {
+   "what": "positive's share, upper end",
+   "cell": "Lishen",
+   "input": 17,
+   "computed": 0.3759,
+   "printed": "0.376",
+   "text": "0.249 to 0.376",
+   "agrees": true
+  },
+  {
+   "what": "trigger, least, kJ",
+   "cell": "4.8 Ah",
+   "input": 24,
+   "computed": 14.484,
+   "printed": "14.5",
+   "text": "14.5 to 28.9",
+   "agrees": true
+  },
+  {
+   "what": "trigger, largest, kJ",
+   "cell": "4.8 Ah",
+   "input": 24,
+   "computed": 28.92,
+   "printed": "28.9",
+   "text": "14.5 to 28.9",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, least, kJ",
+   "cell": "4.8 Ah",
+   "input": 24,
+   "computed": 27.225,
+   "printed": "27.2",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, largest, kJ",
+   "cell": "4.8 Ah",
+   "input": 24,
+   "computed": 28.92,
+   "printed": "28.9",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, least, kJ",
+   "cell": "4.8 Ah",
+   "input": 24,
+   "computed": 14.484,
+   "printed": "14.5",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, largest, kJ",
+   "cell": "4.8 Ah",
+   "input": 24,
+   "computed": 23.592,
+   "printed": "23.6",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, least, kJ",
+   "cell": "4.8 Ah",
+   "input": 25,
+   "computed": 55.275,
+   "printed": "55.3",
+   "text": "55.3 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, largest, kJ",
+   "cell": "4.8 Ah",
+   "input": 25,
+   "computed": 74.708,
+   "printed": "74.7",
+   "text": "55.3 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, least, kJ",
+   "cell": "4.8 Ah",
+   "input": 25,
+   "computed": 55.275,
+   "printed": "55.3",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, largest, kJ",
+   "cell": "4.8 Ah",
+   "input": 25,
+   "computed": 67.48,
+   "printed": "67.5",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, least, kJ",
+   "cell": "4.8 Ah",
+   "input": 25,
+   "computed": 70.716,
+   "printed": "70.7",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, largest, kJ",
+   "cell": "4.8 Ah",
+   "input": 25,
+   "computed": 74.708,
+   "printed": "74.7",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "length of the K500's event, least, s",
+   "cell": "4.8 Ah",
+   "input": 26,
+   "computed": 7.6607,
+   "printed": "7.7",
+   "text": "between them: 7.7 to 7.8 s (K500, energy over mean heat rate), 11 to 18 s (flames of NMC cells)",
+   "agrees": true
+  },
+  {
+   "what": "length of the K500's event, largest, s",
+   "cell": "4.8 Ah",
+   "input": 26,
+   "computed": 7.783,
+   "printed": "7.8",
+   "text": "between them: 7.7 to 7.8 s (K500, energy over mean heat rate), 11 to 18 s (flames of NMC cells)",
+   "agrees": true
+  },
+  {
+   "what": "positive's share, upper end",
+   "cell": "4.8 Ah",
+   "input": 17,
+   "computed": 0.3759,
+   "printed": "0.376",
+   "text": "0.249 to 0.376",
+   "agrees": true
+  },
+  {
+   "what": "trigger, least, kJ",
+   "cell": "P42A",
+   "input": 24,
+   "computed": 14.484,
+   "printed": "14.5",
+   "text": "14.5 to 28.9",
+   "agrees": true
+  },
+  {
+   "what": "trigger, largest, kJ",
+   "cell": "P42A",
+   "input": 24,
+   "computed": 28.92,
+   "printed": "28.9",
+   "text": "14.5 to 28.9",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, least, kJ",
+   "cell": "P42A",
+   "input": 24,
+   "computed": 27.225,
+   "printed": "27.2",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, largest, kJ",
+   "cell": "P42A",
+   "input": 24,
+   "computed": 28.92,
+   "printed": "28.9",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, least, kJ",
+   "cell": "P42A",
+   "input": 24,
+   "computed": 14.484,
+   "printed": "14.5",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, largest, kJ",
+   "cell": "P42A",
+   "input": 24,
+   "computed": 23.592,
+   "printed": "23.6",
+   "text": "totals times shares, inferred: NCA 21700-K500 27.2 to 28.9, M50 14.5 to 23.6",
+   "agrees": true
+  },
+  {
+   "what": "trigger, least, kJ",
+   "cell": "P42A",
+   "input": 25,
+   "computed": 55.275,
+   "printed": "55.3",
+   "text": "55.3 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, largest, kJ",
+   "cell": "P42A",
+   "input": 25,
+   "computed": 74.708,
+   "printed": "74.7",
+   "text": "55.3 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, least, kJ",
+   "cell": "P42A",
+   "input": 25,
+   "computed": 55.275,
+   "printed": "55.3",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, K500, largest, kJ",
+   "cell": "P42A",
+   "input": 25,
+   "computed": 67.48,
+   "printed": "67.5",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, least, kJ",
+   "cell": "P42A",
+   "input": 25,
+   "computed": 70.716,
+   "printed": "70.7",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "trigger, M50, largest, kJ",
+   "cell": "P42A",
+   "input": 25,
+   "computed": 74.708,
+   "printed": "74.7",
+   "text": "NCA 21700-K500 55.3 to 67.5, M50 70.7 to 74.7",
+   "agrees": true
+  },
+  {
+   "what": "length of the K500's event, least, s",
+   "cell": "P42A",
+   "input": 26,
+   "computed": 7.6607,
+   "printed": "7.7",
+   "text": "between them: 7.7 to 7.8 s (K500, energy over mean heat rate), 11 to 18 s (flames of NMC cells)",
+   "agrees": true
+  },
+  {
+   "what": "length of the K500's event, largest, s",
+   "cell": "P42A",
+   "input": 26,
+   "computed": 7.783,
+   "printed": "7.8",
+   "text": "between them: 7.7 to 7.8 s (K500, energy over mean heat rate), 11 to 18 s (flames of NMC cells)",
+   "agrees": true
+  },
+  {
+   "what": "positive's share, upper end",
+   "cell": "P42A",
+   "input": 17,
+   "computed": 0.3759,
+   "printed": "0.376",
+   "text": "0.249 to 0.376",
+   "agrees": true
+  },
+  {
+   "what": "distance of the eighth cell, pitches",
+   "cell": "4.8 Ah",
+   "input": 6,
+   "computed": 1.7321,
+   "printed": "square root of three pitches",
+   "text": "eight cells: the trigger in the middle of a ring of six, the eighth outside at the square root of three pitches; gaps 0, 0.5 and 1.5 mm; 17 tests (6, 4, 7)",
+   "agrees": true
+  },
+  {
+   "what": "tests at the three gaps, sum",
+   "cell": "4.8 Ah",
+   "input": 6,
+   "computed": 17,
+   "printed": "17",
+   "text": "eight cells: the trigger in the middle of a ring of six, the eighth outside at the square root of three pitches; gaps 0, 0.5 and 1.5 mm; 17 tests (6, 4, 7)",
+   "agrees": true
+  },
+  {
+   "what": "mean of the ten masses, g",
+   "cell": "P42A",
+   "input": 3,
+   "computed": 65.938,
+   "printed": "65.94",
+   "text": "65.94, mean of ten (65.75 to 66.11)",
+   "agrees": true
+  },
+  {
+   "what": "least of the ten masses, g",
+   "cell": "P42A",
+   "input": 3,
+   "computed": 65.753,
+   "printed": "65.75",
+   "text": "65.94, mean of ten (65.75 to 66.11)",
+   "agrees": true
+  },
+  {
+   "what": "largest of the ten masses, g",
+   "cell": "P42A",
+   "input": 3,
+   "computed": 66.11,
+   "printed": "66.11",
+   "text": "65.94, mean of ten (65.75 to 66.11)",
+   "agrees": true
+  },
+  {
+   "what": "difference of the two diameters, mm",
+   "cell": "Lishen",
+   "input": 2,
+   "computed": 0.7,
+   "printed": "0.7",
+   "text": "the two differ by 0.7 and 0.9 mm; neither says whether a sleeve is counted",
+   "agrees": true
+  },
+  {
+   "what": "difference of the two lengths, mm",
+   "cell": "Lishen",
+   "input": 2,
+   "computed": 0.9,
+   "printed": "0.9",
+   "text": "the two differ by 0.7 and 0.9 mm; neither says whether a sleeve is counted",
+   "agrees": true
+  }
+ ],
+ "sourced": [
+  {
+   "cell": "Lishen",
+   "input": 2,
+   "name": "diameter and length",
+   "number": "21",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 2,
+   "name": "diameter and length",
+   "number": "70",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 2,
+   "name": "diameter and length",
+   "number": "21.7",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 2,
+   "name": "diameter and length",
+   "number": "0.2",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 2,
+   "name": "diameter and length",
+   "number": "70.9",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 2,
+   "name": "diameter and length",
+   "number": "0.2",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 3,
+   "name": "mass",
+   "number": "70",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 3,
+   "name": "mass",
+   "number": "72",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 3,
+   "name": "mass",
+   "number": "4",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "4.50",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "0.06",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "100",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "3.60",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "16.2",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "58320",
+   "stands_in": "computed by the ledger, checked in part (c)"
+  },
+  {
+   "cell": "Lishen",
+   "input": 5,
+   "name": "can wall",
+   "number": "0.22",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 5,
+   "name": "can wall",
+   "number": "0.30",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 6,
+   "name": "arrangement and gap",
+   "number": "27",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "Lishen",
+   "input": 6,
+   "name": "arrangement and gap",
+   "number": "2.5",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 2,
+   "name": "diameter and length",
+   "number": "21.15",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 2,
+   "name": "diameter and length",
+   "number": "0.20",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 2,
+   "name": "diameter and length",
+   "number": "70",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 3,
+   "name": "mass",
+   "number": "67.5",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 3,
+   "name": "mass",
+   "number": "1.5",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "4.8",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "100",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "3.62",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "17.38",
+   "stands_in": "survey, the cell's own sources"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "62554",
+   "stands_in": "survey, the cell's own sources"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "257",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "17.35",
+   "stands_in": "survey, the cell's own sources"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 5,
+   "name": "can wall",
+   "number": "0.23",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 5,
+   "name": "can wall",
+   "number": "0.21",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 5,
+   "name": "can wall",
+   "number": "0.26",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 6,
+   "name": "arrangement and gap",
+   "number": "0",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 6,
+   "name": "arrangement and gap",
+   "number": "0.5",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 6,
+   "name": "arrangement and gap",
+   "number": "1.5",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 6,
+   "name": "arrangement and gap",
+   "number": "17",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 6,
+   "name": "arrangement and gap",
+   "number": "6",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 6,
+   "name": "arrangement and gap",
+   "number": "4",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 6,
+   "name": "arrangement and gap",
+   "number": "7",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "4.8 Ah",
+   "input": 11,
+   "name": "sampling",
+   "number": "0.1",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "P42A",
+   "input": 2,
+   "name": "diameter and length",
+   "number": "21.7",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "P42A",
+   "input": 2,
+   "name": "diameter and length",
+   "number": "70.2",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "P42A",
+   "input": 3,
+   "name": "mass",
+   "number": "65.94",
+   "stands_in": "computed by the ledger, checked in part (c)"
+  },
+  {
+   "cell": "P42A",
+   "input": 3,
+   "name": "mass",
+   "number": "65.75",
+   "stands_in": "computed by the ledger, checked in part (c)"
+  },
+  {
+   "cell": "P42A",
+   "input": 3,
+   "name": "mass",
+   "number": "66.11",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "P42A",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "4.2",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "P42A",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "3.6",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "P42A",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "15.1",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "P42A",
+   "input": 4,
+   "name": "capacity and the state of charge of the test",
+   "number": "15.5",
+   "stands_in": "second reading, the cell's own rows"
+  },
+  {
+   "cell": "P42A",
+   "input": 11,
+   "name": "sampling",
+   "number": "1000",
+   "stands_in": "second reading, the cell's own rows"
+  }
+ ]
+}
