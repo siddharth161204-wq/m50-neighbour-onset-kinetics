@@ -128,3 +128,9 @@ Departures from the readers' rule, kept here so that nobody has to look for them
 | Chen et al. 2026 (CC BY) | attached by the author, 18 printed pages without a text layer | held for a separate reader, set-up and methods only |
 | The other free files | this machine's network does not reach their hosts | read through the page reader, not kept |
 | The seven packages; the two-cell study at v1.0.0 | installed and cloned on the cloud machine | in place |
+
+## The ledger and its readers
+
+`ledger.md` (and `ledger.csv`), written by `make_ledger.py`, holds one table for each cell and, at its end, what each set records against Stage 20's list. Readers F, L, M and N read after the author's answer; their set-ups are under `setups_read` in `survey.json`, and reader N's second reading stands at the end of `second_reading.csv`. Reader W, whose sources are the kinetics and the brackets alone, writes the predictions and has opened nothing of the three sets.
+
+A further departure: reader F opened about twenty free files beyond the list (sellers' copies of the P42A's data sheet, NASA slides, papers on single cells), in the page reader, and kept none.

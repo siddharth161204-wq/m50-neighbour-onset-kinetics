@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Stage 21 (Brief 49), Part A: joins the readers' records into survey.json, without changing the planned list, and
-writes second_reading.csv. What a source's title or abstract let out of an outcome is withheld here by rule: the title
+writes second_reading.csv. Readers: K, C, S ran the planned searches; F read open files; W is the writer of the
+predictions, kinetics and brackets only; L and M read one set-up each; N read the ledger's values again. What a source's title or abstract let out of an outcome is withheld here by rule: the title
 of the second set's article is replaced wherever it stands, and no accident is described beyond its place and kind.
 Names of institutes are left out; an address held by one is replaced by a note.
-Usage: python3 -I inputs/stage21/make_record.py DIR (record_K.json, record_C.json, record_S.json, second_reading.json, names.json)"""
+Usage: python3 -I inputs/stage21/make_record.py DIR (the readers' record_*.json, second_reading.json, names.json)"""
 import csv
 import json
 import os
@@ -13,7 +14,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = sys.argv[1]
 S = json.load(open(os.path.join(HERE, "survey.json"), encoding="utf-8"))
-R = {k: json.load(open(os.path.join(D, "record_%s.json" % k), encoding="utf-8")) for k in "KCS"}
+R = {k: json.load(open(os.path.join(D, "record_%s.json" % k), encoding="utf-8")) for k in "KCSFW"}
+ONE = {k: json.load(open(os.path.join(D, "record_%s.json" % k), encoding="utf-8")) for k in "LMN"}
+SETUP = {"L": ("how_read", "caption_words", "module", "positions", "pipe", "holder", "thermocouples", "wire", "other", "cannot_be_seen"),
+         "M": ("how_read", "cell", "arrangement", "trigger", "holding_cooling", "sensors", "ambient", "model_inputs", "single_cell_facts",
+               "data_availability", "not_given")}
 HELD = "[title withheld until the predictions are pushed]"
 SET_B = ("128144", "S0306261926007968")
 
@@ -68,6 +73,8 @@ def main():
         for s in r["sources"]:
             if s.get("accident") and s["key"] != "Chen2026":
                 s["accident"] = "see accidents.md"
+            if r["reader"] == "F":
+                s.pop("outcomes_withheld", None)
     run, added, src, nf, files = {}, [], [], [], []
     for k, r in R.items():
         for s in r["searches_run"]:
@@ -80,7 +87,7 @@ def main():
                    "needed_for": f.get("needed_for", "")} for f in r["files_to_download"]
                   if not any(b in json.dumps(f) for b in SET_B)]
     out = dict(S, searches_run=[run[n] for n in sorted(run)], searches_added=added, sources=src, not_found=nf,
-               files_asked_for=files, planned_not_run=sorted(set(planned) - set(run)))
+               files_asked_for=files, setups_read={k: {x: ONE[k][x] for x in v} for k, v in SETUP.items()}, planned_not_run=sorted(set(planned) - set(run)))
     t = clean(json.dumps(out, ensure_ascii=False, indent=1), held)
     out = json.loads(t)
     assert out["searches_planned"] == S["searches_planned"]
@@ -93,6 +100,13 @@ def main():
         w.writerow(cols)
         for r in json.load(open(os.path.join(D, "second_reading.json"), encoding="utf-8")):
             w.writerow([clean(str(r.get(c, "")), held) for c in cols])
+        for part in ("part1", "part2"):
+            for r in ONE["N"][part]:
+                none = str(r.get("value")).startswith("not given")
+                row = {"row": "N", "quantity": r["q"], "value_read": r.get("value"), "unit": r.get("unit"), "words": r.get("words"),
+                       "place": "%s; %s" % (r.get("source", "the second set's article"), r.get("place")),
+                       "status": "not given" if none else "read", "note": "reader N"}
+                w.writerow([clean(str(row[c] if row[c] is not None else ""), held) for c in cols])
     # the withheld title's own words must not stand together anywhere: counted here, never printed
     low = t.lower()
     left = sum(1 for h in held for i in range(len(h.split()) - 3) if " ".join(h.split()[i:i + 4]).lower() in low)

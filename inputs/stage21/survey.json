@@ -2070,6 +2070,326 @@
    ],
    "note": "The Panasonic paper tests cells alone, by its abstract.",
    "reader": "S"
+  },
+  {
+   "reason": "the thesis's file address is not printed on its record page",
+   "query": "\"Insights into Lithium-ion Battery Failure Using High-Speed X-ray Imaging\" thesis pdf",
+   "run_utc": "2027-01-02T11:36Z",
+   "mode": "standard",
+   "candidates": [
+    {
+     "title": "repository record",
+     "url": "(an institute's open repository)"
+    }
+   ],
+   "note": "only the record page; no file address",
+   "reader": "F"
+  },
+  {
+   "reason": "can wall of the P42A",
+   "query": "Molicel INR21700-P42A can wall thickness mm teardown CT scan steel can",
+   "run_utc": "2027-01-02T11:36Z",
+   "mode": "standard",
+   "candidates": [
+    {
+     "title": "Sidewall Rupture Characterization, thicker can",
+     "url": "https://ntrs.nasa.gov/api/citations/20250008706/downloads/Sidewall%20Rupture%20Characterization-%20Thicker%20Can%20F.pdf"
+    },
+    {
+     "title": "Sidewall Rupture Characterization 21700, Update 2",
+     "url": "https://ntrs.nasa.gov/api/citations/20240012828/downloads/Sidewall%20Rupture%20Characterization%2021700-Update2.pdf"
+    },
+    {
+     "title": "Battery Relevant SWR Characterization Results",
+     "url": "https://ntrs.nasa.gov/api/citations/20210024752/downloads/Battery%20Relevant%20SWR%20Characterization%20Results%20-%20Final%20for%20NABC%20posting.pdf"
+    }
+   ],
+   "note": "no P42A wall in any of the three; the P45B's is given",
+   "reader": "F"
+  },
+  {
+   "reason": "the P42A's data sheet, because the maker's page puts its download behind a form",
+   "query": "INR-21700-P42A product data sheet pdf Molicel dimensions weight \"P42A\" 80092",
+   "run_utc": "2027-01-02T11:36Z",
+   "mode": "standard",
+   "candidates": [
+    {
+     "title": "INR21700P42A V4 80092",
+     "url": "https://www.rcscomponents.kiev.ua/datasheets/INR21700P42A-V4-80092.pdf"
+    }
+   ],
+   "note": "version 4 of the maker's sheet on a component seller's site, read",
+   "reader": "F"
+  },
+  {
+   "reason": "set-up of the third set in print",
+   "query": "Fransson 2024 doctoral thesis lithium-ion battery failure high-speed X-ray imaging \"P42A\" thermocouples Kapton state of charge 100% methods chapter propagation pair cells set-up",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "the article's two free copies",
+   "reader": "F"
+  },
+  {
+   "reason": "the 2023 paper with one P42A pair",
+   "query": "[first author of the third set, words of the title of J. Energy Storage 71 (2023) 108088, 'INR21700 P42A experimental setup fully charged casing thickness'; title left out, see accidents]",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "records only",
+   "reader": "F"
+  },
+  {
+   "reason": "teardown of the P42A",
+   "query": "Molicel P42A 21700 cell disassembly cathode mass loading jelly roll casing thickness \"P42A\" electrode parameterization NCA SiOx",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "none on the P42A",
+   "reader": "F"
+  },
+  {
+   "reason": "a readable copy of Batteries 9, 237",
+   "query": "\"Thermal and Mechanical Safety Assessment of Type 21700 Lithium-Ion Batteries with NMC, NCA and LFP Cathodes\" repository pdf casing thickness cell weight Table 1",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "the repository's PDF",
+   "reader": "F"
+  },
+  {
+   "reason": "open copy of the 2023 paper",
+   "query": "[first author of the third set, title of J. Energy Storage 71 (2023) 108088 in quotes, 'full text open access pdf'; title left out, see accidents]",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "no file address",
+   "reader": "F"
+  },
+  {
+   "reason": "duration, NCA 21700 alone",
+   "query": "21700 NCA cell thermal runaway single cell duration seconds flame jet video \"21700\" NCA calorimeter heat release rate duration \"s\" cone calorimeter oven test Samsung 50E Panasonic",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "Chen 2020 (NMC), NASA trigger slides",
+   "reader": "F"
+  },
+  {
+   "reason": "duration, NCA 21700 alone",
+   "query": "single 21700 NCA lithium-ion cell fire test flame duration heat release rate Samsung INR21700-50E OR 50G OR 50S jet fire lasted seconds",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "KART data set",
+   "reader": "F"
+  },
+  {
+   "reason": "P42A alone",
+   "query": "Molicel P42A single cell thermal runaway calorimetry OR oven test heat released mass loss duration casing thickness 21700 NCA",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "nothing new",
+   "reader": "F"
+  },
+  {
+   "reason": "energies of the KULR 21700-K500 in print",
+   "query": "Battery Failure Databank KULR 21700-K500 total heat kJ cell body ejected average table NCA 21700 fractional thermal runaway calorimeter",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "Walker et al.; slides of 2020 and 2021",
+   "reader": "F"
+  },
+  {
+   "reason": "positive's mass, NCA 21700",
+   "query": "Panasonic 2170 Tesla Model 3 cell teardown mass breakdown cathode active material grams can weight NCA 21700 disassembly component masses",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "nothing with a mass",
+   "reader": "F"
+  },
+  {
+   "reason": "can wall of the P42A",
+   "query": "\"P42A\" X-ray CT cylindrical cell casing thickness μm Molicel \"can thickness\" OR \"casing thickness\" OR \"wall thickness\" 21700 comparison of cells",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "extended",
+   "candidates": [],
+   "note": "J. Power Sources 699; data sheet V1",
+   "reader": "F"
+  },
+  {
+   "reason": "duration, NCA 21700 alone",
+   "query": "21700 LiNiCoAlO2 cell alone thermal runaway \"duration\" combustion stages stable combustion jet fire seconds heating power state of charge experiment 4.8 Ah OR 5 Ah OR 4.9 Ah NCA 21700",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "extended",
+   "candidates": [],
+   "note": "NMC papers only",
+   "reader": "F"
+  },
+  {
+   "reason": "is that single-cell study on a 21700?",
+   "query": "\"4D Insights Into Lithium-Ion Battery Sidewall Rupture During Thermal Runaway\" cell type 21700 casing thickness open access",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "ESRF's page names its cells VTC5A and P28B, 18650 types by the reader's knowledge; left",
+   "reader": "F"
+  },
+  {
+   "reason": "duration, named NCA 21700 cells",
+   "query": "VTC6A OR \"50E\" OR \"50G\" OR \"48G\" 21700 NCA cell thermal runaway single cell video jet duration seconds heat release rate calorimetry \"total heat release\" kJ",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "extended",
+   "candidates": [],
+   "note": "batterydesign.net pages",
+   "reader": "F"
+  },
+  {
+   "reason": "duration, NCA 21700 alone",
+   "query": "\"21700\" NCA cell thermal runaway \"lasted\" seconds jet flame single cell experiment LiNi0.8Co0.15Al0.05O2 high nickel cylindrical fire behaviour open access MDPI",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "standard",
+   "candidates": [],
+   "note": "Appl. Therm. Eng. 209 (NMC)",
+   "reader": "F"
+  },
+  {
+   "reason": "Molicel cells alone",
+   "query": "Molicel P45B OR P42A OR P50B thermal runaway single cell heat release kJ duration calorimeter ejected mass vent jet seconds eVTOL cell test report",
+   "run_utc": "2027-01-02, between 11:37Z and 11:47Z",
+   "mode": "extended",
+   "candidates": [],
+   "note": "nothing with a duration",
+   "reader": "F"
+  },
+  {
+   "query": "\"degree of reaction\" cathode thermal stability NCA NMC DSC internal short circuit nail penetration cell safety correlation journal article Kissinger activation energy 2024 2025 commercial automotive cells",
+   "reason": "degree of reaction dissertation, its article form",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "LiNi0.8Co0.15Al0.05O2 cathode electrolyte reaction kinetics thermal runaway model table \"pre-exponential\" \"1/s\" \"J/mol\" \"J/kg\" NCA Hatchard parameters conversion α(1-α) 18650 NCA simulation open access",
+   "reason": "a second NCA parameter table in an open article",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "Bang Joachin Yang Amine Prakash \"LiNi0.8Co0.15Al0.05O2\" exothermic reactions structural changes activation energy kinetics DSC ARC J. Electrochem. Soc. 2006 A731 frequency factor heat of reaction",
+   "reason": "the 2006 calorimetry of NCA that other models may rest on",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "NCA cathode thermal decomposition kinetic triplet \"LiNi0.8Co0.15Al0.05O2\" electrolyte reaction model \"ln A\" \"kJ mol\" Friedman Kissinger simulated DSC peak temperature printed table charged NCA 2021 2022 2023 2024 2025",
+   "reason": "any printed kinetic triplet of charged NCA",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "Shurtz Hewson kinetics layered metal oxide cathode NCA NMC oxygen release electrolyte oxidation thermal runaway model rate parameters activation energy pre-exponential calibrated DSC ARC particle size dependence journal",
+   "reason": "whether the rate constants announced by Shurtz have appeared",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "Koenig Deng KA-CRNN NCA NM NMA cathode supplementary information Chebyshev weights table github dataset \"state of charge dependent\" thermal decomposition kinetics",
+   "reason": "the lead model's numbers outside the journal's page",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "\"Peng\" \"Jiang\" 2016 \"Thermal safety of lithium-ion batteries with various cathode materials\" NCA kinetic parameters table \"7.25\" activation energy frequency factor used in simulation LiNi0.8Co0.15Al0.05O2",
+   "reason": "the original of the second candidate's table",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "arXiv \"Uncertain lithium-ion cathode kinetic decomposition modeling via Bayesian chemical reaction neural networks\" Koenig Kim Deng cathode material DSC",
+   "reason": "the material of the same authors' Bayesian model",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "\"Influence of cathode materials on thermal characteristics of lithium-ion batteries\" Frontiers in Chemistry 2024 NCA NCM LFP kinetic parameters table cathode solvent reaction",
+   "reason": "the same article in another form",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "par.nsf.gov Koenig Deng \"Kolmogorov-Arnold Chemical Reaction Neural Networks\" Journal of Energy Storage 2026 accepted manuscript supplementary material lithium-ion cathodes",
+   "reason": "an open accepted manuscript of the lead model with its supplement",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "KA-CRNN github repository Koenig Kolmogorov-Arnold chemical reaction neural network Li-ion cathode SOC code data zenodo",
+   "reason": "the same, code or data",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "Steinhardt meta-analysis of experimental results for heat capacity and thermal conductivity calculation in lithium-ion batteries 21700 cylindrical accepted manuscript pdf range specific heat capacity radial axial",
+   "reason": "brackets: published ranges",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "21700 NCA cell measured specific heat capacity J/(kg K) radial thermal conductivity W/(m K) Samsung 50E OR 48G OR Panasonic 21700 calorimetry measured value table open access",
+   "reason": "brackets: measured values for NCA 21700 cells",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
+  },
+  {
+   "query": "Molicel P45B 21700 thermal impedance spectroscopy radial axial thermal conductivity specific heat capacity W/(m K) J/(kg K) Batteries 2026 500 results",
+   "reason": "brackets: the P45B's measured values",
+   "run_utc": "2027-01-02, 11:36 to 12:00 UTC",
+   "mode": "",
+   "candidates": [],
+   "note": "",
+   "reader": "W"
   }
  ],
  "searches_run": [
@@ -7067,6 +7387,1542 @@
    ],
    "accident": "",
    "reader": "S"
+  },
+  {
+   "key": "P42A_datasheet_V4",
+   "reference": "Molicel, INR-21700-P42A product data sheet, version 4 (80092), as held by a component seller",
+   "doi_or_url": "https://www.rcscomponents.kiev.ua/datasheets/INR21700P42A-V4-80092.pdf",
+   "how_read": "PDF through the page reader",
+   "access": "free",
+   "licence": "not given",
+   "kind": "inputs",
+   "cell": "Molicel INR-21700-P42A",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "typical / minimum capacity",
+     "value": "4200 / 4000",
+     "unit": "mAh",
+     "words": "Typical 4200 mAh; Minimum 4000 mAh",
+     "place": "specification table",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "typical / minimum energy",
+     "value": "15.5 / 14.7",
+     "unit": "Wh",
+     "words": "15.5 Wh; 14.7 Wh",
+     "place": "specification table",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "nominal voltage",
+     "value": "3.6",
+     "unit": "V",
+     "words": "Nominal 3.6 V",
+     "place": "specification table",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "charge voltage",
+     "value": "4.2",
+     "unit": "V",
+     "words": "Charge 4.2 V",
+     "place": "specification table",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "diameter, height (maxima only)",
+     "value": "21.7; 70.2",
+     "unit": "mm",
+     "words": "Diameter 21.7 mm (Max); Height 70.2 mm (Max)",
+     "place": "specification table",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "mass (maximum only)",
+     "value": "70",
+     "unit": "g",
+     "words": "Weight 70 g (Max)",
+     "place": "specification table",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "energy density",
+     "value": "230 Wh/kg; 615 Wh/L",
+     "unit": "",
+     "words": "Gravimetric 230 Wh/kg",
+     "place": "specification table",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "can material",
+     "value": "steel",
+     "unit": "",
+     "words": "Can Steel",
+     "place": "specification sheet",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "can wall",
+     "value": "not given",
+     "unit": "",
+     "words": "",
+     "place": "whole sheet",
+     "cell": "Molicel INR-21700-P42A"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "P42A_UN_report",
+   "reference": "UN 38.3 test report of INR21700P42A, July 2019, linked from the maker's product page",
+   "doi_or_url": "https://www.molicel.com/wp-content/uploads/2201-UN-INR21700P42A-ATC-R6A1RL3021-20190712.pdf",
+   "how_read": "PDF through the page reader",
+   "access": "free",
+   "licence": "not given",
+   "kind": "inputs",
+   "cell": "Molicel INR-21700-P42A",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "mass of ten cells before test T1, weighed",
+     "value": "65.753 to 66.110; mean 65.938",
+     "unit": "g",
+     "words": "T1 Altitude Simulation, 'Before Test': 65.753, 66.018, 65.862, 66.075, 66.027, 66.034, 65.764, 65.805, 66.110, 65.932",
+     "place": "p. 4; mean is the reader's",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "rated capacity, nominal voltage, energy",
+     "value": "4.2; 3.6; 15.1",
+     "unit": "Ah; V; Wh",
+     "words": "3.6 Vdc; 4.2 Ah; 15.1 Wh",
+     "place": "p. 1",
+     "cell": "Molicel INR-21700-P42A"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Molicel_SDS",
+   "reference": "Molicel safety data sheet FSSF00058BJ, January 2025, linked from the maker's product page",
+   "doi_or_url": "https://www.molicel.com/wp-content/uploads/FSSF00058BJ-Molicel-Rechargeable-Lithium-ion-cells-and-multi-cell-battery-packs-4.pdf",
+   "how_read": "PDF through the page reader",
+   "access": "free",
+   "licence": "not given",
+   "kind": "inputs",
+   "cell": "all Molicel cells in common; Table 6 names the P42A",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "positive, share of the cell's mass (one or more of lithium cobaltite, manganese, nickel, aluminium)",
+     "value": "20 to 50",
+     "unit": "% of cell mass",
+     "words": "Mass range in cell (g/g %) 20-50",
+     "place": "Section 3, Table 3; 'Quantities may vary depending on cell or battery model'",
+     "cell": "Molicel cells in common"
+    },
+    {
+     "what": "graphite",
+     "value": "13 to 20",
+     "unit": "% of cell mass",
+     "words": "Graphite 13-20",
+     "place": "same",
+     "cell": "Molicel cells in common"
+    },
+    {
+     "what": "electrolyte, sum of its six lines (reader's sum)",
+     "value": "8 to 15.5",
+     "unit": "% of cell mass",
+     "words": "DMC 3-5, EC 2-3, FEC 0.5-2.5, MA 1-2, LiPF6 1-2, PC 0.5-1",
+     "place": "same",
+     "cell": "Molicel cells in common"
+    },
+    {
+     "what": "steel",
+     "value": "13 to 14",
+     "unit": "% of cell mass",
+     "words": "Steel 7439-89-6 13-14",
+     "place": "same",
+     "cell": "Molicel cells in common"
+    },
+    {
+     "what": "copper; aluminium",
+     "value": "5 to 14; 3 to 8",
+     "unit": "% of cell mass",
+     "words": "Copper 5-14; Aluminium 3-8",
+     "place": "same",
+     "cell": "Molicel cells in common"
+    },
+    {
+     "what": "nominal voltage; energy; mass",
+     "value": "3.60; 15.12 (14.40 minimum); 70.0",
+     "unit": "V; Wh; g",
+     "words": "15.12 Wh (14.40 Wh minimum); 70.0 g",
+     "place": "Section 16, Table 6",
+     "cell": "Molicel INR-21700-P42A"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Molicel_page_P42A_F",
+   "reference": "Molicel, product page INR-21700-P42A, read again",
+   "doi_or_url": "https://www.molicel.com/product/inr-21700-p42a/",
+   "how_read": "page reader",
+   "access": "free; its data sheet's button asks for a registration form, which was left alone",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "Molicel INR-21700-P42A",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "minimum capacity, energy in Wh, can wall",
+     "value": "not given",
+     "unit": "",
+     "words": "",
+     "place": "whole page",
+     "cell": "Molicel INR-21700-P42A"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "NASA_SWR_21700_2024",
+   "reference": "Sidewall Rupture Characterization: 21700 Cell Format, NTRS 20240012828, November 2024 (slides)",
+   "doi_or_url": "https://ntrs.nasa.gov/citations/20240012828",
+   "how_read": "slides (PDF) through the page reader, asked for the cells alone",
+   "access": "free",
+   "licence": "not checked",
+   "kind": "inputs",
+   "cell": "Molicel P45B, LG M52V, Samsung 50S, Samsung 53G; the P42A is not among them",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "can wall",
+     "value": "225 +/- 10",
+     "unit": "um",
+     "words": "Can Wall Thickness 225 ± 10 microns",
+     "place": "slide 10",
+     "cell": "Molicel INR21700-P45B (not the P42A)"
+    },
+    {
+     "what": "can wall",
+     "value": "213 +/- 10",
+     "unit": "um",
+     "words": "213 ± 10 microns",
+     "place": "slide 10",
+     "cell": "LG INR21700-M52V"
+    },
+    {
+     "what": "can wall",
+     "value": "200 +/- 10",
+     "unit": "um",
+     "words": "Can Wall Thickness 200 ± 10 microns",
+     "place": "slide 11",
+     "cell": "Samsung INR21700-50S"
+    },
+    {
+     "what": "can wall",
+     "value": "237 +/- 10",
+     "unit": "um",
+     "words": "237 ± 10 microns",
+     "place": "slide 11",
+     "cell": "Samsung INR21700-53G"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "NASA_SWR_P45B_2025",
+   "reference": "Sidewall Rupture Characterization: Molicel P45B With Thicker Spin Groove, NTRS 20250008706, September 2025 (slides)",
+   "doi_or_url": "https://ntrs.nasa.gov/citations/20250008706",
+   "how_read": "slides (PDF) through the page reader, asked for the cells alone",
+   "access": "free",
+   "licence": "not checked",
+   "kind": "inputs",
+   "cell": "Molicel P45B and the three cells above; the P42A is not among them",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "can wall, test matrix",
+     "value": "220",
+     "unit": "um",
+     "words": "Molicel P45B 220 µm",
+     "place": "slide 19",
+     "cell": "Molicel INR21700-P45B"
+    },
+    {
+     "what": "how the walls were measured",
+     "value": "optical microscope, +/- 10 um, spin groove and bottom left out",
+     "unit": "",
+     "words": "± 10 µm accuracy",
+     "place": "slide 47",
+     "cell": "the four cells of the 2024 slides"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "NASA_SWR_2021",
+   "reference": "Battery Relevant SWR Characterization Results, NTRS 20210024752 (slides)",
+   "doi_or_url": "https://ntrs.nasa.gov/api/citations/20210024752/downloads/Battery%20Relevant%20SWR%20Characterization%20Results%20-%20Final%20for%20NABC%20posting.pdf",
+   "how_read": "slides (PDF) through the page reader, asked for the cells alone",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "18650 cells only",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "can wall of a P42A or of any 21700 cell",
+     "value": "not given",
+     "unit": "",
+     "words": "",
+     "place": "whole document",
+     "cell": ""
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "LR2170SF_spec",
+   "reference": "Tianjin Lishen Battery Joint-Stock Co., Cylindrical Lithium Ion Cell LR2170SF, specification, REV V0 (file name dated 20180516; header dated 20180419)",
+   "doi_or_url": "https://cdn.shopify.com/s/files/1/0697/3395/files/LR2170SF_4.5Ah_Specification-20180516.pdf",
+   "how_read": "PDF through the page reader, linked from liionwholesale.com's product page",
+   "access": "free",
+   "licence": "not given",
+   "kind": "inputs",
+   "cell": "Lishen LR2170SF",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "nominal capacity",
+     "value": "4500",
+     "unit": "mAh",
+     "words": "4500mAh (at 0.2C Discharge)",
+     "place": "3.1, p. 2",
+     "cell": "Lishen LR2170SF"
+    },
+    {
+     "what": "minimum capacity",
+     "value": "4000",
+     "unit": "mAh",
+     "words": "Minimum Capacity 4000mAh (at 0.2C Discharge)",
+     "place": "3.1, p. 2",
+     "cell": "Lishen LR2170SF"
+    },
+    {
+     "what": "average working voltage (no 'nominal voltage' in the sheet)",
+     "value": "3.60",
+     "unit": "V",
+     "words": "3.60V@0.2C",
+     "place": "3.3, p. 2",
+     "cell": "Lishen LR2170SF"
+    },
+    {
+     "what": "energy",
+     "value": "not given; 16.2 INFERRED (4.5 Ah x 3.60 V)",
+     "unit": "Wh",
+     "words": "",
+     "place": "reader's product",
+     "cell": "Lishen LR2170SF"
+    },
+    {
+     "what": "mass of the bare cell, average",
+     "value": "72 +/- 4",
+     "unit": "g",
+     "words": "Weight of Bare Cell Avg. 72g±4g",
+     "place": "3.9, p. 2",
+     "cell": "Lishen LR2170SF"
+    },
+    {
+     "what": "diameter; height",
+     "value": "21.7 +/- 0.2; 70.9 +/- 0.2",
+     "unit": "mm",
+     "words": "Diameter 21.7mm±0.2mm, Height 70.9mm±0.2mm",
+     "place": "4, p. 3",
+     "cell": "Lishen LR2170SF"
+    },
+    {
+     "what": "charge / end voltage",
+     "value": "4.20 +/- 0.03; 2.5",
+     "unit": "V",
+     "words": "Maximum Charge Voltage 4.20V±0.03V",
+     "place": "3.2 and 3.6, p. 2",
+     "cell": "Lishen LR2170SF"
+    },
+    {
+     "what": "can wall or material",
+     "value": "not given",
+     "unit": "",
+     "words": "",
+     "place": "whole document",
+     "cell": "Lishen LR2170SF"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Fransson2024_setup",
+   "reference": "Fransson et al., Exploring thermal runaway propagation in Li-ion batteries through high-speed X-ray imaging and thermal analysis: impact of cell chemistry and electrical connections, J. Power Sources 617 (2024) 234916",
+   "doi_or_url": "(an institute's open repository) ; https://nrel.gov/docs/fy24osti/87353.pdf",
+   "how_read": "both free copies (PDF) through the page reader, set-up alone asked for twice",
+   "access": "free",
+   "licence": "CC BY",
+   "kind": "both",
+   "cell": "Molicel INR21700 P42A, 4200 mAh, NCA; LG M50",
+   "setup": {
+    "state_of_charge": "not given; the words 'charged', 'SOC', '4.2 V' do not occur in the set-up (word search by the page reader)",
+    "ambient": "not given",
+    "can_wall_and_mass": "not given",
+    "holder": "'a special cell holder that allows stacking of cells'; 'The cells were aligned horizontally within the cell holder'; joined by welded cell tabs (Section 2, p. 3)",
+    "gap": "none: 'The cells were placed directly in contact with each other as in Figure 9(b) in Supplementary Materials' (Section 2, p. 3)",
+    "thermocouples": "'fastened in the middle of the cell surface using Kapton tape and heat conductive glue' (Section 2, p. 3); type and angle not given",
+    "sampling": "of the thermocouples not given here (1 kHz in the chamber's paper); camera 5 kHz",
+    "atmosphere": "'15% CO2 ratio was used for fire retention' (Section 2, p. 3); when it is let in and the rest of the gas not given; 'there is no compartment enclosing the two cells' (Section 4, set-up words only)",
+    "surface": "each cell coated with black carbon paint to lower its reflectivity (Section 2, p. 3)",
+    "trigger": "nail near the middle, 6 mm/s, 'approximate depth of 1-3 mm' (Section 2, p. 3)"
+   },
+   "inputs": [
+    {
+     "what": "capacity and chemistry",
+     "value": "4200 mAh, NCA",
+     "unit": "",
+     "words": "Molicel INR21700 P42 A, 4200 mAh (NCA chemistry)",
+     "place": "Section 2, p. 3",
+     "cell": "Molicel INR21700-P42A (Fransson pairs)"
+    },
+    {
+     "what": "surface",
+     "value": "black carbon paint",
+     "unit": "",
+     "words": "coated with black carbon paint",
+     "place": "Section 2, p. 3",
+     "cell": "Molicel INR21700-P42A (Fransson pairs)"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "FranssonThesis_F",
+   "reference": "Insights into Lithium-ion Battery Failure Using High-Speed X-ray Imaging, doctoral thesis, 2024",
+   "doi_or_url": "(an institute's open repository)",
+   "how_read": "NOT READ. The record page shows the file's name and size (96 MB) and no address; two addresses in the repository's usual form answered client_error, and no third was tried",
+   "access": "free",
+   "licence": "CC BY-NC 4.0",
+   "kind": "both",
+   "cell": "",
+   "setup": "nothing new",
+   "inputs": [],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Pfaff2023_F",
+   "reference": "The chamber's paper, J. Synchrotron Rad. 30 (2023), PMC9814060",
+   "doi_or_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9814060",
+   "how_read": "HTML through the page reader, set-up alone",
+   "access": "free",
+   "licence": "",
+   "kind": "both",
+   "cell": "Molicel INR21700 P42A (Exp. 1 and 2), LG M50 (Exp. 3)",
+   "setup": "Asked again for what was open. State of charge, ambient, spacing of the cells, height and angle and number of thermocouples, gas in each experiment, can wall, mass, polymer of the inserts: all not given. 'provide an electrical isolation between the fixture and the cell' is all it says of the inserts' material.",
+   "inputs": [],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "JES71_108088",
+   "reference": "J. Energy Storage 71 (2023) 108088 (title left out: it says what was seen)",
+   "doi_or_url": "10.1016/j.est.2023.108088",
+   "how_read": "NOT READ. The publisher's link gives a redirect page with a text-mining reservation; left. The repository's record (10188135) names a free manuscript, file address not shown; OSTI 1993432 holds the record alone",
+   "access": "free (accepted manuscript)",
+   "licence": "",
+   "kind": "outcomes",
+   "cell": "",
+   "setup": "nothing read",
+   "inputs": [],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Batteries2023_237_pdf",
+   "reference": "Batteries 9 (2023) 237, Thermal and Mechanical Safety Assessment of Type 21700 Lithium-Ion Batteries with NMC, NCA and LFP Cathodes",
+   "doi_or_url": "(an institute's open repository)",
+   "how_read": "the repository's PDF through the page reader (the publisher's PDF came back unreadable, its web page has the tables as pictures); tables seen only through the page reader",
+   "access": "free",
+   "licence": "CC BY 4.0",
+   "kind": "inputs",
+   "cell": "five makers' 21700 cells, makers not named: NMC, NCA-HE I, NCA-HE II, NCA-HP, LFP",
+   "setup": "single cells alone",
+   "inputs": [
+    {
+     "what": "can wall by CT: NMC; NCA-HE I; NCA-HE II; NCA-HP; LFP",
+     "value": "0.24; 0.27; 0.23; 0.24; 0.27",
+     "unit": "mm",
+     "words": "Casing Thickness in mm",
+     "place": "Table 8, p. 9",
+     "cell": "five makers' 21700 cells, makers not named"
+    },
+    {
+     "what": "electrode thickness by CT, 'anode / cathode': NCA-HE I; NCA-HE II; NCA-HP",
+     "value": "0.19 / 0.13; 0.19 / 0.13; 0.13 / 0.20",
+     "unit": "mm",
+     "words": "Average Anode Thickness; Average Cathode Thickness",
+     "place": "Table 8, p. 9",
+     "cell": "five makers' 21700 cells, makers not named"
+    },
+    {
+     "what": "capacity: NMC; NCA-HE I; NCA-HE II; NCA-HP; LFP",
+     "value": "4959; 4893; 4873; 3892; 3117",
+     "unit": "mAh",
+     "words": "",
+     "place": "Table 5",
+     "cell": "five makers' 21700 cells, makers not named"
+    },
+    {
+     "what": "heat released up to the maximum temperature at 100 % SoC, m cp dT of the body, in the ARC: NMC; NCA-HE I; NCA-HE II; NCA-HP; LFP",
+     "value": "34.06; 35.68; 21.19; 35.96; 27.71",
+     "unit": "kJ",
+     "words": "Released heat until critical temperatures are reached for SOC 100",
+     "place": "Table 17; not a calorimeter's total",
+     "cell": "five makers' 21700 cells, makers not named"
+    },
+    {
+     "what": "specific heats used, averages of the literature for cylindrical cells: NMC; NCA; LFP",
+     "value": "974; 946; 1185",
+     "unit": "J/(kg K)",
+     "words": "were obtained from the literature for cylindrical full cells",
+     "place": "Tables 15 and 16, p. 20",
+     "cell": "five makers' 21700 cells, makers not named"
+    },
+    {
+     "what": "cell mass",
+     "value": "not given ('obtained before the abuse experiment', no value printed)",
+     "unit": "",
+     "words": "The mass of each cell was obtained before the abuse experiment",
+     "place": "p. 20",
+     "cell": "five makers' 21700 cells, makers not named"
+    },
+    {
+     "what": "is the NCA-HP cell the P42A?",
+     "value": "not given; nothing in the paper says so, and its wall must not be taken for the P42A's",
+     "unit": "",
+     "words": "acquired from five different manufacturers",
+     "place": "p. 2",
+     "cell": "five makers' 21700 cells, makers not named"
+    },
+    {
+     "what": "duration of runaway, fire or venting",
+     "value": "not given",
+     "unit": "",
+     "words": "",
+     "place": "whole paper",
+     "cell": "five makers' 21700 cells, makers not named"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Walker2022_F",
+   "reference": "Walker et al., The effect of cell geometry and trigger method on the risks associated with thermal runaway of lithium-ion batteries, J. Power Sources 524 (2022) 230645, open manuscript",
+   "doi_or_url": "(an institute's open repository)",
+   "how_read": "the open manuscript (PDF) through the page reader, twice; quotations agree",
+   "access": "free",
+   "licence": "not checked",
+   "kind": "inputs",
+   "cell": "KULR 18650-K330, KULR 21700-K500, LG 21700-M50, 33600 D-cell",
+   "setup": "single cells alone in the fractional calorimeter",
+   "inputs": [
+    {
+     "what": "total energy, heater, with internal short device",
+     "value": "85.8 +/- 6.4 (76.8 to 96.4), 10 tests",
+     "unit": "kJ",
+     "words": "the average was 85.8 kJ, and the standard deviation was 6.4 kJ",
+     "place": "Section 4.1, p. 8",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "share through the body / positive side / negative side, heater, with internal short device",
+     "value": "32 / 33 / 35",
+     "unit": "% of the total",
+     "words": "on average 32% of the 85.8 kJ total energy was released through the cell body",
+     "place": "Section 4.2, pp. 9 to 10",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "energy through the body; ejected, INFERRED from the two lines above, heater, with internal short device",
+     "value": "27.5; 58.3",
+     "unit": "kJ",
+     "words": "reader's product; the paper prints no kJ for the shares",
+     "place": "inferred",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "total energy, heater, without",
+     "value": "82.5 +/- 3.1 (77.6 to 85.6), 6 tests",
+     "unit": "kJ",
+     "words": "the average was 82.5 kJ, and the standard deviation was 3.1 kJ",
+     "place": "Section 4.1, p. 8",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "share through the body / positive side / negative side, heater, without",
+     "value": "33 / 39 / 28",
+     "unit": "% of the total",
+     "words": "on average 33% of the 82.5 kJ total energy was released through the cell body",
+     "place": "Section 4.2, pp. 9 to 10",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "energy through the body; ejected, INFERRED from the two lines above, heater, without",
+     "value": "27.2; 55.3",
+     "unit": "kJ",
+     "words": "reader's product; the paper prints no kJ for the shares",
+     "place": "inferred",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "total energy, nail",
+     "value": "96.4 +/- 3.4 (88.7 to 99.8), 11 tests",
+     "unit": "kJ",
+     "words": "the average was 96.4 kJ, and the standard deviation was 3.4 kJ",
+     "place": "Section 4.1, p. 8",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "share through the body / positive side / negative side, nail",
+     "value": "30 / 36 / 34",
+     "unit": "% of the total",
+     "words": "on average 30% of the 96.4 kJ total energy was released through the cell body",
+     "place": "Section 4.2, pp. 9 to 10",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "energy through the body; ejected, INFERRED from the two lines above, nail",
+     "value": "28.9; 67.5",
+     "unit": "kJ",
+     "words": "reader's product; the paper prints no kJ for the shares",
+     "place": "inferred",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "average possible heat rate: heater with device; heater without; nail",
+     "value": "11.2 (9.6 to 14.6); 10.6 (8.3 to 13.4); 12.4 (sd 0.8)",
+     "unit": "kW",
+     "words": "average possible heat rate ranged between 9.6 kW and 14.6 kW with an average of 11.2 kW",
+     "place": "Section 4.3, p. 11",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "length of the event, INFERRED as average total energy over average heat rate: heater with device; without; nail",
+     "value": "7.7; 7.8; 7.8",
+     "unit": "s",
+     "words": "The difference in time between the inflection point and the moment of trigger is considered to be the length of the event",
+     "place": "Section 4.3, p. 11, for the definition; the lengths themselves are not printed; a ratio of averages is not the average of ratios",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "window over which the shares were taken",
+     "value": "15",
+     "unit": "s",
+     "words": "the 15 second timeframe was identified as the optimal wait duration",
+     "place": "Section 3",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "state of charge, mass, can wall",
+     "value": "not given in the text read",
+     "unit": "",
+     "words": "",
+     "place": "",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "LG 21700-M50, for comparison: total; body share, heater without device / nail",
+     "value": "85.2 +/- 9.9 (7 tests) / 98.3 +/- 6.6 (5 tests); 17 % / 24 %",
+     "unit": "kJ",
+     "words": "",
+     "place": "Sections 4.1 and 4.2",
+     "cell": "LG 21700-M50"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "NASA_trigger_2020",
+   "reference": "Trigger Format Comparison, NASA Aerospace Battery Workshop 2020, NTRS 20205010300 (slides)",
+   "doi_or_url": "https://ntrs.nasa.gov/api/citations/20205010300/downloads/Aerospace%20Battery%20Workshop%20-%20Trigger%20Format%20Comparison.pdf",
+   "how_read": "slides (PDF) through the page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "KULR 21700-K500, LG 21700-M50",
+   "setup": "single cells alone",
+   "inputs": [
+    {
+     "what": "totals and shares of the KULR 21700-K500, three triggers",
+     "value": "the same numbers as Walker et al. 2022",
+     "unit": "",
+     "words": "76.8-96.4 kJ (10); 32% / 33% / 35%",
+     "place": "slides 13, 16, 17",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Chen2020_JPS472",
+   "reference": "An experimental study on thermal runaway characteristics of lithium-ion batteries with high specific energy and prediction of heat release rate, J. Power Sources 472 (2020)",
+   "doi_or_url": "(an institute's open repository)",
+   "how_read": "open copy (PDF) through the page reader",
+   "access": "free",
+   "licence": "not checked",
+   "kind": "inputs",
+   "cell": "21700 NMC, 5 Ah, 3.63 V, 68.3 +/- 1.0 g (NOT NCA)",
+   "setup": "single cells alone, flexible heater",
+   "inputs": [
+    {
+     "what": "combustion duration at 100 % SoC, tests 1 to 3",
+     "value": "about 15.2, 16.3, 11.1",
+     "unit": "s",
+     "words": "Combustion duration (s)",
+     "place": "Table 2, p. 3; the heater's tape burns too",
+     "cell": "21700 NMC, 5 Ah, 3.63 V, 68.3 +/- 1.0 g"
+    },
+    {
+     "what": "combustion duration at 30 % SoC, tests 4 to 6",
+     "value": "about 13.0, 15.7, 8.2",
+     "unit": "s",
+     "words": "Combustion duration (s)",
+     "place": "Table 2, p. 3",
+     "cell": "21700 NMC, 5 Ah, 3.63 V, 68.3 +/- 1.0 g"
+    },
+    {
+     "what": "spark stage; jet spark stage",
+     "value": "under 1.52; 1.07",
+     "unit": "s",
+     "words": "The duration of the spark stage was less than 1.52 s",
+     "place": "pp. 3, 4",
+     "cell": "21700 NMC, 5 Ah, 3.63 V, 68.3 +/- 1.0 g"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "ac4fef_manuscript",
+   "reference": "J. Electrochem. Soc. 169 (2022), 10.1149/1945-7111/ac4fef, accepted manuscript",
+   "doi_or_url": "(an institute's open repository)",
+   "how_read": "open copy (PDF) through the page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "KULR 21700-K500; LG 21700-M50",
+   "setup": "single cells alone",
+   "inputs": [
+    {
+     "what": "energies of the KULR 21700-K500 in kJ",
+     "value": "not given in the text (Fig. 4, in kJ/Ah)",
+     "unit": "",
+     "words": "",
+     "place": "whole paper",
+     "cell": "KULR 21700-K500, 5.0 Ah, 3.6 V, 18.0 Wh"
+    },
+    {
+     "what": "duration",
+     "value": "around 2",
+     "unit": "s",
+     "words": "thermal runaway lasts for around 2 s",
+     "place": "p. 26; nail tests, cell type not named",
+     "cell": "not tied to a cell type"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "P42A_datasheet_V1",
+   "reference": "Molicel, INR-21700-P42A data sheet, version 1 (80092), as held by a seller",
+   "doi_or_url": "https://be-power.de/fileadmin/downloads/INR21700P42A-V1-80092_a.pdf",
+   "how_read": "PDF through the page reader",
+   "access": "free",
+   "licence": "not given",
+   "kind": "inputs",
+   "cell": "Molicel INR-21700-P42A",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "mass, typical",
+     "value": "67",
+     "unit": "g",
+     "words": "67 g (Typical)",
+     "place": "specification table",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "energy typical / minimum",
+     "value": "15.5 / 14.7",
+     "unit": "Wh",
+     "words": "15.5 Wh; 14.7 Wh",
+     "place": "specification table",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "diameter, height, maxima",
+     "value": "21.7; 70.2",
+     "unit": "mm",
+     "words": "21.7 mm (Max); 70.2 mm (Max)",
+     "place": "specification table",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "can",
+     "value": "steel; wall not given",
+     "unit": "",
+     "words": "Can: Steel",
+     "place": "specification sheet",
+     "cell": "Molicel INR-21700-P42A"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "P42A_XrayCT_JPS699",
+   "reference": "Mechanistic insights into the thermal runaway of cylindrical lithium-ion cells with lithium plating using high speed X-ray computed tomography, J. Power Sources 699 (2027) 241801",
+   "doi_or_url": "https://publica-rest.fraunhofer.de/server/api/core/bitstreams/fb43a8e2-a88d-4a92-b8d9-98c256d9382e/content",
+   "how_read": "open copy (PDF) through the page reader, twice, asked for its own single cells alone",
+   "access": "free",
+   "licence": "CC BY",
+   "kind": "inputs",
+   "cell": "Molicel P42A, 4.2 Ah, NCA, graphite and SiOx; 100 % SoC; heated by a heat gun while turning",
+   "setup": "single cells alone",
+   "inputs": [
+    {
+     "what": "time for the runaway to cross the roll of a fresh cell ('cell contents appear static')",
+     "value": "under 0.60",
+     "unit": "s",
+     "words": "The entire propagation is completed in <0.60 s",
+     "place": "p. 6",
+     "cell": "P42A, fresh, alone"
+    },
+    {
+     "what": "radius of the roll",
+     "value": "9",
+     "unit": "mm",
+     "words": "the jelly roll radius is 9 mm",
+     "place": "p. 4",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "capacity and energy of a fresh cell, measured",
+     "value": "4114 mAh; 17.28 (equals 4.114 Ah x 4.2 V, so not an energy at the mean voltage: reader's remark)",
+     "unit": "Wh",
+     "words": "",
+     "place": "Table 2, p. 8",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "can",
+     "value": "steel; wall not given",
+     "unit": "",
+     "words": "the steel can",
+     "place": "p. 7",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "duration of fire, jet or venting; mass; heat",
+     "value": "not given",
+     "unit": "",
+     "words": "",
+     "place": "whole paper",
+     "cell": "Molicel INR-21700-P42A"
+    }
+   ],
+   "accident": "see accidents.md",
+   "reader": "F"
+  },
+  {
+   "key": "Compilers_P42A_F",
+   "reference": "About:Energy and Cell Saviors records of the P42A (COMPILERS)",
+   "doi_or_url": "https://www.aboutenergy.io/voltt-battery-library/molicel-p42a ; https://cellsaviors.com/cell-database/molicel-p42a",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "Molicel INR-21700-P42A",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "can wall, specific heat, conductivities",
+     "value": "not given",
+     "unit": "",
+     "words": "",
+     "place": "both pages",
+     "cell": "Molicel INR-21700-P42A"
+    },
+    {
+     "what": "energy",
+     "value": "15.12 (4.2 Ah x 3.6 V); 14.4 (4.0 Ah x 3.6 V)",
+     "unit": "Wh",
+     "words": "Energy capacity [Wh] 15.12",
+     "place": "tables",
+     "cell": "Molicel INR-21700-P42A"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Databank_JPS2024_F",
+   "reference": "The battery failure databank, J. Power Sources 597 (2024) 234106, open manuscript",
+   "doi_or_url": "https://nrel.gov/docs/fy24osti/87431.pdf",
+   "how_read": "PDF through the page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "KULR 21700-K500, 5.0 Ah",
+   "setup": "single cells alone",
+   "inputs": [
+    {
+     "what": "state of charge; open voltage; can wall",
+     "value": "100; 4.1; 220",
+     "unit": "%; V; um",
+     "words": "KULR 21700-K500 100 4.1 5.0 220 Yes 2.0",
+     "place": "Table 1, p. 4",
+     "cell": "KULR 21700-K500"
+    },
+    {
+     "what": "total, body and ejected energy of this cell",
+     "value": "not given in text or table (points to the workbook)",
+     "unit": "",
+     "words": "",
+     "place": "whole paper",
+     "cell": "KULR 21700-K500"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "NatCommun2024_F",
+   "reference": "Nat. Commun. 15 (2024) 8399, open copy",
+   "doi_or_url": "https://nrel.gov/docs/fy25osti/91651.pdf",
+   "how_read": "PDF through the page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "databank cells",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "energies of the KULR 21700-K500 in kJ, by trigger; duration",
+     "value": "not given (kJ/Ah, in figures)",
+     "unit": "",
+     "words": "",
+     "place": "whole paper",
+     "cell": "KULR 21700-K500"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "NASA_variability_2021",
+   "reference": "Understanding Thermal Runaway Response Variability, NTRS 20210017855, June 2021 (slides)",
+   "doi_or_url": "https://ntrs.nasa.gov/api/citations/20210017855/downloads/Presentation_Final.pdf",
+   "how_read": "slides (PDF) through the page reader, single cells alone asked for",
+   "access": "free",
+   "licence": "",
+   "kind": "both",
+   "cell": "KULR 21700-K500, LG 21700-M50",
+   "setup": "",
+   "inputs": [
+    {
+     "what": "average total energies of the KULR 21700-K500",
+     "value": "85.8; 82.5; 96.4 (same as Walker et al. 2022)",
+     "unit": "kJ",
+     "words": "",
+     "place": "slide 13",
+     "cell": "KULR 21700-K500"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "KART_2024",
+   "reference": "Effect of Chemical Composition of Battery on Safety During Thermal Runaway, report 24-2152-RR007-1, 2024",
+   "doi_or_url": "(an institute's open repository)",
+   "how_read": "PDF through the page reader, once",
+   "access": "free",
+   "licence": "not given",
+   "kind": "inputs",
+   "cell": "Samsung INR21700-50S; Molicel INR21700-P45B; chemistry not stated by the source",
+   "setup": "one cell alone in a chamber, heated",
+   "inputs": [
+    {
+     "what": "mass before, five cells",
+     "value": "70.84; 70.84; 70.76; 70.96; 70.81",
+     "unit": "g",
+     "words": "70.843 ... 70.806",
+     "place": "Table 16, p. 79",
+     "cell": "Samsung INR21700-50S (the source does not state its chemistry)"
+    },
+    {
+     "what": "mass lost; share (reader's quotient)",
+     "value": "30.6; 38.8; 35.4; 31.7; 35.3 g; 43; 55; 50; 45; 50 %",
+     "unit": "",
+     "words": "30.636; 38.762; 35.394; 31.656; 35.307",
+     "place": "Table 16, p. 79",
+     "cell": "Samsung INR21700-50S (the source does not state its chemistry)"
+    },
+    {
+     "what": "mass before, five cells",
+     "value": "67.42; 67.88; 67.74; 67.61; 67.71",
+     "unit": "g",
+     "words": "67.422 ... 67.712",
+     "place": "Table 19, p. 100",
+     "cell": "Molicel INR21700-P45B (not the P42A)"
+    },
+    {
+     "what": "mass lost; share (reader's quotient)",
+     "value": "27.6; 40.8; 32.2; 23.9; 49.8 g; 41; 60; 48; 35; 74 %",
+     "unit": "",
+     "words": "27.574; 40.844; 32.182; 23.918; 49.795",
+     "place": "Table 19, p. 100",
+     "cell": "Molicel INR21700-P45B (not the P42A)"
+    },
+    {
+     "what": "duration of fire, energies, can wall",
+     "value": "not given",
+     "unit": "",
+     "words": "",
+     "place": "whole report",
+     "cell": "both"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Shelke2022_ATE209",
+   "reference": "Characterizing and predicting 21700 NMC lithium-ion battery thermal runaway induced by nail penetration, Appl. Therm. Eng. 209 (2022) 118278",
+   "doi_or_url": "(an institute's open repository)",
+   "how_read": "open copy (PDF) through the page reader, once",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "21700 NMC, 4.8 Ah, 3.7 V, maker not named (NOT NCA), 100 % SoC",
+   "setup": "single cells alone, nail from the side (type R) and along the axis (type A)",
+   "inputs": [
+    {
+     "what": "duration of the flame: side; axis",
+     "value": "about 4; about 18, then about 2 more of weak burning",
+     "unit": "s",
+     "words": "The flame lasted approximately 4 s in the Type R tests and 18 s in the Type A tests.",
+     "place": "p. 6",
+     "cell": "21700 NMC, 4.8 Ah, 3.7 V, maker not named (NOT NCA), 100 % SoC"
+    },
+    {
+     "what": "mass lost, six cells",
+     "value": "46.3 to 62.4",
+     "unit": "%",
+     "words": "",
+     "place": "Table 4, p. 8",
+     "cell": "21700 NMC, 4.8 Ah, 3.7 V, maker not named (NOT NCA), 100 % SoC"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "NIST_intervention",
+   "reference": "Examining Safe Intervention Windows for 18650 and 21700 Lithium-Ion Batteries under Heat Interruption Experiments",
+   "doi_or_url": "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=961210",
+   "how_read": "PDF through the page reader, once",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "21700 NMC, 5 Ah, 68.7 +/- 0.5 g, maker not named (NOT NCA)",
+   "setup": "single cells alone, heated at 41 W",
+   "inputs": [
+    {
+     "what": "safety valve to ignition at 100, 75, 50, 25 % SoC",
+     "value": "66.3; 74.3; 99.7; 148.3",
+     "unit": "s",
+     "words": "ignition occurred only 66.3 s ± 2.2 s after SVB",
+     "place": "Table 2, p. 8",
+     "cell": "21700 NMC 5 Ah"
+    },
+    {
+     "what": "duration of fire or jet",
+     "value": "not given",
+     "unit": "",
+     "words": "",
+     "place": "whole paper",
+     "cell": "21700 NMC 5 Ah"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Gulsoy2024_F",
+   "reference": "J. Power Sources 617 (2024) 235147 as read by batterydesign.net; its data paper PMC12590288; batterydesign.net's page on the VTC6A",
+   "doi_or_url": "https://www.batterydesign.net/internal-pressure-core-temperature-21700-thermal-runaway/",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "Sony/Murata VTC6A, 21700, NCA, 4 Ah, 100 % SoC",
+   "setup": "single instrumented cells alone",
+   "inputs": [
+    {
+     "what": "width of the pressure spike at runaway, at half height",
+     "value": "9 to 42",
+     "unit": "ms",
+     "words": "only 9 to 42 ms wide at half height",
+     "place": "page's text",
+     "cell": "VTC6A"
+    },
+    {
+     "what": "one cell: pressure back close to ambient after venting",
+     "value": "within 2",
+     "unit": "s",
+     "words": "close to ambient within 2 s",
+     "place": "page's text, test 3",
+     "cell": "VTC6A"
+    },
+    {
+     "what": "mass lost",
+     "value": "39 to 55 of 67",
+     "unit": "g",
+     "words": "lost 39 to 55 g of their 67 g",
+     "place": "https://www.batterydesign.net/sony-murata-vtc6a-21700-cell/",
+     "cell": "VTC6A"
+    },
+    {
+     "what": "duration of the runaway, flame or heat release",
+     "value": "not given",
+     "unit": "",
+     "words": "",
+     "place": "the three pages",
+     "cell": "VTC6A"
+    }
+   ],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Lao2020_F",
+   "reference": "Lao et al. 2020, J. Electrochem. Soc. 167 090519, read again for Fig. 1's caption and the module",
+   "doi_or_url": "https://iopscience.iop.org/article/10.1149/1945-7111/ab8807",
+   "how_read": "HTML through the page reader, one question, set-up alone; no picture opened",
+   "access": "free",
+   "licence": "CC BY 4.0",
+   "kind": "both",
+   "cell": "Lishen LR2170SF",
+   "setup": {
+    "fig1_caption": "'(a) Schematic diagram of thermal runaway (TR) test set-up (cell and battery module levels). (b) Photograph of triggering cell. (c) Schematic diagram of battery module structure. The inset shows the TR experiment location, and the #1 cell is the triggering cell. (d) Explosive view of battery module.'",
+    "lattice": "not given in words; only 27P6S and 'the shortest distance between cells is 2.5 mm'",
+    "pipe_contact": "not given in words; 'the coolant flows through the pipe to cool down cells'",
+    "thermocouples": "place round the cell, height, type: not given in words; 'The location of thermocouples on #2 to #7 cells is the same as that on #1 cell'",
+    "filler; ambient; sampling; logger; enclosure": "not given in words (25 C is the coolant's inlet)"
+   },
+   "inputs": [],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "Refused_F",
+   "reference": "Addresses that gave nothing",
+   "doi_or_url": "see words",
+   "how_read": "not read",
+   "access": "",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "",
+   "setup": [
+    "thesis PDF at an institute's open repository, two forms of the address: client_error",
+    "linkinghub.elsevier.com, article S2352152X23014858: a redirect page with a text-mining reservation; left",
+    "https://www.mdpi.com/2313-0105/9/5/237/pdf: came back as unreadable binary; the repository's copy read instead",
+    "https://eprintspublications.npl.co.uk/9736/1/eid9736.pdf: bot protection; left",
+    "https://hal.archives-ouvertes.fr/hal-02388884/file/wevj-10-00079-v2.pdf: bot protection; left",
+    "(an institute's open repository) robots file could not be read, not fetched; its open HTML twin PMC12590288 read instead",
+    "https://www.researchgate.net/publication/393766622: client_error",
+    "(an institute's open repository) needs JavaScript, empty"
+   ],
+   "inputs": [],
+   "accident": "",
+   "reader": "F"
+  },
+  {
+   "key": "koenig2026_v2",
+   "reference": "Koenig and Deng, arXiv 2512.15628 v2 (J. Energy Storage 158 (2026) 121853), read whole as a file",
+   "doi_or_url": "arXiv:2512.15628v2",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "NCA positive with LP57 electrolyte",
+   "inputs": [
+    {
+     "what": "eleven functions of lithium removal",
+     "value": "curves only, Fig. B3, a picture of 6000 by 4200 pixels",
+     "unit": "",
+     "place": "Appendix B"
+    },
+    {
+     "what": "where their numbers are",
+     "value": "'available in the supplementary material'",
+     "unit": "",
+     "place": "Sec. III.2; Appendix D"
+    },
+    {
+     "what": "starting amounts; scaling of the state of charge; gram of W/g",
+     "value": "not given",
+     "unit": "",
+     "place": "whole text"
+    }
+   ],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "koenig2026_v1",
+   "reference": "the same, version 1",
+   "doi_or_url": "arXiv:2512.15628v1",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "the same",
+   "inputs": [
+    {
+     "what": "numbers of the eleven functions",
+     "value": "none, the same sentence on the supplement",
+     "unit": "",
+     "place": "whole text, by the page reader"
+    }
+   ],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "kong2021_read",
+   "reference": "Kong, Wang, Ping, Wen, Appl. Therm. Eng. 189 (2021) 116661, accepted manuscript",
+   "doi_or_url": "10.1016/j.applthermaleng.2021.116661",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "LiNi0.8Co0.15Al0.05O2",
+   "inputs": [
+    {
+     "what": "three numbers of the positive's step",
+     "value": "2.18e5; 7.25e16; 1.3e5",
+     "unit": "rows' headings shifted, see D267 (5)",
+     "place": "Table 2"
+    },
+    {
+     "what": "any number of this step's own behaviour",
+     "value": "none",
+     "unit": "",
+     "place": "whole text read"
+    }
+   ],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "kit2025_read",
+   "reference": "A 2025 dissertation on automotive cells' safety (1000187607)",
+   "doi_or_url": "an institute's repository, 1000187607",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "NCA among six positives",
+   "inputs": [
+    {
+     "what": "its kinetics",
+     "value": "a degree of reaction, heat released up to T over the whole heat; no activation energy or rate constant in the lists of tables and figures or the abstract",
+     "unit": "",
+     "place": "lists of tables and figures, Fig. 16 (b), Table 33"
+    },
+    {
+     "what": "read",
+     "value": "to printed page 20 and the lists; the page reader gives no more",
+     "unit": "",
+     "place": ""
+    }
+   ],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "koenig2024_bayes",
+   "reference": "Koenig, Kim, Deng, Proc. Combust. Inst. 40 (2024) 105243, accepted manuscript",
+   "doi_or_url": "https://par.nsf.gov/servlets/purl/10580153",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "NCM333 and NCM811, not NCA",
+   "inputs": [
+    {
+     "what": "the material left open by reader K",
+     "value": "NCM333 and NCM811",
+     "unit": "",
+     "place": "Sec. 2"
+    }
+   ],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "sandia2019",
+   "reference": "Shurtz and Hewson, slides on metal oxide cathodes in electrolyte, 2019",
+   "doi_or_url": "https://www.osti.gov/servlets/purl/1642822",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "NCA among others",
+   "inputs": [
+    {
+     "what": "heat of charged NCA with electrolyte; without",
+     "value": "793; 674",
+     "unit": "J/g",
+     "place": "slides, a calorimetric reading"
+    },
+    {
+     "what": "rate constants of NCA",
+     "value": "none",
+     "unit": "",
+     "place": "whole"
+    }
+   ],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "shurtz2020b_again",
+   "reference": "Shurtz, J. Electrochem. Soc. 167 (2020) 140544",
+   "doi_or_url": "10.1149/1945-7111/abc7b4",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "NCA 80:15:5",
+   "inputs": [
+    {
+     "what": "rate constants",
+     "value": "none; 'which will be quantified in future works'",
+     "unit": "",
+     "place": "text"
+    },
+    {
+     "what": "measured heats of NCA",
+     "value": "Table S-3 of the supplement and Fig. 6 only",
+     "unit": "",
+     "place": "text"
+    }
+   ],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "hildebrand2018",
+   "reference": "Hildebrand et al., J. Electrochem. Soc. (2018)",
+   "doi_or_url": "10.1149/2.0361802jes",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "NMC442, not NCA",
+   "inputs": [],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "zhong_frontiers2018",
+   "reference": "Front. Energy Res. (2018) 00110",
+   "doi_or_url": "10.3389/fenrg.2018.00110",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "NCM523, LMO, LFP, not NCA",
+   "inputs": [],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "shurtz2018_anode",
+   "reference": "J. Electrochem. Soc. 165 (2018) A3878",
+   "doi_or_url": "J. Electrochem. Soc. 165 A3878",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "lithiated graphite, no positive",
+   "inputs": [],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "processes2026_2637",
+   "reference": "Processes 14 (2026) 2637, a review of multiscale models",
+   "doi_or_url": "https://www.mdpi.com/2227-9717/14/16/2637",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "NCM cells",
+   "inputs": [
+    {
+     "what": "NCA kinetics",
+     "value": "none in the text read",
+     "unit": "",
+     "place": ""
+    }
+   ],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "batteries2026_184",
+   "reference": "Batteries 12 (2026) 184",
+   "doi_or_url": "https://www.mdpi.com/2313-0105/12/5/184",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "NMC111",
+   "inputs": [],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "batteries2025_178",
+   "reference": "Batteries 11 (2025) 178",
+   "doi_or_url": "https://www.mdpi.com/2313-0105/11/5/178",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "validated on NMC and aged NCA cells",
+   "inputs": [
+    {
+     "what": "numbers of its reactions",
+     "value": "none in the text read",
+     "unit": "",
+     "place": ""
+    }
+   ],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "sand2025",
+   "reference": "Impact of testing method on safety assessment of aged cells, part II (2025)",
+   "doi_or_url": "https://www.osti.gov/servlets/purl/2585618",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "NCA, NMC, LFP cells",
+   "inputs": [
+    {
+     "what": "kinetics",
+     "value": "none",
+     "unit": "",
+     "place": ""
+    }
+   ],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "batteries2026_500",
+   "reference": "Batteries 12 (2026) 500, PDF",
+   "doi_or_url": "https://www.mdpi.com/2313-0105/12/11/500",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "Molicel INR21700-P45B, NCA; six cells",
+   "inputs": [
+    {
+     "what": "specific heat of the roll, six cells",
+     "value": "927.0, 899.3, 907.6, 914.3, 868.0, 896.3",
+     "unit": "J/(kg K)",
+     "place": "Table 12, p. 24"
+    },
+    {
+     "what": "radial conductivity, six cells",
+     "value": "0.88, 0.74, 0.88, 0.66, 0.62, 0.66",
+     "unit": "W/(m K)",
+     "place": "Table 12, p. 24"
+    },
+    {
+     "what": "cell mass; housing mass; housing wall",
+     "value": "66; 9.7; 0.2",
+     "unit": "g; g; mm",
+     "place": "Tables 4 and 5, p. 9"
+    },
+    {
+     "what": "housing conductivity and specific heat, used",
+     "value": "15; 480",
+     "unit": "W/(m K); J/(kg K)",
+     "place": "Tables 6 and 7, p. 12"
+    }
+   ],
+   "accident": "",
+   "reader": "W"
+  },
+  {
+   "key": "steinhardt2022_manuscript",
+   "reference": "Steinhardt et al., J. Power Sources 522 (2022) 230829, accepted manuscript",
+   "doi_or_url": "10.1016/j.jpowsour.2021.230829",
+   "how_read": "page reader",
+   "access": "free",
+   "licence": "",
+   "kind": "inputs",
+   "cell": "cells of the literature",
+   "inputs": [
+    {
+     "what": "specific heat, cylindrical NMC cell of 4.6 Ah and 65.9 g",
+     "value": "1013 +- 92",
+     "unit": "J/(kg K)",
+     "place": "Table 6, No. 10, pp. 25 to 26, cited from its ref. 79"
+    },
+    {
+     "what": "conductivity across the layers, the same cell",
+     "value": "1.164 +- 0.03",
+     "unit": "W/(m K)",
+     "place": "Table 9, No. 25, pp. 35 to 36"
+    }
+   ],
+   "accident": "",
+   "reader": "W"
   }
  ],
  "not_found": [
@@ -7165,6 +9021,42 @@
   {
    "reader": "S",
    "what": "Part 2: no test naming Panasonic NCR18650B, GA or BD, Samsung 50E, 48G or 50S, Sony or Murata VTC, Sanyo or LG MJ1 cells beside a failing cell; no open data set of temperature histories of groups of cylindrical cells. Two sets name an NCA positive: Chen L. et al. 2025 and Wu et al. 2026, both 18650, neither with its gap in the abstract."
+  },
+  {
+   "reader": "F",
+   "what": "Third set: state of charge, ambient, can wall, mass of the cells, angle of the thermocouples, thermocouples' sampling, in the article's two free copies and the chamber's paper; the thesis could not be opened"
+  },
+  {
+   "reader": "F",
+   "what": "P42A: thickness of the can's wall, in the maker's page, data sheet versions 1 and 4, UN report, safety data sheet, NASA's three slide sets, Batteries 9 237, two compilers, two X-ray papers; no teardown with masses"
+  },
+  {
+   "reader": "F",
+   "what": "First set, in words: lattice, what the pipe touches, where round the cell and how high the thermocouples sit, filler, ambient, sampling, enclosure"
+  },
+  {
+   "reader": "F",
+   "what": "Lishen LR2170SF specification: a line called nominal voltage, an energy, a can wall"
+  },
+  {
+   "reader": "F",
+   "what": "KULR 21700-K500: body and ejected energy printed in kJ (shares in per cent only); standard deviation of the shares; length of the event in seconds"
+  },
+  {
+   "reader": "F",
+   "what": "Duration of fire, jet or heat release of a NAMED NCA 21700 cell alone, in print; the unnamed 4.8 Ah NCA cell of reader C stays the only one with fire durations"
+  },
+  {
+   "reader": "F",
+   "what": "Mass of the positive or of its active material for the P42A, the LR2170SF or the KULR 21700-K500; no new NCA 21700 teardown beyond reader C's"
+  },
+  {
+   "reader": "W",
+   "what": "An NCA positive's decomposition model with every parameter in print that can be read free of charge"
+  },
+  {
+   "reader": "W",
+   "what": "The state of charge, the ambient and the can wall of the P42A pair tests in anything read"
   }
  ],
  "files_asked_for": [
@@ -7433,7 +9325,624 @@
    "access": "by subscription",
    "licence": "none",
    "needed_for": "21700 module"
+  },
+  {
+   "reader": "F",
+   "what": "the thesis, PhD_Thesis(27).pdf",
+   "access": "free",
+   "licence": "CC BY-NC 4.0",
+   "needed_for": "state of charge, ambient, can wall, angle of the thermocouples of the P42A pairs; prints outcomes too"
+  },
+  {
+   "reader": "F",
+   "what": "accepted manuscript of J. Energy Storage 71 (2023) 108088",
+   "access": "free",
+   "licence": "publisher's terms",
+   "needed_for": "can wall, ambient; prints outcomes too"
+  },
+  {
+   "reader": "F",
+   "what": "Battery Failure Databank workbook, revision 2",
+   "access": "free",
+   "licence": "none stated",
+   "needed_for": "body and ejected energy per test of the KULR 21700-K500; a spreadsheet, not opened here"
   }
  ],
+ "setups_read": {
+  "L": {
+   "how_read": {
+    "source": "Lao et al. 2020, J. Electrochem. Soc. 167 090519, Fig. 1 only (open access, CC BY 4.0), https://iopscience.iop.org/article/10.1149/1945-7111/ab8807",
+    "caption": "through the page reader (WebFetch), asked for the caption of Fig. 1 and its image addresses alone; its answer came from a stored copy of the page dated 2026-12-25 21:12 UTC. Caption words were therefore seen only through the page reader.",
+    "picture": "high-resolution image (1570 x 1248 px) opened by itself in the browser, 2027-01-02 about 11:53 to 11:55 UTC; the article page was not opened; whole view plus magnified regions",
+    "image_address": "https://content.cld.iop.org/journals/1945-7111/167/9/090519/revision2/jesab8807f1_hr.jpg",
+    "measuring": "cell centres located by a script on my own screenshots of the picture (no file fetched from the site). p = centre distance of neighbours within a long row. Everything marked 'measured' comes from a CAD rendering, not from a dimensioned drawing."
+   },
+   "caption_words": "(a) schematic of the TR test set-up (cell and module levels); (b) photograph of triggering cell; (c) schematic of battery module structure, inset shows the experiment location, '#1 cell is the triggering cell'; (d) explosive view of battery module",
+   "module": {
+    "lattice": {
+     "value": "staggered (near-regular hexagonal), long rows parallel to the module's long side, alternate rows shifted by half a pitch",
+     "sure": "high, seen in c, its inset and d"
+    },
+    "rows_and_columns": {
+     "value": "NOT a plain 27 x 6 rectangle. Longest row (r1, the lowest in c, the front one in d) has 27 cells. Six rows run at the left part where #1 sits; a short seventh row exists only over the right third. Cells with a coloured or grey cap in an opening, by row from r1 up: 27, 26, 25, 26, 26, 23, 9 = 162",
+     "sure": "high for the 27 in r1 and for the row structure; medium-high for the total (about 8 positions lie under the inset or a bracket in c and were filled in from the lattice and from d)"
+    },
+    "blocks": {
+     "value": "on the visible face the Al sheets divide the cells into four blocks, grey / red / teal / purple = 27 / 54 / 54 / 27 (measured count). This fits six groups of 27 in parallel, joined in series, i.e. '27 by 6' as an electrical layout",
+     "sure": "count medium-high; electrical reading is INFERRED, not printed in the figure"
+    },
+    "extra_cylinders": {
+     "value": "d also shows at least two bare cylinder tops outside the connected sheets (row 6 near the left end, and at the notch in the red block); in c these places are under the terminal bracket and at a frame notch. What they are (dummy, cell, spacer) cannot be told",
+     "sure": "medium"
+    },
+    "overall_size": "not printed",
+    "gap_2_5_mm": {
+     "value": "NOT marked anywhere in Fig. 1",
+     "sure": "high"
+    },
+    "row_spacing_measured": {
+     "value": "row gaps alternate. Inset: r4-r5 (the row of #1 to the row of #2, #3) 0.845 p; r3-r4 (the row of #5, #6 to the row of #1) 0.912 p; r2-r3 0.849 p; regular hexagonal would be 0.866 p. The same wide/narrow alternation shows in c and d: wide gaps r1-r2, r3-r4, r5-r6; narrow gaps r2-r3, r4-r5, r6-r7",
+     "uncertainty": "+-0.01 p in the inset",
+     "sure": "medium-high that the drawing has it"
+    },
+    "can_diameter_over_pitch_measured": {
+     "value": "about 0.88 from the can silhouettes in d, i.e. a clear gap of roughly 2 to 3.7 mm if the can is 21 mm wide and p scales with it; agrees with 2.5 mm but cannot confirm it",
+     "uncertainty": "+-0.03 in the ratio; the rendering is in perspective",
+     "sure": "low-medium"
+    }
+   },
+   "positions": {
+    "where_in_module": {
+     "value": "#1 is INSIDE the module, not at an edge: row 4 counted from r1 (3 rows on one side, 2 on the other, towards the yellow strip) and 6th cell of its row from the left end, which is the end with the '+' mark and a water nozzle",
+     "sure": "high for interior; high for row 4; high for 6th (drawn cells counted)"
+    },
+    "neighbours": {
+     "value": "six around #1, all drawn clear of each other, none touching",
+     "sure": "high"
+    },
+    "angles_measured_deg": {
+     "convention": "seen from the face drawn in c, counter-clockwise, 0 = along the long row to the right (away from the '+' end)",
+     "#4": 0,
+     "#3": 60,
+     "#2": 121,
+     "#7": 180,
+     "#6": 241,
+     "#5": 299,
+     "uncertainty": "+-1"
+    },
+    "centre_distances_measured_over_p": {
+     "#2": 0.98,
+     "#3": 0.98,
+     "#4": 1.0,
+     "#5": 1.04,
+     "#6": 1.04,
+     "#7": 1.0,
+     "uncertainty": "+-0.01"
+    },
+    "centre_distance_over_cell_diameter": "about 1.12 to 1.15 for #4 and #7 from d (rough, +-0.04); the inset itself does not show the can outline, only the opening in the plate (outer ring 0.69 p)",
+    "ring_order": "going round: 2-3-4-5-6-7; each is next to the two beside it in this list",
+    "electrical_block_on_this_face": {
+     "value": "#1, #3, #4, #5, #6 lie under one Al sheet (red block); #2 and #7 lie under the neighbouring sheet (grey end block). #1 stands at the border of the two blocks",
+     "sure": "high for the sheets; that #1, #3 to #6 are in parallel with each other and in series with #2, #7 is INFERRED"
+    },
+    "wavy_dark_band": {
+     "value": "in the inset a dark wavy band, about 0.15 p wide, runs between #2/#7 on one side and #3/#1/#6 on the other. I read it as the gap between two Al sheets showing the dark ABS plate, NOT as the water pipe: same colour as the frame, follows the sheets' edges, crosses the module from side to side, and recurs at the red/teal and teal/purple borders",
+     "sure": "medium-high"
+    }
+   },
+   "pipe": {
+    "label": "'Al water pipe', panel d, pointing at the blue-grey body at the left end",
+    "seen": {
+     "value": "an end body (header) about as high as most of the can, with a round nozzle; a further nozzle-like stub about a third of the way along and a cylinder-shaped blue-grey part at the far end appear in c and may belong to it. At the left end a blue-grey wall curves round the end cell of row 4 (the row of #1, five places away from #1)",
+     "sure": "high for the end body, medium for the curved wall, low for the stubs' role"
+    },
+    "contact": {
+     "value": "where the curved wall meets that end cell it looks flush with the can, no gap resolved",
+     "sure": "low-medium; picture too coarse to tell contact from a thin gap"
+    },
+    "height_measured": {
+     "value": "the curved wall begins about 0.15 of the can height below the can's top (about 11 mm if h = 70 mm); its lower edge beside the can is hidden; the end body's lower edge stands slightly above the bottom plate",
+     "uncertainty": "+-0.04 of the can height",
+     "sure": "medium"
+    },
+    "course_between_cells": {
+     "value": "CANNOT BE SEEN in any panel, so which of #1 to #7 face it is not shown",
+     "sure": "high that it is not shown"
+    },
+    "inferred_course": {
+     "value": "IF the wider row gaps hold the pipe, it runs lengthwise between r1-r2, r3-r4 and r5-r6; then #1, #4, #7 (row 4) and #5, #6 (row 3) face the same pass from its two sides, so the pass lies between #1 and #5/#6; #2 and #3 (row 5) face another pass on their side away from #1; no pipe between #1 and #2, #3, #4, #7",
+     "status": "INFERRED from row spacing alone, not stated or drawn",
+     "sure": "low-medium"
+    },
+    "width": "cannot be seen",
+    "between_pipe_and_can": "no glue, pad or sleeve is labelled or visible"
+   },
+   "holder": {
+    "plates": {
+     "value": "one perforated ABS plate at each end of the cells (top one lifted off and labelled 'ABS plate', the lower one alike but not labelled), plus a flat side plate, also labelled 'ABS plate', along the long side of r1",
+     "sure": "high"
+    },
+    "thickness": "not printed; the plates' outer edge measures about 0.16 of the can height in d (+-0.05), edge rim included; the thickness at the cells cannot be seen",
+    "openings": "one round opening per cell, narrower than the can (outer ring 0.69 p), so the can's end rim is covered and its middle left open; measured in the inset",
+    "free_can": {
+     "value": "in d the can wall is bare from plate to plate, no sleeve, foam or filler drawn between cells; depth of the seat in the plates cannot be seen",
+     "sure": "medium-high"
+    },
+    "bus_bars": {
+     "value": "two separate Al parts per block: 'Al polar sheet' (with one raised ring or tab per cell, 27 counted in the one drawn) and 'Al current collector' (plate with one large hole per cell, and a terminal lug on the one drawn); thickness not printed; shown by the face of c, the other face is not shown",
+     "sure": "high"
+    },
+    "small_holes": "small round holes sit in some triangles between cells, one of them between #1, #5 and #6; purpose not labelled"
+   },
+   "thermocouples": {
+    "on_#1": {
+     "value": "one, labelled on the trigger cell of panel a, '2mm' below the lowest turn of the heating wire, in the lower third, under the outer tape layer. With the wire ending at h/3 this is h/3 - 2 mm above the cell's bottom (about 21 mm if h = 70 mm; derived)",
+     "sure": "high for the 2 mm, medium for the derived height; the drawing itself is not to scale there"
+    },
+    "photo_b": "a blue-sleeved lead ends under tape just below the lowest red lead; most likely the thermocouple (inferred, not labelled); tip measured at about 0.27 h above the bottom (+-0.03)",
+    "angle_on_#1": "same side as the wire's lower lead in a; its direction relative to #2 to #7 is not shown",
+    "on_#2_to_#7": "NOT SHOWN in Fig. 1: neither which cells carry one, nor height, angle or fixing"
+   },
+   "wire": {
+    "material": "Cr20Ni80 (printed)",
+    "where": "wound round the middle third of the height (from h/3 to 2h/3), printed by the three h/3 marks",
+    "turns": "not printed; 9 passes drawn on the front in a, 9 to 10 visible in photo b (counted, +-1)",
+    "layers": "high-temperature insulating tape on the can under the wire and a second, shorter layer of tape over the wire (two label lines); tape type and thickness not printed",
+    "leads": "two red leads leave at the top and the bottom of the winding (b)",
+    "orientation": "cap end drawn upwards in a",
+    "sure": "high"
+   },
+   "other": {
+    "drawn": "explosion-proof tank (dashed outline round the single cell in a), DC power supply, overcurrent protector in series with the wire",
+    "module_in_tank": "the caption gives a for both cell and module levels; the module itself is not drawn in the tank",
+    "orientation_of_module": "c shows the perforated face to the viewer with the cells lying horizontally, d shows the cells standing; which one holds for the test is not stated in the figure",
+    "camera": "none drawn",
+    "temperatures_or_set_values": "none printed (no coolant temperature, flow or room temperature)",
+    "strip": "a yellow strip over red/pink plates on the side opposite the ABS side plate, with a '+' mark; not labelled"
+   },
+   "cannot_be_seen": [
+    "the 2.5 mm distance",
+    "overall module size",
+    "course, width and wall of the water pipe between the cells and which of #1 to #7 it touches",
+    "anything between pipe and can",
+    "thermocouples on #2 to #7",
+    "thickness of plates at the cells and of Al sheets",
+    "which end of each cell faces the viewer in c",
+    "position of the thermocouple on #1 round the can relative to its neighbours",
+    "coolant or room temperature, camera"
+   ]
+  },
+  "M": {
+   "how_read": "Local sealed PDF, an 18-page printout with no text layer. All pages rendered at 110 dpi and looked at; the passages and figures quoted here read again at 300 to 1200 dpi. In Fig. 3 the curves are vector lines in the file: I used them only for the level BEFORE time zero (starting temperature), for the legend's colours and for the size of the plot boxes. No web, no other file. Values marked INFERRED are mine, not the paper's.",
+   "cell": {
+    "maker_and_type": {
+     "value": "not given",
+     "words": "commercial 21,700-format cylindrical lithium-ion batteries",
+     "place": "p. 3, sec. 2.3",
+     "note": "no maker and no type anywhere in the paper; on the photograph of a cell (Fig. A1, p. 15) a grey box covers the print on the can"
+    },
+    "format": {
+     "value": "21700 cylindrical",
+     "place": "p. 3, sec. 2.3"
+    },
+    "diameter": {
+     "value": 21.15,
+     "plus_minus": 0.2,
+     "unit": "mm",
+     "basis": "manufacturer's figure, outer",
+     "words": "The outer diameter of the battery in this study is 21.15 ± 0.20 mm according to the manufacturer",
+     "place": "p. 12, sec. 3.6"
+    },
+    "length": {
+     "value": 70,
+     "unit": "mm",
+     "basis": "assumed by the authors for the format, not stated as measured",
+     "words": "A length of 70 mm was used for 21,700-format cells",
+     "place": "p. 13, sec. 3.6"
+    },
+    "mass": {
+     "value": 67.5,
+     "plus_minus": 1.5,
+     "unit": "g",
+     "words": "based on a mass of 67.5 ± 1.5 g",
+     "place": "p. 3, sec. 2.3",
+     "note": "not said whether weighed or from a data sheet"
+    },
+    "rated_capacity": {
+     "value": 4.8,
+     "unit": "Ah",
+     "words": "Each cell had a rated capacity of 4.8 Ah",
+     "place": "p. 3, sec. 2.3"
+    },
+    "nominal_capacity_other": "not given separately",
+    "nominal_voltage": {
+     "value": 3.62,
+     "unit": "V",
+     "words": "a nominal voltage of 3.62 V",
+     "place": "p. 3, sec. 2.3"
+    },
+    "specific_energy": {
+     "value": 257,
+     "unit": "Wh/kg",
+     "words": "a specific energy of 257 Wh/kg",
+     "place": "p. 3, sec. 2.3"
+    },
+    "energy_at_100_percent": {
+     "value_Wh": 17.38,
+     "value_J": 62554,
+     "basis": "INFERRED: 4.8 Ah x 3.62 V; 257 Wh/kg x 0.0675 kg gives 17.35 Wh, 62,451 J"
+    },
+    "positive": {
+     "value": "NCA",
+     "words": "with a lithium nickel cobalt aluminum oxide (NCA) cathode",
+     "place": "p. 3, sec. 2.3",
+     "composition": "not given"
+    },
+    "negative": {
+     "value": "silicon/graphite composite",
+     "words": "a Si/graphite (Si-C) composite anode",
+     "place": "p. 3, sec. 2.3",
+     "silicon_share": "not given"
+    },
+    "electrolyte_separator": "not given",
+    "can_wall": {
+     "value": 0.23,
+     "unit": "mm",
+     "basis": "measured on fresh cells, average along the length, in the authors' earlier paper (their ref. 13, J Electrochem Soc 2022;169:120528); 0.227 mm is printed once as the same average",
+     "words": [
+      "casing thickness: 0.23 mm (p. 4, sec. 2.3)",
+      "the average thickness of fresh cells measured along the longitudinal direction is 0.23 mm [13] (p. 12, sec. 3.6)"
+     ],
+     "range": "0.21 to 0.26 mm",
+     "range_words": "these values fall within the measurement range previously reported [13]",
+     "range_place": "p. 13, sec. 3.6"
+    },
+    "can_material": {
+     "value": "not given for this cell",
+     "words": "the cylindrical battery can is typically made of low-carbon steel [8,40] coated with a thin layer of nickel [41], or of stainless steel [9]",
+     "place": "p. 12, sec. 3.6",
+     "basis": "cited, general; the authors treat both as possible"
+    },
+    "vents": {
+     "value": "not given for this cell (number, top or bottom, area)",
+     "words": "approximately 2.0 MPa for 21,700-format cells [35]",
+     "what": "opening pressure of the vent disk, cited, for the format",
+     "place": "p. 8, sec. 3.4"
+    },
+    "protection": {
+     "words": "the tested commercial cells contain protection devices such as the current interrupt device (CID) and positive temperature coefficient (PTC) device",
+     "place": "p. 4, sec. 2.3"
+    },
+    "state_of_charge": {
+     "value": 100,
+     "unit": "%",
+     "words": "charged to 100% SoC with a constant current of 4.8 A and a constant voltage of 4.2 V until the current decreased to 0.24 A",
+     "before": "discharged to 0% at 4.8 A (1C), rested for 30 min",
+     "place": "p. 3, sec. 2.3",
+     "which_cells": "all eight: 'eight fully charged cells'"
+    },
+    "rest_between_charge_and_test": "not given",
+    "ageing": "not given in the methods (commercial cells; no cycling or storage mentioned)",
+    "wrapper": {
+     "value": "not given in words",
+     "photographs": "INFERRED from Fig. 1a (p. 3) and Fig. A1 (p. 15): the cells look like bare metal, with no plastic sleeve; a white ring sits at the crimped end"
+    }
+   },
+   "arrangement": {
+    "number_of_cells": 8,
+    "pattern": {
+     "words": "eight fully charged cells in a hexagonal (60°) layout, with each cell labeled, formed a cell cluster",
+     "place": "p. 3, sec. 2.3; Fig. 1c",
+     "in_words": "Cell 1, the trigger, is in the middle. Cells 2 to 7 form a full ring of six round it, each at one pitch from Cell 1 and 60 degrees apart. Going round: 3 (left), 4 (upper left), 5 (upper right), 6 (right), 7 (lower right), 2 (lower left). Each ring cell is next to Cell 1 and to its two ring neighbours (2-3, 3-4, 4-5, 5-6, 6-7, 7-2). Cell 8 is outside the ring, below 2 and 7, next to 2 and 7 and not next to Cell 1; it is in the second row, at the square root of 3 times the pitch from Cell 1, and looks at Cell 1 through the slit between 2 and 7.",
+     "outer_sides": "cells 3, 4, 5 and 6 have nothing outside them, 2 and 7 have Cell 8"
+    },
+    "gaps_mm": [
+     0.0,
+     0.5,
+     1.5
+    ],
+    "gap_is_can_to_can": {
+     "words": "0 mm cell spacing (direct cell-to-cell contact)",
+     "place": "p. 3, sec. 2.3",
+     "note": "printed for 0 mm; for 0.5 and 1.5 mm INFERRED from the same definition and from the drawing. Same gap between all next neighbours (INFERRED from the 60 degree layout)"
+    },
+    "distances_computed": {
+     "basis": "INFERRED geometry with the 21.15 mm diameter; the pitches are not printed",
+     "rows": [
+      {
+       "gap_mm": 0.0,
+       "pitch_ring_mm": 21.15,
+       "cell8_centre_to_trigger_centre_mm": 36.63,
+       "cell8_surface_to_trigger_surface_mm": 15.48
+      },
+      {
+       "gap_mm": 0.5,
+       "pitch_ring_mm": 21.65,
+       "cell8_centre_to_trigger_centre_mm": 37.5,
+       "cell8_surface_to_trigger_surface_mm": 16.35
+      },
+      {
+       "gap_mm": 1.5,
+       "pitch_ring_mm": 22.65,
+       "cell8_centre_to_trigger_centre_mm": 39.23,
+       "cell8_surface_to_trigger_surface_mm": 18.08
+      }
+     ]
+    },
+    "tests": {
+     "total": 17,
+     "words": "a total of 17 tests were conducted",
+     "place": "p. 3, sec. 2.3 and Table 1, p. 4 (its two result columns left out)",
+     "code": "G = gap in tenths of a mm, S = scored can, I = nail depth in mm, V = nail speed where not 6 mm/s, R = repeat",
+     "list": {
+      "0.0 mm": [
+       "G00-I15-R1",
+       "G00-I25-R1",
+       "G00-I35-R1",
+       "G00-I35-R2",
+       "G00-I35-R3",
+       "G00-I35-R4"
+      ],
+      "0.5 mm": [
+       "G05-I25-V100-R1",
+       "G05-I35-R1",
+       "G05-I35-R2",
+       "G05-I35-R3"
+      ],
+      "1.5 mm": [
+       "G15-I15-R1",
+       "G15-I35-R1",
+       "G15-I35-R2",
+       "G15-I35-R3",
+       "G15S-I35-R1",
+       "G15S-I35-R2",
+       "G15S-I35-R3"
+      ]
+     },
+     "repeats": "35 mm depth: 4 at 0.0 mm, 3 at 0.5 mm, 3 at 1.5 mm, 3 at 1.5 mm with a scored trigger can; 15 and 25 mm depths: one each where listed"
+    },
+    "orientation": {
+     "value": "upright, axes vertical",
+     "basis": "INFERRED from Fig. 1a and 1b, not in words",
+     "positive_end": "down: INFERRED, since the nail enters 'from the positive terminal' (sec. 2.3) and the photograph shows the nail below the holder"
+    },
+    "electrical": {
+     "value": "none",
+     "words": "without electrical connections",
+     "place": "p. 3, sec. 2.3"
+    }
+   },
+   "trigger": {
+    "which_cell": "Cell 1, the middle one",
+    "method": "nail penetration along the axis",
+    "words": "the middle cell was penetrated from the positive terminal using a stainless-steel nail with a diameter of 8 mm, a conical angle of 40°, and a nail speed of 6 mm/s, except in Test G05-I25-V100-R1, where a speed of 100 mm/s was applied",
+    "place": "p. 3, sec. 2.3",
+    "nail": {
+     "material": "stainless steel",
+     "diameter_mm": 8,
+     "cone_angle_deg": 40,
+     "speed_mm_per_s": 6,
+     "speed_exception": "100 mm/s in G05-I25-V100-R1",
+     "depths_mm": [
+      15,
+      25,
+      35
+     ],
+     "drive": "hydraulic; 'A nail, positioned inside a steel cylinder, is securely mounted on the actuator' (sec. 2.2.1)",
+     "time_to_full_depth_s": "INFERRED: 2.5, 4.2 and 5.8 s at 6 mm/s for 15, 25 and 35 mm; 0.25 s for 25 mm at 100 mm/s"
+    },
+    "nail_stays_in_or_drawn_back": "not given",
+    "heater": "none; no heater is used in any test",
+    "scored_can": {
+     "tests": "G15S-I35-R1 to R3",
+     "which_cell": "the trigger: 'cell spacing: 1.5 mm with the nail-triggered cell scored' (Fig. 8 caption, p. 10)",
+     "words": "The score line was 30 mm long along the longitudinal direction, with an approximate depth of 0.03 mm",
+     "place": "p. 4, sec. 2.3",
+     "height": "mid-height (p. 4; Fig. A1 caption, p. 15: 'mid-height')",
+     "faces": "'the scored line was oriented toward Cell 4' (p. 8, sec. 3.3)",
+     "purpose": "left out"
+    }
+   },
+   "holding_cooling": {
+    "holder": {
+     "words": "The cell holder was constructed from flame-retardant epoxy resin and measured 130 mm in length, 100 mm in width, and 15 mm in thickness, and was secured with 4 steel threaded rods and 12 nuts",
+     "place": "p. 2, sec. 2.1",
+     "plates": "two plates, one at each end of the cells (Fig. 1a, 1b). INFERRED: each is 130 x 100 x 15 mm; in Fig. 1b the drawn plate thickness and the drawn cell length are in the ratio 15 to 70",
+     "holes": "'the holder featured nine holes for cell placement' (sec. 2.1); eight cells, so one hole stays empty (INFERRED; the empty one is a second-row place like that of Cell 8)",
+     "seat": "INFERRED from Fig. 1b: each hole in the lower plate is stepped, a seat of the cell's diameter and below it a smaller through hole of about 18 mm; the cell's end rests on a narrow ledge and its middle stays open. In the upper plate the through holes are of the smaller size; the seat on its underside is not visible. Seat depth about 5 to 6 mm, scaled from the drawing, so about 59 mm of each can stands free between the plates (the photograph gives about 60 mm). Not printed",
+     "small_holes": "INFERRED: small holes through the upper plate between the cell holes; in the photograph some thermocouple wires come out of the top of the plate",
+     "fit_or_contact_cell_to_holder": "not given",
+     "thermal_properties_of_the_resin": "not given",
+     "rod_size": "not given"
+    },
+    "fixing": {
+     "words": "secured to a hydraulic penetration test system using two G-clamps",
+     "place": "p. 2, sec. 2.1",
+     "below": "INFERRED from Fig. 1a: the lower plate stands on a metal table plate of the rig, the nail comes up from below"
+    },
+    "between_the_cells": "open air gaps; no filler, sleeve or barrier is mentioned, none visible in Fig. 1a",
+    "bus_bars_tabs": "none ('without electrical connections', sec. 2.3)",
+    "cooling": "none mentioned",
+    "surroundings": {
+     "value": "no chamber is described",
+     "words": "open multi-cell cylindrical assembly",
+     "place": "p. 15, sec. 3.6",
+     "photograph": "INFERRED from Fig. 1a: a test room with an extraction duct near the rig",
+     "chamber_size": "not applicable / not given",
+     "gas": "not given (air, INFERRED)",
+     "airflow_or_extraction_rate": "not given"
+    }
+   },
+   "sensors": [
+    {
+     "what": "thermocouples, all",
+     "type": "K",
+     "number": 16,
+     "accuracy": "± 1.5 °C",
+     "words": "a total of 16 thermocouples with a measurement accuracy of ±1.5 °C were employed",
+     "place": "p. 3, sec. 2.1",
+     "bead_or_wire_size": "not given",
+     "height_on_the_can": "not given in words or drawing. INFERRED from the photograph Fig. 1a: a silvery strip runs from under the upper plate down the can and ends a little below the middle of the free length; the bead is probably under it. Bracket it",
+     "how_attached": "not given ('attached to the surface'); the silvery strip looks like metal tape (INFERRED)"
+    },
+    {
+     "what": "trigger cell",
+     "number": 1,
+     "words": "One thermocouple was attached to the surface of the middle cell",
+     "place": "p. 3, sec. 2.1",
+     "angle": "INFERRED from Fig. 1c: on the side towards Cell 8, in the pocket between cells 1, 2 and 7"
+    },
+    {
+     "what": "every other cell (2 to 8)",
+     "number": "2 each, 14 in all",
+     "words": "two were attached to each adjacent cell, one on the surface facing the middle cell and the other on the opposite surface",
+     "place": "p. 3, sec. 2.1",
+     "labels_in_fig_3": "innerS and outerS",
+     "angle_measured_by_me_in_fig_1c": {
+      "basis": "INFERRED from the drawing, a schematic; ± 3 degrees",
+      "inner": "degrees away from the line to Cell 1's centre: cell 2, 29; cell 3, 27; cell 4, 27; cell 5, 29; cell 6, 30; cell 7, 33; all turned the same way round (anticlockwise), i.e. the bead is drawn in the open pocket between three cells and not at the narrowest place; cell 8, 0",
+      "outer": "degrees away from the point exactly opposite: cell 2, 26; cell 3, 3; cell 4, 21; cell 5, 26; cell 6, 3; cell 7, 26; cell 8, 0"
+     }
+    },
+    {
+     "what": "flame thermocouple",
+     "number": 1,
+     "words": "An additional thermocouple was positioned approximately 8 cm above the centre of the cell to record the flame temperature",
+     "place": "p. 3, sec. 2.1",
+     "note": "'the cell' is read as the middle cell; above the cell's centre or above its top is not clear. 1 + 14 + 1 = 16"
+    },
+    {
+     "what": "loggers and sampling",
+     "words": "two data loggers (TC-08, Pico Technology), each with 8 channels, at a sampling rate of 0.1 s",
+     "place": "p. 3, sec. 2.1",
+     "software": "PicoLog 6",
+     "value": "0.1 s",
+     "caution": "NOT from the paper, from my general knowledge and to be checked in the logger's data sheet: this logger converts its channels one after another, about 0.1 s each, so with 8 channels in use one channel may be renewed only about once a second"
+    },
+    {
+     "what": "infrared camera",
+     "model": "ImageIR 8300 (InfraTec)",
+     "frame_rate": "500 frames per second used, 600 Hz at most",
+     "position": "'placed 1.2 m behind the cell holder' (sec. 2.1)",
+     "range": "-10 to 1200 °C",
+     "accuracy": "'±1 K up to 100 °C and ± 1% of the full-scale range'",
+     "detector": "640 x 512 pixels with binning, InSb, 3.6 to 4.9 µm, pixel pitch 20 µm; 50 mm lens, F-number 2",
+     "window": "calcium fluoride, 'transmissivity of about 0.94 [34]'",
+     "place": "p. 3, sec. 2.2.2",
+     "resolution_mm": "not given; INFERRED 20 µm x 1.2 m / 50 mm = about 0.5 mm per pixel",
+     "emissivity_setting": "not given",
+     "coating_on_the_cells": "not given",
+     "which_cells_it_sees_and_angle": "not given beyond 'behind the cell holder'; how the ring is turned towards the camera is not stated"
+    },
+    {
+     "what": "video cameras",
+     "words": "Two high-definition (HD) cameras, each recording at 30 frames per second, were positioned 0.8 m in front of the cell holder and 0.45 m to the side",
+     "place": "p. 3, sec. 2.1"
+    },
+    {
+     "what": "balance",
+     "words": "an electric scale with an accuracy of 1 g",
+     "place": "p. 9, sec. 3.5"
+    },
+    {
+     "what": "time zero",
+     "temperature_curves": "'t = 0 s is defined as the onset of measurable surface temperature rise of the triggered cell after nail penetration' (Fig. 3 caption, p. 6)",
+     "event_times": "'The TR occurrence time of the triggered cell was taken as zero' (p. 5, sec. 3.3)",
+     "videos_and_infrared": "zero and synchronising with the thermocouples not given"
+    },
+    {
+     "what": "definition the authors use for a cell to count as failed",
+     "words": "A cell was defined as having reached TR when both thermocouples recorded temperatures exceeding 350 °C",
+     "place": "p. 5, sec. 3.3",
+     "note": "a definition only; whether, where or how often it was met is left out"
+    }
+   ],
+   "ambient": {
+    "in_words": "not given; no room temperature and no starting temperature is printed",
+    "starting_temperature_read_by_me": {
+     "how": "level of all curves in Fig. 3 before time zero (from 100 s to 5 s before), the only part of the curves read; ± 2 °C",
+     "celsius": {
+      "G00-I25-R1": 27,
+      "G00-I35-R1": 21,
+      "G05-I25-V100-R1": 24,
+      "G05-I35-R1": 20,
+      "G15-I15-R1": 19,
+      "G15-I35-R1": 19
+     },
+     "other_tests": "no curve printed; bracket 19 to 27 °C",
+     "place": "p. 6, Fig. 3"
+    }
+   },
+   "model_inputs": [
+    {
+     "what": "own thermal model",
+     "value": "none",
+     "unit": "",
+     "basis": "",
+     "words": "",
+     "place": "whole paper",
+     "note": "no thermal simulation, no decomposition kinetics, no heat of reaction; therefore no specific heat, conductivity, emissivity, contact or convection value, and nothing fitted to a neighbour's temperature"
+    },
+    {
+     "what": "own calculation",
+     "value": "one, not thermal",
+     "unit": "",
+     "basis": "cited, nothing fitted to a neighbour's temperature",
+     "words": "",
+     "place": "p. 12 to 14, sec. 3.6",
+     "note": "gives no input for a thermal model beyond the diameter, length and can wall listed under 'cell'; the rest is left out"
+    }
+   ],
+   "single_cell_facts": [
+    {
+     "what": "share of mass lost by a single cell of the same type after nail penetration at 100 %",
+     "value": "average above 45, maximum 62.5",
+     "unit": "%",
+     "words": "The average mass loss ratio of a cell with 100% SoC exceeded 45% under nail-penetration conditions, with the maximum of 62.5% [1]",
+     "place": "p. 10, sec. 3.5",
+     "source": "their ref. 1, Appl Energy 2023;349 ('the same battery type')"
+    },
+    {
+     "what": "vent disk's opening pressure",
+     "value": "about 2.0",
+     "unit": "MPa",
+     "words": "approximately 2.0 MPa for 21,700-format cells [35]",
+     "place": "p. 8, sec. 3.4",
+     "source": "their ref. 35, J Energy Storage 2025;116; for the format, not said to be this cell"
+    },
+    {
+     "what": "calorimetry, energy released or ejected, duration of release of a cell tested alone",
+     "value": "not given",
+     "unit": "",
+     "words": "",
+     "place": "whole paper",
+     "source": "refs 1 and 13 are the authors' single-cell papers on this cell type (ref. 13: INFERRED, since its can wall is used for 'the battery in this study'); they may hold more, and may name the cell"
+    }
+   ],
+   "data_availability": {
+    "words": "Data will be made available on request.",
+    "place": "p. 17",
+    "supplement": "'Supplementary data to this article can be found online at' the article's DOI, 10.1016/j.apenergy.2026.128144 (p. 15); in the text only three videos are named"
+   },
+   "not_given": [
+    "maker and type of the cell",
+    "length as measured (70 mm is the authors' figure for the format)",
+    "can material of this cell",
+    "vent number, place and area",
+    "wrapper in words",
+    "ageing, rest after charging",
+    "thermocouple bead size, height on the can, means of fixing, exact angles in numbers",
+    "holder's thermal properties, seat depth, fit round the cells",
+    "whether the nail stays in",
+    "room temperature in words (starting level read from Fig. 3)",
+    "chamber, airflow",
+    "infrared emissivity setting, coating, resolution in mm, cells in view",
+    "time link between videos and thermocouples",
+    "specific heat, conductivity, emissivity, contact, convection",
+    "calorimetry, ejected energy, duration of release of a single cell",
+    "decomposition kinetics"
+   ]
+  }
+ },
  "planned_not_run": []
 }
