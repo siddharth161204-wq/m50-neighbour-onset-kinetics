@@ -1,0 +1,226 @@
+{
+ "last_decision_before_stage21": 261,
+ "parameters": {
+  "Cell diameter (can outer surface); radius R = D/2": {
+   "brief": "21.1",
+   "record": "21.1 (R = 10.55)",
+   "unit": "mm",
+   "agrees": true
+  },
+  "Cell length (mid-length z = 35.05 mm)": {
+   "brief": "70.1",
+   "record": "70.1",
+   "unit": "mm",
+   "agrees": true
+  },
+  "Can wall thickness (the can is a shell on the roll's outer nodes)": {
+   "brief": "0.25",
+   "record": "0.25",
+   "unit": "mm",
+   "agrees": true
+  },
+  "Roll conductivity across the layers (radial)": {
+   "brief": "1.3",
+   "record": "1.3",
+   "unit": "W/(m K)",
+   "agrees": true
+  },
+  "Roll conductivity along the layers (axial and azimuthal)": {
+   "brief": "25",
+   "record": "25",
+   "unit": "W/(m K)",
+   "agrees": true
+  },
+  "Cell heat capacity (lumped neighbour; lumped trigger; total of the resolved neighbour)": {
+   "brief": "61.75",
+   "record": "61.75",
+   "unit": "J/K",
+   "agrees": true
+  },
+  "Reference cell mass of the kinetics (the source paper's 25 Ah NCM cell)": {
+   "brief": "720",
+   "record": "720",
+   "unit": "g",
+   "agrees": true
+  },
+  "Propagation level (C1: the hot spot; C2: the lumped neighbour); a run stops at its crossing": {
+   "brief": "255.7",
+   "record": "255.7 (255.681575 = 278.9 x (1 - 0.1665/2))",
+   "unit": "C",
+   "agrees": true
+  },
+  "Separator melting level (C4, C5, C7; the event's timing)": {
+   "brief": "138.5",
+   "record": "138.5",
+   "unit": "C",
+   "agrees": true
+  },
+  "Stored electrical energy released as the internal-short event": {
+   "brief": "65520",
+   "record": "65520 (18.2 Wh)",
+   "unit": "J",
+   "agrees": true
+  },
+  "Trigger energy, Stage 5 and Stage 6's matched case": {
+   "brief": "33222.9",
+   "record": "33222.9",
+   "unit": "J",
+   "agrees": true
+  }
+ },
+ "databank": {
+  "largest_body_J": 33222.91,
+  "median_ejected_J": 76741.25
+ },
+ "synthesis": {
+  "R1": [
+   "consistent",
+   "inconsistent",
+   "silent",
+   "silent",
+   "silent",
+   "consistent"
+  ],
+  "R2": [
+   "consistent",
+   "consistent",
+   "consistent",
+   "consistent",
+   "consistent",
+   "consistent"
+  ],
+  "R3": [
+   "silent",
+   "inconsistent",
+   "consistent",
+   "consistent",
+   "silent",
+   "consistent"
+  ]
+ },
+ "synthesis_refuted_by": {
+  "R1": [
+   "L2"
+  ],
+  "R2": [],
+  "R3": [
+   "L2"
+  ]
+ },
+ "whole_cells_in_time": [
+  0,
+  14
+ ],
+ "events": {
+  "one_event": 12,
+  "two_events": 2,
+  "not_determinable": 4
+ },
+ "registry": {
+  "committed": 189,
+  "held": 117,
+  "failed": 72,
+  "not_scored": 0
+ },
+ "stage19_band_holds_12_of_18_in_README": true,
+ "stage19_scorecard_entries": 13,
+ "what_a_test_would_record_items": 8,
+ "lao2020": {
+  "setup_holds": {
+   "cell": true,
+   "capacity": true,
+   "can": true,
+   "can2": true,
+   "soc": true,
+   "module": true,
+   "gap": true,
+   "holder": true,
+   "cooling": true,
+   "sensors": true
+  },
+  "figures_withheld": [
+   "Fig. 4(b), (d), (f)",
+   "Table II"
+  ],
+  "plots_and_fig1_not_seen": true,
+  "count_of_module_tests_was_printed_to_the_reader": true,
+  "its_value_is_in_the_record": false,
+  "single_cell_ruptures_are_in_the_record": true
+ },
+ "chen2026": {
+  "in_D252": true,
+  "in_stage20_survey_json": false,
+  "in_stage14_survey": false,
+  "in_stage10_survey": false
+ },
+ "level_by_the_study_s_own_emulation": {
+  "source_mean_and_lower_end_C": [
+   278.9,
+   255.68157499999995
+  ],
+  "at_1_C_per_min": [
+   164,
+   198.63179009518157,
+   189.18183692956856
+  ],
+  "at_1_C_per_s": [
+   162,
+   277.70381072761586,
+   259.81197599628337
+  ]
+ },
+ "p42a": {
+  "tests_with_their_outcome_in_the_record": 16,
+  "of_which_with_a_time": 9,
+  "where": "manuscript/data/comparators.md, paper 11 (Fransson et al. 2024, Tables 1 and 2)",
+  "maxima_in_the_record": false,
+  "D33_says_the_paper_gives_no_state_of_charge_and_no_ambient": true,
+  "breach_times_of_the_2023_pair_in_the_record": true,
+  "stage10_entry_covered_by_parameters": [
+   false
+  ]
+ },
+ "stage18_share_of_median_ejected": {
+  "README_median_J": 5911.4,
+  "share": 0.0770302803251185
+ },
+ "two_unfinished_searches": {
+  "stopped_by_hand_longest_run": "2 h 44 min",
+  "five_hours_is_an_estimate_for_one_run": true
+ },
+ "d252_5_quote": true,
+ "not_in_the_brief_s_list_but_taken_by_the_model": {
+  "Can thermal conductivity (conduction along the shell)": {
+   "value": "15",
+   "unit": "W/(m K)"
+  },
+  "Can mass and specific heat (held fixed in every draw; spread over the outer nodes by area)": {
+   "value": "9; 500 (4.5 J/K)",
+   "unit": "g; J/(kg K)"
+  },
+  "Cell mass (jelly roll 56 g plus can 9 g)": {
+   "value": "65",
+   "unit": "g"
+  },
+  "Air conductivity in the wedge": {
+   "value": "0.03",
+   "unit": "W/(m K)"
+  },
+  "Emissivity of both cans": {
+   "value": "0.8",
+   "unit": "-"
+  },
+  "Room convection coefficient (outside the facing sector)": {
+   "value": "10",
+   "unit": "W/(m2 K)"
+  },
+  "Release durations, Stage 6 on (the median is the release of every run from Stage 7 on, and the length of the event and of the delivery)": {
+   "value": "21.39 (21.3865, the median)",
+   "unit": "s"
+  },
+  "Initial SEI amount (dimensionless)": {
+   "value": "0.15 (fresh)",
+   "unit": "-"
+  }
+ }
+}

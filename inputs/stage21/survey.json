@@ -1,0 +1,324 @@
+{
+ "stage": 21,
+ "file": "Part A0 item 4: the searches",
+ "written": "2027-01-02, before any search below was run",
+ "rule": "Each entry is a query for the web search tool. The list is committed and pushed before any is run. A search added afterwards is recorded in searches_added with its reason. Every value used is read again at its source by a separate agent. No file is downloaded before the author's word.",
+ "searches_planned": [
+  {
+   "n": 1,
+   "for": "named",
+   "wanted": "set-up or parameters",
+   "what": "The documents the brief names, each at its own record",
+   "query": "Koenig Deng arXiv 2512.15628 state of charge dependent decomposition kinetics NCA NM NMA cathode differential scanning calorimetry"
+  },
+  {
+   "n": 2,
+   "for": "named",
+   "wanted": "set-up or parameters",
+   "what": "The documents the brief names, each at its own record",
+   "query": "Lao Su Wu Zhang \"Thermal runaway induced casing rupture\" cylindrical lithium ion battery module experimental set-up thermocouple location 10.1149/1945-7111/ab8807"
+  },
+  {
+   "n": 3,
+   "for": "named",
+   "wanted": "set-up or parameters",
+   "what": "The documents the brief names, each at its own record",
+   "query": "Chen Applied Energy 420 (2026) 128144 cylindrical lithium-ion cells thermal runaway propagation spacing experimental set-up"
+  },
+  {
+   "n": 4,
+   "for": "named",
+   "wanted": "set-up or parameters",
+   "what": "The documents the brief names, each at its own record",
+   "query": "Fransson 2024 Journal of Power Sources 617 234916 supplementary material Molicel P42A state of charge ambient holder"
+  },
+  {
+   "n": 5,
+   "for": "named",
+   "wanted": "set-up or parameters",
+   "what": "The documents the brief names, each at its own record",
+   "query": "Fransson thesis \"Insights into Lithium-ion Battery Failure Using High-Speed X-ray Imaging\" Molicel P42A cells state of charge experimental set-up"
+  },
+  {
+   "n": 6,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "chemical reaction neural network NCA cathode thermal decomposition kinetic parameters supplementary material"
+  },
+  {
+   "n": 7,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "state of charge dependent cathode decomposition kinetics NCA NMA nickel-rich DSC heat release activation energy table"
+  },
+  {
+   "n": 8,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "LiNi0.8Co0.15Al0.05O2 delithiated thermal decomposition kinetics activation energy pre-exponential factor reaction enthalpy DSC"
+  },
+  {
+   "n": 9,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "NCA cathode electrolyte reaction kinetics Kissinger Ozawa differential scanning calorimetry lithium-ion thermal runaway parameters"
+  },
+  {
+   "n": 10,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "thermal safety of lithium-ion batteries with various cathode materials numerical study NCA kinetic parameters table"
+  },
+  {
+   "n": 11,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "numerical investigation thermal runaway lithium-ion batteries different battery materials heating conditions NCA Arrhenius parameters"
+  },
+  {
+   "n": 12,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "18650 NCA cell thermal runaway model Arrhenius parameters positive electrode reaction frequency factor heat release per gram"
+  },
+  {
+   "n": 13,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "21700 NCA cell thermal runaway model kinetic parameters accelerating rate calorimetry fitted cathode reaction"
+  },
+  {
+   "n": 14,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "NCA silicon graphite cell thermal runaway reaction kinetics DSC component parameters identification model"
+  },
+  {
+   "n": 15,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "Bayesian inference posterior uncertainty NCA cathode decomposition kinetics thermal runaway"
+  },
+  {
+   "n": 16,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "layered nickel-rich oxide cathode NCA decomposition rate model thermal runaway thermodynamics heat of oxygen release Shurtz Hewson"
+  },
+  {
+   "n": 17,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "delithiated NCA oxygen release kinetics layered spinel rock salt phase transition thermogravimetry activation energy multi-step"
+  },
+  {
+   "n": 18,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "multi-step reaction model NCA cathode DSC reaction order autocatalytic conversion parameters table lithium-ion battery"
+  },
+  {
+   "n": 19,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "NCA 正极 热分解 动力学 参数 DSC 活化能 指前因子 热失控 模型"
+  },
+  {
+   "n": 20,
+   "for": "b",
+   "wanted": "parameters",
+   "what": "Decomposition kinetics of an NCA positive with printed parameters",
+   "query": "GitHub data repository NCA cathode decomposition kinetic parameters thermal runaway neural network model weights"
+  },
+  {
+   "n": 21,
+   "for": "a",
+   "wanted": "inputs",
+   "what": "The three cells: data sheets, teardowns, can walls, calorimetry and thermal properties",
+   "query": "Lishen LR2170SF 21700 4.5Ah cell specification dimensions weight nominal voltage"
+  },
+  {
+   "n": 22,
+   "for": "a",
+   "wanted": "inputs",
+   "what": "The three cells: data sheets, teardowns, can walls, calorimetry and thermal properties",
+   "query": "力神 LR2170SF 21700 4500mAh 规格书 尺寸 重量 标称电压"
+  },
+  {
+   "n": 23,
+   "for": "a",
+   "wanted": "inputs",
+   "what": "The three cells: data sheets, teardowns, can walls, calorimetry and thermal properties",
+   "query": "Lishen 21700 NCA graphite SiO cell teardown electrode mass thickness active material"
+  },
+  {
+   "n": 24,
+   "for": "a",
+   "wanted": "inputs",
+   "what": "The three cells: data sheets, teardowns, can walls, calorimetry and thermal properties",
+   "query": "21700 4.8 Ah NCA silicon graphite cell 257 Wh/kg data sheet mass dimensions nominal voltage"
+  },
+  {
+   "n": 25,
+   "for": "a",
+   "wanted": "inputs",
+   "what": "The three cells: data sheets, teardowns, can walls, calorimetry and thermal properties",
+   "query": "Molicel INR21700-P42A product data sheet dimensions weight capacity nominal voltage"
+  },
+  {
+   "n": 26,
+   "for": "a",
+   "wanted": "inputs",
+   "what": "The three cells: data sheets, teardowns, can walls, calorimetry and thermal properties",
+   "query": "Molicel INR21700-P42A teardown cathode composition electrode loading can thickness"
+  },
+  {
+   "n": 27,
+   "for": "a",
+   "wanted": "inputs",
+   "what": "The three cells: data sheets, teardowns, can walls, calorimetry and thermal properties",
+   "query": "Battery Failure Databank 21700 cell types list NCA fractional thermal runaway calorimetry cell body ejecta energy"
+  },
+  {
+   "n": 28,
+   "for": "a",
+   "wanted": "inputs",
+   "what": "The three cells: data sheets, teardowns, can walls, calorimetry and thermal properties",
+   "query": "fractional thermal runaway calorimetry 21700 NCA cell heat through casing ejecta kJ Molicel OR Samsung OR Panasonic"
+  },
+  {
+   "n": 29,
+   "for": "a",
+   "wanted": "inputs",
+   "what": "The three cells: data sheets, teardowns, can walls, calorimetry and thermal properties",
+   "query": "total heat release 21700 NCA cell thermal runaway accelerating rate calorimetry kJ full charge"
+  },
+  {
+   "n": 30,
+   "for": "c",
+   "wanted": "inputs",
+   "what": "What may be bracketed: published values for 21700 cells",
+   "query": "21700 cylindrical cell specific heat capacity measured J/(kg K) calorimetry comparison of cells"
+  },
+  {
+   "n": 31,
+   "for": "c",
+   "wanted": "inputs",
+   "what": "What may be bracketed: published values for 21700 cells",
+   "query": "21700 cylindrical cell radial and axial thermal conductivity measured jelly roll W/(m K)"
+  },
+  {
+   "n": 32,
+   "for": "c",
+   "wanted": "inputs",
+   "what": "What may be bracketed: published values for 21700 cells",
+   "query": "21700 cell teardown comparison can wall thickness jelly roll electrode composition several manufacturers"
+  },
+  {
+   "n": 33,
+   "for": "c",
+   "wanted": "inputs",
+   "what": "What may be bracketed: published values for 21700 cells",
+   "query": "21700 NCA cell cathode active material mass electrolyte mass anode mass share of cell weight teardown"
+  },
+  {
+   "n": 34,
+   "for": "c",
+   "wanted": "inputs",
+   "what": "What may be bracketed: published values for 21700 cells",
+   "query": "emissivity of cylindrical lithium-ion cell surface shrink sleeve steel can measured infrared"
+  },
+  {
+   "n": 35,
+   "for": "c",
+   "wanted": "inputs",
+   "what": "What may be bracketed: published values for 21700 cells",
+   "query": "duration of thermal runaway ejection 21700 NCA cell seconds high-speed imaging OR mass loss rate"
+  },
+  {
+   "n": 36,
+   "for": "c",
+   "wanted": "inputs",
+   "what": "What may be bracketed: published values for 21700 cells",
+   "query": "low carbon nickel plated steel battery can thermal conductivity specific heat 21700 casing"
+  },
+  {
+   "n": 37,
+   "for": "set-up",
+   "wanted": "set-up",
+   "what": "Other published tests of cylindrical cells of another type beside a failing cell",
+   "query": "21700 NCA module thermal runaway propagation experiment cell spacing thermocouples on adjacent cells"
+  },
+  {
+   "n": 38,
+   "for": "set-up",
+   "wanted": "set-up",
+   "what": "Other published tests of cylindrical cells of another type beside a failing cell",
+   "query": "18650 NCA cells thermal runaway propagation experiment spacing thermocouple adjacent cell surface temperature"
+  },
+  {
+   "n": 39,
+   "for": "set-up",
+   "wanted": "set-up",
+   "what": "Other published tests of cylindrical cells of another type beside a failing cell",
+   "query": "Samsung INR21700-50E OR INR21700-48G thermal runaway propagation module experiment adjacent cell temperature"
+  },
+  {
+   "n": 40,
+   "for": "set-up",
+   "wanted": "set-up",
+   "what": "Other published tests of cylindrical cells of another type beside a failing cell",
+   "query": "Panasonic NCR18650B OR NCR18650GA thermal runaway propagation array experiment gap between cells"
+  },
+  {
+   "n": 41,
+   "for": "set-up",
+   "wanted": "set-up",
+   "what": "Other published tests of cylindrical cells of another type beside a failing cell",
+   "query": "sidewall rupture 21700 OR 18650 module propagation test adjacent cell temperatures internal short circuit device"
+  },
+  {
+   "n": 42,
+   "for": "set-up",
+   "wanted": "set-up",
+   "what": "Other published tests of cylindrical cells of another type beside a failing cell",
+   "query": "open dataset thermal runaway propagation cylindrical cells temperature time series Zenodo OR Mendeley Data OR Dryad"
+  },
+  {
+   "n": 43,
+   "for": "set-up",
+   "wanted": "set-up",
+   "what": "Other published tests of cylindrical cells of another type beside a failing cell",
+   "query": "NASA 18650 OR 21700 battery thermal runaway propagation test adjacent cell temperatures report spacing"
+  },
+  {
+   "n": 44,
+   "for": "set-up",
+   "wanted": "set-up",
+   "what": "Other published tests of cylindrical cells of another type beside a failing cell",
+   "query": "18650 NMC811 cells thermal runaway propagation experiment LG MJ1 OR HG2 adjacent cell temperature gap"
+  },
+  {
+   "n": 45,
+   "for": "set-up",
+   "wanted": "set-up",
+   "what": "Other published tests of cylindrical cells of another type beside a failing cell",
+   "query": "two-cell OR three-cell OR seven-cell cylindrical thermal runaway propagation experiment air gap neighbour temperature history NCA"
+  }
+ ],
+ "searches_added": []
+}
