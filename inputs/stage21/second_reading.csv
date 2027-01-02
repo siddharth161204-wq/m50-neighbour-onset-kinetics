@@ -1,0 +1,79 @@
+row,quantity,value_read,unit,words,place,status,note
+1a,cell diameter,21,mm,commercial cylindrical 21700 (21 mm diameter and 70 mm height),"Experimental, text",read,Nominal size in the text; Table I has no size row. Cell: Lishen LR2170SF.
+1b,cell height,70,mm,commercial cylindrical 21700 (21 mm diameter and 70 mm height),"Experimental, text",read,As 1a.
+1c,cell mass,70,g,Mass [g] | 70,Table I,read,One value for both casings.
+1d,rated capacity,4500 ± 60,mAh,Rated capacity [mAh] | 4500 ± 60,Table I,read,
+1e,casing thicknesses,0.22 / 0.30,mm,Casing thickness [mm] | 0.22/0.30,"Table I and Experimental, text",read,Casing material in Table I: low-carbon steel.
+1f,positive / negative materials,NCA / Graphite+SiO,,Positive electrode | NCA; Negative electrode | Graphite+SiO,Table I,read,
+1g,state of charge at test,100,% SOC,all the cell TR experiments were carried out at 100% SOC,"Experimental, text",read,
+1h,"volumetric energy density, first casing (0.22 mm)",668.2,Wh/L,The energy density changed from 668.2 Wh l−1 to 658.1 Wh l−1 for the cell.,"Results and Discussion, text",read,"Cell, not module; 658.1 Wh/L is the 0.30 mm casing. Two readings agree."
+1i,nominal voltage,,V,,Table I,not given,"Only cut-off voltages are printed: 4.2 V charging, 2.5 V discharging."
+1j,shortest distance between cells in the module,2.5,mm,the shortest distance between cells is 2.5 mm,"Experimental, text",read,Module described as 27P6S.
+1k,what fixes the cells,ABS plate,,ABS plate (fixing the cells),"Experimental, text",read,Plate thickness not given.
+1l-1,coolant pipe material,Al,,Al water pipe (the coolant flows through the pipe to cool down cells),"Experimental, text",read,
+1l-2,coolant flow rate,0.5,L/min,with the flow rate of 0.5 L min−1,"Experimental, text",read,
+1l-3,coolant inlet temperature,25,°C,inlet temperature of 25 °C,"Experimental, text",read,
+1l-4,when cooling starts relative to heating,after runaway of the heated trigger cell #1 (not at the start of heating),,"and then, the liquid cooling system started operation; Once the TR event is detected, the cooling system would begin and continue operation","Results and Discussion, module-level paragraph",read,Page reader's answers differ: the first said not given (looking at Experimental only); the second and third gave these sentences. The second sentence names no cell; that the heating of #1 ended at its runaway is the page reader's paraphrase.
+1m,thermocouple places,2 mm from the heating wire on cell #1; same location on cells #2 to #7,mm,The thermocouple was installed 2 mm from the heating wire; The location of thermocouples on #2 to #7 cells is the same as that on #1 cell.,"Experimental, text",read,No height or facing side given in the text; a figure may show it (not readable here).
+1n,heater power,100,W,which is equivalent to a heating power of 100 W,"Experimental, text",read,"Cr20Ni80 wire, 0.25 mm diameter, 567.4 mm long, 15 Ω, 39 V. Stated for triggering in general, not repeated for the module. 39 V on 15 Ω gives 101.4 W (my arithmetic)."
+1o-1,ambient temperature,,°C,,whole page text,not given,"Asked twice, same answer."
+1o-2,sampling rate,,,,whole page text,not given,"Asked twice, same answer."
+2a,maker or model,,,the battery information from the manufacturer is listed in Table I,Battery sample section,not given,Maker not named. Asked twice.
+2b,chemistry,Lithium nickel cobalt aluminium oxide / Graphite and Si,,Cathode | Lithium nickel cobalt aluminium oxide; Anode | Graphite and Si,Table I,read,
+2c,capacity,4.8,Ah,Rated capacity | 4.8 Ah,Table I,read,
+2d,nominal voltage,3.62,V,Nominal voltage | 3.62 V,Table I,read,
+2e,mass,67.5 ± 1.5,g,Mass | 67.5 g ± 1.5 g,Table I,read,
+2f,specific energy,257,Wh/kg,commercial cylindrical 21700-format LIBs with the specific energy of 257 W∙h kg−1,Battery sample section,read,
+2g,fresh can thickness,227 ± 16,μm,"The average thicknesses of the fresh cell, test 2 and test 3 at different locations were 227 ± 16 μm","Results, X-ray CT analysis",read,First value of a list in one sentence; the other values are of tested cells and were left out.
+2h,diameter and length,,mm,Format | 21700,Table I,not given,Only the format name is printed.
+3-1,diameter (max),21.7,mm,Diameter (Max): 21.7 mm,specification list of the product page,read,
+3-2,height (max),70.2,mm,Height (Max): 70.2 mm,specification list of the product page,read,
+3-3,mass (max),70,g,Weight (Max): 70 g,specification list of the product page,read,"A maximum, not a typical mass."
+3-4,typical capacity,4.2,Ah,Typical Capacity: 4.2 Ah,specification list of the product page,read,
+3-5,minimum capacity,,Ah,,specification list of the product page,not given,"The data sheet is a download, not read."
+3-6,nominal voltage,3.6,V,Nominal Voltage: 3.6 V,specification list of the product page,read,
+3-7,energy,,Wh,Energy Density (Gravimetric): 230 Wh/kg; Energy Density (Volumetric): 615 Wh/L,specification list of the product page,not given,No cell energy in Wh; only 230 Wh/kg and 615 Wh/L are printed.
+4-1,names of the 21700 cells,KULR 21700-K500 (BV); LG 21700-M50 (BV),,Cell Type | KULR 18650-K330 (BV) | KULR 21700-K500 (BV) | LG 21700-M50 (BV) | Saft D-Cell-VES16,Table I,read,(BV) is not defined in the article.
+4-2,chemistry,K500: NCA / Graphite; M50: NMC / Graphite-SiOx,,Cathode material | NCA | NCA | NMC | NCA; Anode material | Graphite | Graphite | Graphite-SiOx | Graphite,Table I,read,
+4-3,capacity,K500: 5.0; M50: 5.0,Ah,Capacity (Ah) | 3.3 | 5.0 | 5.0 | 4.5,Table I,read,
+4-4,mass,K500: 72.14; M50: 68.38,g,Average initial mass (g) | 47.05 | 72.14 | 68.38 | 111.89,Table I,read,
+4-5,can wall,,μm,,Table I and text,not given,Asked twice. See row 12 for the same two cells.
+4-6,bottom vent,K500: Yes; M50: Yes,,Negative vent? | Yes | Yes | Yes | No,Table I,read,The table's word is 'Negative vent?'.
+4-7,how long thermal runaway lasts,around 2,s,Cu melts within around 1 s following initiation of thermal runaway and that thermal runaway lasts for around 2 s,"Results, Internal temperature estimations",read,"Single cells; a general statement from radiography, not per cell type."
+5-1,"specific heat, jelly roll",928,J/(kg K),Cp | 928 under 'Jelly roll (Measured)',Table I,read,Column heading says Measured; the text gives no method. The text uses the same value for the whole cell.
+5-2,"radial conductivity, jelly roll",0.998,W/(m K),"k | 0.998 (radial), 25.8 (axial)",Table I,read,"Under 'Jelly roll (Measured)'; no method given. Cell in the text: commercial 21700, Ni-rich Li(NixMnyCoz)O2, 5 Ah, 3.63 V, maker not stated (so not NCA)."
+5-3,"axial conductivity, jelly roll",25.8,W/(m K),"k | 0.998 (radial), 25.8 (axial)",Table I,read,As 5-2. Jelly roll density in the same column: 2670.3 kg/m3.
+5-4,can conductivity,14,W/(m K),Steel can [9]: k 14,Table I,read,
+5-5,can density,7917,kg/m3,Steel can [9]: ρ 7917,Table I,read,
+5-6,can specific heat,460,J/(kg K),Steel can [9]: Cp 460,Table I,read,
+5-7,reference for the can's values,"[9], in the text 'Hatchard et al. [9]'",,Hatchard et al. [9] developed a one-dimensional (1D) model to predict the onset temperature of TR of LiCoO2/graphite cells,Table I heading and text,read,"The reference list does not load on the page, so the full citation was not read."
+6-1,"mass, P45B",0.066,kg,Name | Mass (Kg) | Area (m2) | Specific Heat; Value | 0.066 | 4.618E-3 | 859,"Table 1; also Section 2, text",read,Version 2. Section 2: 'with a mass of 0.066kg and a capacity of 4.5Ah'.
+6-2,"dimensions, P45B",,m,Area (m2) | 4.618E-3,Table 1,not given,No diameter or height; only an area of 4.618E-3 m2. 'Figure (7(a)) depicts the battery geometry' (figure not read).
+6-3,"specific heat, P45B",859,J/(kg K),Specific Heat (JKg-K-) | 859,Table 1,read,
+6-4,origin of the specific heat,,,Table 1 lists the values of the cell properties.,Section 4,not given,"Neither measured, assumed nor cited is stated; whole page searched in two parts."
+7-1,"cell mass, INR21700-48G",67.02,g,The total cell mass before disassembling was 67.02 g,Section 2.2,read,Table 1 has one cell only and its rows sum to 67.02 g (my sum).
+7-2,mass of cathode paste,25.19,g,Positive electrode paste | 25.19 g | 37.58%,Table 1,read,
+7-3,mass of anode paste,15.66,g,Negative electrode paste | 15.66 g | 23.37%,Table 1,read,
+7-4,electrolyte mass,6.47,g,Electrolyte | 6.47 g | 9.65%,Table 1,read,"No method given; text: 'The electrolyte could not be analyzed, as it was evaporated for safety reasons.' Possibly a remainder (inferred)."
+7-5,can mass,11.85,g,"Cell container, tab, and terminals | 11.85 g | 17.68%",Table 1,read,Includes tab and terminals; not the can alone.
+7-6,what the cathode mass includes,paste without foil: NCA with carbon black and PVDF,,with carbon black and Polyvinylidene fluoride (PVDF) as the binder,Section 2.2.1; Section 2.2; Table 1,read,"No sentence defines the mass outright. The foil is its own row (Substrate, positive electrode 1.75 g) and the paste was cleaned off it with NMP, so the coating as a whole is inferred. Shares of NCA, binder and carbon not given; dry or not is not stated."
+8-1,"axial conductivity, 21700",12.6–16.7,W/(m °C),"the axial thermal conductivity of 18650 and 21700 batteries are within 11.8–15.4 W·m−1 °C−1 and 12.6–16.7 W·m−1 °C−1, respectively",Abstract,read,"A range; grows with temperature and state of charge; conditions of each end not on the page. Partial page (abstract, highlights, section openings)."
+8-2,"specific heat, 21700",,J/(kg °C),the specific heat increases linearly with temperature but varies little with SOC,Abstract,not given,"No number on the open part of the page; the rest of the text is not on the page (subscription, inferred)."
+8-3,cell type,NCM-523 21700 from Panasonic,,"NCM-523 21700 lithium-ion batteries supplied from Panasonic Co., Ltd.","Experimental section, opening",read,"Chemistry as printed: NCM-523, not NCA. The page reader's second answer saw only the 18650 part of this sentence. Model name and Table 1 not on the page."
+9-1,radial conductivity used,0.3,W/(m K),"the anisotropic jelly roll thermal conductivity set to 30 W/mK (axial) and 0.3 W/mK (radial) [6,26,27,28]",Section 4.1,read,"Cell: LGM50 21700. Section 1 prints the two the other way round: 'axial and radial thermal conductivities ... (around 0.3 and 30 W/mK, respectively) [6]'. No table of thermal properties."
+9-2,axial conductivity used,30,W/(m K),"the anisotropic jelly roll thermal conductivity set to 30 W/mK (axial) and 0.3 W/mK (radial) [6,26,27,28]",Section 4.1,read,As 9-1.
+9-3,references for them,"[6], [26], [27], [28]",,"[6] J. Power Sources 2014, 252, 298–304; [26] 16th Int. Conf. Heat Transfer, Fluid Mechanics and Thermodynamics 2022, 128–133; [27] J. Power Sources 2013, 223, 259–267; [28] J. Electrochem. Soc. 1999, 146, 947–954",Reference list,read,"[6] Drake et al., anisotropic properties of cylindrical cells; [26] Sarmadian et al., 21700 simulation model; [27] Fleckenstein et al., thermal impedance spectroscopy; [28] Maleki et al., thermal properties. Older works not on 21700 cells by title and date, except [26] (inferred)."
+10-1,"emissivity, bare can",≈ 0.1,,"This configuration exhibits the lowest surface emissivity (ε ≈ 0.1 [12,44])",Section 2.2; repeated in Section 3.4,read,"The page calls the can 'bare aluminum can'. Section 2.3.4 says the property values are to be taken as 'estimated parameters', not measured. Cell named: Samsung INR21700-50G."
+10-2,"emissivity, can with film",≈ 0.65,,"factory-applied colored plastic film, which increases the surface emissivity (ε ≈ 0.65 [8])",Section 2.2; repeated in Section 3.4,read,"Estimated, as 10-1. Table 5 ('Optical parameters of the cell's external layers') shows only its caption in the page text."
+10-3,reference for the film,"[8] Electrochimica Acta 2013, 102, 183–195, 10.1016/j.electacta.2013.03.167",,Adaptive Thermal Modeling of Li-Ion Batteries,Reference list,read,
+10-4,references for the bare can,"[12], [44]",,,Reference list,page not readable,The page text breaks off after reference 11. [12] is named in the Introduction as Tan et al.; [44] not identified.
+11-1,lithium metal oxide share,,% of cell mass,Safety Data Sheet (SDS): US21700VTC6A PDF,"documents page, table of safety data sheets",page not readable,"The sheet exists only as a PDF file linked from this page; the readers' rule bars opening it. No HTML page quoting its shares was found in 7 searches; 4 pages opened (two copies of one data article, one review, one abstract page) do not give them."
+11-2,graphite share,,% of cell mass,Safety Data Sheet (SDS): US21700VTC6A PDF,"documents page, table of safety data sheets",page not readable,"The sheet exists only as a PDF file linked from this page; the readers' rule bars opening it. No HTML page quoting its shares was found in 7 searches; 4 pages opened (two copies of one data article, one review, one abstract page) do not give them."
+11-3,iron share,,% of cell mass,Safety Data Sheet (SDS): US21700VTC6A PDF,"documents page, table of safety data sheets",page not readable,"The sheet exists only as a PDF file linked from this page; the readers' rule bars opening it. No HTML page quoting its shares was found in 7 searches; 4 pages opened (two copies of one data article, one review, one abstract page) do not give them."
+11-4,electrolyte share,,% of cell mass,Safety Data Sheet (SDS): US21700VTC6A PDF,"documents page, table of safety data sheets",page not readable,"The sheet exists only as a PDF file linked from this page; the readers' rule bars opening it. No HTML page quoting its shares was found in 7 searches; 4 pages opened (two copies of one data article, one review, one abstract page) do not give them."
+12-1,names of the 21700 cells,KULR 21700-K500; LG 21700-M50 (BV),,Cell Model (column 1),"Table 1, 'Properties of analyzed cells'",read,Only two 21700 cells named.
+12-2,chemistry,,,,Table 1,not given,No chemistry column; the text says only that cathodes are NMC or NCA for the cells as a group. Row 4 gives both.
+12-3,capacity,K500: 5.0; M50: 5.0,Ah,Capacity (Ah) | 5.0 | 5.0,Table 1,read,
+12-4,mass,,g,,Table 1 and text,not given,Asked twice. Row 4 gives both.
+12-5,can wall,K500: 220; M50: 250,μm,Casing thickness (μm) | 220 | 250,Table 1,read,Two readings agree.
+12-6,bottom vent,K500: Yes; M50: Yes,,Bottom vent (Y/N) | Yes | Yes,Table 1,read,

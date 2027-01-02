@@ -107,3 +107,24 @@ Each number read again by `src/stage21_claims.py` from the committed records (`r
 | Lao et al. 2020 | the set-up; which of the three drawn modules did not propagate, melted a hole, tore; the single cells' ruptures; by one reader the count of modules that propagated (value not kept) | any neighbour's temperature or time | counts and the first module's outcome not blind; neighbours' temperatures and times blind |
 | Chen et al. 2026 | the cell's capacity and chemistry, the number of cells, the range of gaps | everything else | blind |
 | Fransson et al. 2024, P42A | every outcome and time, two mean heating rates, the 150 C sentence | the maxima are not in the record, though the tables that print them were read | not blind |
+
+---
+
+Written after the searches, 2 January 2027.
+
+## The survey as it was run
+
+All 45 planned searches were run by three separate readers (K: the NCA kinetics; C: the three cells; S: the sets and their possible replacements), and the readers added 110 of their own, each with its reason. `survey.json` holds the planned list unchanged, every search run with its candidates, every source read with its access and licence, and what was not found; `make_record.py` joins it from the readers' records. `second_reading.csv` is a second reader's reading of the values that describe the cells, made without the first reader's numbers. Left out on purpose: the title of Chen et al. 2026, which names a mechanism and is withheld until the predictions are pushed, and the names and addresses of institutes, which are replaced by a note (a few queries carry that note where the reader had written a name). `accidents.md` lists every outcome that showed itself, by place and kind.
+
+Departures from the readers' rule, kept here so that nobody has to look for them: reader K opened one thesis's address by mistake and closed it, asked once more for a page whose server had limited it, and used authors' surnames in some added searches.
+
+## After the author's answer
+
+| Item | How it was had | State |
+|---|---|---|
+| An_Ele.csv, NCM811.csv, Separator.csv (the particles of the present kinetics) | attached by the author | in place, hashes as in `inputs/kinetics/SOURCE.md` |
+| Koenig and Deng, arXiv 2512.15628 v2 | attached by the author | read whole |
+| Its supplement, where the eleven functions' numbers stand by the article's word | the journal's page asks for payment | not read; not the same as "not in print" |
+| Chen et al. 2026 (CC BY) | attached by the author, 18 printed pages without a text layer | held for a separate reader, set-up and methods only |
+| The other free files | this machine's network does not reach their hosts | read through the page reader, not kept |
+| The seven packages; the two-cell study at v1.0.0 | installed and cloned on the cloud machine | in place |
